@@ -298,6 +298,23 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
         </p>
       )}
       <GoalContractPanel key={pathId + ':goal'} pathId={pathId} onUpdated={() => void load()} />
+      <Link
+        href={scopedUrl('/learning/projects/' + encodeURIComponent(pathId) + '/inquiry')}
+        className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 hover:bg-primary/10"
+      >
+        <span>
+          <span className="block font-medium">
+            {tr('探究任务与作品', 'Inquiry tasks and artifacts')}
+          </span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            {tr(
+              '围绕问题制作、检验和修改作品，需要时再补课或核查。',
+              'Create, test and revise an artifact; open lessons and checks when needed.'
+            )}
+          </span>
+        </span>
+        <span className="text-sm text-primary">{tr('进入工作台 →', 'Open workspace →')}</span>
+      </Link>
       <nav aria-label={tr('项目工作区', 'Project workspace')} className="mb-6 flex flex-wrap gap-2">
         {(
           [

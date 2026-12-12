@@ -14,6 +14,14 @@ type Run = {
   parameters: Record<string, number>
   activated: boolean
 }
+type Readiness = {
+  ready: boolean
+  usable_rows: number
+  usable_sequences: number
+  sparse_rows: number
+  problems: string[]
+  quality: { eligible: number; excluded: number; exclusions: Record<string, number> }
+}
 type Job = {
   id: string
   status: string
@@ -36,6 +44,8 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
     [runs, setRuns] = useState<Run[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const [readiness, setReadiness] = useState<Readiness | null>(null)
+  const [readinessError, setReadinessError] = useState('')
   const [ready, setReady] = useState(false),
     [loadError, setLoadError] = useState(''),
     [refresh, setRefresh] = useState(0)
@@ -80,6 +90,22 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
       clearTimeout(timer)
     }
   }, [endpoint, pending, refresh])
+  useEffect(() => {
+    let alive = true
+    projectRequest<Readiness>(endpoint + '/readiness')
+      .then(value => {
+        if (alive && !Array.isArray(value)) {
+          setReadiness(value)
+          setReadinessError('')
+        }
+      })
+      .catch(e => {
+        if (alive) setReadinessError(e instanceof Error ? e.message : String(e))
+      })
+    return () => {
+      alive = false
+    }
+  }, [endpoint, revision, refresh])
   async function train() {
     loadVersion.current++
     setBusy(true)
@@ -151,7 +177,43 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
       <p className="mt-3 text-xs text-muted-foreground">
         训练不会改变已记录的学习事实。候选参数的验证结果与当前生效状态分别展示。
       </p>
-      {eligible < 50 && (
+      {readinessError && (
+        <p role="note" className="mt-3 text-sm text-muted-foreground">
+          训练准备度暂未读取成功：{readinessError}。可重新读取训练状态。
+        </p>
+      )}
+      {readiness && (
+        <div className="mt-4 rounded-xl border border-border p-4 text-sm">
+          <h3 className="font-medium">
+            {readiness.ready ? '数据已达到拟合门槛，仍需验证效果' : '训练数据准备情况'}
+          </h3>
+          <p className="mt-2">
+            合格记录 {readiness.quality.eligible} 条，其中有效长序列 {readiness.usable_sequences}{' '}
+            个、可用于拟合 {readiness.usable_rows} 条；短序列 {readiness.sparse_rows}{' '}
+            条继续保留和积累。
+          </p>
+          {readiness.problems.map(problem => (
+            <p key={problem} className="mt-2">
+              {problem}
+            </p>
+          ))}
+          <details className="mt-3">
+            <summary className="cursor-pointer">为什么有些学习记录暂不参与训练？</summary>
+            <p className="mt-2">
+              受助作答、模型评分、来源不明或模拟记录仍可用于回顾，不能冒充已核验的独立正误标签。
+            </p>
+            {Object.entries(readiness.quality.exclusions).map(([reason, count]) => (
+              <p key={reason} className="mt-2">
+                {reason} · {count} 条
+              </p>
+            ))}
+          </details>
+          <p className="mt-3 text-muted-foreground">
+            按学习需要完成新任务和到期核查即可，无须刷题或故意答错来凑训练数量。
+          </p>
+        </div>
+      )}
+      {!readiness && eligible < 50 && (
         <div role="note" className="mt-4 rounded-xl bg-muted/50 p-4 text-sm">
           <p className="font-medium">目前优先继续学习，暂不适合更新个人参数</p>
           <p className="mt-2">

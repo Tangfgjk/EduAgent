@@ -79,27 +79,83 @@ def score(sequences, params, fraction=0.8):
     return {"log_loss": loss / n if n else None, "brier": brier / n if n else None, "n": n}
 
 
+MIN_ROWS = 50
+MIN_SEQUENCE_ROWS = 10
+MIN_SEQUENCES = 2
+
+
+def prepare_rows(rows):
+    """Sparse skills do not block well-observed skills; no invented observations."""
+    grouped = defaultdict(list)
+    seen = set()
+    for row in sorted(rows, key=lambda x: (x["timestamp"], x["observation_id"])):
+        if row["observation_id"] in seen:
+            raise ValueError("训练数据包含重复作答记录")
+        if row["correct"] not in (0, 1):
+            raise ValueError("训练仅接受有效二元作答")
+        seen.add(row["observation_id"])
+        grouped[row["sequence_id"]].append(int(row["correct"]))
+    usable = {
+        key: sequence for key, sequence in grouped.items() if len(sequence) >= MIN_SEQUENCE_ROWS
+    }
+    labels = [v for sequence in usable.values() for v in sequence]
+    problems = []
+    if len(labels) < MIN_ROWS:
+        problems.append("有效长序列合计至少需要50条作答")
+    if len(usable) < MIN_SEQUENCES:
+        problems.append("至少需要两个序列，每个序列至少10条作答")
+    if set(labels) != {0, 1}:
+        problems.append("用于拟合的作答须包含正确和错误，不应故意答错凑数据")
+    info = {
+        "ready": not problems,
+        "total_rows": len(rows),
+        "usable_rows": len(labels),
+        "sequence_count": len(grouped),
+        "usable_sequences": len(usable),
+        "sparse_sequences": len(grouped) - len(usable),
+        "sparse_rows": len(rows) - len(labels),
+        "correct": labels.count(1),
+        "incorrect": labels.count(0),
+        "problems": problems,
+        "requirements": {
+            "rows": MIN_ROWS,
+            "sequences": MIN_SEQUENCES,
+            "rows_per_sequence": MIN_SEQUENCE_ROWS,
+        },
+        "included_sequence_ids": sorted(usable),
+    }
+    return list(usable.values()), info
+
+
+def readiness(store, path_id):
+    from deeptutor.learning.diagnostic_datasets import catalogue, training_rows
+
+    data = catalogue(store, path_id)
+    _, info = prepare_rows(training_rows(path_id, data["rows"]))
+    return {
+        **info,
+        "source_revision": data["source_revision"],
+        "quality": data["quality"],
+        "message": "短序列继续积累；仅用本人本项目数据。合格记录少不代表未掌握。",
+    }
+
+
 def fit_rows(rows, baseline=None):
     from scipy.optimize import minimize
 
-    grouped = defaultdict(list)
-    for row in sorted(rows, key=lambda x: (x["timestamp"], x["observation_id"])):
-        grouped[row["sequence_id"]].append(int(row["correct"]))
-    sequences = list(grouped.values())
+    sequences, readiness_info = prepare_rows(rows)
     baseline = baseline or BKTParameters()
     result = {
         "status": "insufficient_data",
         "parameters": asdict(baseline),
-        "n": len(rows),
-        "sequences": len(sequences),
-        "reason": "需要至少 50 条独立记录、至少两个有效序列，每个序列至少 10 次作答，并包含正确与错误。",
+        "n": readiness_info["usable_rows"],
+        "sequences": readiness_info["usable_sequences"],
+        "readiness": readiness_info,
+        "protocol": "personal-bkt-v2-sequence-filter",
+        "reason": "；".join(readiness_info["problems"])
+        or "数据达到拟合条件，仍须通过时间留出验证。",
     }
-    if (
-        len(rows) < 50
-        or len(sequences) < 2
-        or any(len(s) < 10 for s in sequences)
-        or set(v for s in sequences for v in s) != {0, 1}
-    ):
+    if not readiness_info["ready"]:
         return result
     # Fit on prefixes only. Held-out suffix labels never enter the optimizer.
     prefixes = [s[: max(1, int(len(s) * 0.8))] for s in sequences]
@@ -140,7 +196,7 @@ def fit_rows(rows, baseline=None):
         split="per-sequence chronological prefix 80% / suffix 20%",
         reason="个人候选参数通过时间留出检查；不代表教学效果或跨学生泛化已验证。"
         if accepted
-        else "验证未优于默认参数，保留原参数。",
+        else "验证未优于当前生效参数，保留原参数。",
     )
 
 
@@ -207,6 +263,11 @@ def train(store, path_id, revision, snapshot_id=None):
         ).fetchone()
         baseline = BKTParameters(**active[0]["parameters"]) if active else BKTParameters()
         result = fit_rows(snapshot["rows"], baseline)
+        included_ids = {
+            row["observation_id"]
+            for row in snapshot["rows"]
+            if row["sequence_id"] in result["readiness"]["included_sequence_ids"]
+        }
         run = dict(
             result,
             id=uuid.uuid4().hex,
@@ -221,7 +282,7 @@ def train(store, path_id, revision, snapshot_id=None):
             objective_scopes={
                 row["objective_id"]: row["context"]["objective_scope"]
                 for row in snapshot["provenance"]
-                if row["eligibility"] == "eligible"
+                if row["eligibility"] == "eligible" and row["observation_id"] in included_ids
             },
         )
         c.execute(

@@ -144,14 +144,28 @@ def listing(store, project):
     ]
 
 
-def create(store, project, objective_id, persona="curious", request_id=""):
+def create(
+    store,
+    project,
+    objective_id,
+    persona="curious",
+    request_id="",
+    inquiry_id="",
+    artifact_version=0,
+):
     if persona not in PERSONAS:
         raise ValueError("请选择一种 AI 学生角色")
 
     def change(tx):
         for old in tx.progress.teach_ai_sessions.values():
             if request_id and old.get("create_request") == request_id:
-                if old["objective_id"] != objective_id or old["persona"] != persona:
+                if (
+                    old["objective_id"] != objective_id
+                    or old["persona"] != persona
+                    or (old.get("inquiry_context") or {}).get("task_id", "") != inquiry_id
+                    or (old.get("inquiry_context") or {}).get("artifact_version", 0)
+                    != artifact_version
+                ):
                     raise ValueError("请求编号已用于另一项讲解")
                 return _view(old)
         if len(tx.progress.teach_ai_sessions) >= 40:
@@ -179,6 +193,12 @@ def create(store, project, objective_id, persona="curious", request_id=""):
             "report": None,
             "models": [],
         }
+        if inquiry_id:
+            from deeptutor.learning.inquiry import bind_teach_session
+
+            session["inquiry_context"] = bind_teach_session(
+                tx, inquiry_id, artifact_version, objective_id, sid
+            )
         session["messages"].append(
             {
                 "id": uuid.uuid4().hex,
@@ -187,6 +207,10 @@ def create(store, project, objective_id, persona="curious", request_id=""):
                 "at": moment,
             }
         )
+        if inquiry_id:
+            session["messages"][0]["text"] = (
+                f"请结合探究任务第{artifact_version}版作品，向我解释「{point.name}」：为什么这样设计，哪些条件会改变结论？请用你自己的话说，我会继续追问。"
+            )
         tx.progress.teach_ai_sessions[sid] = session
         tx.emit("teach_ai.started", {"teach_session_id": sid, "objective_id": point.id})
         return _view(session)
@@ -393,6 +417,8 @@ async def turn(store, project, sid, request_id, kind, text):
     token, session, req = job["token"], job["session"], job["request"]
     try:
         context = await asyncio.to_thread(_context, store, project, session["objective_id"])
+        if session.get("inquiry_context"):
+            context["inquiry_artifact"] = session["inquiry_context"]
         messages = []
         if kind == "explain":
             humans = [

@@ -33,3 +33,54 @@ def test_unconfigured_personal_model_keeps_default_diagnosis(tmp_path, monkeypat
 
     monkeypatch.setattr("deeptutor.runtime.home.get_runtime_home", lambda: tmp_path)
     assert active_parameters(object(), "p", "k", "scope") is None
+
+
+def test_new_sparse_skill_does_not_block_two_mature_sequences():
+    rows = [
+        dict(sequence_id=str(s), timestamp=i, observation_id=f"{s}-{i}", correct=int(i > 8))
+        for s in range(2)
+        for i in range(30)
+    ]
+    rows.append(dict(sequence_id="new", timestamp=0, observation_id="new-0", correct=1))
+    result = fit_rows(rows)
+    assert result["status"] in {"validated_candidate", "rejected"}
+    assert result["n"] == 60 and result["sequences"] == 2
+    assert result["readiness"]["sparse_rows"] == 1
+    assert result["validation_metrics"]["n"] == 12
+
+
+def test_correct_only_data_does_not_train_even_when_n_is_large():
+    rows = [
+        dict(sequence_id=str(s), timestamp=i, observation_id=f"{s}-{i}", correct=1)
+        for s in range(2)
+        for i in range(30)
+    ]
+    assert fit_rows(rows)["status"] == "insufficient_data"
+
+
+def test_sparse_rows_cannot_be_counted_towards_fifty():
+    rows = [
+        dict(sequence_id=str(s), timestamp=i, observation_id=f"{s}-{i}", correct=i % 2)
+        for s in range(2)
+        for i in range(20)
+    ]
+    rows += [
+        dict(
+            sequence_id="sparse" + str(i),
+            timestamp=0,
+            observation_id="sparse" + str(i),
+            correct=i % 2,
+        )
+        for i in range(20)
+    ]
+    result = fit_rows(rows)
+    assert result["status"] == "insufficient_data" and result["n"] == 40
+    assert result["readiness"]["total_rows"] == 60
+
+
+def test_duplicate_observation_is_not_independent_training_data():
+    import pytest
+
+    row = dict(sequence_id="s", timestamp=1, observation_id="same", correct=1)
+    with pytest.raises(ValueError, match="重复"):
+        fit_rows([row, row])

@@ -1252,6 +1252,8 @@ class LearningStore:
                         },
                     )
                 if tx.changed:
+                    from deeptutor.learning.longitudinal import capture
+                    capture(tx)
                     now = time.time()
                     revision = tx.base_revision + 1
                     cursor = conn.execute(

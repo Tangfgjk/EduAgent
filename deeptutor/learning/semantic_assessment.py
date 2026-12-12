@@ -81,7 +81,7 @@ def question_contract(question):
 
 
 def exact_verdict(question, answer):
-    from deeptutor.learning.pending import resolve_choice_submission
+    from deeptutor.learning.pending import is_readable_choice_answer, resolve_choice_submission
 
     if not str(answer or "").strip():
         return Verdict(
@@ -91,23 +91,69 @@ def exact_verdict(question, answer):
         return None
     if question.question_type == "choice":
         label = resolve_choice_submission(answer, question.choice_map)
-        if label:
+        if label and is_readable_choice_answer(answer, question.choice_map):
+            # Case-insensitive body matching is not safe for mathematical symbols.
+            body = question.choice_map.get(label, "")
+            if "".join(answer.split()).casefold() == "".join(body.split()).casefold() and "".join(
+                answer.split()
+            ) != "".join(body.split()):
+                return None
             return Verdict(
                 result="correct" if label == question.expected_answer else "incorrect",
                 confidence=1,
                 feedback=question.explanation or "Checked against the stored answer key.",
             )
         return Verdict(result="ungraded", confidence=0, feedback="Choose one unambiguous option.")
-    normalized = answer.strip().casefold()
+    # Do not fold case: x/X, CO/Co and identifiers may mean different things.
+    normalized = answer.strip()
     if normalized and normalized in {
-        v.strip().casefold() for v in [question.expected_answer, *question.accepted_answers]
+        v.strip() for v in [question.expected_answer, *question.accepted_answers]
     }:
         return Verdict(
             result="correct",
             confidence=1,
             feedback=question.explanation or "Matches the stored answer.",
         )
+    # Closed scalar recognition tasks can be checked exactly without an LLM.
+    # Explanations, units, expressions and worked applications require semantic review.
+    if question.question_type == "short" and question.evidence_kind == "recognition":
+        user_number = scalar_number(answer)
+        expected_number = scalar_number(question.expected_answer)
+        if user_number is not None and expected_number is not None:
+            return Verdict(
+                result="correct" if user_number == expected_number else "incorrect",
+                confidence=1,
+                feedback=question.explanation
+                or "Checked using exact rational arithmetic against the stored answer.",
+            )
     return None
+
+
+def scalar_number(value):
+    """Bounded rational parser; never executes expressions or tolerates rounding."""
+    from fractions import Fraction
+
+    value = str(value).strip()
+    number = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
+    if len(value) > 100 or not re.fullmatch(number + r"(?:/" + number + r")?", value):
+        return None
+    try:
+        parts = value.split("/")
+        return Fraction(parts[0]) / Fraction(parts[1]) if len(parts) == 2 else Fraction(value)
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+def deterministic_receipt(question, answer, verdict):
+    """Recompute inside the transaction rather than trust a provider method flag."""
+    if question is None:
+        return False
+    exact = exact_verdict(question, answer)
+    return bool(
+        exact
+        and exact.receipt()["final"]
+        and exact.result == (verdict["result"] if verdict else "correct")
+    )
 
 
 async def _request(config, instruction, payload, sources=None, native_images=None):

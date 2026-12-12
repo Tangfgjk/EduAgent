@@ -93,9 +93,11 @@ if TYPE_CHECKING:
 # Tool names the pipeline mounts together when a mastery path is active. Kept
 # here so the mount policy and the registration list can't disagree.
 MASTERY_TOOL_NAMES: tuple[str, ...] = (
+    "mastery_inquiry",
     "mastery_goal_propose",
     "mastery_prepare_lesson",
     "mastery_support_plan",
+    "mastery_strategy_library",
     "mastery_strategy_candidate",
     "mastery_strategy_delivery",
     "mastery_status",
@@ -4203,7 +4205,12 @@ class MasteryStrategyDeliveryTool(BaseTool):
             return ToolResult(content=str(exc), success=False)
 
 
+from deeptutor.capabilities.mastery.inquiry_tools import MasteryInquiryTool
+from deeptutor.capabilities.mastery.strategy_library_tool import MasteryStrategyLibraryTool
+
 MASTERY_TOOL_TYPES: tuple[type[BaseTool], ...] = (
+    MasteryInquiryTool,
+    MasteryStrategyLibraryTool,
     MasteryGoalProposeTool,
     MasterySupportPlanTool,
     MasteryStrategyCandidateTool,

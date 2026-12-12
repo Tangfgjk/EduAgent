@@ -156,6 +156,41 @@ def _table(conn):
     )
 
 
+def training_rows(path_id, provenance):
+    """One conversion shared by readiness and immutable training snapshots."""
+    rows = []
+    for row in provenance:
+        if row["eligibility"] != "eligible":
+            continue
+        ctx = row["context"]
+        rows.append(
+            {
+                "student_id": "learner-1",
+                "sequence_id": _digest(
+                    [
+                        path_id,
+                        row["objective_id"],
+                        ctx["objective_scope"],
+                        row["ability"],
+                        ctx["question_type"],
+                        ctx["grading_method"],
+                        ctx["grading_version"],
+                    ]
+                ),
+                "skill_id": _digest(
+                    [row["objective_id"], ctx["objective_scope"], row["ability"]]
+                ),
+                "observation_id": row["observation_id"],
+                "question_id": row["question_id"],
+                "task_version": ctx["task_version"],
+                "correct": int(row["result"] == "correct"),
+                "timestamp": row["occurred_at"],
+                "grading_method": ctx["grading_method"],
+            }
+        )
+    return rows
+
+
 def create_snapshot(store, path_id, revision, excluded_ids=(), synthetic=False, allow_empty=False):
     data = catalogue(store, path_id)
     if revision != data["source_revision"]:
@@ -174,33 +209,7 @@ def create_snapshot(store, path_id, revision, excluded_ids=(), synthetic=False, 
                 "用户排除" if not synthetic else "模拟数据",
             ]
         audit.append(row)
-        if row["eligibility"] == "eligible":
-            ctx = row["context"]
-            rows.append(
-                {
-                    "student_id": "learner-1",
-                    "sequence_id": _digest(
-                        [
-                            path_id,
-                            row["objective_id"],
-                            ctx["objective_scope"],
-                            row["ability"],
-                            ctx["question_type"],
-                            ctx["grading_method"],
-                            ctx["grading_version"],
-                        ]
-                    ),
-                    "skill_id": _digest(
-                        [row["objective_id"], ctx["objective_scope"], row["ability"]]
-                    ),
-                    "observation_id": row["observation_id"],
-                    "question_id": row["question_id"],
-                    "task_version": ctx["task_version"],
-                    "correct": int(row["result"] == "correct"),
-                    "timestamp": row["occurred_at"],
-                    "grading_method": ctx["grading_method"],
-                }
-            )
+    rows = training_rows(path_id, audit)
     if not rows and not allow_empty:
         raise ValueError("没有可纳入的训练记录；请先完成有来源的独立任务")
     snapshot = {

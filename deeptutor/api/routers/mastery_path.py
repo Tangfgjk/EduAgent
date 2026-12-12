@@ -2191,6 +2191,8 @@ async def start_independent_check(path_id: str, body: IndependentCheckStart):
 
 class TeachAICreate(BaseModel):
     objective_id: str = Field(min_length=1, max_length=200)
+    inquiry_id: str = Field(default="", max_length=100)
+    artifact_version: StrictInt = Field(default=0, ge=0)
     persona: Literal["curious", "confused"] = "curious"
     request_id: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
 
@@ -2216,7 +2218,15 @@ async def list_teach_ai(path_id: str):
 async def create_teach_ai(path_id: str, body: TeachAICreate):
     from deeptutor.learning.teach_ai import create
 
-    return await _dataset_call(path_id, create, body.objective_id, body.persona, body.request_id)
+    return await _dataset_call(
+        path_id,
+        create,
+        body.objective_id,
+        body.persona,
+        body.request_id,
+        body.inquiry_id,
+        body.artifact_version,
+    )
 
 
 @router.get("/topics/{path_id}/teach-ai/{sid}")
@@ -2409,3 +2419,168 @@ async def confirm_goal_contract(path_id: str, body: GoalConfirmationRequest):
             request_id=body.request_id,
         ),
     )
+
+
+class ProcessReviewRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    source_revision: int = Field(ge=0)
+    request_id: str = Field(min_length=8, max_length=128)
+    kind: Literal["plan", "monitor", "reflect", "adjust"]
+    text: str = Field(min_length=1, max_length=1500)
+    next_step: str = Field(default="", max_length=600)
+    objective_id: str = Field(default="", max_length=200)
+
+
+@router.get("/topics/{path_id}/learning-process")
+async def learning_process(path_id: str):
+    from deeptutor.learning.self_regulation import load
+
+    return await _dataset_call(path_id, load)
+
+
+@router.post("/topics/{path_id}/learning-process")
+async def record_learning_process(path_id: str, body: ProcessReviewRequest):
+    from deeptutor.learning.self_regulation import record
+
+    return await _dataset_call(
+        path_id,
+        record,
+        body.source_revision,
+        body.request_id,
+        body.kind,
+        body.text,
+        body.next_step,
+        body.objective_id,
+    )
+
+
+@router.get("/topics/{path_id}/diagnosis/training/readiness")
+async def personal_training_readiness(path_id: str):
+    from deeptutor.learning.personal_training import readiness
+
+    return await _dataset_call(path_id, readiness)
+
+
+# Inquiry workspace owns artifact/task facts, never mastery labels.
+from deeptutor.learning.inquiry_models import InquiryCommand
+
+
+@router.get("/topics/{path_id}/inquiry")
+async def inquiry_workspace(path_id: str, task_id: str = "", artifact_version: int = 0):
+    from deeptutor.learning.inquiry import learner_view
+
+    return await _dataset_call(path_id, learner_view, task_id, artifact_version)
+
+
+@router.post("/topics/{path_id}/inquiry")
+async def inquiry_command(path_id: str, body: InquiryCommand):
+    from deeptutor.learning.inquiry import command, learner_view
+
+    result = await _dataset_call(path_id, command, body)
+    # The response publicly delivers the selected work, just like the GET view.
+    # A declared mixed/AI artifact must not bypass the unanswered-task help receipt.
+    return await _dataset_call(path_id, learner_view, result["task"]["id"])
+
+
+class InquiryJobRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    source_revision: StrictInt = Field(ge=0)
+    request_id: str = Field(min_length=8, max_length=120)
+    kind: Literal["plan", "review"]
+    task_id: str = Field(default="", max_length=100)
+    artifact_version: StrictInt = Field(default=0, ge=0)
+    prompt: str = Field(default="", max_length=3000)
+
+
+@router.get("/topics/{path_id}/inquiry/jobs")
+async def inquiry_jobs(path_id: str):
+    from deeptutor.learning.inquiry_jobs import listing
+
+    return await _dataset_call(path_id, listing)
+
+
+@router.post("/topics/{path_id}/inquiry/jobs")
+async def inquiry_job_submit(path_id: str, body: InquiryJobRequest):
+    from deeptutor.learning.inquiry_jobs import submit
+
+    return await _dataset_call(
+        path_id,
+        submit,
+        body.source_revision,
+        body.request_id,
+        body.kind,
+        body.task_id,
+        body.artifact_version,
+        body.prompt,
+    )
+
+
+class InquiryJobControl(BaseModel):
+    model_config = {"extra": "forbid"}
+    action: Literal["cancel", "retry"]
+
+
+@router.post("/topics/{path_id}/inquiry/jobs/{job_id}")
+async def inquiry_job_control(path_id: str, job_id: str, body: InquiryJobControl):
+    from deeptutor.learning.inquiry_jobs import control
+
+    return await _dataset_call(path_id, control, job_id, body.action)
+
+
+class InquiryActivityRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    source_revision: StrictInt = Field(ge=0)
+    request_id: str = Field(min_length=8, max_length=120)
+    task_id: str = Field(min_length=1, max_length=100)
+    artifact_version: StrictInt = Field(ge=1)
+    kind: Literal["tutoring", "hint", "example", "review", "classroom", "teach_ai", "check"]
+    objective_id: str = Field(default="", max_length=200)
+
+
+@router.post("/topics/{path_id}/inquiry/activity")
+async def inquiry_activity(path_id: str, body: InquiryActivityRequest):
+    from deeptutor.learning.inquiry import begin_activity
+
+    return await _dataset_call(
+        path_id,
+        begin_activity,
+        body.source_revision,
+        body.request_id,
+        body.task_id,
+        body.artifact_version,
+        body.kind,
+        body.objective_id,
+    )
+
+
+# Longitudinal records and skill libraries share the authenticated project store.
+from deeptutor.learning.longitudinal import ExperienceCommand
+from deeptutor.learning.strategy_library import SkillCommand
+
+
+@router.get("/topics/{path_id}/learning-history")
+async def learning_history(path_id: str):
+    from deeptutor.learning.longitudinal import view
+
+    return await _dataset_call(path_id, view)
+
+
+@router.post("/topics/{path_id}/learning-history")
+async def learning_history_command(path_id: str, body: ExperienceCommand):
+    from deeptutor.learning.longitudinal import command
+
+    return await _dataset_call(path_id, command, body)
+
+
+@router.get("/topics/{path_id}/strategy-library")
+async def strategy_library(path_id: str):
+    from deeptutor.learning.strategy_library import view
+
+    return await _dataset_call(path_id, view)
+
+
+@router.post("/topics/{path_id}/strategy-library")
+async def strategy_library_command(path_id: str, body: SkillCommand):
+    from deeptutor.learning.strategy_library import command
+
+    return await _dataset_call(path_id, command, body)

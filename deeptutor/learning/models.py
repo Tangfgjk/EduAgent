@@ -26,6 +26,8 @@ _ERROR_TYPE_LEGACY: dict[str, str] = {
 
 
 from deeptutor.learning.goal_models import GoalContract, GoalProposal
+from deeptutor.learning.inquiry_models import InquiryRun
+from deeptutor.learning.self_regulation import ProcessNote
 
 
 class KnowledgeType(str, Enum):
@@ -755,6 +757,10 @@ class ReadingLearningRecords(BaseModel):
 class LearningProgress(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
+    inquiry_runs: dict[str, InquiryRun] = Field(default_factory=dict)
+    active_inquiry_id: str = ""
+    inquiry_focus: dict[str, Any] = Field(default_factory=dict)
+    process_notes: list[ProcessNote] = Field(default_factory=list)
     goal_contract: GoalContract | None = None
     goal_proposal: GoalProposal | None = None
     goal_history: list[GoalContract] = Field(default_factory=list)
@@ -777,6 +783,8 @@ class LearningProgress(BaseModel):
     research_sources: list[dict[str, Any]] = Field(default_factory=list)
     reflections: list[dict[str, Any]] = Field(default_factory=list)
     evolution: dict[str, Any] = Field(default_factory=dict)
+    longitudinal: dict[str, Any] = Field(default_factory=dict)
+    teaching_skills: dict[str, dict[str, Any]] = Field(default_factory=dict)
     learner_profile: LearnerProfile | None = None
     # The learner-facing name of this path. Empty means "never named": the
     # display name is then derived (``policy.path_display_name``), which is how

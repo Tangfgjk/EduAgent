@@ -55,11 +55,14 @@ def isolated(tmp_path, monkeypatch):
         "rows": rows,
         "provenance": [
             {
+                "observation_id": row["observation_id"],
                 "objective_id": p.id,
                 "eligibility": "eligible",
                 "context": {"objective_scope": _digest(p.model_dump(mode="json"))},
             }
-            for p in points
+            for index, p in enumerate(points)
+            for row in rows
+            if row["sequence_id"] == str(index)
         ],
     }
     monkeypatch.setattr(models, "create_snapshot", lambda *args: snapshot)

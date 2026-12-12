@@ -852,3 +852,92 @@ async def test_review_stage_can_repeat_an_answered_question(service, monkeypatch
 
     monkeypatch.setattr(semantic, "_request", support)
     await semantic.bind_question(service.store, progress, leaf("review", expected="alpha"))
+
+
+@pytest.mark.asyncio
+async def test_actual_exact_grade_is_not_mislabeled_semantic_for_training(service):
+    from deeptutor.learning.diagnostic_datasets import catalogue
+
+    q = leaf(expected="2")
+    q.evidence_kind = "recognition"
+    service.register_question("p", q)
+    progress, *_ = await service.grade_interaction_semantic(
+        "p", question_id="q1", answer="2", session_id="s", turn_id="t"
+    )
+    assert progress.learning_evidence[-1].diagnostic_context.grading_method == "deterministic"
+    data = catalogue(service.store, "p")
+    assert data["quality"]["eligible"] == 1
+
+
+@pytest.mark.parametrize(
+    "answer,expected,result",
+    [("1/2", "0.5", "correct"), ("-2", "2", "incorrect"), ("1.0001", "1", "incorrect")],
+)
+def test_bounded_numeric_recognition_is_exact(answer, expected, result):
+    from deeptutor.learning.semantic_assessment import exact_verdict
+
+    q = leaf(expected=expected)
+    q.evidence_kind = "recognition"
+    assert exact_verdict(q, answer).result == result
+
+
+@pytest.mark.parametrize(
+    "answer,expected",
+    [("x", "X"), ("CO", "Co"), ("不是正数", "是正数"), ("2+2", "4"), ("1/0", "2")],
+)
+def test_similar_text_or_expressions_do_not_auto_pass(answer, expected):
+    from deeptutor.learning.semantic_assessment import exact_verdict
+
+    assert exact_verdict(leaf(expected=expected), answer) is None
+
+
+def test_numeric_answer_does_not_replace_explanation_assessment():
+    from deeptutor.learning.semantic_assessment import exact_verdict
+
+    q = leaf(expected="0.5")
+    q.evidence_kind = "explanation"
+    assert exact_verdict(q, "1/2") is None
+
+
+@pytest.mark.asyncio
+async def test_semantic_paraphrase_remains_excluded_from_training(service, monkeypatch):
+    from deeptutor.learning import semantic_assessment as semantic
+    from deeptutor.learning.diagnostic_datasets import catalogue
+
+    service.register_question("p", leaf(expected="alpha"))
+
+    async def judge(config, items):
+        return {
+            "q1": semantic.Verdict(
+                result="correct", confidence=0.95, feedback="Equivalent explanation"
+            )
+        }
+
+    monkeypatch.setattr(semantic, "judge_answers", judge)
+    progress, *_ = await service.grade_interaction_semantic(
+        "p", question_id="q1", answer="the first letter", session_id="s", turn_id="t"
+    )
+    assert progress.learning_evidence[-1].diagnostic_context.grading_method == "semantic"
+    assert catalogue(service.store, "p")["quality"]["eligible"] == 0
+
+
+@pytest.mark.parametrize("answer", ["为什么 B 错？", "请解释一下 B", "why is B incorrect?"])
+def test_help_request_is_not_a_committed_choice(answer):
+    from deeptutor.learning.models import PendingOption
+    from deeptutor.learning.semantic_assessment import exact_verdict
+
+    q = leaf(expected="A")
+    q.question_type = "choice"
+    q.options = [PendingOption(label="A", body="x=1"), PendingOption(label="B", body="x=2")]
+    assert exact_verdict(q, answer).result == "ungraded"
+
+
+def test_choice_body_case_is_not_erased_for_equations():
+    from deeptutor.learning.models import PendingOption
+    from deeptutor.learning.semantic_assessment import exact_verdict
+
+    q = leaf(expected="A")
+    q.question_type = "choice"
+    q.options = [PendingOption(label="A", body="X=1"), PendingOption(label="B", body="Y=2")]
+    assert exact_verdict(q, "x=1") is None
+    assert exact_verdict(q, "a").result == "correct"

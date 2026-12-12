@@ -185,7 +185,7 @@ def metrics(progress, version, *, since=0, comparison_since=None):
     return out
 
 
-def update(progress, *, now=None, repair=False):
+def _update(progress, *, now=None, repair=False):
     state = progress.evolution
     if not state.get("consent"):
         return
@@ -207,14 +207,27 @@ def update(progress, *, now=None, repair=False):
             state.pop("candidate", None)
             state["status"] = "awaiting_agent_proposal"
         return
-    from deeptutor.learning.evolution import CONSTRAINT_HASH, regression_check
+    from deeptutor.learning.strategy_library import context_valid
 
-    check = regression_check(candidate.get("template", ""))
+    if not context_valid(progress, candidate):
+        if candidate["status"] == "promoted" and state.get("previous"):
+            state["active"] = dict(state["previous"])
+        candidate["status"] = "rolled_back" if candidate["status"] == "promoted" else "rejected"
+        state["status"] = candidate["status"]
+        state.setdefault("history", []).append(
+            {"event": "evaluation_scope_changed", "at": moment, "version": candidate["version"]}
+        )
+        return
+    from deeptutor.learning.evolution import CONSTRAINT_HASH
+    from deeptutor.learning.strategy_library import admission
+
+    check = admission(candidate)
     if (
         not check["passed"]
         or not candidate.get("regression", {}).get("passed")
         or candidate.get("regression", {}).get("constraint_hash") != CONSTRAINT_HASH
         or candidate.get("regression", {}).get("template_hash") != check["template_hash"]
+        or candidate.get("regression", {}).get("skill_digest") != check.get("skill_digest")
     ):
         if candidate["status"] == "promoted" and state.get("previous"):
             state["active"] = dict(state["previous"])
@@ -302,6 +315,9 @@ def update(progress, *, now=None, repair=False):
             "template": candidate["template"],
             "regression": dict(candidate["regression"]),
         }
+        for key in ("skill_spec", "skill_digest", "skill_ref", "evaluation_contract"):
+            if key in candidate:
+                state["active"][key] = candidate[key]
         candidate["status"] = "promoted"
         state.update(
             status="monitoring",
@@ -322,7 +338,9 @@ def update(progress, *, now=None, repair=False):
         )
 
 
-def propose(store, project, template, hypothesis, observation_ids, *, session_id="", turn_id=""):
+def propose_in_transaction(
+    tx, template, hypothesis, observation_ids, *, session_id="", turn_id="", skill=None
+):
     from deeptutor.learning.evolution import TEMPLATES, regression_check
 
     if (
@@ -336,50 +354,81 @@ def propose(store, project, template, hypothesis, observation_ids, *, session_id
     if not regression_check(template)["passed"]:
         raise ValueError("教学模板或约束已变化，尚未通过准入检查")
 
-    def change(tx):
-        state = tx.progress.evolution
-        if not state.get("consent") or state.get("protocol") != PROTOCOL:
-            raise ValueError("学生尚未开启当前协议的策略试用")
-        existing = state.get("candidate")
-        if existing:
-            if existing.get("proposal_turn_id") == turn_id and turn_id:
-                return existing
-            raise ValueError("当前已有候选策略，请先完成比较或停止本次试用")
-        valid = {o.observation_id for o in experiment_rows(tx.progress)}
-        if (
-            len(valid) < state.get("last_candidate_observation_count", 0) + 6
-            or not observation_ids
-            or not set(observation_ids) <= valid
-        ):
-            raise ValueError(
-                "请积累至少6条有效表现，并引用真实观察记录；不能用聊天或AI学生发言凑数"
-            )
-        if state.get("active", {}).get("template", "reason_first") == template:
-            raise ValueError("候选动作应与当前策略不同；也可选择保持现有策略")
-        candidate = {
-            "version": "candidate-v2-" + uuid.uuid4().hex[:10],
-            "template": template,
-            "status": "trial",
-            "created_at": time.time(),
-            "hypothesis": hypothesis.strip(),
-            "observation_ids": observation_ids,
-            "allocation": 0.2,
-            "regression": regression_check(template),
-            "proposal_turn_id": turn_id,
-        }
-        state.update(candidate=candidate, status="trial")
-        state.setdefault("history", []).append(
-            {
-                "event": "candidate_created",
-                "at": time.time(),
-                "version": candidate["version"],
-                "hypothesis": candidate["hypothesis"],
-            }
-        )
-        tx.emit("strategy.candidate_proposed", candidate, session_id=session_id, turn_id=turn_id)
-        return candidate
+    state = tx.progress.evolution
+    if not state.get("consent") or state.get("protocol") != PROTOCOL:
+        raise ValueError("学生尚未开启当前协议的策略试用")
+    existing = state.get("candidate")
+    if existing:
+        if existing.get("proposal_turn_id") == turn_id and turn_id:
+            return existing
+        raise ValueError("当前已有候选策略，请先完成比较或停止本次试用")
+    valid = {o.observation_id for o in experiment_rows(tx.progress)}
+    if (
+        len(valid) < state.get("last_candidate_observation_count", 0) + 6
+        or not observation_ids
+        or not set(observation_ids) <= valid
+    ):
+        raise ValueError("请积累至少6条有效表现，并引用真实观察记录；不能用聊天或AI学生发言凑数")
+    active = state.get("active", {})
+    if active.get("template", "reason_first") == template and active.get("skill_digest", "") == (
+        skill or {}
+    ).get("skill_digest", ""):
+        raise ValueError("候选动作应与当前策略不同；也可选择保持现有策略")
+    candidate = {
+        "version": "candidate-v2-" + uuid.uuid4().hex[:10],
+        "template": template,
+        "status": "trial",
+        "created_at": time.time(),
+        "hypothesis": hypothesis.strip(),
+        "observation_ids": observation_ids,
+        "allocation": 0.2,
+        "regression": regression_check(template),
+        "proposal_turn_id": turn_id,
+    }
+    if skill:
+        from deeptutor.learning.strategy_library import admission
 
-    return store.mutate(project, change)[1]
+        candidate.update(skill)
+        candidate["regression"] = admission(candidate)
+        if not candidate["regression"]["passed"]:
+            raise ValueError("技能版本未通过准入")
+    from deeptutor.learning.goal_contract import assessment_version
+
+    candidate["evaluation_contract"] = {
+        "protocol": PROTOCOL,
+        "goal_version": assessment_version(tx.progress),
+        "objective_scopes": {
+            k.id: _digest(k.model_dump(mode="json"))
+            for m in tx.progress.modules
+            for k in m.knowledge_points
+        },
+        "independent_min_per_arm_stratum": 12,
+        "delayed_min_days": 1,
+        "maximum_days": 14,
+        "grading": "deterministic",
+        "allocation": 0.2,
+        "strata": ["objective", "question_type", "ability", "goal_version"],
+    }
+    state.update(candidate=candidate, status="trial")
+    state.setdefault("history", []).append(
+        {
+            "event": "candidate_created",
+            "at": time.time(),
+            "version": candidate["version"],
+            "hypothesis": candidate["hypothesis"],
+        }
+    )
+    tx.emit("strategy.candidate_proposed", candidate, session_id=session_id, turn_id=turn_id)
+    return candidate
+
+
+def propose(store, project, template, hypothesis, observation_ids, *, session_id="", turn_id=""):
+    return store.mutate(
+        project,
+        lambda tx: propose_in_transaction(
+            tx, template, hypothesis, observation_ids, session_id=session_id, turn_id=turn_id
+        ),
+    )[1]
 
 
 def record_delivery(store, project, objective_id, template, quote, delivery):
@@ -425,6 +474,10 @@ def record_delivery(store, project, objective_id, template, quote, delivery):
         )
         if not selected or selected["template"] != template:
             raise ValueError("实际动作与分配策略不同，不纳入本次比较；可按学生需要继续教学")
+        from deeptutor.learning.strategy_library import eligible
+
+        if not eligible(tx.progress, selected):
+            raise ValueError("当前技能约束已变化，不纳入本次策略比较")
         anchor_id = question.question_id if question else ""
         exposures = state.setdefault("exposures", [])
         if any(
@@ -451,6 +504,8 @@ def record_delivery(store, project, objective_id, template, quote, delivery):
             "task_version": context.task_version if context else _digest(quote),
             "version": assignment,
             "template": template,
+            "skill_digest": selected.get("skill_digest", ""),
+            "skill_ref": selected.get("skill_ref"),
             "at": time.time(),
             "quote": quote,
             "session_id": delivery["session_id"],
@@ -466,3 +521,30 @@ def record_delivery(store, project, objective_id, template, quote, delivery):
         )
 
     store.mutate(project, change)
+
+
+def update(progress, *, now=None, repair=False):
+    from deeptutor.learning.strategy_library import context_valid
+
+    state = progress.evolution
+    active = state.get("active", {})
+    if active.get("version", "baseline") != "baseline" and not context_valid(progress, active):
+        state["active"] = {"version": "baseline", "template": "reason_first"}
+        state["status"] = "rolled_back"
+        state.setdefault("history", []).append(
+            {
+                "event": "active_scope_invalidated",
+                "at": now or time.time(),
+                "version": active["version"],
+            }
+        )
+    _update(progress, now=now, repair=repair)
+    from deeptutor.learning.strategy_library import eligible
+
+    effective = state.get("active", {"version": "baseline", "template": "reason_first"})
+    if not eligible(progress, effective):
+        state["active"] = {"version": "baseline", "template": "reason_first"}
+        state["status"] = "rolled_back"
+    from deeptutor.learning.strategy_library import audit
+
+    audit(progress, now=now)

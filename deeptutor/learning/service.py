@@ -650,6 +650,13 @@ class LearningService:
 
             evidence.evidence_id = evidence.evidence_id or uuid.uuid4().hex
             evidence.learner_answer = user_answer
+            from deeptutor.learning.semantic_assessment import deterministic_receipt
+
+            verified_exact = deterministic_receipt(
+                diagnostic_question,
+                user_answer,
+                verdict or {"result": "correct" if is_correct else "incorrect"},
+            )
             evidence.diagnostic_context = assessment_context(
                 progress,
                 diagnostic_question,
@@ -658,8 +665,13 @@ class LearningService:
                 assistance_used=assistance_used,
                 scaffold_level=scaffold_level,
                 hints_used=int((visual_context or {}).get("hints_used") or 0),
-                semantic=verdict is not None,
+                semantic=verdict is not None and not verified_exact,
             )
+            if verified_exact:
+                evidence.diagnostic_context.grading_version = "native-exact-v2"
+            if verdict is None and not verified_exact and not visual_context:
+                # Historical fuzzy/keyword grading is not verified binary training data.
+                evidence.diagnostic_context.grading_method = "legacy"
             progress.quiz_attempts[-1].diagnostic_evidence_id = evidence.evidence_id
             evidence.evidence_kind = evidence_kind
             evidence.strategy_version = strategy_version

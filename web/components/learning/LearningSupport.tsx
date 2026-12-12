@@ -4,6 +4,8 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { LearningShell } from './LearningShell'
 import GoalContractPanel from './GoalContractPanel'
+import LearningProcessReview from './LearningProcessReview'
+import LearningHistory from './LearningHistory'
 import { projectRequest, projectEndpoint, learningProjectRoute } from '@/lib/learning-project-api'
 import { masterySessionRoute as sourceRoute } from '@/lib/learning-routes'
 import { masterySessionRoute, MASTERY_OPENING_SCOPE } from '@/lib/mastery-mode'
@@ -124,7 +126,7 @@ const states: Record<string, string> = {
   rolled_back: '已恢复原策略',
 }
 const button =
-  'rounded-xl border border-border px-3 py-2 text-sm disabled:opacity-40 hover:bg-muted'
+  'rounded-xl border border-border px-3 py-2 text-sm disabled:opacity-40 hover:border-primary/50'
 export default function LearningSupportPage() {
   const { pathId } = useParams<{ pathId: string }>()
   return <LearningSupport key={pathId} pathId={pathId} />
@@ -266,6 +268,20 @@ function LearningSupport({ pathId }: { pathId: string }) {
         >
           教学方式试用
         </button>
+        <button
+          className={button + (tab === 'process' ? ' bg-primary text-primary-foreground' : '')}
+          aria-pressed={tab === 'process'}
+          onClick={() => setTab('process')}
+        >
+          学习过程回顾
+        </button>
+        <button
+          className={button + (tab === 'history' ? ' bg-primary text-primary-foreground' : '')}
+          aria-pressed={tab === 'history'}
+          onClick={() => setTab('history')}
+        >
+          长期经历与策略库
+        </button>
         <button disabled={busy} className={button} onClick={() => void load()}>
           刷新
         </button>
@@ -284,6 +300,8 @@ function LearningSupport({ pathId }: { pathId: string }) {
         </p>
       )}
       {!data && !error && <p role="status">正在核对学习记录…</p>}
+      {tab === 'process' && <LearningProcessReview pathId={pathId} />}
+      {tab === 'history' && <LearningHistory key={pathId} pathId={pathId} />}
       {data && tab === 'portrait' && (
         <div className="mx-auto max-w-3xl space-y-5">
           <section className="rounded-2xl border border-border bg-card p-5">

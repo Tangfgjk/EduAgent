@@ -304,7 +304,11 @@ async def lifespan(app: FastAPI):
     classroom_task = None
     classroom_media_task = None
     classroom_video_task = None
+    inquiry_task = None
     if config_path().exists():
+        from deeptutor.learning.inquiry_jobs import worker as inquiry_worker
+
+        inquiry_task = asyncio.create_task(inquiry_worker(training_stop))
         from deeptutor.learning.training_jobs import worker as training_worker
 
         training_task = asyncio.create_task(training_worker(training_stop))
@@ -324,6 +328,12 @@ async def lifespan(app: FastAPI):
     except TimeoutError:
         if training_task is not None:
             training_task.cancel()
+
+    if inquiry_task is not None:
+        try:
+            await asyncio.wait_for(inquiry_task, timeout=10)
+        except TimeoutError:
+            inquiry_task.cancel()
 
     if classroom_task is not None:
         try:

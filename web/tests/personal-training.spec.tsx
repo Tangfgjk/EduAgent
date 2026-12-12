@@ -58,7 +58,7 @@ it('allows zero-data review without suggesting model activation', async () => {
 it('does not claim there are no models or allow training before its status is loaded', async () => {
   let resolve!: (v: unknown) => void
   request.mockImplementation((path: string) =>
-    path.endsWith('/jobs')
+    path.endsWith('/jobs') || path.endsWith('/readiness')
       ? Promise.resolve([])
       : new Promise(done => {
           resolve = done
@@ -78,4 +78,23 @@ it('recovers a failed status load through an explicit retry', async () => {
   fireEvent.click(screen.getByRole('button', { name: '重新读取训练状态' }))
   await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
   expect(screen.getByRole('button', { name: '训练并更新诊断' })).toBeEnabled()
+})
+
+it('explains sparse sequences separately without confusing the eligible count with fit readiness', async () => {
+  request.mockImplementation(async (path: string) =>
+    path.endsWith('/readiness')
+      ? {
+          ready: false,
+          usable_rows: 40,
+          usable_sequences: 2,
+          sparse_rows: 20,
+          problems: ['有效长序列合计至少需要50条作答'],
+          quality: { eligible: 60, excluded: 3, exclusions: { 模型评分待核验: 3 } },
+        }
+      : []
+  )
+  render(<PersonalTraining pathId="sparse" revision={2} eligible={60} />)
+  expect(await screen.findByText(/可用于拟合 40 条/)).toBeVisible()
+  expect(screen.getByText('有效长序列合计至少需要50条作答')).toBeVisible()
+  expect(screen.getByText(/无须刷题或故意答错/)).toBeVisible()
 })

@@ -146,7 +146,17 @@ export default function TeachAI() {
       const s = await projectRequest<Session>(base, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ objective_id: objective, persona, request_id: crypto.randomUUID() }),
+        body: JSON.stringify({
+          objective_id: objective,
+          persona,
+          request_id: crypto.randomUUID(),
+          ...(search.get('inquiry_id')
+            ? {
+                inquiry_id: search.get('inquiry_id'),
+                artifact_version: Number(search.get('artifact_version') || 0),
+              }
+            : {}),
+        }),
       })
       setSession(s)
       router.push(route(s.id))

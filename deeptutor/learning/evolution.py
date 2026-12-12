@@ -44,6 +44,7 @@ _GUARD_FILES = (
     "learning/diagnosis.py",
     "learning/check_cycles.py",
     "learning/strategy_effects.py",
+    "learning/strategy_library.py",
     "multi_user/tool_access.py",
 )
 CONSTRAINTS["implementation_digests"] = {
@@ -131,27 +132,20 @@ def policy_for_next(progress) -> dict:
         slot = hashlib.sha256(allocation_key.encode()).digest()[0] % 5
         if slot == 4:
             active = candidate
-    current = regression_check(active.get("template", ""))
-    if active["version"] != "baseline":
-        saved = (
-            active.get("regression", {})
-            if not candidate or active["version"] != candidate["version"]
-            else candidate.get("regression", {})
-        )
-        if not saved.get("passed") or any(
-            saved.get(key) != current.get(key) for key in ("constraint_hash", "template_hash")
-        ):
-            active = {"version": "baseline", "template": "reason_first"}
+    from deeptutor.learning.strategy_library import eligible, instruction
 
-    if not regression_check(active.get("template", ""))["passed"]:
+    if not eligible(progress, active):
         active = {"version": "baseline", "template": "reason_first"}
-    if not regression_check(active["template"])["passed"]:
+    if not eligible(progress, active):
         raise RuntimeError("No admitted teaching template available")
     template = TEMPLATES[active["template"]]
     return {
         "version": active["version"],
         "template": active.get("template", "reason_first"),
         **template,
+        "instruction": template["instruction"] + " " + instruction(active),
+        "skill_ref": active.get("skill_ref"),
+        "skill_digest": active.get("skill_digest", ""),
     }
 
 
@@ -170,12 +164,17 @@ def upgrade_protocol(progress, *, now=None):
     if not state.get("consent") or state.get("protocol") == "observed-delivery-v2":
         return
     moment = time.time() if now is None else now
-    if state.get("candidate") or state.get("evaluation"):
+    if (
+        state.get("candidate")
+        or state.get("evaluation")
+        or state.get("active", {}).get("version", "baseline") != "baseline"
+    ):
         state.setdefault("history", []).append(
             {
                 "event": "protocol_upgraded",
                 "at": moment,
                 "archived_candidate": state.get("candidate"),
+                "archived_active": state.get("active"),
                 "archived_evaluation": state.get("evaluation"),
                 "reason": "历史无交付证明的结果仅作回顾，不作为新版效果依据",
             }
@@ -184,6 +183,7 @@ def upgrade_protocol(progress, *, now=None):
         state.pop(key, None)
     state.update(
         protocol="observed-delivery-v2",
+        active={"version": "baseline", "template": "reason_first"},
         protocol_at=moment,
         exposures=[],
         status="collecting_evidence",
