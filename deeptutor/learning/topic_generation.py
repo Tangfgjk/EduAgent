@@ -578,6 +578,9 @@ async def generate_topic_draft(
                     f"region {item['index']}: {item['reason']}" for item in discarded_modules
                 ),
             )
+    from deeptutor.learning.math_teaching import adapt_draft
+
+    modules = await asyncio.to_thread(adapt_draft, modules)
     return {
         "description": str(data.get("description") or "").strip()[:500],
         "modules": [module.model_dump(mode="json") for module in modules],

@@ -152,6 +152,16 @@ class LearningTransaction:
     def events(self) -> list[tuple[str, dict[str, Any], str, str]]:
         return list(self._events)
 
+    def record_diagnostic_request(self, payload: dict[str, Any]) -> None:
+        """Persist routing metadata before dispatch without changing learning state."""
+        self._conn.execute(
+            """INSERT INTO mastery_events
+               (path_id, revision, event_type, payload_json, session_id, turn_id, created_at)
+               VALUES (?, ?, 'diagnostic.request', ?, '', '', ?)""",
+            (self.progress.book_id, self.base_revision,
+             json.dumps(payload, ensure_ascii=False, allow_nan=False), time.time()),
+        )
+
     def record_module_preview(self, payload: dict[str, Any], *, session_id: str) -> int:
         """Persist a draft without modifying progress or publishing a new revision."""
         cursor = self._conn.execute(

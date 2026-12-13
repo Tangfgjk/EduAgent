@@ -117,6 +117,7 @@ test('audio and video can be prepared for available pages before full course is 
   render(<Media pathId="p" cid="c" index={2} ready={false}/>)
   expect(screen.getByRole('button',{name:'导出PPTX'})).toBeDisabled()
   fireEvent.change(screen.getByLabelText('音视频生成范围'),{target:{value:'chapter'}})
+  await waitFor(()=>expect(screen.getByRole('button',{name:'生成配音'})).toBeEnabled())
   fireEvent.click(screen.getByRole('button',{name:'生成配音'}))
   await waitFor(()=>expect(request).toHaveBeenCalledWith('/topics/p/classrooms/c/assets',expect.objectContaining({body:JSON.stringify({kind:'voice',index:2,range:'chapter',engine:'local',rate:1})})))
 })

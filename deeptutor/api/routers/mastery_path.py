@@ -2584,3 +2584,72 @@ async def strategy_library_command(path_id: str, body: SkillCommand):
     from deeptutor.learning.strategy_library import command
 
     return await _dataset_call(path_id, command, body)
+
+# Authorized historical math pilot. No client-supplied owner or grading labels.
+
+
+class DiagnosticPreference(BaseModel):
+    enabled: bool = Field(strict=True)
+    revision: StrictInt
+
+
+@router.get("/topics/{path_id}/diagnosis/agent")
+async def diagnostic_agent_status(path_id: str):
+    from deeptutor.learning.diagnostic_agent import status
+
+    return await _external_import_call(path_id, status)
+
+
+@router.post("/topics/{path_id}/diagnosis/agent")
+async def diagnostic_agent_preference(path_id: str, body: DiagnosticPreference):
+    from deeptutor.learning.diagnostic_agent import preference
+
+    return await _external_import_call(path_id, preference, body.enabled, body.revision)
+
+
+class MathChoice(BaseModel):
+    surface: Literal["diagnosis", "tutor", "classroom", "teach_ai"] = "diagnosis"
+    objective: str = Field(default="", max_length=256)
+    auto_plan: bool = True
+    grade: Literal["七年级", "八年级", "九年级"] = "七年级"
+    pid: StrictInt
+    answer: Literal["A", "B", "C", "D"]
+
+
+@router.get("/math-history")
+async def math_history():
+    from deeptutor.learning.math_bank import run
+
+    try:
+        return await asyncio.to_thread(run)
+    except LookupError:
+        return {"available": False}
+
+
+@router.get("/topics/{path_id}/diagnosis/math")
+async def math_bank(
+    path_id: str,
+    grade: Literal["七年级", "八年级", "九年级"] = "七年级",
+    objective: str = "",
+    surface: Literal["diagnosis", "tutor", "classroom", "teach_ai"] = "diagnosis",
+):
+    from deeptutor.learning.math_bank import run
+
+    return await _external_import_call(path_id, run, grade, None, None, objective, surface)
+
+
+@router.post("/topics/{path_id}/diagnosis/math")
+async def math_submit(path_id: str, body: MathChoice):
+    from deeptutor.learning.math_bank import run
+    from deeptutor.learning.math_teaching import after_answer
+
+    store = LearningStore()
+    result = await _external_import_call(
+        path_id, run, body.grade, body.pid, body.answer, body.objective, body.surface
+    )
+    if "seq" not in result:
+        raise HTTPException(status_code=409, detail="题库已变动，请刷新")
+    result["planning"] = await asyncio.to_thread(
+        after_answer, store, path_id, result, body.auto_plan
+    )
+    return result

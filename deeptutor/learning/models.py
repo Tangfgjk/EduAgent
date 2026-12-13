@@ -774,6 +774,7 @@ class LearningProgress(BaseModel):
     external_diagnoses: list[ExternalDiagnosisRecord] = Field(default_factory=list)
     chapter_materials: dict[str, dict[str, Any]] = Field(default_factory=dict)
     learning_location: dict[str, Any] = Field(default_factory=dict)
+    diagnostic_agent_enabled: bool = True
     support_goal_updated_at: float = 0
     support_plans: dict[str, dict[str, Any]] = Field(default_factory=dict)
     teach_ai_sessions: dict[str, dict[str, Any]] = Field(default_factory=dict)

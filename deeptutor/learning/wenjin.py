@@ -106,6 +106,7 @@ def objective_evidence(
 def teaching_decision(progress: LearningProgress, kp: KnowledgePoint, *, store=None) -> dict:
     from deeptutor.learning.bkt import diagnostic_estimate
     from deeptutor.learning.diagnosis import project_facts
+    from deeptutor.learning.diagnostic_agent import advice
     from deeptutor.learning.evolution import policy_for_next
 
     strategy = policy_for_next(progress)
@@ -192,6 +193,7 @@ def teaching_decision(progress: LearningProgress, kp: KnowledgePoint, *, store=N
     from deeptutor.learning.learning_support import support_plan
 
     return {
+        "personal_teaching_suggestion": advice(store, progress, kp) if store else None,
         "support_plan": support_plan(progress, kp.id),
         "action": action,
         "evidence_kind": kind,

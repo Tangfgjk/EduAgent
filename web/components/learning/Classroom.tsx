@@ -1,4 +1,5 @@
 'use client'
+import { PracticeEntry } from '@/components/learning/MathPractice'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -464,6 +465,7 @@ export default function Classroom() {
                 </p>
                 <div className="my-4 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-2xl font-semibold">{page.title}</h2>
+                  {page.objective_id && <PracticeEntry pathId={pathId} objective={page.objective_id} surface="classroom"/>}
                   {course.state === 'ready' && course.pages.some(p=>p.kind!=='quiz') && <Link className={button} href={scopedUrl('/learning/projects/'+encodeURIComponent(pathId)+'/classroom/'+encodeURIComponent(course.id)+'/edit?scene='+encodeURIComponent(page.id))}>编辑课件</Link>}
                 </div>
                 {page.content_review==='unverified' && <p className="mb-3 text-xs text-muted-foreground">本页内容经过修改，尚未核查；原来源仅作为参考线索。</p>}

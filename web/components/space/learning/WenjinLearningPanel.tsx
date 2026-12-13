@@ -1,5 +1,6 @@
 'use client'
 
+import { PracticeEntry } from '@/components/learning/MathPractice'
 import dynamic from "next/dynamic"
 import type { ImportImpact } from "@/lib/diagnostic-impact"
 import { useEffect, useRef, useState } from 'react'
@@ -175,6 +176,7 @@ export function WenjinLearningPanel({
     <>
       <section className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-2 text-sm" aria-label={zh?'当前学习目标':'Current objective'}>
         <button type="button" onClick={()=>{setDetailsOpen(true);drawer.current?.showModal()}} className="min-w-0 flex-1 truncate text-left font-medium hover:text-primary">{state?.objective?.name || (zh?'查看学习目标与资料':'Learning context')} <span className="ml-1 text-xs text-muted-foreground">{zh?'详情':'Details'}</span></button>
+        {state?.objective && !streaming && <PracticeEntry pathId={pathId} objective={state.objective.id} surface="tutor"/>}
         <Link className="rounded-lg px-2 py-1 text-xs text-primary hover:bg-muted" href={scopedUrl('/learning/projects/'+encodeURIComponent(pathId)+'/checks')}>{zh?'核查与复习':'Checks and review'}</Link>
         <Link className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted" href={scopedUrl('/learning/projects/'+encodeURIComponent(pathId)+'/diagnosis')}>{zh?'学习诊断':'Diagnosis'}</Link>
         <Link href={masteryTopicRoute(pathId)} aria-disabled={streaming} onClick={event=>{if(streaming)event.preventDefault()}} className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted aria-disabled:opacity-50">{zh?'返回项目':'Back to project'}</Link>

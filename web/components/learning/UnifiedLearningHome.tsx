@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, Paperclip, Plus, Loader2 } from 'lucide-react'
+import { HistoryStart } from './MathPractice'
 import { LearningShell } from './LearningShell'
 import { useLearningIndex } from '@/hooks/useLearningIndex'
 import { useAuthStatus } from '@/hooks/useAuthStatus'
@@ -77,6 +78,7 @@ export default function UnifiedLearningHome() {
         <p className="mt-3 text-xs text-muted-foreground">{tr('直接输入主题即可开始。资料支持 TXT、Markdown、PDF、DOCX，单文件最多 16 MB。', 'A topic is enough to begin. Optional TXT, Markdown, PDF or DOCX files, up to 16 MB each.')}</p>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       </form>
+      <HistoryStart choose={setGoal} />
       <section className="mt-8">
         <h2 className="text-lg font-semibold">{tr('继续学习', 'Continue learning')}</h2>
         {index.loading && <p className="mt-4 text-sm text-muted-foreground">{t('Loading…')}</p>}

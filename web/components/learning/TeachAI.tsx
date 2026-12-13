@@ -1,5 +1,6 @@
 'use client'
 
+import { PracticeEntry } from '@/components/learning/MathPractice'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
@@ -388,6 +389,7 @@ export default function TeachAI() {
               知识点或资料已变化，本记录保留供回顾。请返回选择页开始新一轮，不沿用旧资料继续判断。
             </p>
           )}
+          {!session.stale && <PracticeEntry pathId={pathId} objective={session.objective_id} surface="teach_ai"/>}
           <section aria-label="师生讲解对话" className="space-y-4">
             {session.messages.map(m => (
               <article

@@ -1,4 +1,5 @@
 'use client'
+import { decisionLabel } from './DiagnosticAgent'
 import { useEffect, useRef, useState } from 'react'
 import { projectRequest, projectEndpoint } from '@/lib/learning-project-api'
 type Metrics = { log_loss: number | null; brier: number | null; n: number }
@@ -26,7 +27,7 @@ type Job = {
   id: string
   status: string
   error?: string
-  planning?: { action: string; reason: string }
+  planning?: { action: string; reason: string; status?: string }
   source_revision: number
 }
 const statuses: Record<string, string> = {
@@ -258,6 +259,7 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
               <p className="mt-1">
                 {job.planning.action === 'keep' ? '保留当前计划' : '已调整学习顺序'}：
                 {job.planning.reason}
+                {job.planning.status && <span className="mt-1 block text-xs">{decisionLabel(job.planning.status)}</span>}
               </p>
             )}
             {job.error && <p className="mt-1 text-destructive">{job.error}</p>}

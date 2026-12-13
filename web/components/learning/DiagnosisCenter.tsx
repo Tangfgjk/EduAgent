@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { scopedUrl } from '@/lib/workspace-scope'
+import DiagnosticAgent from './DiagnosticAgent'
+import MathPractice from './MathPractice'
 import GoalContractPanel from './GoalContractPanel'
 import PlanVersions from './PlanVersions'
 import PersonalTraining from './PersonalTraining'
@@ -136,8 +138,9 @@ export default function DiagnosisCenterPage() {
 }
 function DiagnosisCenter({ pathId }: { pathId: string }) {
   const endpoint = projectEndpoint(pathId) + '/diagnosis'
+  const [agentRefresh, setAgentRefresh] = useState(0)
   const [brief, setBrief] = useState<Brief | null>(null)
-  const [tab, setTab] = useState<'overview' | 'evidence' | 'data' | 'training' | 'plans'>(
+  const [tab, setTab] = useState<'overview' | 'evidence' | 'data' | 'training' | 'plans' | 'math'>(
     'overview'
   )
   const [data, setData] = useState<Catalogue | null>(null)
@@ -291,7 +294,7 @@ function DiagnosisCenter({ pathId }: { pathId: string }) {
         >
           画像与支持
         </Link>
-        {(['overview', 'evidence', 'data', 'training', 'plans'] as const).map(v => (
+        {(['overview', 'math', 'evidence', 'data', 'training', 'plans'] as const).map(v => (
           <button
             key={v}
             aria-pressed={tab === v}
@@ -301,6 +304,7 @@ function DiagnosisCenter({ pathId }: { pathId: string }) {
             {
               {
                 overview: '学习概况',
+                math: '诊断与推荐练习',
                 evidence: '证据溯源',
                 data: '数据质量',
                 training: '个人模型训练',
@@ -318,8 +322,21 @@ function DiagnosisCenter({ pathId }: { pathId: string }) {
           {error}
         </p>
       )}
-      {!data && <p>{busy ? '正在读取…' : '暂无数据'}</p>}
-      {data && (
+      {['math', 'training', 'plans'].includes(tab) && (
+        <DiagnosticAgent
+          endpoint={endpoint}
+          revision={data?.source_revision}
+          onUpdated={() => {
+            setAgentRefresh(n => n + 1)
+            void load()
+          }}
+        />
+      )}
+      {tab === 'math' && (
+        <MathPractice endpoint={endpoint} preferenceRevision={agentRefresh} onUpdated={() => void load()} />
+      )}
+      {tab !== 'math' && !data && <p>{busy ? '正在读取…' : '暂无数据'}</p>}
+      {tab !== 'math' && data && (
         <>
           {tab !== 'overview' && (
             <div className="mb-6 grid grid-cols-3 gap-3">
