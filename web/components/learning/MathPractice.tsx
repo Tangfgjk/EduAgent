@@ -1,4 +1,5 @@
 'use client'
+import { ExamQuestion } from './ExamQuestion'
 import { decisionLabel } from './DiagnosticAgent'
 import { projectEndpoint } from '@/lib/learning-project-api'
 import { useState, useEffect, useRef } from 'react'
@@ -39,7 +40,27 @@ const labels = {
   classroom: '互动课堂',
   diagnosis: '学习诊断',
 }
+type Selection = {
+  rationale?: string
+  mode: 'agent' | 'local'
+  request: string | null
+  label: string
+  help: string
+  low: number
+  high: number
+  remaining: number
+  count: number
+  evaluated: number
+  recalled: number
+  forecast: number | null
+  prediction_status: 'ok' | 'cold' | 'unavailable'
+  historical: number | null
+  recent: number
+  bkt: number | null
+  effects: Record<string, { n: number; correct: number; brier: number | null }>
+}
 type Receipt = {
+  selection?: Selection
   surface?: Surface
   planning?: { action: string; reason: string; status?: string }
 
@@ -55,6 +76,8 @@ type Receipt = {
   next_pid?: number
 }
 type Report = {
+  selection?: Selection
+  personal_ready?: boolean
   agent_enabled?: boolean
   pending: boolean
   guidance: {
@@ -90,12 +113,52 @@ function pct(x?: number | null) {
   return x == null ? '暂无预测' : (100 * x).toFixed(1) + '%'
 }
 
-function Archive({ h }: { h: History }) {
-  if (!h.days.length) return null
+type PaperItem = NonNullable<History['papers']>[number]['items'][number]
+
+// A shared score block in the imported papers may have several distinct stems.
+// Do not sum those scores or infer separate marks for the individual parts.
+function PaperItems({ items }: { items: PaperItem[] }) {
+  const groups = new Map<string, PaperItem[]>()
+  for (const item of items) {
+    const group = groups.get(item.number)
+    if (group) group.push(item)
+    else groups.set(item.number, [item])
+  }
+  return Array.from(groups, ([number, parts]) => {
+    const first = parts[0]
+    const shared =
+      parts.length > 1 &&
+      parts.every(part => part.points === first.points && part.maximum === first.maximum)
+    return (
+      <details className="mt-2 pl-3 text-sm" key={number}>
+        <summary className="cursor-pointer">
+          第 {number} 题{shared ? `（共 ${parts.length} 小题）· 合计 ` : ' · '}
+          {shared || parts.length === 1 ? `${first.points} / ${first.maximum} 分` : '分项计分'}
+        </summary>
+        {parts.map((part, index) => (
+          <div key={part.ref} className="mt-3">
+            {parts.length > 1 && (
+              <p className="font-medium">
+                第 {index + 1} 小题{!shared && ` · ${part.points} / ${part.maximum} 分`}
+              </p>
+            )}
+            <ExamQuestion text={part.text} />
+            <p className={muted}>
+              作答 #{part.ref} · {part.answer || '原卷未记录答案'}
+            </p>
+          </div>
+        ))}
+      </details>
+    )
+  })
+}
+
+function Archive({ h, expanded = false }: { h: History; expanded?: boolean }) {
+  if (!h.days.length && !h.papers?.length) return null
   return (
-    <details className={card}>
+    <details className={card} open={expanded}>
       <summary className="cursor-pointer font-medium">
-        历史数学诊断 · {h.exams} 次考试 · {h.count} 条作答
+        历史数学诊断 · {h.exams} 次考试 · {h.count} 条逐题记录
       </summary>
       <p className={muted}>仅供复查选题。未测量的知识点不计为薄弱，历史分数不代表现在的能力。</p>
       {h.papers?.length ? (
@@ -106,17 +169,7 @@ function Archive({ h }: { h: History }) {
               <summary className="cursor-pointer">
                 {p.date} · 试卷记录 #{p.ref} · 得分 {p.points}
               </summary>
-              {p.items.map(i => (
-                <details className="mt-2 pl-3 text-sm" key={i.ref}>
-                  <summary className="cursor-pointer">
-                    第 {i.number} 题 · {i.points} / {i.maximum} 分
-                  </summary>
-                  <p className="whitespace-pre-wrap break-words">{i.text}</p>
-                  <p className={muted}>
-                    作答 #{i.ref} · {i.answer || '原卷未记录答案'}
-                  </p>
-                </details>
-              ))}
+              <PaperItems items={p.items} />
             </details>
           ))}
         </details>
@@ -142,39 +195,119 @@ function Archive({ h }: { h: History }) {
   )
 }
 
-export function HistoryStart({ choose }: { choose: (n: string) => void }) {
-  const [history, set] = useState<History>()
+export function HistoryStart({ choose }: { choose?: (n: string) => void }) {
+  const [history, set] = useState<History | null>()
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
   useEffect(() => {
     let live = true
     projectRequest<History & { available: boolean }>('/math-history', { cache: 'no-store' })
       .then(x => {
-        if (live && x.available) set(x)
+        if (live) set(x.available ? x : null)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (live) setFailed(true)
+      })
     return () => {
       live = false
     }
-  }, [])
-  if (!history?.days.length) return null
+  }, [attempt])
+  if (failed)
+    return (
+      <p className="mt-6 text-sm" role="alert">
+        历史数学诊断暂时无法加载。
+        <button
+          type="button"
+          className="underline"
+          onClick={() => {
+            setFailed(false)
+            retry(n => n + 1)
+          }}
+        >
+          重试
+        </button>
+      </p>
+    )
+  if (!history || (!history.days.length && !history.papers?.length)) {
+    if (choose) return null
+    return (
+      <p className="mt-6 text-sm text-muted-foreground" role="status">
+        {history === undefined ? '正在读取历史数学诊断…' : '当前账号暂无历史数学诊断记录。'}
+      </p>
+    )
+  }
   return (
     <section className="mt-6 space-y-3">
-      <Archive h={history} />
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={muted}>按最近一次历史记录选个复查主题</span>
-        {history.days[0].points.slice(0, 3).map(([, name]) => (
-          <button
-            className={btn}
-            key={name}
-            onClick={() => {
-              choose(name)
-              document.getElementById('project-goal')?.focus()
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <Archive h={history} expanded={!choose} />
+      {choose && history.days[0]?.points.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={muted}>按最近一次历史记录选个复查主题</span>
+          {history.days[0].points.slice(0, 3).map(([, name]) => (
+            <button
+              className={btn}
+              key={name}
+              onClick={() => {
+                choose(name)
+                document.getElementById('project-goal')?.focus()
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
     </section>
+  )
+}
+
+function SelectionDetails({ plan }: { plan: Selection }) {
+  const names: Record<string, string> = {
+    verify: '核查起点',
+    consolidate: '巩固基础',
+    practice: '循序练习',
+    transfer: '迁移挑战',
+  }
+  return (
+    <details className="rounded-xl bg-muted/50 px-3 py-2 text-sm">
+      <summary className="cursor-pointer font-medium">
+        {plan.mode === 'agent' ? '智能体选题' : '本地选题'} · {plan.label}
+        {plan.mode === 'agent' && ` · 第 ${plan.count - plan.remaining + 1}/${plan.count} 题`}
+        <span className="ml-2 text-muted-foreground">选题依据</span>
+      </summary>
+      <div className="mt-2 space-y-1 leading-6 text-muted-foreground">
+        {plan.rationale && <p>{plan.rationale}</p>}
+        <p>
+          目标知识点已练 {plan.recent} 次 · 历史预测 {pct(plan.historical)} · 作答前 BKT 估计{' '}
+          {pct(plan.bkt)}
+        </p>
+        <p>
+          候选 {plan.recalled} 题 · 期望答对概率 {plan.low}%～{plan.high}%
+        </p>
+        {plan.prediction_status === 'ok' ? (
+          <p>
+            AKT 已预测 {plan.evaluated} 题，本题预测 {pct(plan.forecast)}
+            。预测仅供选题参考，题目有限时会兼顾难度与覆盖范围。
+          </p>
+        ) : (
+          <p>
+            {plan.prediction_status === 'cold'
+              ? '还没有作答序列，先用基础题了解起点。'
+              : 'AKT 暂不可用，已按知识点和难度选题。'}
+          </p>
+        )}
+        {Object.keys(plan.effects).length > 0 && (
+          <div>
+            <p>同一主知识点最近最多 12 次练习，仅作观察</p>
+            {Object.entries(plan.effects).map(([intent, row]) => (
+              <p key={intent}>
+                {names[intent]} · 答对 {row.correct}/{row.n}
+                {row.brier != null && ' · 预测均方误差 ' + row.brier.toFixed(3)}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
   )
 }
 
@@ -184,6 +317,7 @@ function Result({ r }: { r: Receipt }) {
       <b>
         {r.answer === r.key ? '回答正确' : '再想一想'} · 你的选择 {r.answer} · 题库答案 {r.key}
       </b>
+      {r.selection && <SelectionDetails plan={r.selection} />}
       {r.solution && <MarkdownRenderer content={r.solution} />}
       <p className={muted}>
         {r.primary} · AKT 作答前预测 {pct(r.akt)} · 作答后 BKT 估计 {pct(r.bkt)}
@@ -256,6 +390,8 @@ export default function MathPractice({
   onUpdated?: () => void
 }) {
   const [auto, setAuto] = useState(true)
+  const [planning, setPlanning] = useState(false)
+  const [notice, notify] = useState('')
   const [focus, setFocus] = useState(objective)
   const filter = '&objective=' + encodeURIComponent(focus) + '&surface=' + surface
 
@@ -282,7 +418,29 @@ export default function MathPractice({
       live = false
     }
   }, [endpoint, grade, rev, filter, preferenceRevision])
+  async function startRound() {
+    wait(true)
+    setPlanning(true)
+    notify('')
+    error('')
+    try {
+      const reply = await projectRequest<{ status: string }>(endpoint + '/math/round', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ grade, objective: focus, surface }),
+      })
+      if (reply.status !== 'applied') notify(decisionLabel(reply.status) || '本轮使用本地选题。')
+      onUpdated?.()
+      reload(x => x + 1)
+    } catch (e) {
+      error(e instanceof Error ? e.message : '智能选题暂不可用，可继续本地练习。')
+    } finally {
+      setPlanning(false)
+      wait(false)
+    }
+  }
   async function submit(pid: number, answer: string) {
+    notify('')
     wait(true)
     error('')
     try {
@@ -290,7 +448,15 @@ export default function MathPractice({
         await projectRequest<Receipt>(endpoint + '/math', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ grade, pid, answer, objective: focus, surface, auto_plan: auto }),
+          body: JSON.stringify({
+            grade,
+            pid,
+            answer,
+            objective: focus,
+            surface,
+            auto_plan: auto,
+            round_id: data?.selection?.request || 'local',
+          }),
         })
       )
       onUpdated?.()
@@ -340,7 +506,9 @@ export default function MathPractice({
                 ? '已调整后续顺序，可在「计划变化」撤销。'
                 : '计划未调整。'}
               {result.planning.reason}
-              {result.planning.status && <span className="mt-1 block text-xs">{decisionLabel(result.planning.status)}</span>}
+              {result.planning.status && (
+                <span className="mt-1 block text-xs">{decisionLabel(result.planning.status)}</span>
+              )}
             </p>
           )}
           <button type="button" className={btn} onClick={() => show(undefined)}>
@@ -392,13 +560,23 @@ export default function MathPractice({
                   key={x.id}
                   className={btn}
                   disabled={busy}
-                  onClick={() => setFocus(x.id)}
+                  onClick={() => {
+                    notify('')
+                    setFocus(x.id)
+                  }}
                 >
                   {x.name} · {x.reason}
                 </button>
               ))}
               {focus && (
-                <button type="button" className={btn} onClick={() => setFocus('')}>
+                <button
+                  type="button"
+                  className={btn}
+                  onClick={() => {
+                    notify('')
+                    setFocus('')
+                  }}
+                >
                   全部知识点
                 </button>
               )}
@@ -412,7 +590,10 @@ export default function MathPractice({
                 aria-label="题库年级"
                 value={grade}
                 disabled={busy}
-                onChange={e => setGrade(e.target.value)}
+                onChange={e => {
+                  notify('')
+                  setGrade(e.target.value)
+                }}
               >
                 {['七年级', '八年级', '九年级'].map(g => (
                   <option key={g}>{g}</option>
@@ -426,6 +607,39 @@ export default function MathPractice({
                     {q.name} · {q.reason} ·{' '}
                     {q.difficulty === 1 ? '基础' : q.difficulty === 5 ? '进阶' : '挑战'}
                   </p>
+                  {data.selection && <SelectionDetails plan={data.selection} />}
+                  {data.selection?.mode === 'agent' ? (
+                    <p className={muted}>本轮建议 · {data.selection.help}，每次答题后重新筛选。</p>
+                  ) : data.agent_enabled && data.personal_ready === false ? (
+                    <p className={muted}>
+                      正在本地选题。要让智能体制定练习策略，请先
+                      <a className="ml-1 text-primary underline" href="/settings/personal-models">
+                        配置我的模型
+                      </a>
+                      。
+                    </p>
+                  ) : (
+                    data.agent_enabled && (
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          className={btn + ' text-primary'}
+                          disabled={busy}
+                          onClick={() => void startRound()}
+                        >
+                          {planning ? '正在制定策略…' : '智能选题'}
+                        </button>
+                        <span className={muted}>
+                          点击后将脱敏诊断摘要发给个人模型，制定最多 5 题的练习策略。
+                        </span>
+                      </div>
+                    )
+                  )}
+                  {notice && (
+                    <p role="status" className={muted}>
+                      {notice}
+                    </p>
+                  )}
                   <MarkdownRenderer content={q.text} />
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -436,9 +650,13 @@ export default function MathPractice({
                     />
                     允许根据本次复查给出教学建议并调整本章后续顺序
                   </label>
-                  {auto && <p className="text-xs text-muted-foreground">
-                    {data.agent_enabled === false ? '已关闭摘要外发，仅使用本地规则。' : '如已配置个人模型并允许外发，将发送脱敏诊断摘要。可在「学习诊断 → 诊断与推荐练习」关闭。'}
-                  </p>}
+                  {auto && (
+                    <p className="text-xs text-muted-foreground">
+                      {data.agent_enabled === false
+                        ? '已关闭摘要外发，仅使用本地规则。'
+                        : '如已配置个人模型并允许外发，将发送脱敏诊断摘要。可在「学习诊断 → 诊断与推荐练习」关闭。'}
+                    </p>
+                  )}
                   <div className="flex gap-3">
                     {['A', 'B', 'C', 'D'].map(a => (
                       <button
@@ -453,9 +671,11 @@ export default function MathPractice({
                     ))}
                   </div>
                   <p className={muted}>
-                    {busy
-                      ? '正在保存并更新预测…'
-                      : '点击选项即提交。按本项目知识点、前置关系和近期作答推荐，排除已做题。'}
+                    {planning
+                      ? '正在分析近期表现…'
+                      : busy
+                        ? '正在保存并更新预测…'
+                        : '点击选项即提交。按本项目知识点、前置关系和近期作答推荐，排除已做题。'}
                   </p>
                 </>
               ) : (
@@ -485,7 +705,7 @@ export default function MathPractice({
           <details className={card}>
             <summary className="cursor-pointer">题库作答与模型记录</summary>
             <p className={muted}>
-              AKT {data.model} 试运行 · {data.rule}。AKT 预测主知识点答对概率，BKT
+              AKT {data.model} 试运行 · {data.rule}。AKT 根据作答历史和主知识点预测本题答对概率，BKT
               使用本项目题库独立序列和默认参数。两者均不直接计入掌握或个人训练。
             </p>
             {q && last?.next_pid === q.pid && (

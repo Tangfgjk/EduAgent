@@ -162,6 +162,16 @@ class LearningTransaction:
              json.dumps(payload, ensure_ascii=False, allow_nan=False), time.time()),
         )
 
+    def record_math_strategy(self, payload: dict[str, Any]) -> None:
+        """A practice round does not advance the curriculum revision."""
+        self._conn.execute(
+            """INSERT INTO mastery_events
+               (path_id, revision, event_type, payload_json, session_id, turn_id, created_at)
+               VALUES (?, ?, 'math.strategy', ?, '', '', ?)""",
+            (self.progress.book_id, self.base_revision,
+             json.dumps(payload, ensure_ascii=False, allow_nan=False), time.time()),
+        )
+
     def record_module_preview(self, payload: dict[str, Any], *, session_id: str) -> int:
         """Persist a draft without modifying progress or publishing a new revision."""
         cursor = self._conn.execute(

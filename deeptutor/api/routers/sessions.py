@@ -454,7 +454,16 @@ async def migrate_watching_session(session_id: str):
 
 
 @router.get("/{session_id}")
-async def get_session(session_id: str):
+async def get_session(session_id: str, expected_path_id: str | None = None):
+    if expected_path_id is not None:
+        from deeptutor.learning.storage import LearningStore
+
+        def belongs_to_project():
+            learning = LearningStore()
+            return bool(expected_path_id) and learning.path_id_for_session(session_id) == expected_path_id
+
+        if not await asyncio.to_thread(belongs_to_project):
+            raise HTTPException(status_code=404, detail="Session not found in this project")
     store = get_session_store()
     session = await store.get_session_with_messages(session_id)
     if session is None:

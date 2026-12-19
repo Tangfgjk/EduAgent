@@ -121,6 +121,23 @@ def status(store, project):
         data = event.payload
         if event.event_type == "diagnostic.request":
             entries[data["request"]] = dict(data, at=event.created_at, status="unapplied")
+        elif event.event_type == "math.strategy":
+            entries[data["request"]] = dict(
+                {
+                    k: data[k]
+                    for k in (
+                        "request",
+                        "trigger",
+                        "fields",
+                        "provider",
+                        "model",
+                        "status",
+                        "reason",
+                    )
+                    if k in data
+                },
+                at=event.created_at,
+            )
         elif event.event_type == "planner.decision" and data.get("audit"):
             a = data["audit"]
             entries[a["request"]] = dict(
@@ -199,10 +216,45 @@ def validate_reply(reply, body, orders):
     return decision
 
 
+async def dispatch(store, p, config, body, instruction, audit, timeout):
+    """Only send closed diagnostic projections after a revision and consent check."""
+    from deeptutor.services.llm.factory import complete_with_config
+
+    prompt = json.dumps(body, ensure_ascii=False, allow_nan=False)
+    if len(prompt) > 32000:
+        raise ValueError("诊断摘要过长")
+    meta = dict(
+        provider=config.provider_name,
+        model=config.model
+        if re.fullmatch(r"[a-zA-Z0-9_./:-]{1,96}", config.model)
+        and not config.model.startswith("sk-")
+        else "自定义模型",
+        fields=sorted(fields(body)),
+        status="failed",
+    )
+
+    def record(tx):
+        if tx.base_revision != p.version or not tx.progress.diagnostic_agent_enabled:
+            raise ValueError("Stale request")
+        tx.record_diagnostic_request({**audit, **meta})
+
+    store.mutate(p.book_id, record)
+    audit.update(meta)
+    return await asyncio.wait_for(
+        complete_with_config(
+            config,
+            prompt=prompt,
+            system_prompt=instruction,
+            max_retries=0,
+            allow_image_fallback=False,
+        ),
+        timeout=timeout,
+    )
+
+
 async def decide(store, p, kp, *, logs=None, candidate=None, run=None):
     from deeptutor.learning.diagnostic_summary import math_summary, summary, training_summary
     from deeptutor.learning.math_teaching import scope_key
-    from deeptutor.services.llm.factory import complete_with_config
 
     audit = dict(
         request=uuid.uuid4().hex,
@@ -248,33 +300,7 @@ async def decide(store, p, kp, *, logs=None, candidate=None, run=None):
             "尊重已选帮助方式。策略反馈只是观察数据，不能据此撤架、确认掌握或发布策略。只返回 JSON："
             + json.dumps(Reply.model_json_schema(), ensure_ascii=False)
         )
-        meta = dict(
-            provider=config.provider_name,
-            model=config.model
-            if re.fullmatch(r"[a-zA-Z0-9_./:-]{1,96}", config.model)
-            and not config.model.startswith("sk-")
-            else "自定义模型",
-            fields=sorted(fields(body)),
-            status="failed",
-        )
-
-        def record(tx):
-            if tx.base_revision != p.version or not tx.progress.diagnostic_agent_enabled:
-                raise ValueError("Stale request")
-            tx.record_diagnostic_request({**audit, **meta})
-
-        store.mutate(p.book_id, record)
-        audit.update(meta)
-        text = await asyncio.wait_for(
-            complete_with_config(
-                config,
-                prompt=prompt,
-                system_prompt=instruction,
-                max_retries=0,
-                allow_image_fallback=False,
-            ),
-            timeout=18 if logs else 55,
-        )
+        text = await dispatch(store, p, config, body, instruction, audit, 18 if logs else 55)
         audit["status"] = "invalid"
         reply = Reply.model_validate_json(
             text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()

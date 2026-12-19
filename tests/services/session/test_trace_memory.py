@@ -149,6 +149,23 @@ def test_context_rehydrates_ask_user_from_canonical_turn_events(tmp_path) -> Non
     ]
 
 
+def test_short_preview_does_not_scan_the_same_events_twice(tmp_path):
+    store = SQLiteSessionStore(tmp_path / "chat.db")
+    session = asyncio.run(store.ensure_session(None))
+    turn = asyncio.run(store.begin_turn(session["id"], capability="chat"))
+    asyncio.run(store.append_turn_events(turn["id"], [
+        {"type": "content", "content": "fragment", "metadata": {}},
+        {"type": "tool_call", "content": "call", "metadata": {}},
+    ]))
+    queries = []
+    with store._connect() as conn:
+        conn.set_trace_callback(queries.append)
+        preview, stats = store._canonical_trace_preview_sync(conn, turn["id"], session["id"])
+    assert stats["total"] == 2
+    assert [event["type"] for event in preview] == ["tool_call"]
+    assert sum("FROM turn_events" in statement for statement in queries) == 2
+
+
 def test_session_preview_reads_a_bounded_number_of_canonical_rows(tmp_path, monkeypatch) -> None:
     store = SQLiteSessionStore(tmp_path / "chat.db")
     session = asyncio.run(store.ensure_session(None))

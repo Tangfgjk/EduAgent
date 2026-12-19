@@ -138,6 +138,7 @@ export default function DiagnosisCenterPage() {
 }
 function DiagnosisCenter({ pathId }: { pathId: string }) {
   const endpoint = projectEndpoint(pathId) + '/diagnosis'
+  const [decisionRefresh, setDecisionRefresh] = useState(0)
   const [agentRefresh, setAgentRefresh] = useState(0)
   const [brief, setBrief] = useState<Brief | null>(null)
   const [tab, setTab] = useState<'overview' | 'evidence' | 'data' | 'training' | 'plans' | 'math'>(
@@ -324,6 +325,7 @@ function DiagnosisCenter({ pathId }: { pathId: string }) {
       )}
       {['math', 'training', 'plans'].includes(tab) && (
         <DiagnosticAgent
+          historyRevision={decisionRefresh}
           endpoint={endpoint}
           revision={data?.source_revision}
           onUpdated={() => {
@@ -333,7 +335,7 @@ function DiagnosisCenter({ pathId }: { pathId: string }) {
         />
       )}
       {tab === 'math' && (
-        <MathPractice endpoint={endpoint} preferenceRevision={agentRefresh} onUpdated={() => void load()} />
+        <MathPractice endpoint={endpoint} preferenceRevision={agentRefresh} onUpdated={() => { setDecisionRefresh(n => n + 1); void load() }} />
       )}
       {tab !== 'math' && !data && <p>{busy ? '正在读取…' : '暂无数据'}</p>}
       {tab !== 'math' && data && (

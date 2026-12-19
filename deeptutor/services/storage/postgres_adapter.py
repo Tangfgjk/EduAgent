@@ -4,11 +4,14 @@ Activation is explicit per migrated database; unknown SQLite dialect features fa
 instead of silently falling back to another user's data or the old database.
 """
 
+from functools import cached_property, lru_cache
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
+import threading
 
 try:
     import psycopg
@@ -88,6 +91,42 @@ def connect_raw():
     return connection()
 
 
+_pool_lock = threading.Lock()
+_pool = None
+_pool_key = None
+
+
+def _reset_connection(conn):
+    # No session settings, prepared statements or temporary objects may pass
+    # from one workspace to the next. The pool discards failed resets.
+    conn.autocommit = True
+    conn.execute("DISCARD ALL")
+    conn.autocommit = False
+
+
+def business_pool():
+    """One bounded pool per process and DB config. Migrations use connect_raw."""
+    global _pool, _pool_key
+    from psycopg_pool import ConnectionPool
+
+    config = config_path().with_name("connection.json")
+    settings = config.read_bytes()
+    key = (os.getpid(), config, hashlib.sha256(settings).digest())
+    with _pool_lock:
+        if _pool_key != key:
+            pool = ConnectionPool(
+                kwargs={**json.loads(settings), "connect_timeout": 5, "prepare_threshold": None},
+                min_size=0, max_size=12, timeout=6, max_idle=120,
+                reset=_reset_connection, check=ConnectionPool.check_connection,
+                open=True,
+            )
+            if _pool is not None and _pool_key[0] == key[0]:
+                _pool.close(timeout=0)
+            _pool, _pool_key = pool, key
+        return _pool
+
+
+@lru_cache(maxsize=512)
 def translate(statement):
     statement = re.sub(
         r"json_extract\(\s*([\w.]+)\s*,\s*'\$\.([^']+)'\s*\)",
@@ -150,16 +189,23 @@ class Connection:
     def __init__(self, path, autocommit=False):
         if psycopg is None:
             raise RuntimeError("Install requirements/postgres.txt before enabling PostgreSQL")
-        self.raw = connect_raw()
-        self.raw.autocommit = autocommit
         self.schema = schema_name(path)
         self.changes = 0
-        self.raw.execute(
-            sql.SQL("SET search_path TO {},public").format(sql.Identifier(self.schema))
-        )
-        if not autocommit:
-            self.raw.commit()
-        self.identities = {
+        self._pool = business_pool()
+        self.raw = self._pool.getconn()
+        try:
+            self.raw.autocommit = True
+            self.raw.execute(
+                sql.SQL("SET search_path TO {},public").format(sql.Identifier(self.schema))
+            )
+            self.raw.autocommit = autocommit
+        except BaseException:
+            self.close()
+            raise
+
+    @cached_property
+    def identities(self):
+        return {
             row[0]: row[1]
             for row in self.raw.execute(
                 "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=%s AND is_identity='YES'",
@@ -167,8 +213,6 @@ class Connection:
             )
             if row[1] != "_legacy_rowid"
         }
-        if not autocommit:
-            self.raw.commit()
 
     def execute(self, statement, params=()):
         simple = statement.strip().rstrip(";")
@@ -221,7 +265,13 @@ class Connection:
         self.raw.rollback()
 
     def close(self):
-        self.raw.close()
+        if self.raw is not None:
+            conn, self.raw = self.raw, None
+            try:
+                if not conn.closed and conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+                    conn.rollback()
+            finally:
+                self._pool.putconn(conn)
 
     def __enter__(self):
         return self

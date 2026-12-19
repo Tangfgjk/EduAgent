@@ -60902,6 +60902,22 @@
             }
           },
           {
+            "in": "query",
+            "name": "expected_path_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Path Id"
+            }
+          },
+          {
             "in": "header",
             "name": "Authorization",
             "required": false,

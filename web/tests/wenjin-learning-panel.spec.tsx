@@ -5,7 +5,7 @@ const {fetcher,t,impact}=vi.hoisted(()=>({fetcher:vi.fn(),impact:vi.fn(),t:(key:
 vi.mock('react-i18next',()=>({useTranslation:()=>({t,i18n:{language:'zh'}})}));
 vi.mock('@/lib/api',()=>({apiFetch:fetcher,apiUrl:(s:string)=>s}));
 vi.mock('@/lib/workspace-scope',()=>({scopedUrl:(s:string)=>s}));
-vi.mock('@/lib/learning-routes',()=>({masteryTopicRoute:(s:string)=>'/learning/projects/'+s,masterySessionRoute:(p:string,s:string)=>'/learning/mastery/'+p+'/sessions/'+s}));
+vi.mock('@/lib/learning-routes',()=>({masterySessionRoute:(p:string,s:string)=>'/learning/mastery/'+p+'/sessions/'+s}));
 vi.mock('@/components/learning/DiagnosticImpact',()=>({default:()=>{impact();return <p>diagnostic detail loaded</p>}}));
 const state={enabled:true,complete:false,objective:{id:'k',name:'方程定义'},decision:null,support_level:0,objectives:[],reflections:[],reviews:[],sources:[],strategy:{}};
 beforeEach(()=>{impact.mockClear();fetcher.mockReset();fetcher.mockResolvedValue({ok:true,json:async()=>state});HTMLDialogElement.prototype.showModal=function(){this.open=true};HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new Event("close"))}});
@@ -13,6 +13,7 @@ it('keeps one help toolbar beside the composer and opens context on demand',asyn
  const host=document.createElement('div');document.body.append(host);const send=vi.fn();
  const view=render(<WenjinLearningPanel pathId="p" revision={1} streaming={false} onSend={send} helpHost={host}/>);
  await screen.findByText(/方程定义/);
+ expect(screen.getByRole('link',{name:'返回项目'})).toHaveAttribute('href','/learning/projects/p');
  expect(within(host).getAllByRole('button',{name:'给我提示'})).toHaveLength(1);
  expect(screen.queryByRole('dialog')).toBeNull();
  fireEvent.click(screen.getByRole('button',{name:/方程定义/}));

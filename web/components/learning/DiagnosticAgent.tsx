@@ -39,10 +39,12 @@ export function decisionLabel(status?: string) {
 export default function DiagnosticAgent({
   endpoint,
   revision,
+  historyRevision,
   onUpdated,
 }: {
   endpoint: string
   revision?: number
+  historyRevision?: number
   onUpdated: () => void
 }) {
   const [state, setState] = useState<AgentState>()
@@ -63,7 +65,7 @@ export default function DiagnosticAgent({
     return () => {
       alive = false
     }
-  }, [url, revision, refresh])
+  }, [url, revision, refresh, historyRevision])
   async function toggle() {
     if (!state || busy) return
     setBusy(true)
@@ -125,20 +127,30 @@ export default function DiagnosticAgent({
           发送范围与决策记录{state?.history.length ? ' · ' + state.history.length : ''}
         </summary>
         <p className="my-3 leading-6 text-muted-foreground">
-          本项目开启后，同意自动调整的推荐练习和个人训练规划可向自己的模型发送目标层级、近期表现、AKT
+          本项目开启后，点击智能选题、同意自动调整的推荐练习和个人训练规划可向自己的模型发送目标层级、近期表现、AKT
           与 BKT
-          估计、帮助方式、先修关系、复习状态及策略效果摘要。仅用于决定如何学和是否调序。账号、原始对话、试卷、答案及完整向量均不在摘要中。关闭后保留本地规则。
+          估计、帮助方式、先修关系、复习状态及策略效果摘要。仅用于选择练习目标和难度、决定如何学和是否调序。账号、原始对话、试卷、答案及完整向量均不在摘要中。关闭后保留本地规则。
         </p>
         {state && !state.history.length && <p>暂时没有决策记录。</p>}
         {state?.history.map(d => (
           <details key={d.request} className="border-t border-border py-2">
             <summary className="cursor-pointer">
               {new Date(d.at * 1000).toLocaleString('zh-CN')} ·{' '}
-              {d.trigger === 'practice' ? '推荐练习' : '个人训练'} · {decisionLabel(d.status)}
+              {d.trigger === 'selection'
+                ? '智能选题'
+                : d.trigger === 'practice'
+                  ? '推荐练习'
+                  : '个人训练'}{' '}
+              · {decisionLabel(d.status)}
             </summary>
             {d.reason && (
               <p className="my-2">
-                {d.action === 'reorder' ? '已调序' : '保持计划'} · {d.reason}
+                {d.trigger === 'selection'
+                  ? '练习策略'
+                  : d.action === 'reorder'
+                    ? '已调序'
+                    : '保持计划'}{' '}
+                · {d.reason}
               </p>
             )}
             {d.fields.length ? (

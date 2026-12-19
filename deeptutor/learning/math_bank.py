@@ -1,9 +1,10 @@
-from collections import Counter, defaultdict
+from collections import defaultdict
+from datetime import date
 from functools import lru_cache
 import re
 import unicodedata
 
-from deeptutor.learning import akt_cpu
+from deeptutor.learning import akt_cpu, math_strategy
 from deeptutor.learning.bkt import BKTParameters, update
 from deeptutor.multi_user.context import get_current_user_or_none
 from deeptutor.services.storage import postgres_accounts
@@ -27,7 +28,7 @@ CREATE TABLE IF NOT EXISTS math_trials(
 """
 
 BATCH = "math-2024-pilot-v1"
-RULE = "graph-balanced-v1"
+RULE = "graph-akt-bkt-v2"
 
 
 def norm(s):
@@ -126,6 +127,13 @@ def history_view(profile, nodes):
 
 
 def recommend(names, profile, logs, res, grade, seen=(), due=()):
+    matched, picks, _ = select_questions(names, profile, logs, res, grade, seen, due)
+    return matched, picks
+
+
+def select_questions(
+    names, profile, logs, res, grade, seen, due, active=None, prepare=False, requested=None
+):
     nodes, children, pre, items, bank, verified = res
     focus = targets(names, nodes, children)
     historical = {}
@@ -136,15 +144,22 @@ def recommend(names, profile, logs, res, grade, seen=(), due=()):
     used = {fingerprint(bank[str(r["pid"])]["text"]) for r in profile["history"] + logs}
     used.update(fingerprint(bank[str(i)]["text"]) for i in seen)
     personal = defaultdict(list)
+    estimates = {}
     for log in logs:
+        if log.get("bkt") is not None:
+            estimates[log["ks"][0]] = log["bkt"]
         for k in log["ks"]:
             personal[k].append(log["score"])
 
     def need(i):
         k = nodes[i]["k"]
-        if personal[k]:
-            return 1 - sum(personal[k][-3:]) / len(personal[k][-3:])
-        return 1 - historical.get(k, (0.5, None))[0]
+        recent = personal[k][-3:]
+        # One unit of prior evidence prevents a single response from flipping the ranking.
+        prior = historical.get(k, (0.5, None))[0]
+        estimate = (prior + sum(recent)) / (1 + len(recent))
+        if k in estimates:
+            estimate = 0.7 * estimate + 0.3 * estimates[k]
+        return 1 - estimate
 
     reasons = {i: ("项目复查" if focus[i] in due else "项目相关") for i in focus}
     for i in list(focus):
@@ -165,15 +180,30 @@ def recommend(names, profile, logs, res, grade, seen=(), due=()):
     matches = []
     for i in ranked:
         k = nodes[i]["k"]
-        value, date = historical.get(k, (None, None))
+        value, measured = historical.get(k, (None, None))
+        try:
+            age = (
+                max(0, (date.today() - date.fromisoformat(measured)).days // 30)
+                if measured
+                else None
+            )
+        except ValueError:
+            age = None
         matches.append(
             dict(
                 name=nodes[i]["name"],
                 source=focus[i],
                 reason=reasons[i],
-                date=date,
+                date=measured,
+                age_months=age,
                 value=value,
                 recent=len(personal[k]),
+                node=i,
+                skill=k,
+                bkt=estimates.get(k),
+                levels=[],
+                prerequisite=reasons[i].startswith("优先"),
+                due=focus[i] in due,
             )
         )
     candidates = defaultdict(list)
@@ -181,45 +211,66 @@ def recommend(names, profile, logs, res, grade, seen=(), due=()):
         if r["grade"] != grade or r["fp"] in used:
             continue
         hits = set(r["nodes"]).intersection(focus)
-        if not hits:
-            continue
-        # Keep first checks conservative, historical probabilities can be stale.
-        tier = 1 if r["difficulty"] == 5 else 2 if r["difficulty"] == 9 else 0
-        wanted = min(
-            (min(2, len(personal[k])) if personal[k] and all(personal[k][-2:]) else 0)
-            for k in r["ks"]
-        )
-        if abs(tier - wanted) > 1:
+        if not hits or r["difficulty"] not in math_strategy.DIFFICULTY:
             continue
         for i in hits:
-            score = (
-                100 * (0.5 + priority(i)) / (1 + abs(tier - wanted)) * len(hits) / len(r["nodes"])
+            base = 100 * (0.5 + priority(i)) * len(hits) / len(r["nodes"])
+            candidates[i].append((base, pid))
+    for m in matches:
+        m["levels"] = sorted({items[pid]["difficulty"] for _, pid in candidates[m["node"]]})
+        m["available"] = len({items[pid]["fp"] for _, pid in candidates[m["node"]]})
+    if prepare:
+        return matches, [], None
+    if active and not candidates.get(active["node"]):
+        active = None
+    pool = []
+    # Round-robin over targets and difficulty bands; never let one large chapter
+    # consume the entire inference budget. Deduplicate before spending a slot.
+    queues = {}
+    for m in matches:
+        i = m["node"]
+        if not m["levels"] or (active and i != active["node"]):
+            continue
+        preferred = (
+            active["plan"]["difficulty"]
+            if active
+            else math_strategy.local_strategy(m, logs).difficulty
+        )
+        for level in sorted(m["levels"], key=lambda d: abs(d - preferred)):
+            queues[i, level] = sorted(
+                (v for v in candidates[i] if items[v[1]]["difficulty"] == level)
             )
-            candidates[i].append((score, pid))
-    picked = []
-    coverage = Counter()
-    while candidates and len(picked) < 5:
-        i = min(candidates, key=lambda n: (coverage[n], -priority(n), int(n)))
-        score, pid = max(candidates[i])
-        r = items[pid]
-        if r["fp"] not in used:
-            used.add(r["fp"])
-            picked.append(
-                dict(
-                    pid=pid,
-                    text=r["text"],
-                    difficulty=r["difficulty"],
-                    score=round(score, 2),
-                    reason=reasons[i],
-                    name=nodes[i]["name"],
-                    source=focus[i],
+    while queues and len(pool) < 30:
+        for key in list(queues):
+            i, level = key
+            queue = queues[key]
+            while queue:
+                score, pid = queue.pop()
+                r = items[pid]
+                if r["fp"] in used:
+                    continue
+                used.add(r["fp"])
+                pool.append(
+                    dict(
+                        pid=pid,
+                        text=r["text"],
+                        difficulty=level,
+                        score=score,
+                        reason=reasons[i],
+                        name=nodes[i]["name"],
+                        source=focus[i],
+                        node=i,
+                        tags=r["nodes"],
+                        primary_skill=r["ks"][0],
+                    )
                 )
-            )
-            coverage.update(r["nodes"])
-        candidates[i].remove((score, pid))
-        if not candidates[i]:
-            del candidates[i]
-    return matches, picked
+                break
+            if not queue:
+                del queues[key]
+            if len(pool) == 30:
+                break
+    picks, info = math_strategy.rank(pool, matches, profile, logs, active, requested)
+    return matches, picks, info
 
 
 def prediction(history, logs, pid, r):
@@ -239,6 +290,9 @@ def run(
     answer=None,
     objective="",
     surface="diagnosis",
+    round_id=None,
+    *,
+    prepare=False,
 ):
     user = get_current_user_or_none()
     if user is None or not postgres_accounts.enabled():
@@ -280,7 +334,7 @@ def run(
         profile = data[0] if data else dict(history=[], snapshots=[])
         res = resources(row[0])
         hist = history_view(profile, res[0])
-        if data and surface == "diagnosis":
+        if data and surface == "diagnosis" and not prepare and pid is None:
             paper = c.execute("select body from math_papers where owner=%s", (user.id,)).fetchone()
             if paper:
                 exams = {}
@@ -316,7 +370,11 @@ def run(
         from deeptutor.learning.math_teaching import guidance
 
         guide = guidance(p, logs, objective, surface)
-        if pid is None and guide.get("objective"):
+        context = math_strategy.scope(p, grade, objective, surface, row[0])
+        active = math_strategy.current(store, p, context, logs)
+        if active and not objective:
+            guide = guidance(p, logs, active["objective_id"], surface)
+        if pid is None and not prepare and guide.get("objective"):
             from deeptutor.learning.diagnostic_agent import advice
 
             point = next(
@@ -328,7 +386,21 @@ def run(
                 or guide["suggestion"]
             )
         due = {r["name"] for r in guide["review"]}
-        matches, picks = recommend(names, profile, logs, res, grade, seen, due)
+        matches, picks, selection = select_questions(
+            names, profile, logs, res, grade, seen, due, active, prepare, pid
+        )
+        if prepare:
+            return dict(
+                active=bool(
+                    active and any(m["node"] == active["node"] and m["levels"] for m in matches)
+                ),
+                progress=p,
+                records=logs,
+                context=context,
+                options=[m for m in matches if m["levels"]],
+            )
+        if round_id is not None and round_id != ((selection or {}).get("request") or "local"):
+            raise ValueError("选题策略已更新，请刷新后重试")
         if pid is not None:
             chosen = next((q for q in picks if q["pid"] == pid), None)
             if not chosen or answer not in ("A", "B", "C", "D"):
@@ -361,7 +433,8 @@ def run(
                 answer=answer,
                 key=r["answer"],
                 model=akt_cpu.DIGEST,
-                akt=prediction(profile["history"], logs, pid, r),
+                selection=selection,
+                akt=chosen["forecast"],
                 bkt=update(prior, bool(score), BKTParameters()),
                 rule=RULE,
                 grade=grade,
@@ -379,11 +452,15 @@ def run(
                 ),
                 None,
             )
-            from datetime import date
 
             future = logs + [dict(body, date=date.today().isoformat())]
             due = {r["name"] for r in guidance(p, future, objective, surface)["review"]}
-            _, following = recommend(names, profile, future, res, grade, seen, due)
+            next_active = None
+            if active and selection["request"] and active["remaining"] > 1:
+                next_active = dict(active, remaining=active["remaining"] - 1)
+            _, following, _ = select_questions(
+                names, profile, future, res, grade, seen, due, next_active
+            )
             from deeptutor.learning.diagnostic_summary import bank_signals
 
             body["signals"] = bank_signals(profile, res, k, following, chosen["source"] in due)
@@ -391,9 +468,7 @@ def run(
                 next_id = following[0]["pid"]
                 body.update(
                     next_pid=next_id,
-                    next_akt=prediction(
-                        profile["history"], logs + [body], next_id, res[3][next_id]
-                    ),
+                    next_akt=following[0]["forecast"],
                 )
             saved = c.execute(
                 """insert into math_trials(owner,batch,workspace,project,pid,body)
@@ -401,8 +476,16 @@ def run(
                 (user.id, BATCH, workspace, path_id, pid, Jsonb(body)),
             )
             return dict(**body, seq=saved.fetchone()[0], solution=r["solution"])
+        from deeptutor.learning.diagnostic_agent import personal_config
+
+        try:
+            configured = p.diagnostic_agent_enabled and personal_config() is not None
+        except Exception:
+            configured = False
         return dict(
+            personal_ready=configured,
             guidance=guide,
+            selection=None if p.pending_question else selection,
             agent_enabled=p.diagnostic_agent_enabled,
             available=True,
             history=hist,

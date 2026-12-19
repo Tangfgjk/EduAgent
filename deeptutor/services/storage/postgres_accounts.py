@@ -4,7 +4,7 @@ from contextvars import ContextVar
 import json
 import threading
 
-from deeptutor.services.storage.postgres_adapter import config_path, connect_raw
+from deeptutor.services.storage.postgres_adapter import business_pool, config_path, connect_raw
 
 _current = ContextVar("account_transaction", default=None)
 
@@ -29,7 +29,7 @@ def read():
             "SELECT username,body FROM account_records ORDER BY username"
         ).fetchall()
     else:
-        with connect_raw() as c:
+        with business_pool().connection() as c:
             rows = c.execute(
                 "SELECT username,body FROM account_records ORDER BY username"
             ).fetchall()
@@ -37,7 +37,7 @@ def read():
 
 
 def lookup(user_id):
-    with connect_raw() as c:
+    with business_pool().connection() as c:
         row = c.execute(
             "SELECT username,body FROM account_records WHERE user_id=%s", (user_id,)
         ).fetchone()

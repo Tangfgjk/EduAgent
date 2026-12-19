@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { displaySessionTitle } from '@/lib/session-title'
 import { useParams, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -380,7 +381,7 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
                   href={masterySessionRoute(pathId, session.session_id)}
                   className="block rounded-xl border border-border bg-card p-4"
                 >
-                  {session.title}
+                  {displaySessionTitle(session.title, tr('新对话', 'New conversation'))}
                   <p className="mt-1 text-xs text-muted-foreground">
                     {new Date(session.updated_at * 1000).toLocaleString(i18n.language)}
                   </p>
@@ -526,7 +527,7 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
                   href={masterySessionRoute(pathId, session.session_id)}
                   className="text-primary"
                 >
-                  {session.title}
+                  {displaySessionTitle(session.title, tr('新对话', 'New conversation'))}
                 </Link>
               </li>
             ))}

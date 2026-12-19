@@ -46,6 +46,38 @@ def predict(events):
         return values.tolist()
 
 
+def predict_candidates(events, targets):
+    """Each row contains the same past and exactly one unseen (skill, item)."""
+    if not targets:
+        return []
+    if len(targets) > 30:
+        raise ValueError("单次最多预测 30 道题")
+    prefix = events[-199:]
+    if any(
+        not (0 <= k < 434 and 0 <= pid < 6737 and 0 <= s <= 1)
+        for k, pid, s in prefix + [(k, pid, 0) for k, pid in targets]
+    ):
+        raise ValueError("无效的 AKT 候选序列")
+    import torch
+
+    n, t = len(targets), len(prefix)
+    q = torch.zeros(n, 200, dtype=torch.long)
+    qa, pid, scores = q.clone(), q.clone(), q.float()
+    if prefix:
+        skills, items, rates = zip(*prefix)
+        q[:, :t] = torch.tensor(skills)
+        pid[:, :t] = torch.tensor(items)
+        scores[:, :t] = torch.tensor(rates)
+        qa[:, :t] = torch.tensor([k + 434 * int(s > 0.6) for k, _, s in prefix])
+    q[:, t], pid[:, t] = (torch.tensor(column) for column in zip(*targets))
+    qa[:, t] = q[:, t]
+    with _lock, torch.no_grad():
+        values = load()(q, qa, scores, pid)[1].reshape(n, 200)[:, t]
+        if not ((values >= 0) & (values <= 1)).all():
+            raise ValueError("AKT 批量预测返回异常")
+        return values.tolist()
+
+
 def replay(rows):
     from collections import defaultdict
 

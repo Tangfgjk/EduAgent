@@ -333,11 +333,16 @@ export async function searchAllSessions(
 export async function getSession(
   sessionId: string,
   signal?: AbortSignal,
+  expectedPathId?: string,
 ): Promise<SessionDetail> {
-  const response = await apiFetch(apiUrl(`/api/sessions/${sessionId}`), {
+  const query = expectedPathId ? `?expected_path_id=${encodeURIComponent(expectedPathId)}` : "";
+  const response = await apiFetch(apiUrl(`/api/sessions/${encodeURIComponent(sessionId)}${query}`), {
     cache: "no-store",
     signal,
   });
+  if (expectedPathId && response.status === 404) {
+    throw new Error("当前项目中找不到这条对话，请返回项目查看最新记录。");
+  }
   return expectJson<SessionDetail>(response);
 }
 

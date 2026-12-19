@@ -11,7 +11,9 @@ const CACHE_KEY = 'navigation:learning-index'
 type LearningIndex = { sources: LearningSources; failed: LearningKind[] }
 const EMPTY: LearningSources = { books: [], mastery: [], reading: [], watching: [], practice: [] }
 export function useLearningIndex(enabled = true) {
-  const pathname = usePathname()
+  // Opening another conversation within a project doesn't change the index.
+  // Writes, focus and periodic refreshes still invalidate it.
+  const pathname = usePathname()?.replace(/^(\/learning\/mastery\/[^/]+\/sessions)\/[^/]+\/?$/, '$1')
   const [sources, setSources] = useState<LearningSources>(
     () => readClientCache<LearningIndex>(CACHE_KEY)?.sources ?? EMPTY
   )

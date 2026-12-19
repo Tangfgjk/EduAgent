@@ -15,6 +15,36 @@ from deeptutor.services.storage.postgres_adapter import Connection, connect_raw,
 from deeptutor.services.storage.postgres_migration import migrate
 
 
+def test_reuse_isolates_temporary_state_and_uncommitted_writes(tmp_path, monkeypatch, request):
+    from psycopg_pool import ConnectionPool
+
+    from deeptutor.services.storage import postgres_adapter as pg
+
+    # Force reuse, regardless of the number of idle connections left by other tests.
+    pool = ConnectionPool(
+        kwargs=pg.business_pool().kwargs, min_size=0, max_size=1,
+        reset=pg._reset_connection, open=True,
+    )
+    request.addfinalizer(pool.close)
+    monkeypatch.setattr(pg, "business_pool", lambda: pool)
+    first = pg.Connection(tmp_path / "one.db")
+    try:
+        pid = first.raw.info.backend_pid
+        first.raw.execute("CREATE TEMP TABLE private_temp (id int)")
+        first.commit()
+        first.raw.execute("SELECT 1")
+        assert "identities" not in vars(first)
+    finally:
+        first.close()
+    second = pg.Connection(tmp_path / "two.db", autocommit=True)
+    try:
+        assert second.raw.info.backend_pid == pid
+        assert second.raw.execute("SELECT to_regclass('private_temp')").fetchone()[0] is None
+        assert second.raw.execute("SHOW search_path").fetchone()[0].split(",")[0] == second.schema
+    finally:
+        second.close()
+
+
 def test_native_learning_topic_upsert_cas_and_no_sqlite_writes(tmp_path):
     store = LearningStore(tmp_path / "learning")
     store.save(LearningProgress(book_id="p"))

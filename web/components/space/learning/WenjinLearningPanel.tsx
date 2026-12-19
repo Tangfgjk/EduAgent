@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { scopedUrl } from '@/lib/workspace-scope'
 import Link from 'next/link'
-import { masteryTopicRoute, masterySessionRoute } from '@/lib/learning-routes'
+import { masterySessionRoute } from '@/lib/learning-routes'
+import { learningProjectRoute } from '@/lib/learning-project-api'
 import { useTranslation } from 'react-i18next'
 import { apiFetch, apiUrl } from '@/lib/api'
 
@@ -179,7 +180,7 @@ export function WenjinLearningPanel({
         {state?.objective && !streaming && <PracticeEntry pathId={pathId} objective={state.objective.id} surface="tutor"/>}
         <Link className="rounded-lg px-2 py-1 text-xs text-primary hover:bg-muted" href={scopedUrl('/learning/projects/'+encodeURIComponent(pathId)+'/checks')}>{zh?'核查与复习':'Checks and review'}</Link>
         <Link className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted" href={scopedUrl('/learning/projects/'+encodeURIComponent(pathId)+'/diagnosis')}>{zh?'学习诊断':'Diagnosis'}</Link>
-        <Link href={masteryTopicRoute(pathId)} aria-disabled={streaming} onClick={event=>{if(streaming)event.preventDefault()}} className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted aria-disabled:opacity-50">{zh?'返回项目':'Back to project'}</Link>
+        <Link href={learningProjectRoute(pathId)} aria-disabled={streaming} onClick={event=>{if(streaming)event.preventDefault()}} className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted aria-disabled:opacity-50">{zh?'返回项目':'Back to project'}</Link>
       </section>
       {error&&<p role="alert" className="px-4 py-2 text-xs text-destructive">{error} <button type="button" onClick={()=>setReload(v=>v+1)} className="underline">{t('Retry')}</button></p>}
       {showResume&&state?.objective&&<div className="flex flex-wrap items-center gap-2 border-b border-border bg-primary/5 px-4 py-2 text-xs"><span>{zh?'接着本项目学习：':'Continue project: '}{state.objective.name}</span>{state.resume_session_id && state.resume_session_id!==sessionId ? <Link className="rounded-full border border-border px-3 py-1" href={masterySessionRoute(pathId,state.resume_session_id)}>{zh?'继续上次':'Resume'}</Link> : <button type="button" disabled={streaming||busy} onClick={()=>onSend(zh?'请接着本项目上次的学习继续，先说明已记录的进度与未完成任务；有待答题时继续原题，不直接给答案。':'Resume using recorded project progress and pending task.')} className="rounded-full border border-border px-3 py-1 disabled:opacity-50">{zh?'继续上次':'Resume'}</button>}<button type="button" disabled={streaming||busy} onClick={()=>onSend(zh?'我想换个问题，请先问我想讨论什么，保留当前学习进度。':'Ask what I would like to discuss; keep my current progress.')} className="px-2 py-1">{zh?'换个问题':'Another question'}</button></div>}

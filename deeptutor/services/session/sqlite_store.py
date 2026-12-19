@@ -2699,9 +2699,18 @@ class SQLiteSessionStore:
             OR json_extract(metadata_json, '$.tool_metadata.mastery_question') IS NOT NULL
             OR json_extract(metadata_json, '$.trace_kind') = 'user_input'
         """
+        # Most rows are token deltas. Avoid decoding the same metadata six
+        # times for each of them. Escaped JSON keys still take the full check.
+        cards = rf"""
+            CASE WHEN instr(metadata_json, 'ask_user') > 0
+                   OR instr(metadata_json, 'mastery_question') > 0
+                   OR instr(metadata_json, 'user_input') > 0
+                   OR instr(metadata_json, '\u') > 0
+                 THEN ({cards}) ELSE FALSE END
+        """
         conditions = (
-            f"type IN ('done', 'error', 'cancelled', 'result') OR {cards}",
             f"type IN ('done', 'error', 'cancelled', 'result', 'tool_call', 'tool_result') OR {cards}",
+            f"type IN ('done', 'error', 'cancelled', 'result') OR {cards}",
         )
         rows_by_seq: dict[int, sqlite3.Row] = {}
         for condition in conditions:
@@ -2716,6 +2725,10 @@ class SQLiteSessionStore:
                 (turn_id, MAX_TRACE_PREVIEW_EVENTS),
             ).fetchall()
             rows_by_seq.update({int(row["seq"]): row for row in rows})
+            # Critical events are a subset of this first pass. Only look
+            # further back if the tail could have displaced an earlier card.
+            if len(rows) < MAX_TRACE_PREVIEW_EVENTS or int(stats["total"]) <= len(rows):
+                break
         events = [self._turn_event_row_to_payload(rows_by_seq[seq]) for seq in sorted(rows_by_seq)]
         for event in events:
             event["session_id"] = session_id

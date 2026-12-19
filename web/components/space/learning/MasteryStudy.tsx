@@ -197,6 +197,7 @@ export function MasteryStudy({
   const {
     topic,
     topicError,
+    retryOpen,
     knowledgeBases,
     sessionError,
     sessionLoading,
@@ -366,16 +367,17 @@ export function MasteryStudy({
   const [askHint, setAskHint] = useState("");
   useEffect(() => {
     if (state.isStreaming || sessionLoading || sessionError) return;
-    let cancelled = false;
-    void fetchMasteryAskHint(pathId, state.sessionId ?? "")
-      .then((hint) => {
-        if (!cancelled) setAskHint(hint);
-      })
-      .catch(() => {
-        // Keep whatever is showing; the static placeholder is a fine floor.
-      });
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void fetchMasteryAskHint(pathId, state.sessionId ?? "", { signal: controller.signal })
+        .then((hint) => {
+          if (!controller.signal.aborted) setAskHint(hint);
+        })
+        .catch(() => {}); // Static placeholder remains available.
+    }, 1500);
     return () => {
-      cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
     };
   }, [
     pathId,
@@ -568,6 +570,7 @@ export function MasteryStudy({
         <p className="mt-2 text-sm text-[var(--muted-foreground)]">
           {topicError}
         </p>
+        <button type="button" onClick={retryOpen} className="mt-4 rounded-xl border px-4 py-2 text-sm">重新加载大纲</button>
         <Link
           href={scopedUrl(MASTERY_HOME)}
           className="mt-5 text-sm font-medium text-[var(--primary)] hover:underline"
@@ -771,6 +774,7 @@ export function MasteryStudy({
                     <p className="mt-2 text-xs leading-5 text-[var(--muted-foreground)]">
                       {sessionError}
                     </p>
+                    <button type="button" onClick={retryOpen} className="mr-3 mt-4 rounded-xl border px-3 py-2 text-xs">重试打开对话</button>
                     <Link
                       href={masterySessionsRoute(pathId)}
                       className="mt-4 inline-flex rounded-xl bg-[var(--primary)] px-3 py-2 text-xs font-medium text-[var(--primary-foreground)]"

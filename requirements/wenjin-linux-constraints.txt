@@ -124,6 +124,7 @@ propcache==0.5.4
 protobuf==7.36.2
 psutil==7.2.2
 psycopg-binary==3.3.8
+psycopg-pool==3.3.4
 psycopg==3.3.8
 pyasn1==0.6.5
 pybkt==1.4.3

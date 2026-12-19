@@ -32,6 +32,9 @@ export const ROUTE_CAPABILITIES: ReadonlyArray<{
  * sibling route like "/booket" can never be swallowed by the BOOKS_HOME prefix.
  */
 export function capabilityForPath(pathname: string): Capability | null {
+  // The hub handles model access locally so a student can read their own exam archive.
+  // Project creation and all nested learning routes still require a model.
+  if (pathname === LEARNING_HUB || pathname === LEARNING_HUB + "/") return null;
   const match = ROUTE_CAPABILITIES.find(
     (r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`),
   );

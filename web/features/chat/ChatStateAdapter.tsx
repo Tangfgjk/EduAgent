@@ -1799,7 +1799,7 @@ interface ChatContextValue {
    *  dropped rather than applied if a turn started meanwhile. */
   loadSession: (
     sessionId: string,
-    options?: { signal?: AbortSignal; revalidate?: boolean },
+    options?: { signal?: AbortSignal; revalidate?: boolean; expectedPathId?: string },
   ) => Promise<MessageItem[] | undefined>;
   /** Select an already-loaded session without fetching. Returns false when
    *  it isn't in memory, i.e. the caller must load it. */
@@ -2713,12 +2713,23 @@ export function ChatStateAdapterProvider({
   const loadSession = useCallback(
     async (
       sessionId: string,
-      options?: { signal?: AbortSignal; revalidate?: boolean },
+      options?: { signal?: AbortSignal; revalidate?: boolean; expectedPathId?: string },
     ) => {
       const generation = runtimeGeneration.current;
-      const session = await getSession(sessionId, options?.signal);
+      const session = options?.expectedPathId
+        ? await getSession(sessionId, options.signal, options.expectedPathId)
+        : await getSession(sessionId, options?.signal);
       if (options?.signal?.aborted || generation !== runtimeGeneration.current) return;
       const key = session.session_id || session.id;
+      if (options?.expectedPathId) {
+        if (key !== sessionId) throw new Error("对话标识不匹配，请重试。");
+        // A validated route may point back to a still-streaming local turn.
+        const local = stateRef.current.sessions[key];
+        if (local?.isStreaming || local?.status === "running") {
+          dispatch({ type: "SELECT_SESSION", key });
+          return;
+        }
+      }
       const activeTurn = Array.isArray(session.active_turns)
         ? session.active_turns[0]
         : undefined;

@@ -1070,7 +1070,7 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
             subscription = None
         if forward_task is not None:
             forward_task.cancel()
-            with suppress(asyncio.CancelledError):
+            with suppress(asyncio.CancelledError, WebSocketDisconnect):
                 await forward_task
             forward_task = None
 
@@ -1102,10 +1102,7 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
 
     try:
         while True:
-            try:
-                message = await ws.receive_json()
-            except WebSocketDisconnect:
-                break
+            message = await ws.receive_json()
             message_type = str(message.get("type") or "").strip()
             if message_type != "subscribe":
                 await send({"type": "error", "content": "Expected a subscribe message"})
@@ -1152,9 +1149,14 @@ async def mastery_topic_websocket(ws: WebSocket) -> None:
                 }
             )
             forward_task = asyncio.create_task(forward(path_id, store))
+    except WebSocketDisconnect:
+        # Switching conversations can close the socket during replay or send.
+        pass
     finally:
-        await stop_forwarding()
-        reset_current_user(user_token)
+        try:
+            await stop_forwarding()
+        finally:
+            reset_current_user(user_token)
 
 
 @router.get("/progress")
@@ -2607,11 +2609,15 @@ async def diagnostic_agent_preference(path_id: str, body: DiagnosticPreference):
     return await _external_import_call(path_id, preference, body.enabled, body.revision)
 
 
-class MathChoice(BaseModel):
+class MathRound(BaseModel):
     surface: Literal["diagnosis", "tutor", "classroom", "teach_ai"] = "diagnosis"
     objective: str = Field(default="", max_length=256)
-    auto_plan: bool = True
     grade: Literal["七年级", "八年级", "九年级"] = "七年级"
+
+
+class MathChoice(MathRound):
+    auto_plan: bool = True
+    round_id: str | None = Field(default=None, max_length=64)
     pid: StrictInt
     answer: Literal["A", "B", "C", "D"]
 
@@ -2638,6 +2644,13 @@ async def math_bank(
     return await _external_import_call(path_id, run, grade, None, None, objective, surface)
 
 
+@router.post("/topics/{path_id}/diagnosis/math/round")
+async def math_round(path_id: str, body: MathRound):
+    from deeptutor.learning.math_strategy import proposal
+
+    return await _external_import_call(path_id, proposal, body.grade, body.objective, body.surface)
+
+
 @router.post("/topics/{path_id}/diagnosis/math")
 async def math_submit(path_id: str, body: MathChoice):
     from deeptutor.learning.math_bank import run
@@ -2645,7 +2658,7 @@ async def math_submit(path_id: str, body: MathChoice):
 
     store = LearningStore()
     result = await _external_import_call(
-        path_id, run, body.grade, body.pid, body.answer, body.objective, body.surface
+        path_id, run, body.grade, body.pid, body.answer, body.objective, body.surface, body.round_id
     )
     if "seq" not in result:
         raise HTTPException(status_code=409, detail="题库已变动，请刷新")

@@ -199,9 +199,27 @@ describe("mastery opening binding", () => {
     });
   });
 
+  it("requests the scoped session without waiting for the topic or listing all conversations", async () => {
+    const pending = deferred<ReturnType<typeof topic>>();
+    mocks.topic.mockReturnValue(pending.promise);
+    mocks.getSession.mockResolvedValue({
+      session_id: "session_saved", messages: [],
+      preferences: { workspace_mode: "mastery_path", mastery_path_id: "topic_created", mastery_session_mode: "study" },
+    });
+    render(view("topic_created", "session_saved"));
+    await waitFor(() => expect(mocks.getSession).toHaveBeenCalledWith(
+      "session_saved", expect.any(AbortSignal), "topic_created",
+    ));
+    expect(mocks.sessions).not.toHaveBeenCalled();
+    expect(screen.getByTestId("loading")).toHaveTextContent("true");
+    await act(async () => pending.resolve(topic("topic_created")));
+    await waitFor(() => expect(screen.getByTestId("loading")).toHaveTextContent("false"));
+    expect(starts()).toHaveLength(0);
+  });
+
   it("does not send when existing-session membership fails", async () => {
     mocks.topic.mockResolvedValue(topic("topic_created"));
-    mocks.sessions.mockResolvedValue([]);
+    mocks.getSession.mockRejectedValue(new Error("different topic"));
     render(view("topic_created", "other_session"));
     await waitFor(() =>
       expect(screen.getByTestId("error").textContent).toContain(
@@ -300,17 +318,17 @@ describe("mastery opening binding", () => {
   });
 
   it("ignores an old membership response after navigating to a new draft", async () => {
-    const membership = deferred<unknown[]>();
+    const membership = deferred<never>();
     mocks.topic.mockImplementation((id: string) =>
       Promise.resolve(topic(id)),
     );
-    mocks.sessions.mockReturnValue(membership.promise);
+    mocks.getSession.mockReturnValue(membership.promise);
     const rendered = render(view("topic_old", "old_session"));
-    await waitFor(() => expect(mocks.sessions).toHaveBeenCalled());
+    await waitFor(() => expect(mocks.getSession).toHaveBeenCalled());
     rendered.rerender(view("topic_next"));
     await waitFor(() => expect(starts()).toHaveLength(1));
     await act(async () =>
-      membership.resolve([{ session_id: "old_session" }]),
+      membership.reject(new Error("different topic")),
     );
     expect(starts()).toHaveLength(1);
     expect(screen.getByTestId("error")).toBeEmptyDOMElement();

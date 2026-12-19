@@ -14,7 +14,6 @@ import { MASTERY_CAPABILITY_VALUE } from "@/features/capabilities/presentation";
 import { useMasteryPathActivity } from "@/hooks/useMasteryPathActivity";
 import {
   fetchMasteryTopic,
-  fetchMasteryTopicSessions,
   type MasteryTopic,
 } from "@/lib/learning-api";
 import {
@@ -52,12 +51,13 @@ export function useMasteryStudySession(
     newSession,
     configureSession,
     loadSession,
-    showCachedSession,
   } = useChatStateAdapter();
 
-  const [topic, setTopic] = useState<MasteryTopic | null>(null);
+  const [snapshot, setTopic] = useState<MasteryTopic | null>(null);
+  const topic = snapshot?.path_id === pathId ? snapshot : null;
+  const [attempt, setAttempt] = useState(0);
   const [topicError, setTopicError] = useState<string | null>(null);
-  const currentRouteKey = `${pathId}:${routeSessionId || "new"}`;
+  const currentRouteKey = `${pathId}:${routeSessionId || "new"}:${attempt}`;
   const [sessionResolution, setSessionResolution] = useState<{
     routeKey: string;
     error: string | null;
@@ -73,25 +73,31 @@ export function useMasteryStudySession(
   const activity = useMasteryPathActivity(pathId || null);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      controller.abort();
+      setTopicError("学习大纲加载超时，请重试。");
+    }, 20000);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the route-owned request state before fetching.
     setTopicError(null);
-    void fetchMasteryTopic(pathId, { cache: "no-store" })
+    void fetchMasteryTopic(pathId, { cache: "no-store", signal: controller.signal })
       .then((result) => {
-        if (active) setTopic(result);
+        if (!controller.signal.aborted) setTopic(result);
       })
       .catch((reason: unknown) => {
-        if (!active) return;
+        if (controller.signal.aborted) return;
         setTopicError(
           reason instanceof Error
             ? reason.message
             : t("The learning map could not be loaded"),
         );
-      });
+      })
+      .finally(() => window.clearTimeout(timer));
     return () => {
-      active = false;
+      window.clearTimeout(timer);
+      controller.abort();
     };
-  }, [activity.revision, pathId, t]);
+  }, [activity.revision, pathId, attempt, t]);
 
   // A turn that just ended is the moment the map is most likely to have moved:
   // grading an answer and recording an assessment both happen inside one. The
@@ -148,7 +154,7 @@ export function useMasteryStudySession(
   );
 
   useEffect(() => {
-    if (topic?.path_id !== pathId) return;
+    if (!routeSessionId && !topic) return;
     const routeKey = currentRouteKey;
     if (initializedRouteRef.current === routeKey) return;
     initializedRouteRef.current = routeKey;
@@ -174,38 +180,19 @@ export function useMasteryStudySession(
     const controller = new AbortController();
     sessionLoadRef.current = controller;
 
-    void fetchMasteryTopicSessions(pathId, { cache: "no-store" })
-      .then((topicSessions) => {
-        if (controller.signal.aborted) return;
-        if (
-          !topicSessions.some(
-            (candidate) => candidate.session_id === routeSessionId,
-          )
-        ) {
-          throw new Error(
-            t(
-              "This session belongs to a different topic. Open a session from this topic instead.",
-            ),
-          );
-        }
-        const cached = showCachedSession(routeSessionId);
-        if (cached) {
-          configureSession(
-            sessionConfiguration,
-            routeSessionId,
-          );
-        }
-        return loadSession(routeSessionId, {
-          signal: controller.signal,
-          revalidate: Boolean(cached),
-        });
-      })
+    // The detail endpoint verifies membership in this workspace. Fetch in
+    // parallel with the map, even for projects with thousands of sessions.
+    const timer = window.setTimeout(() => {
+      controller.abort();
+      setSessionResolution({ routeKey, error: "对话加载超时，请重试。" });
+    }, 20000);
+    controller.signal.addEventListener("abort", () => window.clearTimeout(timer), { once: true });
+    void loadSession(routeSessionId, {
+      signal: controller.signal,
+      expectedPathId: pathId,
+    })
       .then(() => {
         if (controller.signal.aborted) return;
-        configureSession(
-          sessionConfiguration,
-          routeSessionId,
-        );
         setSessionResolution({ routeKey, error: null });
       })
       .catch((reason: unknown) => {
@@ -217,20 +204,25 @@ export function useMasteryStudySession(
               ? reason.message
               : t("This learning session could not be opened"),
         });
-      });
+      })
+      .finally(() => window.clearTimeout(timer));
   }, [
-    configureSession,
     currentRouteKey,
     loadSession,
     newSession,
     pathId,
     routeSessionId,
     sessionConfiguration,
-    showCachedSession,
     state.sessionId,
     t,
     topic,
   ]);
+
+  useEffect(() => {
+    if (topic && routeSessionId && sessionResolution?.routeKey === currentRouteKey && !sessionResolution.error) {
+      configureSession(sessionConfiguration, routeSessionId);
+    }
+  }, [currentRouteKey, topic, routeSessionId, sessionResolution, configureSession, sessionConfiguration]);
 
   useEffect(() => {
     const newSessionId = state.sessionId;
@@ -300,6 +292,7 @@ export function useMasteryStudySession(
 
   return {
     topic,
+    retryOpen: () => setAttempt((value) => value + 1),
     topicError,
     knowledgeBases,
     sessionError,

@@ -1,3 +1,4 @@
 # Optional PostgreSQL storage and migration dependencies
 psycopg[binary]>=3.2,<4
+psycopg-pool>=3.3,<4
 sqlglot==30.31.0
