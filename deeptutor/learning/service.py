@@ -3085,6 +3085,7 @@ class LearningService:
 
         review_evidence = LearningEvidence(
             diagnostic_context=DiagnosticContext(
+                material_revision=progress.material_revision,
                 grading_method="semantic" if verdict else "legacy",
                 grading_version="native-v1",
                 assistance="unknown",

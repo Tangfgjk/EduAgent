@@ -295,6 +295,12 @@ function DiagnosisCenter({ pathId }: { pathId: string }) {
         >
           画像与支持
         </Link>
+        <Link
+          href={scopedUrl('/learning/projects/' + encodeURIComponent(pathId) + '/support') + '#strategy'}
+          className={button}
+        >
+          RSI 策略效果
+        </Link>
         {(['overview', 'math', 'evidence', 'data', 'training', 'plans'] as const).map(v => (
           <button
             key={v}

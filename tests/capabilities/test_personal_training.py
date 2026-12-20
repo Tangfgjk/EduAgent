@@ -84,3 +84,29 @@ def test_duplicate_observation_is_not_independent_training_data():
     row = dict(sequence_id="s", timestamp=1, observation_id="same", correct=1)
     with pytest.raises(ValueError, match="重复"):
         fit_rows([row, row])
+
+
+def test_only_prefix_labels_decide_whether_fitting_is_possible():
+    rows = [
+        dict(sequence_id=str(s), timestamp=i, observation_id=f"{s}-{i}", correct=int(i < 20))
+        for s in range(2)
+        for i in range(25)
+    ]
+    result = fit_rows(rows)
+    assert result["status"] == "insufficient_data"
+    assert result["readiness"]["fit_rows"] == 40
+    assert result["readiness"]["holdout_rows"] == 10
+    assert result["readiness"]["fit_incorrect"] == 0
+    assert "validation_metrics" not in result
+
+
+def test_holdout_cannot_change_fitted_parameters():
+    rows = [
+        dict(sequence_id=str(s), timestamp=i, observation_id=f"{s}-{i}", correct=int(i > 8))
+        for s in range(2)
+        for i in range(25)
+    ]
+    before = fit_rows(rows)
+    after = fit_rows([dict(r, correct=0) if r["timestamp"] >= 20 else r for r in rows])
+    assert before["parameters"] == after["parameters"]
+    assert before["validation_metrics"] != after["validation_metrics"]

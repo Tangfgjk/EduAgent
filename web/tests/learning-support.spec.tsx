@@ -116,6 +116,28 @@ test('strategy trial is opt in and empty data never becomes an effectiveness per
   )
 })
 
+test('opens the strategy report directly and withholds unsupported differences', async () => {
+  const metric = {
+    delivered_n: 3, independent_n: 2, delayed_n: 1, independent_interval: [0, 1],
+    delayed_interval: [0, 1], independent_successes: 1, delayed_successes: 1,
+  }
+  const gap = { comparable: false, difference: null, baseline_missing: 10, candidate_missing: 11 }
+  m.request.mockResolvedValue({
+    ...portrait,
+    strategy: { ...portrait.strategy, evaluation: {
+      baseline: metric, candidate: metric, comparison: {independent: gap, delayed: gap},
+    } },
+  })
+  window.location.hash = 'strategy'
+  try {
+    render(<LearningSupport />)
+    expect(await screen.findByText(/延迟新题.*原有方式还缺 10 条，候选方式还缺 11 条/)).toBeVisible()
+    expect(screen.queryByText(/个百分点/)).toBeNull()
+  } finally {
+    window.location.hash = ''
+  }
+})
+
 test('discusses strategy using the existing tutor instead of claiming weights were trained', async () => {
   render(<LearningSupport />)
   fireEvent.click(screen.getByRole('button', { name: '教学方式试用' }))

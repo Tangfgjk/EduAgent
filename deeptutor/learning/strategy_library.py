@@ -72,7 +72,9 @@ def context_valid(progress, policy):
 
     contract = policy.get("evaluation_contract")
     if not contract:
-        return True  # Legacy policies still require deployed guard and template hashes.
+        return policy.get("version", "baseline") == "baseline" or progress.material_revision == 0
+    if contract.get("material_revision", 0) != progress.material_revision:
+        return False
     from deeptutor.learning.diagnosis import _digest
 
     return contract.get("goal_version") == assessment_version(progress) and contract.get(
@@ -128,13 +130,15 @@ def audit(progress, *, now=None):
 
     evaluation = deepcopy(state.get("evaluation", {}))
     candidate = state.get("candidate") or {}
+    valid = valid_rows(progress)
     key = digest(
         [
+            progress.material_revision,
             state.get("status"),
             state.get("active"),
             candidate,
             evaluation,
-            [r.observation_id for r in valid_rows(progress)],
+            [r.observation_id for r in valid],
         ]
     )
     history = state.setdefault("audits", [])
@@ -148,12 +152,13 @@ def audit(progress, *, now=None):
             digest=key,
             at=now or time.time(),
             goal_version=assessment_version(progress),
+            material_revision=progress.material_revision,
             candidate_version=candidate.get("version", ""),
             skill_digest=candidate.get("skill_digest", ""),
             status=state.get("status", "collecting_evidence"),
             active_version=state.get("active", {}).get("version", "baseline"),
             reason=decision_reason(state),
-            evidence_digest=digest([r.model_dump(mode="json") for r in valid_rows(progress)]),
+            evidence_digest=digest([r.model_dump(mode="json") for r in valid]),
             evaluation=evaluation,
         )
     )
@@ -170,6 +175,8 @@ def decision_reason(state):
         return "尚无待比较候选；积累有效表现，智能体可提出可检验假设，也可保持原方式。"
     status = state.get("status")
     if status in {"rolled_back", "rejected"}:
+        if (state.get("history") or [{}])[-1].get("event") == "evaluation_scope_changed":
+            return "学习目标、资料版本或大纲已变化，旧策略试用已停止。保留历史作答，按新条件重新收集可比证据。"
         return "候选不满足约束或可比效果要求；保留审查记录并恢复或保持原方式。"
     if status == "monitoring":
         return (
@@ -233,9 +240,11 @@ def view(store, project):
                 session_id=o.session_id,
                 turn_id=o.turn_id,
             )
-            for o in valid_rows(p)[-20:]
+            for o in [r for r in valid_rows(p)
+                      if r.context and r.context.material_revision == p.material_revision][-20:]
         ],
         rules=[
+            "资料版本变更会停止旧条件下的策略试用。保留历史记录，只比较同一版本的独立表现。",
             "技能由封闭教学动作与有界呈现选项构成，不编辑评分、权限、目标和模型权重。",
             "技能复用只复制确切版本；新项目需本人同意和自己的有效观察，重新试用。",
             "归档技能保留历史版本与已发生的交付；可停止试用、恢复旧策略。",

@@ -14,11 +14,19 @@ type Run = {
   baseline_metrics?: Metrics
   parameters: Record<string, number>
   activated: boolean
+  readiness?: { fit_rows?: number; holdout_rows?: number }
+  baseline_run_id?: string | null
+  source_revision?: number
+  snapshot_id?: string
 }
 type Readiness = {
   ready: boolean
   usable_rows: number
   usable_sequences: number
+  fit_rows?: number
+  holdout_rows?: number
+  rows_shortfall?: number
+  sequences_shortfall?: number
   sparse_rows: number
   problems: string[]
   quality: { eligible: number; excluded: number; exclusions: Record<string, number> }
@@ -35,6 +43,7 @@ const statuses: Record<string, string> = {
   validated_candidate: '候选参数通过验证',
   rejected: '保留原参数',
   failed: '训练未收敛',
+  stale_snapshot: '项目已变化，未应用本次训练',
 }
 type Props = { pathId: string; revision: number; eligible: number; onUpdated?: () => void }
 export default function PersonalTraining(props: Props) {
@@ -55,11 +64,15 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
   const lastCompleted = useRef<string | null>(null)
   useEffect(() => {
     const done = jobs.find(j => j.status === 'completed')
+    if (lastCompleted.current === null) {
+      if (ready) lastCompleted.current = done?.id ?? ''
+      return
+    }
     if (done && lastCompleted.current !== done.id) {
       lastCompleted.current = done.id
       onUpdated?.()
     }
-  }, [jobs, onUpdated])
+  }, [jobs, onUpdated, ready])
   const pending = jobs.some(j => j.status === 'queued' || j.status === 'running')
   useEffect(() => {
     let alive = true
@@ -93,6 +106,7 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
   }, [endpoint, pending, refresh])
   useEffect(() => {
     let alive = true
+    setReadiness(null)
     projectRequest<Readiness>(endpoint + '/readiness')
       .then(value => {
         if (alive && !Array.isArray(value)) {
@@ -119,7 +133,7 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
       })
       setJobs(old => [job, ...old.filter(j => j.id !== job.id)])
     } catch (e) {
-      setError(String(e))
+      setError(e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
       setRefresh(n => n + 1)
@@ -130,10 +144,13 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
     setBusy(true)
     setError('')
     try {
-      const job = await projectRequest<Job>(endpoint + '/jobs/' + id + '/retry', { method: 'POST' })
+      const job = await projectRequest<Job>(
+        endpoint + '/jobs/' + encodeURIComponent(id) + '/retry',
+        { method: 'POST' }
+      )
       setJobs(old => old.map(j => (j.id === id ? job : j)))
     } catch (e) {
-      setError(String(e))
+      setError(e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
       setRefresh(n => n + 1)
@@ -152,7 +169,7 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
       setRuns(await projectRequest<Run[]>(endpoint))
       onUpdated?.()
     } catch (e) {
-      setError(String(e))
+      setError(e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
       setRefresh(n => n + 1)
@@ -176,11 +193,12 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
         </button>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        训练不会改变已记录的学习事实。候选参数的验证结果与当前生效状态分别展示。
+        只更新个人 BKT 参数。历史数学试卷和题库练习单独记录。数据不足时保留原参数，津津仍可评估计划。
       </p>
       {readinessError && (
         <p role="note" className="mt-3 text-sm text-muted-foreground">
-          训练准备度暂未读取成功：{readinessError}。可重新读取训练状态。
+          暂时无法读取训练准备情况。{readinessError}
+          <button className="ml-2 underline" onClick={() => setRefresh(n => n + 1)}>重新读取准备情况</button>
         </p>
       )}
       {readiness && (
@@ -190,9 +208,18 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
           </h3>
           <p className="mt-2">
             合格记录 {readiness.quality.eligible} 条，其中有效长序列 {readiness.usable_sequences}{' '}
-            个、可用于拟合 {readiness.usable_rows} 条；短序列 {readiness.sparse_rows}{' '}
-            条继续保留和积累。
+            个，共 {readiness.usable_rows} 条。另有 {readiness.sparse_rows} 条短序列记录继续积累。
           </p>
+          {readiness.fit_rows !== undefined && (
+            <div className="mt-3 rounded-lg bg-muted/60 p-3">
+              <p>按时间预分组 · 前段拟合 {readiness.fit_rows} 条 · 后段验证 {readiness.holdout_rows} 条</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                同一知识点、能力、题型和评分规则的作答组成一个序列。每个有效序列最后约两成留作验证。
+              </p>
+              {!!readiness.rows_shortfall && <p className="mt-2">距总量门槛还差 {readiness.rows_shortfall} 条有效序列记录。</p>}
+              {!!readiness.sequences_shortfall && <p>还需 {readiness.sequences_shortfall} 个至少有 10 条作答的序列。</p>}
+            </div>
+          )}
           {readiness.problems.map(problem => (
             <p key={problem} className="mt-2">
               {problem}
@@ -291,6 +318,12 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
               {run.activated ? '已启用' : '未启用候选参数'}
             </p>
             {run.validation_metrics && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                前段拟合 {run.readiness?.fit_rows ?? run.n - run.validation_metrics.n} 条，后段验证 {run.validation_metrics.n} 条。
+                同一批验证题上，Log loss 需降低且 Brier 不能升高。指标反映预测误差，不能证明教学效果。
+              </p>
+            )}
+            {run.validation_metrics && (
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {(
                   [
@@ -319,6 +352,8 @@ function TrainingPanel({ pathId, revision, eligible, onUpdated }: Props) {
             )}
             <details className="mt-3 text-xs">
               <summary className="cursor-pointer">参数与版本</summary>
+              <p>项目版本 {run.source_revision ?? '未记录'} · 快照 {run.snapshot_id ?? '未记录'}</p>
+              <p>对照模型 {run.baseline_run_id === null ? '默认参数' : run.baseline_run_id ?? '未记录'}</p>
               <pre className="mt-2 whitespace-pre-wrap">
                 {JSON.stringify({ id: run.id, parameters: run.parameters }, null, 2)}
               </pre>

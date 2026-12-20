@@ -482,7 +482,7 @@ def _topic_material_manifest(path_id: str) -> tuple[str, dict[str, str]]:
         materials = build_topic_materials(topic.sources)
         from deeptutor.learning.projects import append_chapter_materials
 
-        append_chapter_materials(materials, progress)
+        append_chapter_materials(materials, progress, topic.sources)
         if materials.warnings:
             logger.warning(
                 "Mastery topic %s: %d material(s) could not be loaded: %s",

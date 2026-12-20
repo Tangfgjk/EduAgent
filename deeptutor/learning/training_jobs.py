@@ -174,6 +174,9 @@ def apply_decision(
 async def plan(store, path_id, run, job_id):
     from deeptutor.learning.diagnostic_agent import decide
 
+    if run.get("status") == "stale_snapshot":
+        return dict(action="keep", reason=run["reason"], status="unapplied")
+
     existing = next(
         (
             e.payload

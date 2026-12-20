@@ -18,6 +18,8 @@ export async function projectRequest<T>(path: string, init?: RequestInit): Promi
 
 export type LearningProject = {
   topic: MasteryTopic
+  material_revision?: number
+  retired_chapters?: number
   location: { chapter_id?: string; position?: number; surface?: string }
   chapters: Record<string, { created_at: number }>
 }

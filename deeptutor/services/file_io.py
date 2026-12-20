@@ -85,49 +85,42 @@ def read_text(path: Path, *, max_retries: int = 5) -> str:
     )
 
 
-def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
-    """Write *payload* as UTF-8 JSON without exposing a partial target file."""
+def _atomic_write(path: Path, mode: str, writer: Callable[[Any], None], *, encoding: str | None = None) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
     try:
-        with tempfile.NamedTemporaryFile(
-            "w",
-            encoding="utf-8",
-            dir=str(path.parent),
-            delete=False,
-        ) as handle:
+        kwargs: dict[str, Any] = {"dir": str(path.parent), "delete": False}
+        if encoding is not None:
+            kwargs["encoding"] = encoding
+        with tempfile.NamedTemporaryFile(mode, **kwargs) as handle:
             temporary_path = Path(handle.name)
-            json.dump(payload, handle, indent=2, ensure_ascii=False)
-            handle.write("\n")
+            writer(handle)
             handle.flush()
             _sync_to_disk(handle, path)
         _atomic_replace(temporary_path, path)
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
+
+
+def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Write *payload* as UTF-8 JSON without exposing a partial target file."""
+    def _write(handle: Any) -> None:
+        json.dump(payload, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+
+    _atomic_write(path, "w", _write, encoding="utf-8")
 
 
 def atomic_write_text(path: Path, text: str) -> None:
     """Write UTF-8 text with a same-directory atomic replacement."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            "w",
-            encoding="utf-8",
-            dir=str(path.parent),
-            delete=False,
-        ) as handle:
-            temporary_path = Path(handle.name)
-            handle.write(text)
-            handle.flush()
-            _sync_to_disk(handle, path)
-        _atomic_replace(temporary_path, path)
-    finally:
-        if temporary_path is not None:
-            temporary_path.unlink(missing_ok=True)
+    _atomic_write(path, "w", lambda handle: handle.write(text), encoding="utf-8")
 
 
-__all__ = ["atomic_write_json", "atomic_write_text", "read_text"]
+def atomic_write_bytes(path: Path, data: bytes) -> None:
+    """Write raw bytes with a same-directory atomic replacement."""
+    _atomic_write(path, "wb", lambda handle: handle.write(data))
+
+
+__all__ = ["atomic_write_bytes", "atomic_write_json", "atomic_write_text", "read_text"]

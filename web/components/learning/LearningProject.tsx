@@ -25,7 +25,7 @@ import { masterySessionRoute, masteryTopicRoute } from '@/lib/learning-routes'
 import ProjectPractice from './ProjectPractice'
 import { setPendingPrompt } from '@/lib/pending-prompt'
 
-type ChapterContent = { chapter_id: string; content: string; created_at: number }
+import ChapterEvidence, { type ChapterContent } from './ChapterEvidence'
 
 export default function LearningProjectPage() {
   const params = useParams<{ pathId: string; chapterId?: string }>()
@@ -87,21 +87,51 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
     }
   }, [load])
 
+  const replaceId = useRef('')
+  useEffect(() => {
+    if (!chapterId) return
+    const refresh = () => { void loadProject() }
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [chapterId, loadProject])
+  async function removeMaterial(id: string) {
+    if (!window.confirm(tr('从本项目移除该资料？章节会在下次打开时重新生成，历史作答保留。', 'Remove this source? Chapters will refresh on next open. Answers are kept.'))) return
+    setUploading(true)
+    try {
+      await projectRequest(endpoint + '/project-materials/change', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, revision: project?.material_revision ?? 0 }),
+      })
+      await loadProject()
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : tr('移除失败', 'Removal failed'))
+    } finally {
+      setUploading(false)
+    }
+  }
+
   async function attach(file: File | undefined) {
     if (!file) return
     setUploading(true)
     setError('')
     try {
+      const id = replaceId.current
       const source = await uploadProjectFile(file)
-      await projectRequest(endpoint + '/project-materials', {
+      await projectRequest(endpoint + (id ? '/project-materials/change' : '/project-materials'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source_id: source.source_id }),
+        body: JSON.stringify(
+          id
+            ? { id, revision: project?.material_revision ?? 0, replacement: source.source_id }
+            : { source_id: source.source_id }
+        ),
       })
-      await load()
+      await loadProject()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : tr('添加失败', 'Could not add material'))
     } finally {
+      replaceId.current = ''
       setUploading(false)
       if (fileInput.current) fileInput.current.value = ''
     }
@@ -131,7 +161,7 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
       <LearningShell title={tr('学习项目', 'Learning project')} subtitle="" back={false}>
         <p role={error ? 'alert' : 'status'}>{error || tr('正在读取项目…', 'Loading project…')}</p>
         {error && (
-          <button onClick={() => void load().catch(reason => setError(reason.message))}>
+          <button onClick={() => void load()}>
             {tr('重试', 'Retry')}
           </button>
         )}
@@ -168,6 +198,9 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
         {tr('项目资料', 'Project materials')} ·{' '}
         {topic.sources.filter(source => source.kind !== 'goal').length}
       </summary>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {tr('资料版本', 'Source version')} {project.material_revision ?? 0} · {tr('变更后重新准备章节，保留历史作答。', 'Changes refresh chapters without deleting answers.')}
+      </p>
       <ul className="mt-3 space-y-2">
         {topic.sources
           .filter(source => source.kind !== 'goal')
@@ -177,6 +210,18 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
               <span className="text-xs text-muted-foreground">
                 {source.available ? '' : tr('暂不可用', 'Unavailable')}
               </span>
+              {source.kind === 'project_file' && (
+                <div className="mt-1 flex gap-4 text-xs">
+                  <button className="text-primary underline" disabled={uploading}
+                    onClick={() => { replaceId.current = source.id; fileInput.current?.click() }}>
+                    {tr('替换文件', 'Replace file')}
+                  </button>
+                  <button className="text-destructive" disabled={uploading}
+                    onClick={() => void removeMaterial(source.id)}>
+                    {tr('从项目移除', 'Detach')}
+                  </button>
+                </div>
+              )}
               <details className="mt-1">
                 <summary className="cursor-pointer text-xs text-primary">
                   {tr('查看资料片段', 'View excerpt')}
@@ -198,7 +243,7 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
       )}
       <button
         disabled={uploading}
-        onClick={() => fileInput.current?.click()}
+        onClick={() => { replaceId.current = ''; fileInput.current?.click() }}
         className="mt-3 rounded-lg border border-border px-3 py-2 text-sm"
       >
         {uploading ? tr('正在解析…', 'Parsing…') : tr('添加资料', 'Add materials')}
@@ -277,7 +322,7 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
             </aside>
           )}
           <ChapterReader
-            key={chapter.id + topic.sources.map(source => source.id).join(',')}
+            key={chapter.id + ':' + project.material_revision + ':' + topic.sources.map(source => source.id).join(',')}
             pathId={pathId}
             chapter={chapter}
             initialPosition={
@@ -508,7 +553,7 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
         )}
       </div>
       <div hidden={tab !== 'overview'}>
-        <DiagnosticFactsPanel key={pathId} pathId={pathId} />
+        <DiagnosticFactsPanel key={pathId + ':' + project.material_revision} pathId={pathId} />
         <ExternalDiagnosisPanel
           key={pathId + ':external'}
           pathId={pathId}
@@ -564,22 +609,96 @@ function ChapterReader({
   const scroller = useRef<HTMLDivElement>(null)
   const position = useRef(initialPosition)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const mounted = useRef(true)
   const endpoint = projectEndpoint(pathId)
+  const [run, setRun] = useState<{ id: string; stage: string }>()
+  const path = endpoint + '/chapters/' + encodeURIComponent(chapter.id)
+  const stopped = useRef(false)
+  const stages: Record<string, string> = {
+    retrieval: tr('正在查找与本章相关的资料…', 'Searching materials…'),
+    author: tr('正在编写讲解和例题…', 'Writing explanations and examples…'),
+    review: tr('正在核对讲解、例题和引用…', 'Reviewing examples and citations…'),
+    supplement: tr('正在补查资料…', 'Looking for additional evidence…'),
+    changes_requested: tr('正在整理审校意见…', 'Processing review notes…'),
+    revision: tr('正在按审校意见修订…', 'Revising the lesson…'),
+  }
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+  async function cancel() {
+    if (!run) return
+    try {
+      await projectRequest(path + '/cancel/' + encodeURIComponent(run.id), { method: 'POST' })
+      stopped.current = true
+      setRun(undefined)
+      setError(tr('已停止生成，本次草稿未发布。', 'Generation cancelled. No draft was published.'))
+    } catch {
+      setRun(undefined)
+      setError('')
+      setNonce(n => n + 1)
+    }
+  }
   useEffect(() => {
     let active = true
-    projectRequest<ChapterContent>(endpoint + '/chapters/' + encodeURIComponent(chapter.id), {
-      method: 'POST',
-    })
+    let waiting = false
+    let pollTimer: number | undefined
+    stopped.current = false
+    const schedulePoll = () => {
+      if (!active || stopped.current) return
+      pollTimer = window.setTimeout(async () => {
+        if (!active || stopped.current) return
+        try {
+          const status = await projectRequest<{ id: string; stage: string; state: string }>(
+            path + '/status',
+            { cache: 'no-store' }
+          )
+          if (!active || stopped.current) return
+          if (status.state === 'running') {
+            setRun(status)
+          } else if (waiting && status.state) {
+            setRun(undefined)
+            if (status.state === 'published') {
+              setError('')
+              setNonce(n => n + 1)
+            } else {
+              setError('准备已停止，请重新打开本章或重试。')
+            }
+            return
+          }
+        } catch {
+          // A transient status failure must not interrupt the generation request.
+        }
+        schedulePoll()
+      }, 2200)
+    }
+    schedulePoll()
+    projectRequest<ChapterContent | { pending: true; run_id: string }>(path, { method: 'POST' })
       .then(data => {
-        if (active) setMaterial(data)
+        if (!active || stopped.current) return
+        if ('pending' in data) {
+          waiting = true
+          return
+        }
+        if (pollTimer !== undefined) window.clearTimeout(pollTimer)
+        setRun(undefined)
+        setError('')
+        setMaterial(data)
       })
       .catch(reason => {
-        if (active) setError(reason.message)
+        if (pollTimer !== undefined) window.clearTimeout(pollTimer)
+        if (active && !stopped.current) {
+          setRun(undefined)
+          setError(reason instanceof Error ? reason.message : String(reason))
+        }
       })
     return () => {
       active = false
+      if (pollTimer !== undefined) window.clearTimeout(pollTimer)
     }
-  }, [endpoint, chapter.id, nonce])
+  }, [path, nonce])
   useEffect(() => {
     if (!material || !scroller.current) return
     const node = scroller.current
@@ -599,8 +718,12 @@ function ChapterReader({
           })
         )
       void writes.current.then(
-        () => setSaveError(false),
-        () => setSaveError(true)
+        () => {
+          if (mounted.current) setSaveError(false)
+        },
+        () => {
+          if (mounted.current) setSaveError(true)
+        }
       )
       return writes.current
     },
@@ -696,12 +819,12 @@ function ChapterReader({
       >
         <div className="mx-auto max-w-3xl">
           {!material && !error && (
-            <p role="status">
-              {tr(
-                '正在准备章节内容，可能需要一两分钟。你也可以先进入陪学。',
-                'Preparing the chapter. This may take a minute or two. You can enter tutoring meanwhile.'
-              )}
-            </p>
+            <div role="status" className="flex flex-wrap items-center justify-between gap-3">
+              <p>{(run && stages[run.stage]) || tr('正在准备章节，稍后可以回来继续阅读。', 'Preparing the lesson…')}</p>
+              {run && <button onClick={() => void cancel()} className="rounded-lg border border-border px-3 py-2 text-sm">
+                {tr('停止生成', 'Stop generation')}
+              </button>}
+            </div>
           )}
           {error && (
             <p role="alert">
@@ -709,6 +832,7 @@ function ChapterReader({
               <button
                 className="text-primary underline"
                 onClick={() => {
+                  setRun(undefined)
                   setError('')
                   setNonce(value => value + 1)
                 }}
@@ -719,6 +843,7 @@ function ChapterReader({
           )}
           {material && (
             <>
+              <ChapterEvidence material={material} path={path} tr={tr} />
               <MarkdownRenderer content={material.content} enableImages={false} allowHtml={false} />
               <p className="mt-8 text-xs text-muted-foreground">
                 {tr(

@@ -1,6 +1,6 @@
 """Owner/workspace-scoped evidence catalogue and immutable training snapshots."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 import time
 import uuid
@@ -22,14 +22,26 @@ def catalogue(store, path_id):
         eligible_refs = {
             ref
             for k in points.values()
-            for s in diagnostic_estimate(p, k)["streams"]
+            for s in diagnostic_estimate(p, k, observations=facts.observations)["streams"]
             for ref in s["source_refs"]
         }
-        help_requests = {
-            e.payload.get("question_id")
-            for e in events
-            if e.event_type == "scaffold.requested" and e.payload.get("question_id")
-        }
+        help_requests = set()
+        events_by_qid = defaultdict(list)
+        for e in events:
+            qid = e.payload.get("question_id")
+            if qid:
+                events_by_qid[qid].append(
+                    {"id": e.id, "type": e.event_type, "at": e.created_at, "payload": e.payload}
+                )
+                if e.event_type == "scaffold.requested":
+                    help_requests.add(qid)
+        feedback_by_obs_id = {}
+        classroom_origin_by_obs_id = {}
+        for e in p.learning_evidence:
+            obs_id = "receipt:" + e.evidence_id
+            feedback_by_obs_id.setdefault(obs_id, e.feedback)
+            if e.source == "classroom":
+                classroom_origin_by_obs_id.setdefault(obs_id, e.visual_context)
         rows = []
         synthetic = p.data_origin == "synthetic"
 
@@ -63,30 +75,12 @@ def catalogue(store, path_id):
                 eligibility="excluded" if reasons else "eligible",
                 data_origins=sorted({e.data_origin for e in source_receipts}),
                 exclusion_reasons=reasons,
-                feedback=next(
-                    (
-                        e.feedback
-                        for e in p.learning_evidence
-                        if "receipt:" + e.evidence_id == o.observation_id
-                    ),
-                    "",
-                ),
+                feedback=feedback_by_obs_id.get(o.observation_id, ""),
             )
-            origin = next(
-                (
-                    e.visual_context
-                    for e in p.learning_evidence
-                    if "receipt:" + e.evidence_id == o.observation_id and e.source == "classroom"
-                ),
-                None,
-            )
+            origin = classroom_origin_by_obs_id.get(o.observation_id)
             if origin:
                 row["classroom_origin"] = origin
-            row["events"] = [
-                {"id": e.id, "type": e.event_type, "at": e.created_at, "payload": e.payload}
-                for e in events
-                if e.payload.get("question_id") == o.question_id and o.question_id
-            ]
+            row["events"] = list(events_by_qid.get(o.question_id, ())) if o.question_id else []
             rows.append(row)
         latest = store.load(path_id)
         if latest and latest.version == p.version:

@@ -205,6 +205,7 @@ def test_native_help_and_strategy_are_only_counts(system):
                 result="correct",
                 timestamp=10 + i,
                 session_id=SECRET + str(i),
+                turn_id=SECRET + "-turn-" + str(i),
                 learner_answer=SECRET,
             )
         )
@@ -233,6 +234,9 @@ def test_native_help_and_strategy_are_only_counts(system):
     assert body["support"]["latest_delivered_level"] == 2
     assert body["support"]["spaced_independent_successes"]
     assert body["rsi_observational"]["active"]["immediate"]["correct"] == 1
+    for receipt in p.learning_evidence:
+        receipt.turn_id = ""
+    assert summary(p, kp, store)["rsi_observational"]["active"]["immediate"]["n"] == 0
     p.evolution["consent"] = False
     assert summary(p, kp, store)["rsi_observational"] is None
 

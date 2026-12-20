@@ -76,6 +76,12 @@ type Metric = {
     }[]
   }[]
 }
+type Comparison = {
+  comparable: boolean
+  baseline_missing: number
+  candidate_missing: number
+  difference: number | null
+}
 type Strategy = {
   consent?: boolean
   protocol?: string
@@ -85,7 +91,13 @@ type Strategy = {
   previous?: unknown
   delivery_count: number
   catalogue: { id: string; name: string }[]
-  evaluation?: { baseline: Metric; candidate: Metric; limitations?: string[] }
+  evaluation?: {
+    baseline: Metric
+    candidate: Metric
+    limitations?: string[]
+    comparison?: Record<'independent' | 'delayed', Comparison>
+    monitoring?: Metric
+  }
   history?: { event: string; version?: string; at: number }[]
   limitations: string[]
 }
@@ -121,6 +133,7 @@ const states: Record<string, string> = {
   awaiting_agent_proposal: '等待津津判断是否提出改进',
   trial: '正在小范围试用',
   trial_insufficient_evidence: '对比证据不足，保留当前策略',
+  trial_inconclusive: '样本量已达到门槛，尚未显示明确优势，继续观察',
   monitoring: '候选已启用，继续观察',
   rejected: '候选未采用，保留原方式',
   rolled_back: '已恢复原策略',
@@ -141,6 +154,9 @@ function LearningSupport({ pathId }: { pathId: string }) {
     [objective, setObjective] = useState(''),
     [editing, setEditing] = useState(false),
     [draft, setDraft] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (window.location.hash === '#strategy') setTab('strategy')
+  }, [])
   const base = projectEndpoint(pathId)
   const loadVersion = useRef(0)
   const load = useCallback(async () => {
@@ -584,6 +600,26 @@ function LearningSupport({ pathId }: { pathId: string }) {
             )}
             {strategy.evaluation && (
               <>
+                <div className="mt-4 rounded-xl bg-muted/50 p-4 text-sm">
+                  <h3 className="font-medium">{strategy.candidate && strategy.consent ? '本轮对照' : '历史对照'} · 实际教学次数</h3>
+                  <p>原有方式 {strategy.evaluation.baseline.delivered_n ?? '—'} 次 · 候选方式 {strategy.evaluation.candidate.delivered_n ?? '—'} 次</p>
+                  {(['independent', 'delayed'] as const).map(phase => {
+                    const item = strategy.evaluation?.comparison?.[phase]
+                    if (!item) return null
+                    return <p key={phase} className="mt-2">
+                      {phase === 'independent' ? '当天独立新题（24 小时内）' : '延迟新题（1 至 14 天）'} ·{' '}
+                      {item.comparable && item.difference !== null
+                        ? `分层等权正确率差（候选减原有）${item.difference > 0 ? '+' : ''}${(item.difference * 100).toFixed(1)} 个百分点`
+                        : `按当前分组，原有方式还缺 ${item.baseline_missing} 条，候选方式还缺 ${item.candidate_missing} 条`}
+                    </p>
+                  })}
+                  {strategy.evaluation.monitoring && <p className="mt-2">
+                    启用后新增可比后测 · 独立 {strategy.evaluation.monitoring.independent_n} 条 · 延迟 {strategy.evaluation.monitoring.delayed_n} 条
+                  </p>}
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    每组双方各需至少 12 条。按相同知识点、题型、能力和评分版本等权比较，表格显示原始答对数与可比总数。观察到的差异不能证明教学方式导致了变化。
+                  </p>
+                </div>
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead>
@@ -623,7 +659,7 @@ function LearningSupport({ pathId }: { pathId: string }) {
                   </table>
                 </div>
                 <details className="mt-4 text-sm">
-                  <summary className="cursor-pointer">可信区间、排除项与原始来源</summary>
+                  <summary className="cursor-pointer">区间估计、排除项与原始来源</summary>
                   {(['baseline', 'candidate'] as const).map(key => {
                     const m = strategy.evaluation![key]
                     return (

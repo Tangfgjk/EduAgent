@@ -104,7 +104,12 @@ def rsi_summary(p, kp):
         )
         if not arm:
             continue
+        candidate = state.get("candidate") or {}
+        if key == "candidate" and candidate.get("status") != "trial":
+            continue
         rows = [e for e in history if e["version"] == arm["version"]]
+        if candidate.get("status") == "trial":
+            rows = [e for e in rows if e["at"] >= candidate["created_at"]]
         template = arm.get("template")
         data = {"delivered": len(rows), "style": template if template in TEMPLATES else None}
         for slot in ("immediate", "delayed"):

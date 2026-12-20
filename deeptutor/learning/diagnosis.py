@@ -5,7 +5,7 @@ No new mastery state, fabricated scores, raw-chat inference or external KT calls
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 import hashlib
 import json
 
@@ -36,6 +36,7 @@ def assessment_context(
     assisted = bool(assistance_used or scaffold_level or hints_used)
     if question is None:
         return DiagnosticContext(
+            material_revision=progress.material_revision,
             assistance="assisted" if assisted else "unknown",
             grading_method="semantic" if semantic else "deterministic",
             grading_version="native-v1",
@@ -60,6 +61,7 @@ def assessment_context(
     }
     return DiagnosticContext(
         goal_version=getattr(question, "goal_version", 0),
+        material_revision=getattr(question, "material_revision", 0),
         task_prompt=question.prompt,
         question_type=question_type,
         task_version=_digest(contract),
@@ -84,6 +86,7 @@ def project_facts(progress, events=()):
     facts = DiagnosticFacts(
         project_id=progress.book_id,
         source_revision=progress.version,
+        material_revision=progress.material_revision,
         limitations=[
             "Facts only: no calibrated mastery probability or teaching decision.",
             "Legacy missing assistance metadata is unknown, not independent.",
@@ -99,20 +102,19 @@ def project_facts(progress, events=()):
     ac = Counter(key(a) for a in attempts)
     ec = Counter(key(e) for e in receipts if e.question_id)
     id_counts = Counter(e.evidence_id for e in receipts if e.evidence_id)
+    attempts_by_eid = defaultdict(list)
+    legacy_attempts_by_key = defaultdict(list)
+    for i, a in enumerate(attempts):
+        if a.diagnostic_evidence_id:
+            attempts_by_eid[a.diagnostic_evidence_id].append((i, a))
+        else:
+            legacy_attempts_by_key[key(a)].append((i, a))
     consumed = set()
     for index, e in enumerate(receipts):
-        candidates = [
-            (i, a)
-            for i, a in enumerate(attempts)
-            if e.evidence_id and a.diagnostic_evidence_id == e.evidence_id
-        ]
+        candidates = attempts_by_eid.get(e.evidence_id, []) if e.evidence_id else []
         inferred = False
         if not candidates and e.question_id and ac[key(e)] == ec[key(e)] == 1:
-            candidates = [
-                (i, a)
-                for i, a in enumerate(attempts)
-                if key(a) == key(e) and not a.diagnostic_evidence_id
-            ]
+            candidates = legacy_attempts_by_key.get(key(e), [])
             inferred = bool(candidates)
         # Never attach another attempt by name, nearest timestamp or list position.
         paired = len(candidates) == 1 and candidates[0][0] not in consumed
@@ -237,13 +239,13 @@ def project_facts(progress, events=()):
                 "limitation": "Current profile is a view, not an extra independent observation.",
             }
         )
+    recorded_by_objective = defaultdict(list)
+    for o in facts.observations:
+        if o.validity == "recorded":
+            recorded_by_objective[o.objective_id].append(o)
     for module in progress.modules:
         for point in module.knowledge_points:
-            rows = [
-                o
-                for o in facts.observations
-                if o.objective_id == point.id and o.validity == "recorded"
-            ]
+            rows = recorded_by_objective.get(point.id, [])
             facts.objectives.append(
                 {
                     "objective_id": point.id,

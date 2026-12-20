@@ -101,6 +101,8 @@ async def test_topic_only_generation_cached_and_not_mastery(store, monkeypatch):
 
     async def complete(**kwargs):
         calls.append(json.loads(kwargs["messages"][1]["content"]))
+        if "draft" in calls[-1]:
+            return '{"approved":true,"issues":[],"search":""}'
         return "# Chapter\nAn equation expresses equality."
 
     monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
@@ -109,7 +111,8 @@ async def test_topic_only_generation_cached_and_not_mastery(store, monkeypatch):
     projects.save_location(store, "p", "m", 0.7)
     second = await projects.generate_chapter(store, "p", "m")
     assert first == second
-    assert len(calls) == 1
+    assert len(calls) == 2
+    assert calls[1]["draft"] == first["content"]
     assert calls[0]["materials"] == []
     state = store.load("p")
     assert not state.mastery_levels and not state.quiz_attempts
@@ -117,6 +120,14 @@ async def test_topic_only_generation_cached_and_not_mastery(store, monkeypatch):
     materials = TopicMaterials()
     projects.append_chapter_materials(materials, state)
     assert materials.source_index()["chapter:m"] == first["content"]
+    from deeptutor.learning.topic_materials import MAX_TOTAL_CHARS, TopicMaterial
+
+    book = TopicMaterial(sid="book", kind="book", name="book", full_text="x" * MAX_TOTAL_CHARS)
+    full = TopicMaterials(materials=[book])
+    projects.append_chapter_materials(full, state)
+    assert full.source_index()["chapter:m"] == first["content"]
+    assert sum(map(len, full.source_index().values())) <= MAX_TOTAL_CHARS
+    assert len(book.full_text) == MAX_TOTAL_CHARS
 
 
 @pytest.mark.asyncio
@@ -131,7 +142,7 @@ async def test_generation_rejects_outline_edited_while_model_runs(store, monkeyp
 
     monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
-    with pytest.raises(ValueError, match="outline changed"):
+    with pytest.raises(ValueError, match="大纲已变更"):
         await projects.generate_chapter(store, "p", "m")
     assert not store.load("p").chapter_materials
 
@@ -144,7 +155,7 @@ async def test_generation_rejects_goal_changed_during_model_call(store, monkeypa
 
     monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
-    with pytest.raises(ValueError, match="goal changed"):
+    with pytest.raises(ValueError, match="学习目标已更新"):
         await projects.generate_chapter(store, "p", "m")
     assert not store.load("p").chapter_materials
 
@@ -157,3 +168,230 @@ def test_location_validated_and_independent_of_mastery(store):
     with pytest.raises(ValueError):
         projects.save_location(store, "p", "gone", 0.5)
     assert store.load("p").learning_location["chapter_id"] == "m"
+
+
+def stub_model(monkeypatch, responses):
+    calls = []
+
+    async def complete(**kwargs):
+        calls.append(json.loads(kwargs["messages"][1]["content"]))
+        return responses.pop(0)
+
+    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
+    return calls
+
+
+APPROVED = '{"approved":true,"issues":[],"search":""}'
+
+
+@pytest.mark.asyncio
+async def test_all_sixteen_files_tail_and_source_revalidation(store, monkeypatch):
+    from deeptutor.learning.chapter_sources import citation, current_materials
+
+    for i in range(1, 17):
+        tail = f"Identify equations. Example {i}." if i in (5, 16) else "unrelated"
+        content = f"PRIVATE_PREFIX_{i}\n" + ("Z" * 80000) + tail
+        source = await projects.import_file(f"doc{i}.txt", content.encode())
+        projects.attach_upload(store, "p", source.source_id)
+    calls = stub_model(monkeypatch, ["An equation 【S1】 and its example 【S2】", APPROVED])
+    chapter = await projects.generate_chapter(store, "p", "m")
+    assert chapter["review"]["documents"] == 16
+    assert {c["title"] for c in chapter["citations"]} == {"doc5.txt", "doc16.txt"}
+    assert "PRIVATE_PREFIX" not in json.dumps(calls)
+    assert all(c["start"] > 16000 for c in chapter["citations"])
+    signature = chapter["signature"]
+    assert "Identify equations" in citation(store, "p", "m", signature, "S1")["quote"]
+    with pytest.raises(ValueError):
+        citation(store, "p", "m", signature, "S99")
+    with pytest.raises(ValueError):
+        citation(store, "other", "m", signature, "S1")
+    changed = projects.upload_root() / source.source_id / "parsed.json"
+    before = changed.read_text(encoding="utf8")
+    changed.write_text(before.replace("Identify equations", "Other concept"), encoding="utf8")
+    with pytest.raises(ValueError):
+        citation(store, "p", "m", signature, "S1")
+    assert not current_materials(store.load("p"), store.get_topic("p").sources)
+    changed.write_text(before, encoding="utf8")
+    replacement = await projects.import_file("new.md", b"replacement equations")
+    projects.change_upload(store, "p", source.id, chapter["revision"], replacement.source_id)
+    assert not store.load("p").chapter_materials
+    assert store.load("p").chapter_history[-1]["signature"] == signature
+    assert "content" not in store.load("p").chapter_history[-1]
+    with pytest.raises(ValueError):
+        projects.change_upload(store, "p", source.id, chapter["revision"])
+    projects.change_upload(store, "p", source.id, chapter["revision"] + 1)
+    assert len(store.get_topic("p").sources) == 15
+    with pytest.raises(ValueError):
+        citation(store, "p", "m", signature, "S1")
+
+
+@pytest.mark.asyncio
+async def test_critic_requests_new_evidence_and_second_review(store, monkeypatch):
+    source = await projects.import_file("lesson.txt", b"Equations " + b"." * 4000 + b"rareproof")
+    projects.attach_upload(store, "p", source.source_id)
+    calls = stub_model(
+        monkeypatch,
+        [
+            "Example 【S1】",
+            '{"approved":false,"issues":["Explain the proof"],"search":"rareproof"}',
+            "Proof 【S2】",
+            APPROVED,
+        ],
+    )
+    chapter = await projects.generate_chapter(store, "p", "m")
+    assert "rareproof" not in json.dumps(calls[0])
+    assert "rareproof" in calls[2]["materials"][-1]["text"]
+    assert calls[2]["corrections"] == ["Explain the proof"]
+    assert chapter["review"]["revisions"] == 1
+    assert chapter["citations"][0]["id"] == "S2"
+    assert store.load("p").chapter_runs["m"]["state"] == "published"
+    assert not store.load("p").mastery_levels
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "replies",
+    [
+        ["bad 【S999】"] * 3,
+        ["draft", "not JSON"],
+        ["draft", '{"approved":false,"issues":["math error"]}'] * 3,
+    ],
+)
+async def test_invalid_review_and_hallucinated_citations_never_publish(store, monkeypatch, replies):
+    calls = stub_model(monkeypatch, replies.copy())
+    with pytest.raises(ValueError):
+        await projects.generate_chapter(store, "p", "m")
+    assert len(calls) == len(replies)
+    assert not store.load("p").chapter_materials
+    assert store.load("p").chapter_runs["m"]["state"] == "failed"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("action", ["cancel", "detach"])
+async def test_duplicate_reuses_job_and_late_model_result_is_discarded(store, monkeypatch, action):
+    import asyncio
+
+    source = await projects.import_file("lesson.txt", b"Identify equations.")
+    projects.attach_upload(store, "p", source.source_id)
+    started, resume = asyncio.Event(), asyncio.Event()
+    calls = []
+
+    async def wait(**kwargs):
+        calls.append(kwargs)
+        started.set()
+        await resume.wait()
+        return "Proof 【S1】"
+
+    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", wait)
+    first = asyncio.create_task(projects.generate_chapter(store, "p", "m"))
+    await asyncio.wait_for(started.wait(), 6)
+    duplicate = await projects.generate_chapter(store, "p", "m")
+    assert duplicate["pending"]
+    if action == "cancel":
+        projects.cancel_chapter(store, "p", "m", duplicate["run_id"])
+    else:
+        projects.change_upload(store, "p", source.id, store.load("p").material_revision)
+    resume.set()
+    with pytest.raises(ValueError):
+        await first
+    assert len(calls) == 1
+    assert not store.load("p").chapter_materials
+
+
+@pytest.mark.asyncio
+async def test_diagnosis_question_and_rsi_keep_original_material_version(store):
+    from deeptutor.learning.diagnosis import assessment_context, project_facts
+    from deeptutor.learning.goal_contract import bind_task
+    from deeptutor.learning.models import PendingQuestion
+    from deeptutor.learning.strategy_library import context_valid
+
+    source = await projects.import_file("test.txt", b"Equations.")
+    projects.attach_upload(store, "p", source.source_id)
+    original = store.load("p")
+    question = PendingQuestion(
+        question_id="q1", knowledge_point_id="k", prompt="2+2?", expected_answer="4"
+    )
+    bind_task(original, question)
+    projects.change_upload(store, "p", source.id, original.material_revision)
+    changed = store.load("p")
+    assert assessment_context(changed, question, "4", "numeric").material_revision == 1
+    assert project_facts(changed).material_revision == 2
+    assert not context_valid(
+        changed, {"version": "trial", "evaluation_contract": {"material_revision": 1}}
+    )
+
+
+def test_reviewed_project_http_flow(store, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from deeptutor.api.routers import mastery_path
+
+    monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
+    stub_model(monkeypatch, ["A worked example 【S1】", APPROVED])
+    app = FastAPI()
+    app.include_router(mastery_path.router)
+    base = "/topics/p"
+    with TestClient(app) as client:
+        source = client.post(
+            "/project-materials", files={"file": ("equations.txt", b"Identify equations")}
+        )
+        assert source.status_code == 200, source.text
+        result = client.post(
+            base + "/project-materials", json={"source_id": source.json()["source_id"]}
+        )
+        assert result.status_code == 200, result.text
+        url = base + "/chapters/m"
+        result = client.post(url)
+        assert result.status_code == 200, result.text
+        assert client.get(url + "/status").json()["state"] == "published"
+        reference = url + "/references/S1?signature=" + result.json()["signature"]
+        assert client.get(reference).json()["quote"] == "Identify equations"
+        version = client.get(base + "/project").json()["material_revision"]
+        change = {"id": source.json()["id"], "revision": version}
+        response = client.post(base + "/project-materials/change", json=change)
+        assert response.status_code == 200, response.text
+        assert client.get(reference).status_code == 409
+        assert client.get(base + "/project").json()["chapters"] == {}
+        assert client.post(base + "/project-materials/change", json=change).status_code == 409
+
+
+def test_stale_classroom_stops_without_retries():
+    from deeptutor.learning.classroom import ClassroomMaterialsChanged, generation_failure
+
+    job = {"state": "queued_pages", "attempts": 0}
+    generation_failure(job, ClassroomMaterialsChanged())
+    assert job["state"] == "failed"
+    assert not job["generation_issue"]["retrying"]
+
+
+@pytest.mark.asyncio
+async def test_material_change_rejects_old_rsi_candidate_without_erasing_evidence(store):
+    from deeptutor.learning.strategy_effects import episodes
+
+    def start(tx):
+        tx.progress.evolution = {
+            "consent": True,
+            "candidate": {
+                "status": "trial",
+                "version": "before",
+                "evaluation_contract": {
+                    "goal_version": 0,
+                    "material_revision": 0,
+                    "objective_scopes": {},
+                },
+            },
+            "exposures": [{"id": "old", "at": 1, "material_revision": 0, "objective_id": "k"}],
+        }
+        tx.touch()
+
+    store.mutate("p", start)
+    source = await projects.import_file("new.txt", b"Identify equations")
+    projects.attach_upload(store, "p", source.source_id)
+    p = store.load("p")
+    assert p.evolution["candidate"]["status"] == "rejected"
+    assert p.evolution["exposures"][0]["id"] == "old"
+    assert not episodes(p)
+    assert p.evolution["audits"][-1]["material_revision"] == 1

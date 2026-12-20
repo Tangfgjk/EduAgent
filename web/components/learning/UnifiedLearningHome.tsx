@@ -75,7 +75,7 @@ export default function UnifiedLearningHome() {
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}{tr('创建学习项目', 'Create learning project')}
           </button>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">{tr('直接输入主题即可开始。资料支持 TXT、Markdown、PDF、DOCX，单文件最多 16 MB。', 'A topic is enough to begin. Optional TXT, Markdown, PDF or DOCX files, up to 16 MB each.')}</p>
+        <p className="mt-3 text-xs text-muted-foreground">{tr('直接输入主题即可开始。可选 TXT、Markdown、PDF、DOCX，最多 16 份，每份不超过 16 MB。每份检索前 12 万个解析字符，长文可分章上传。', 'Start with a topic or add up to 16 TXT, Markdown, PDF or DOCX files (16 MB each). Search covers the first 120,000 extracted characters per file. Split longer texts by chapter.')}</p>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       </form>
       {!auth.loading && canPlan && <HistoryStart key={auth.userId} choose={setGoal} />}

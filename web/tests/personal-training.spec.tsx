@@ -86,6 +86,9 @@ it('explains sparse sequences separately without confusing the eligible count wi
       ? {
           ready: false,
           usable_rows: 40,
+          fit_rows: 32,
+          holdout_rows: 8,
+          rows_shortfall: 10,
           usable_sequences: 2,
           sparse_rows: 20,
           problems: ['有效长序列合计至少需要50条作答'],
@@ -94,7 +97,8 @@ it('explains sparse sequences separately without confusing the eligible count wi
       : []
   )
   render(<PersonalTraining pathId="sparse" revision={2} eligible={60} />)
-  expect(await screen.findByText(/可用于拟合 40 条/)).toBeVisible()
+  expect(await screen.findByText(/前段拟合 32 条 · 后段验证 8 条/)).toBeVisible()
+  expect(screen.getByText(/还差 10 条有效序列记录/)).toBeVisible()
   expect(screen.getByText('有效长序列合计至少需要50条作答')).toBeVisible()
   expect(screen.getByText(/无须刷题或故意答错/)).toBeVisible()
 })

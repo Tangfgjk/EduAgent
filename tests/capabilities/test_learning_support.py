@@ -279,6 +279,42 @@ def test_repeated_or_unmatched_tasks_do_not_count_as_retention():
     assert effects.metrics(p, "candidate")["independent_unmatched_n"] == 1
 
 
+def test_trial_only_compares_current_pair_and_explains_shortfall():
+    p = experiment()
+    p.evolution["previous"] = {"version": "obsolete"}
+    episode(p, "old", "obsolete", 0)
+    episode(p, "c", "candidate", 200000)
+    assert effects.metrics(p, "candidate")["independent_n"] == 0
+    episode(p, "b", "baseline", 400000, success=False)
+    effects.update(p, now=600000)
+    report = p.evolution["evaluation"]
+    assert report["candidate"]["independent_strata"][0]["peer_n"] == 1
+    assert report["comparison"]["independent"]["candidate_missing"] == 11
+    assert report["comparison"]["delayed"]["baseline_missing"] == 11
+    assert report["comparison"]["independent"]["difference"] is None
+
+
+@pytest.mark.parametrize("origin", ["synthetic", "legacy_unknown"])
+def test_unverified_receipts_cannot_promote_strategy(origin):
+    p = experiment()
+    episode(p, "b", "baseline", 0)
+    episode(p, "c", "candidate", 200000)
+    p.learning_evidence[-1].data_origin = origin
+    p.learning_evidence[-2].session_id = ""
+    result = effects.metrics(p, "candidate")
+    assert not result["independent_observed_n"] and not result["delayed_observed_n"]
+
+
+def test_delayed_replay_of_immediate_question_is_not_fresh():
+    p = experiment()
+    episode(p, "b", "baseline", 0)
+    episode(p, "c", "candidate", 200000)
+    p.learning_evidence[-1].diagnostic_context.task_version = (
+        p.learning_evidence[-2].diagnostic_context.task_version
+    )
+    assert effects.metrics(p, "candidate")["delayed_n"] == 0
+
+
 def test_promotion_monitoring_rolls_back_after_later_regression():
     p = experiment()
     for i in range(12):
@@ -601,7 +637,10 @@ def test_strategy_difficulty_composition_cannot_reverse_within_stratum_effect(mo
                 def outcome(ability):
                     return SimpleNamespace(
                         objective_id="k",
-                        context=SimpleNamespace(question_type=question_type),
+                        context=SimpleNamespace(
+                            question_type=question_type, grading_version="native-v1",
+                            grading_method="deterministic",
+                        ),
                         ability=ability,
                         result="correct" if i < successes else "incorrect",
                         observation_id=f"{version}-{question_type}-{i}-{ability}",
@@ -628,6 +667,8 @@ def test_strategy_difficulty_composition_cannot_reverse_within_stratum_effect(mo
     baseline = effects.metrics(p, "baseline")
     candidate = effects.metrics(p, "candidate")
     assert candidate["independent_rate"] < baseline["independent_rate"]
+    assert p.evolution["evaluation"]["comparison"]["independent"]["difference"] < 0
+    assert p.evolution["status"] == "trial_inconclusive"
 
 
 def test_changed_strategy_body_fails_admission_and_is_not_delivered(monkeypatch):

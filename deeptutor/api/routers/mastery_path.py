@@ -1631,20 +1631,76 @@ async def attach_project_material(path_id: str, body: AttachProjectMaterialReque
     return source.model_dump(mode="json")
 
 
+class ChangeProjectMaterial(BaseModel):
+    id: str = Field(min_length=1, max_length=300)
+    revision: int = Field(ge=0)
+    replacement: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
+
+
+@router.post("/topics/{path_id}/project-materials/change")
+async def change_project_material(path_id: str, body: ChangeProjectMaterial):
+    from deeptutor.learning.projects import change_upload
+
+    try:
+        return await asyncio.to_thread(change_upload, LearningStore(), path_id, body.id,
+                                       body.revision, body.replacement)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
 @router.get("/topics/{path_id}/project")
 async def get_learning_project(path_id: str):
+    from deeptutor.learning.chapter_sources import current_materials
+
     store = LearningStore()
     progress = await asyncio.to_thread(store.load, path_id)
     if progress is None:
         raise HTTPException(status_code=404, detail="Learning project not found")
+    topic = await asyncio.to_thread(store.get_topic, path_id, progress=progress)
+    chapters = await asyncio.to_thread(current_materials, progress, topic.sources if topic else [])
     return {
         "topic": await asyncio.to_thread(_topic_payload, store, path_id),
+        "material_revision": progress.material_revision,
+        "retired_chapters": len(progress.chapter_history),
         "location": progress.learning_location,
         "chapters": {
             key: {"created_at": value.get("created_at")}
-            for key, value in progress.chapter_materials.items()
+            for key, value in chapters.items()
         },
     }
+
+
+@router.get("/topics/{path_id}/chapters/{chapter_id}/status")
+async def chapter_status(path_id: str, chapter_id: str):
+    p = await asyncio.to_thread(LearningStore().load, path_id)
+    if not p:
+        raise HTTPException(status_code=404, detail="项目不存在")
+    run = p.chapter_runs.get(chapter_id, {})
+    if run.get("state") == "running" and time.time() - run.get("updated", 0) >= 240:
+        return {"state": "expired"}
+    return {k: run[k] for k in ("id", "stage", "state", "revision") if k in run}
+
+
+@router.post("/topics/{path_id}/chapters/{chapter_id}/cancel/{run_id}")
+async def cancel_project_chapter(path_id: str, chapter_id: str, run_id: str):
+    from deeptutor.learning.projects import cancel_chapter
+
+    try:
+        return await asyncio.to_thread(cancel_chapter, LearningStore(), path_id, chapter_id, run_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="项目不存在") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/topics/{path_id}/chapters/{chapter_id}/references/{ref}")
+async def chapter_reference(path_id: str, chapter_id: str, ref: str, signature: str):
+    from deeptutor.learning.chapter_sources import citation
+
+    try:
+        return await asyncio.to_thread(citation, LearningStore(), path_id, chapter_id, signature, ref)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @router.post("/topics/{path_id}/chapters/{chapter_id}")
@@ -1679,6 +1735,8 @@ async def update_project_location(path_id: str, body: ProjectLocationRequest):
         return await asyncio.to_thread(
             save_location, LearningStore(), path_id, body.chapter_id, body.position, body.surface
         )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Learning project not found") from exc
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

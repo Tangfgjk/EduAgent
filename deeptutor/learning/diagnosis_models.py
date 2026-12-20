@@ -9,6 +9,7 @@ class DiagnosticContext(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal[1] = 1
     goal_version: int = Field(default=0, ge=0)
+    material_revision: int = Field(default=0, ge=0)
     task_prompt: str = ""
     question_type: str = ""
     task_version: str = ""
@@ -55,6 +56,7 @@ class DiagnosticFacts(BaseModel):
     schema_version: Literal[1] = 1
     project_id: str
     source_revision: int
+    material_revision: int = Field(default=0, ge=0)
     # Deterministic projection over durable facts; not another editable mastery store.
     observations: list[DiagnosticObservation] = Field(default_factory=list)
     external_references: list[dict[str, Any]] = Field(default_factory=list)

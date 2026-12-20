@@ -329,6 +329,9 @@ class LearningTransaction:
 
         if metadata.path_id != self.progress.book_id:
             raise ValueError("topic metadata path_id does not match transaction path")
+        from deeptutor.learning.chapter_sources import invalidate_sources
+
+        invalidate_sources(self, metadata, sources)
         now = time.time()
         metadata.updated_at = now
         self._conn.execute(
@@ -1272,7 +1275,9 @@ class LearningStore:
                         },
                     )
                 if tx.changed:
+                    from deeptutor.learning.chapter_sources import invalidate_outline
                     from deeptutor.learning.longitudinal import capture
+                    invalidate_outline(tx.progress)
                     capture(tx)
                     now = time.time()
                     revision = tx.base_revision + 1

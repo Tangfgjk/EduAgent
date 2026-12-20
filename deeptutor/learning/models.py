@@ -399,6 +399,7 @@ class PendingQuestion(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     goal_version: int = Field(default=0, ge=0)
+    material_revision: int = Field(default=0, ge=0)
     question_id: str
     evidence_kind: Literal["recognition", "explanation", "application", "transfer"] = "recognition"
     strategy_version: str = "baseline"
@@ -773,6 +774,9 @@ class LearningProgress(BaseModel):
     # treat both the same way, so no migration is needed.
     external_diagnoses: list[ExternalDiagnosisRecord] = Field(default_factory=list)
     chapter_materials: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    material_revision: int = 0
+    chapter_runs: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    chapter_history: list[dict[str, Any]] = Field(default_factory=list)
     learning_location: dict[str, Any] = Field(default_factory=dict)
     diagnostic_agent_enabled: bool = True
     support_goal_updated_at: float = 0

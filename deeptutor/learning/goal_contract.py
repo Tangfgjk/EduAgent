@@ -259,7 +259,9 @@ def bind_task(progress, question):
     version = assessment_version(progress)
     for leaf in question.questions or [question]:
         leaf.goal_version = version
+        leaf.material_revision = progress.material_revision
     question.goal_version = version
+    question.material_revision = progress.material_revision
 
 
 def qualifying_rows(progress, kp, observations):

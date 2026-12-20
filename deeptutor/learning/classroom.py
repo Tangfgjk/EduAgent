@@ -4,6 +4,7 @@ import asyncio
 from contextlib import contextmanager
 import copy
 import json
+import re
 import time
 from typing import Literal
 import uuid
@@ -176,7 +177,7 @@ def create(store, project, objective_ids, minutes, curriculum_mode=False, module
         raise ValueError("请先在项目中确认知识点大纲")
     topic = store.get_topic(project, progress=p)
     sources = (
-        [{"id": s.id, "label": s.label, "excerpt": s.excerpt[:4000]} for s in topic.sources]
+        [{"id": s.id, "label": s.label, "excerpt": s.excerpt[:4000]} for s in topic.sources if s.available]
         if topic
         else []
     )
@@ -206,20 +207,23 @@ def create(store, project, objective_ids, minutes, curriculum_mode=False, module
             "objectives": {k: points[k] for k in chosen},
             "sources": sources,
             "project_revision": p.version,
+            "material_revision": p.material_revision,
         },
     }
     if curriculum_mode:
+        from deeptutor.learning.chapter_sources import current_materials
         from deeptutor.learning.teaching_deck import curriculum, fingerprint
 
+        chapters = current_materials(p, topic.sources if topic else [])
         items = curriculum(p, objective_ids, module_id)
         signature = fingerprint(
             items,
             sources,
-            d["input"]["goal"]
+            d["input"]["goal"] + f":materials={p.material_revision}:"
             + str(
                 {
                     key: value.get("signature", value.get("content", ""))
-                    for key, value in p.chapter_materials.items()
+                    for key, value in chapters.items()
                     if key in {x["module_id"] for x in items}
                 }
             ),
@@ -233,32 +237,30 @@ def create(store, project, objective_ids, minutes, curriculum_mode=False, module
             signature=signature,
         )
         d["input"]["chapter_materials"] = {
-            key: value.get("content", "")[:16000] for key, value in p.chapter_materials.items()
+            key: value.get("content", "")[:16000] for key, value in chapters.items()
         }
-        with connection() as cached:
-            initialize(cached)
-            row = cached.execute(
-                "SELECT body FROM wenjin_classrooms WHERE scope=%s AND project=%s AND body->>'deleted_at' IS NULL AND body->>'signature'=%s ORDER BY updated DESC LIMIT 1",
-                (scope(store), project, signature),
-            ).fetchone()
-            if row:
-                return public(row[0])
+    scope_key = d["scope"]
     with connection() as c:
         initialize(c)
         if curriculum_mode:
+            signature_query = (
+                "SELECT body FROM wenjin_classrooms WHERE scope=%s AND project=%s "
+                "AND body->>'deleted_at' IS NULL AND body->>'signature'=%s "
+                "ORDER BY updated DESC LIMIT 1"
+            )
+            row = c.execute(signature_query, (scope_key, project, d["signature"])).fetchone()
+            if row:
+                return public(row[0])
             c.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
-                (scope(store) + project + d["signature"],),
+                (scope_key + project + d["signature"],),
             )
-            existing = c.execute(
-                "SELECT body FROM wenjin_classrooms WHERE scope=%s AND project=%s AND body->>'deleted_at' IS NULL AND body->>'signature'=%s LIMIT 1",
-                (scope(store), project, d["signature"]),
-            ).fetchone()
+            existing = c.execute(signature_query, (scope_key, project, d["signature"])).fetchone()
             if existing:
                 return public(existing[0])
         c.execute(
             "INSERT INTO wenjin_classrooms VALUES(%s,%s,%s,%s,%s)",
-            (scope(store), project, d["id"], Jsonb(d), time.time()),
+            (scope_key, project, d["id"], Jsonb(d), time.time()),
         )
     return public(d)
 
@@ -391,9 +393,7 @@ async def generate(d):
         ),
         timeout=120,
     )
-    raw = raw.strip()
-    if raw.startswith("```"):
-        raw = raw.split("\n", 1)[1].rsplit("```", 1)[0]
+    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.I).strip()
     if not raw:
         raise ValueError("模型未返回正文，请检查输出预算或换用可用模型")
     obj = schema.model_validate_json(raw)
@@ -418,7 +418,12 @@ async def generate(d):
     return obj.model_dump()
 
 
-def execute(d):
+class ClassroomMaterialsChanged(ValueError):
+    """Stop an old job before it can send a revoked source again."""
+
+
+@contextmanager
+def _owner_context(d):
     from deeptutor.multi_user.identity import get_user_by_id
     from deeptutor.multi_user.models import CurrentUser
     from deeptutor.multi_user.paths import scope_for_user, user_context
@@ -432,15 +437,35 @@ def execute(d):
         u["id"], u["username"], u["role"], scope_for_user(u["id"], is_admin=u["role"] == "admin")
     )
     with user_context(user), workspace_context(d["workspace"]):
+        yield
+
+
+def execute(d):
+    with _owner_context(d):
         store = LearningStore()
-        if scope(store) != d["scope"] or store.load(d["project"]) is None:
+        p = store.load(d["project"])
+        if scope(store) != d["scope"] or p is None:
             raise ValueError("课堂作用域已变化")
-        return asyncio.run(generate(d))
+
+        def require_current(progress):
+            if not progress or d["input"].get("material_revision", 0) != progress.material_revision:
+                raise ClassroomMaterialsChanged()
+
+        require_current(p)
+        result = asyncio.run(generate(d))
+        require_current(store.load(d["project"]))
+        return result
 
 
 def generation_failure(d, exc):
     from deeptutor.learning.slide_visuals import FormulaRenderError
 
+    if isinstance(exc, ClassroomMaterialsChanged):
+        reason = "项目资料已更新。已停止旧版生成，请使用当前资料新建课堂。"
+        d.update(state="failed", lease=0, error=reason, retry_feedback=None,
+                 generation_issue={"code": "sources_changed", "message": reason,
+                                   "retrying": False, "attempt": d["attempts"]})
+        return
     if isinstance(exc, FormulaRenderError):
         code, reason = "formula", "本批公式未能正确排版"
         feedback = "检查公式的LaTeX语法，使用标准cases或aligned环境；复杂公式拆成更多页。"
@@ -483,19 +508,7 @@ def recover_answers(d):
     """Re-enter the persisted owner scope before retrying a pending projection."""
     from pathlib import Path
 
-    from deeptutor.multi_user.identity import get_user_by_id
-    from deeptutor.multi_user.models import CurrentUser
-    from deeptutor.multi_user.paths import scope_for_user, user_context
-    from deeptutor.services.workspace.context import workspace_context
-
-    u = d["owner"]
-    record = get_user_by_id(u["id"])
-    if not record or record[1].get("disabled") or record[1]["role"] != u["role"]:
-        raise ValueError("账号不可用")
-    user = CurrentUser(
-        u["id"], u["username"], u["role"], scope_for_user(u["id"], is_admin=u["role"] == "admin")
-    )
-    with user_context(user), workspace_context(d["workspace"]):
+    with _owner_context(d):
         store = LearningStore(Path(d["answer_store_root"]))
         if scope(store) != d["scope"]:
             raise ValueError("课堂作用域已变化")
@@ -551,6 +564,8 @@ async def worker(stop):
                         row = c.execute(
                             "SELECT body FROM wenjin_classrooms WHERE id=%s FOR UPDATE", (d["id"],)
                         ).fetchone()
+                        if not row:
+                            continue
                         current = row[0]
                         if current.get("token") != d["token"]:
                             continue
@@ -585,10 +600,9 @@ async def worker(stop):
                         row = c.execute(
                             "SELECT body FROM wenjin_classrooms WHERE id=%s FOR UPDATE", (d["id"],)
                         ).fetchone()
-                        current = row[0]
-                        if current.get("token") == d["token"]:
-                            generation_failure(current, exc)
-                            put(c, current)
+                        if row and row[0].get("token") == d["token"]:
+                            generation_failure(row[0], exc)
+                            put(c, row[0])
             else:
                 try:
                     await asyncio.wait_for(stop.wait(), timeout=2)
@@ -601,7 +615,7 @@ async def worker(stop):
             await asyncio.sleep(2)
 
 
-def _answer_context(progress, page, evidence_id):
+def _answer_context(progress, page, evidence_id, material_revision=0):
     from deeptutor.learning.diagnosis import assessment_context
     from deeptutor.learning.goal_contract import bind_task
     from deeptutor.learning.models import PendingQuestion
@@ -614,6 +628,7 @@ def _answer_context(progress, page, evidence_id):
         assistance_used=True,
     )
     bind_task(progress, question)
+    question.material_revision = material_revision
     return assessment_context(
         progress, question, question.expected_answer, "choice", assistance_used=True, semantic=True
     )
@@ -640,6 +655,8 @@ def answer(store, project, cid, index, value):
             evidence_id = f"classroom-{cid}-{key}"
             # Recover a pre-outbox crash using the already committed fact.
             progress = store.load(project)
+            if progress is None:
+                raise LookupError("项目不存在")
             existing = next(
                 (e for e in progress.learning_evidence if e.evidence_id == evidence_id),
                 None,
@@ -663,7 +680,7 @@ def answer(store, project, cid, index, value):
                 d.setdefault("answer_outbox", {})[key] = {
                     "page": copy.deepcopy(page),
                     "receipt": copy.deepcopy(receipt),
-                    "diagnostic_context": _answer_context(progress, page, evidence_id).model_dump(
+                    "diagnostic_context": _answer_context(progress, page, evidence_id, d["input"].get("material_revision", 0)).model_dump(
                         mode="json"
                     ),
                     "version": d["version"],
@@ -701,7 +718,7 @@ def flush_answers(store, project, cid):
                 context = (
                     DiagnosticContext.model_validate(item["diagnostic_context"])
                     if item.get("diagnostic_context")
-                    else _answer_context(tx.progress, page, evidence_id)
+                    else _answer_context(tx.progress, page, evidence_id, d["input"].get("material_revision", 0))
                 )
                 tx.progress.learning_evidence.append(
                     LearningEvidence(

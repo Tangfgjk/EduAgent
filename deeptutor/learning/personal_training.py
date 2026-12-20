@@ -17,7 +17,7 @@ def connection():
     from deeptutor.runtime.home import get_runtime_home
 
     config = get_runtime_home() / "data/system/postgres/connection.json"
-    return psycopg.connect(**json.loads(config.read_text()), connect_timeout=5)
+    return psycopg.connect(**json.loads(config.read_text(encoding="utf-8")), connect_timeout=5)
 
 
 def scope(store):
@@ -45,17 +45,19 @@ def runs(store, path_id):
         raise LookupError("Learning project not found")
     with connection() as c:
         initialize(c)
-        rows = [
-            row[0]
-            for row in c.execute(
-                "SELECT body FROM personal_training_runs WHERE scope=%s AND project=%s ORDER BY created DESC LIMIT 30",
-                (scope(store), path_id),
-            )
-        ]
         active = c.execute(
             "SELECT run_id FROM personal_active_models WHERE scope=%s AND project=%s",
             (scope(store), path_id),
         ).fetchone()
+        rows = [
+            row[0]
+            for row in c.execute(
+                "SELECT body FROM personal_training_runs WHERE scope=%s AND project=%s "
+                "ORDER BY (id=%s) DESC, created DESC LIMIT 30",
+                (scope(store), path_id, active[0] if active else None),
+            )
+        ]
+        rows.sort(key=lambda row: row["created_at"], reverse=True)
         return [dict(row, activated=bool(active and row["id"] == active[0])) for row in rows]
 
 
@@ -82,6 +84,11 @@ def score(sequences, params, fraction=0.8):
 MIN_ROWS = 50
 MIN_SEQUENCE_ROWS = 10
 MIN_SEQUENCES = 2
+MIN_HOLDOUT = 10
+
+
+def _prefix(sequence):
+    return sequence[: max(1, int(len(sequence) * 0.8))]
 
 
 def prepare_rows(rows):
@@ -99,17 +106,27 @@ def prepare_rows(rows):
         key: sequence for key, sequence in grouped.items() if len(sequence) >= MIN_SEQUENCE_ROWS
     }
     labels = [v for sequence in usable.values() for v in sequence]
+    fit_labels = [v for sequence in usable.values() for v in _prefix(sequence)]
+    holdout = len(labels) - len(fit_labels)
     problems = []
     if len(labels) < MIN_ROWS:
         problems.append("有效长序列合计至少需要50条作答")
     if len(usable) < MIN_SEQUENCES:
         problems.append("至少需要两个序列，每个序列至少10条作答")
-    if set(labels) != {0, 1}:
-        problems.append("用于拟合的作答须包含正确和错误，不应故意答错凑数据")
+    if fit_labels and set(fit_labels) != {0, 1}:
+        problems.append("前段拟合样本需要同时包含正确和错误，留出验证的答案不参与拟合")
+    if holdout < MIN_HOLDOUT and len(labels) >= MIN_ROWS:
+        problems.append("留出验证至少需要10条作答")
     info = {
         "ready": not problems,
         "total_rows": len(rows),
         "usable_rows": len(labels),
+        "fit_rows": len(fit_labels),
+        "fit_incorrect": fit_labels.count(0),
+        "fit_correct": fit_labels.count(1),
+        "holdout_rows": holdout,
+        "rows_shortfall": max(0, MIN_ROWS - len(labels)),
+        "sequences_shortfall": max(0, MIN_SEQUENCES - len(usable)),
         "sequence_count": len(grouped),
         "usable_sequences": len(usable),
         "sparse_sequences": len(grouped) - len(usable),
@@ -151,14 +168,14 @@ def fit_rows(rows, baseline=None):
         "n": readiness_info["usable_rows"],
         "sequences": readiness_info["usable_sequences"],
         "readiness": readiness_info,
-        "protocol": "personal-bkt-v2-sequence-filter",
+        "protocol": "personal-bkt-v3-prefix-check",
         "reason": "；".join(readiness_info["problems"])
         or "数据达到拟合条件，仍须通过时间留出验证。",
     }
     if not readiness_info["ready"]:
         return result
     # Fit on prefixes only. Held-out suffix labels never enter the optimizer.
-    prefixes = [s[: max(1, int(len(s) * 0.8))] for s in sequences]
+    prefixes = [_prefix(s) for s in sequences]
     import math
 
     def objective(values):
@@ -186,7 +203,11 @@ def fit_rows(rows, baseline=None):
         return dict(result, status="failed", reason="优化未收敛，保留现有参数。")
     fitted = BKTParameters(*map(float, min(valid, key=lambda c: c.fun).x))
     old, new = score(sequences, baseline), score(sequences, fitted)
-    accepted = new["n"] >= 10 and new["log_loss"] < old["log_loss"] and new["brier"] <= old["brier"]
+    accepted = (
+        new["n"] >= MIN_HOLDOUT
+        and new["log_loss"] < old["log_loss"]
+        and new["brier"] <= old["brier"]
+    )
     return dict(
         result,
         status="validated_candidate" if accepted else "rejected",
@@ -236,6 +257,28 @@ def record_model_event(c, store, path_id, event_type, payload):
     return True
 
 
+def _current_revision(c, store, path_id):
+    """Serialize the final freshness check with project writes until activation commits."""
+    from psycopg import sql
+
+    from deeptutor.services.storage.postgres_adapter import enabled, schema_name
+
+    if not enabled(store.db_path):
+        progress = store.load(path_id)
+        if progress is None:
+            raise LookupError("Learning project not found")
+        return progress.version
+    row = c.execute(
+        sql.SQL("SELECT revision FROM {}.mastery_paths WHERE path_id=%s FOR UPDATE").format(
+            sql.Identifier(schema_name(store.db_path))
+        ),
+        (path_id,),
+    ).fetchone()
+    if not row:
+        raise LookupError("Learning project not found")
+    return row[0]
+
+
 def train(store, path_id, revision, snapshot_id=None):
     from psycopg.types.json import Jsonb
 
@@ -249,7 +292,11 @@ def train(store, path_id, revision, snapshot_id=None):
             (key, path_id, str(revision)),
         ).fetchone()
         if existing:
-            return existing[0]
+            current = c.execute(
+                "SELECT run_id FROM personal_active_models WHERE scope=%s AND project=%s",
+                (key, path_id),
+            ).fetchone()
+            return dict(existing[0], activated=bool(current and current[0] == existing[0]["id"]))
         from deeptutor.learning.diagnostic_datasets import snapshots
 
         snapshot = (
@@ -257,6 +304,16 @@ def train(store, path_id, revision, snapshot_id=None):
             if snapshot_id
             else create_snapshot(store, path_id, revision)
         )
+        if snapshot_id:
+            from deeptutor.learning.diagnosis import _digest
+
+            if (
+                snapshot["source_revision"] != revision
+                or snapshot["project_id"] != path_id
+                or snapshot["id"] != snapshot_id
+                or snapshot["digest"] != _digest({k: v for k, v in snapshot.items() if k != "digest"})
+            ):
+                raise ValueError("训练快照与本次任务不一致")
         active = c.execute(
             "SELECT r.body FROM personal_training_runs r JOIN personal_active_models a ON (r.scope=a.scope AND r.project=a.project AND r.id=a.run_id) WHERE a.scope=%s AND a.project=%s",
             (key, path_id),
@@ -275,6 +332,7 @@ def train(store, path_id, revision, snapshot_id=None):
             source_revision=revision,
             snapshot_id=snapshot["id"],
             snapshot_digest=snapshot["digest"],
+            baseline_run_id=active[0]["id"] if active else None,
             project_id=path_id,
             scope="current_user_only",
             plan_authority="tutor_agent",
@@ -285,12 +343,19 @@ def train(store, path_id, revision, snapshot_id=None):
                 if row["eligibility"] == "eligible" and row["observation_id"] in included_ids
             },
         )
+        progress = store.load(path_id)
+        if progress is None:
+            raise LookupError("Learning project not found")
+        if _current_revision(c, store, path_id) != revision or progress.version != revision:
+            run.update(
+                status="stale_snapshot",
+                reason="训练期间项目记录已变化。本次结果仅供回顾，请刷新后重新训练。",
+            )
         c.execute(
             "INSERT INTO personal_training_runs VALUES (%s,%s,%s,%s,%s)",
             (key, path_id, run["id"], run["created_at"], Jsonb(run)),
         )
         if run["status"] == "validated_candidate":
-            progress = store.load(path_id)
             from deeptutor.learning.diagnosis import _digest
 
             current = {
@@ -299,9 +364,6 @@ def train(store, path_id, revision, snapshot_id=None):
                 for kp in m.knowledge_points
             }
             if all(current.get(k) == v for k, v in run["objective_scopes"].items()):
-                c.execute(
-                    "CREATE TABLE IF NOT EXISTS personal_active_models (scope text NOT NULL,project text NOT NULL,run_id text,previous_id text,PRIMARY KEY(scope,project))"
-                )
                 prior = c.execute(
                     "SELECT run_id FROM personal_active_models WHERE scope=%s AND project=%s FOR UPDATE",
                     (key, path_id),
@@ -334,9 +396,6 @@ def active_parameters(store, path_id, objective_id, objective_scope):
         return None
     with connection() as c:
         initialize(c)
-        c.execute(
-            "CREATE TABLE IF NOT EXISTS personal_active_models (scope text NOT NULL,project text NOT NULL,run_id text,previous_id text,PRIMARY KEY(scope,project))"
-        )
         row = c.execute(
             "SELECT r.body FROM personal_training_runs r JOIN personal_active_models a ON (r.scope=a.scope AND r.project=a.project AND r.id=a.run_id) WHERE a.scope=%s AND a.project=%s",
             (scope(store), path_id),
@@ -350,6 +409,7 @@ def rollback_parameters(store, path_id, expected_run_id):
     if store.load(path_id) is None:
         raise LookupError("Learning project not found")
     with connection() as c:
+        initialize(c)
         key = scope(store)
         c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key + path_id,))
         row = c.execute(

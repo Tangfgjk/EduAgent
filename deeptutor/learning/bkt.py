@@ -39,7 +39,9 @@ def update(known: float, correct: bool, params: BKTParameters) -> float:
     return posterior + (1 - posterior) * params.learn
 
 
-def diagnostic_estimate(progress, kp, params: BKTParameters | None = None, *, store=None) -> dict:
+def diagnostic_estimate(
+    progress, kp, params: BKTParameters | None = None, *, store=None, observations=None
+) -> dict:
     scope = _digest(kp.model_dump(mode="json"))
     training_id = None
     if params is None and store is not None:
@@ -49,7 +51,10 @@ def diagnostic_estimate(progress, kp, params: BKTParameters | None = None, *, st
         if trained:
             params, training_id = trained
     params = params or BKTParameters()
-    rows = [o for o in project_facts(progress).observations if o.objective_id == kp.id]
+    all_observations = (
+        project_facts(progress).observations if observations is None else observations
+    )
+    rows = [o for o in all_observations if o.objective_id == kp.id]
     counts = Counter(o.observation_id for o in rows)
     groups = defaultdict(list)
     excluded = Counter()

@@ -6,26 +6,35 @@ independent outcomes. Semantic scores remain exploratory, not promotion evidence
 
 from __future__ import annotations
 
+from bisect import bisect_left
+from collections import defaultdict
+from statistics import NormalDist
 import time
 import uuid
 
 from deeptutor.learning.diagnosis import _digest, project_facts
 
 PROTOCOL = "observed-delivery-v2"
+MIN_PER_ARM = 12
+_DEFAULT_ACTIVE = {"version": "baseline", "template": "reason_first"}
 
 
 def rows(progress, *, verified=False):
-    points = {k.id: k for m in progress.modules for k in m.knowledge_points}
+    scopes = {
+        k.id: _digest(k.model_dump(mode="json"))
+        for m in progress.modules
+        for k in m.knowledge_points
+    }
     return sorted(
         [
             o
             for o in project_facts(progress).observations
             if o.validity == "recorded"
             and o.response_status == "answered"
-            and o.objective_id in points
+            and o.objective_id in scopes
             and o.context
             and o.context.task_version
-            and o.context.objective_scope == _digest(points[o.objective_id].model_dump(mode="json"))
+            and o.context.objective_scope == scopes[o.objective_id]
             and (not verified or o.context.grading_method == "deterministic")
         ],
         key=lambda o: o.occurred_at,
@@ -36,29 +45,71 @@ def experiment_rows(progress):
     from deeptutor.learning.goal_contract import assessment_version
 
     version = assessment_version(progress)
-    return [o for o in rows(progress) if o.context.goal_version == version]
+    return [o for o in rows(progress) if o.context.goal_version == version
+            and o.context.material_revision == progress.material_revision]
 
 
 def episodes(progress, *, verified=True):
-    exposures = sorted(progress.evolution.get("exposures", []), key=lambda e: e["at"])
+    from deeptutor.learning.goal_contract import assessment_version
+
+    goal = assessment_version(progress)
+    exposures = sorted(
+        (
+            e for e in progress.evolution.get("exposures", [])
+            if e.get("material_revision", 0) == progress.material_revision
+            and e.get("goal_version", 0) == goal
+        ),
+        key=lambda e: e["at"],
+    )
     result = {e["id"]: {**e, "immediate": None, "delayed": None} for e in exposures}
-    for row in rows(progress, verified=verified):
+    if progress.data_origin == "synthetic":
+        return list(result.values())
+    learner_receipts = {
+        f"learning_evidence:{index}"
+        for index, receipt in enumerate(progress.learning_evidence)
+        if receipt.data_origin == "learner"
+    }
+    exposures_by_obj = defaultdict(list)
+    exposure_times = defaultdict(list)
+    for e in exposures:
+        exposures_by_obj[e["objective_id"]].append(e)
+        exposure_times[e["objective_id"]].append(e["at"])
+    seen_tasks, seen_ids = set(), set()
+    for row in rows(progress):
+        # An assisted or semantically marked first encounter also spoils a later replay.
+        repeated = row.context.task_version in seen_tasks or row.question_id in seen_ids
+        seen_tasks.add(row.context.task_version)
+        seen_ids.add(row.question_id)
+        if (
+            repeated
+            or not row.question_id
+            or not row.session_id
+            or not row.turn_id
+            or learner_receipts.isdisjoint(row.source_refs)
+            or not row.context.grading_version
+            or row.answer is None
+            or not str(row.answer).strip()
+            or row.result not in {"correct", "incorrect"}
+            or row.context.scaffold_level
+            or (verified and row.context.grading_method != "deterministic")
+        ):
+            continue
         if row.assistance != "independent" or row.ability not in {
             "application",
             "transfer",
             "explanation",
         }:
             continue
-        candidates = [
-            e
-            for e in exposures
-            if e["objective_id"] == row.objective_id and e["at"] < row.occurred_at
-        ]
-        if not candidates:
+        times = exposure_times.get(row.objective_id)
+        if not times:
             continue
-        e = candidates[-1]  # Never attribute one answer to two interventions.
+        idx = bisect_left(times, row.occurred_at) - 1
+        if idx < 0:
+            continue
+        e = exposures_by_obj[row.objective_id][idx]  # Never attribute one answer to two interventions.
         if (
             e.get("goal_version", 0) != row.context.goal_version
+            or e.get("material_revision", 0) != row.context.material_revision
             or e["objective_scope"] != row.context.objective_scope
             or row.question_id == e["question_id"]
             or row.context.task_version == e["task_version"]
@@ -75,15 +126,18 @@ def episodes(progress, *, verified=True):
     return list(result.values())
 
 
-def metrics(progress, version, *, since=0, comparison_since=None):
+def metrics(progress, version, *, since=0, comparison_since=None, cohort=None):
     from deeptutor.learning.evolution import _interval
 
-    all_episodes = episodes(progress)
+    if cohort is None:
+        cohort = episodes(progress), episodes(progress, verified=False)
+    all_episodes, exploratory = cohort
     state = progress.evolution
-    peer_versions = {state.get("active", {}).get("version", "baseline")}
-    for key in ("candidate", "previous"):
-        if state.get(key):
-            peer_versions.add(state[key]["version"])
+    candidate = state.get("candidate") or {}
+    control = state.get("previous") if candidate.get("status") == "promoted" else state.get("active")
+    peer_versions = {(control or {}).get("version", "baseline")}
+    if candidate:
+        peer_versions.add(candidate["version"])
     peer_versions.discard(version)
 
     def stratum(e, slot):
@@ -94,6 +148,7 @@ def metrics(progress, version, *, since=0, comparison_since=None):
                 o.context.question_type,
                 o.ability,
                 getattr(o.context, "goal_version", 0),
+                o.context.grading_version,
             )
             if o
             else None
@@ -104,11 +159,8 @@ def metrics(progress, version, *, since=0, comparison_since=None):
     peers = [
         e for e in all_episodes if e["version"] in peer_versions and e["at"] >= comparison_since
     ]
-    out = {"delivered_n": len(selected), "protocol": PROTOCOL}
+    out = {"delivered_n": len(selected), "protocol": PROTOCOL, "version": version}
     for slot, prefix in (("immediate", "independent"), ("delayed", "delayed")):
-        from collections import defaultdict
-        from statistics import NormalDist
-
         own, other = defaultdict(list), defaultdict(list)
         for e in selected:
             if e[slot]:
@@ -151,16 +203,20 @@ def metrics(progress, version, *, since=0, comparison_since=None):
                 prefix + "_strata": strata,
                 prefix + "_comparable": bool(strata)
                 and set(own) == set(other)
-                and all(s["n"] >= 12 and s["peer_n"] >= 12 for s in strata),
+                and all(s["n"] >= MIN_PER_ARM and s["peer_n"] >= MIN_PER_ARM for s in strata),
+                prefix + "_missing": sum(
+                    max(0, MIN_PER_ARM - len(own.get(key, ())))
+                    for key in own.keys() | other.keys()
+                ) if own or other else MIN_PER_ARM,
                 prefix + "_observed_n": len(observed),
                 prefix + "_unmatched_n": len(observed) - len(comparable),
             }
         )
     out["exploratory_n"] = sum(
-        bool(e["immediate"])
-        for e in episodes(progress, verified=False)
+        bool(e["immediate"] and e["immediate"].context.grading_method == "semantic")
+        for e in exploratory
         if e["version"] == version and e["at"] >= since
-    ) - sum(bool(e["immediate"]) for e in selected)
+    )
     out["sources"] = [
         {
             "episode_id": e["id"],
@@ -185,12 +241,26 @@ def metrics(progress, version, *, since=0, comparison_since=None):
     return out
 
 
+def _restore_previous(state):
+    state["active"] = dict(state["previous"]) if state.get("previous") else dict(_DEFAULT_ACTIVE)
+
+
+def _close_candidate(state, candidate, moment, event):
+    if candidate["status"] == "promoted" and state.get("previous"):
+        state["active"] = dict(state["previous"])
+    candidate["status"] = "rolled_back" if candidate["status"] == "promoted" else "rejected"
+    state["status"] = candidate["status"]
+    state.setdefault("history", []).append(
+        {"event": event, "at": moment, "version": candidate["version"]}
+    )
+
+
 def _update(progress, *, now=None, repair=False):
     state = progress.evolution
     if not state.get("consent"):
         return
     moment = time.time() if now is None else now
-    active = state.setdefault("active", {"version": "baseline", "template": "reason_first"})
+    active = state.setdefault("active", dict(_DEFAULT_ACTIVE))
     candidate = state.get("candidate")
     if not candidate:
         state["status"] = (
@@ -201,8 +271,9 @@ def _update(progress, *, now=None, repair=False):
         )
         return
     if candidate["status"] not in {"trial", "promoted"}:
-        count = candidate.setdefault("closed_observation_count", len(experiment_rows(progress)))
-        if len(experiment_rows(progress)) >= count + 6:
+        current_count = len(experiment_rows(progress))
+        count = candidate.setdefault("closed_observation_count", current_count)
+        if current_count >= count + 6:
             state["last_candidate_observation_count"] = count
             state.pop("candidate", None)
             state["status"] = "awaiting_agent_proposal"
@@ -210,13 +281,7 @@ def _update(progress, *, now=None, repair=False):
     from deeptutor.learning.strategy_library import context_valid
 
     if not context_valid(progress, candidate):
-        if candidate["status"] == "promoted" and state.get("previous"):
-            state["active"] = dict(state["previous"])
-        candidate["status"] = "rolled_back" if candidate["status"] == "promoted" else "rejected"
-        state["status"] = candidate["status"]
-        state.setdefault("history", []).append(
-            {"event": "evaluation_scope_changed", "at": moment, "version": candidate["version"]}
-        )
+        _close_candidate(state, candidate, moment, "evaluation_scope_changed")
         return
     from deeptutor.learning.evolution import CONSTRAINT_HASH
     from deeptutor.learning.strategy_library import admission
@@ -229,25 +294,26 @@ def _update(progress, *, now=None, repair=False):
         or candidate.get("regression", {}).get("template_hash") != check["template_hash"]
         or candidate.get("regression", {}).get("skill_digest") != check.get("skill_digest")
     ):
-        if candidate["status"] == "promoted" and state.get("previous"):
-            state["active"] = dict(state["previous"])
-        candidate["status"] = "rolled_back" if candidate["status"] == "promoted" else "rejected"
-        state["status"] = candidate["status"]
-        state.setdefault("history", []).append(
-            {
-                "event": "constraint_revalidation_failed",
-                "at": moment,
-                "version": candidate["version"],
-            }
-        )
+        _close_candidate(state, candidate, moment, "constraint_revalidation_failed")
         return
     since = candidate["created_at"]
     control = state.get("previous", active) if candidate["status"] == "promoted" else active
-    baseline = metrics(progress, control["version"], since=since)
-    treatment = metrics(progress, candidate["version"], since=since)
+    cohort = episodes(progress), episodes(progress, verified=False)
+    baseline = metrics(progress, control["version"], since=since, cohort=cohort)
+    treatment = metrics(progress, candidate["version"], since=since, cohort=cohort)
+    comparison = {}
+    for phase in ("independent", "delayed"):
+        valid = baseline[phase + "_comparable"] and treatment[phase + "_comparable"]
+        comparison[phase] = {
+            "comparable": valid,
+            "baseline_missing": baseline[phase + "_missing"],
+            "candidate_missing": treatment[phase + "_missing"],
+            "difference": treatment[phase + "_rate"] - baseline[phase + "_rate"] if valid else None,
+        }
     state["evaluation"] = {
         "baseline": baseline,
         "candidate": treatment,
+        "comparison": comparison,
         "causal_claim": False,
         "limitations": [
             "仅本人当前项目；按相同知识点、题型和能力分层等权比较，每层双方至少12条。",
@@ -265,7 +331,7 @@ def _update(progress, *, now=None, repair=False):
     )
     if candidate["status"] == "promoted":
         if repair and not better:
-            state["active"] = state["previous"]
+            _restore_previous(state)
             candidate["status"] = "rolled_back"
             state["status"] = "rolled_back"
             state.setdefault("history", []).append(
@@ -273,8 +339,10 @@ def _update(progress, *, now=None, repair=False):
             )
         else:
             recent = metrics(
-                progress, candidate["version"], since=state["promoted_at"], comparison_since=since
+                progress, candidate["version"], since=state["promoted_at"],
+                comparison_since=since, cohort=cohort
             )
+            state["evaluation"]["monitoring"] = recent
             old = state.get("promotion_evaluation", {}).get("candidate", treatment)
             if (
                 recent["independent_comparable"]
@@ -284,7 +352,7 @@ def _update(progress, *, now=None, repair=False):
                     or recent["delayed_interval"][1] < old["delayed_interval"][0]
                 )
             ):
-                state["active"] = state["previous"]
+                _restore_previous(state)
                 candidate["status"] = "rolled_back"
                 state["status"] = "rolled_back"
                 state.setdefault("history", []).append(
@@ -336,6 +404,8 @@ def _update(progress, *, now=None, repair=False):
         state.setdefault("history", []).append(
             {"event": "candidate_rejected", "at": moment, "version": candidate["version"]}
         )
+    else:
+        state["status"] = "trial_inconclusive"
 
 
 def propose_in_transaction(
@@ -397,17 +467,18 @@ def propose_in_transaction(
     candidate["evaluation_contract"] = {
         "protocol": PROTOCOL,
         "goal_version": assessment_version(tx.progress),
+        "material_revision": tx.progress.material_revision,
         "objective_scopes": {
             k.id: _digest(k.model_dump(mode="json"))
             for m in tx.progress.modules
             for k in m.knowledge_points
         },
-        "independent_min_per_arm_stratum": 12,
+        "independent_min_per_arm_stratum": MIN_PER_ARM,
         "delayed_min_days": 1,
         "maximum_days": 14,
         "grading": "deterministic",
         "allocation": 0.2,
-        "strata": ["objective", "question_type", "ability", "goal_version"],
+        "strata": ["objective", "question_type", "ability", "goal_version", "material_revision", "grading_version"],
     }
     state.update(candidate=candidate, status="trial")
     state.setdefault("history", []).append(
@@ -458,6 +529,8 @@ def record_delivery(store, project, objective_id, template, quote, delivery):
         )
         if point is None:
             raise ValueError("知识点已变化")
+        if question and question.material_revision != tx.progress.material_revision:
+            raise ValueError("题目来自旧版资料，不纳入当前策略比较。")
         assignment = (
             question.strategy_version if question else policy_for_next(tx.progress)["version"]
         )
@@ -500,6 +573,7 @@ def record_delivery(store, project, objective_id, template, quote, delivery):
             "objective_id": objective_id,
             "objective_scope": _digest(point.model_dump(mode="json")),
             "goal_version": assessment_version(tx.progress),
+            "material_revision": tx.progress.material_revision,
             "question_id": anchor_id,
             "task_version": context.task_version if context else _digest(quote),
             "version": assignment,
