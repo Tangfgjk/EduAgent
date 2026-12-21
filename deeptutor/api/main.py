@@ -305,6 +305,7 @@ async def lifespan(app: FastAPI):
     classroom_media_task = None
     classroom_video_task = None
     inquiry_task = None
+    roundtable_task = None
     if config_path().exists():
         from deeptutor.learning.inquiry_jobs import worker as inquiry_worker
 
@@ -319,6 +320,9 @@ async def lifespan(app: FastAPI):
 
         classroom_media_task = asyncio.create_task(media_worker(training_stop, "other"))
         classroom_video_task = asyncio.create_task(media_worker(training_stop, "video"))
+        from deeptutor.learning.roundtable import worker as roundtable_worker
+
+        roundtable_task = asyncio.create_task(roundtable_worker(training_stop))
     app.state.ready = True
     yield
     training_stop.set()
@@ -351,6 +355,12 @@ async def lifespan(app: FastAPI):
             await asyncio.wait_for(classroom_media_task, timeout=10)
         except TimeoutError:
             classroom_media_task.cancel()
+
+    if roundtable_task is not None:
+        try:
+            await asyncio.wait_for(roundtable_task, timeout=10)
+        except TimeoutError:
+            roundtable_task.cancel()
 
     # Execute on shutdown
     app.state.ready = False

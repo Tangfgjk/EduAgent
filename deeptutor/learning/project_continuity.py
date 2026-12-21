@@ -36,6 +36,12 @@ def project_handoff(progress, store=None):
     from deeptutor.learning.inquiry import handoff as inquiry_handoff
     from deeptutor.learning.learning_support import agent_context
     from deeptutor.learning.longitudinal import handoff as history_handoff
+    from deeptutor.learning.roundtable import (
+        focused_handoff as roundtable_focused_handoff,
+    )
+    from deeptutor.learning.roundtable import (
+        handoff as roundtable_handoff,
+    )
     from deeptutor.learning.self_regulation import agent_context as process_summary
     from deeptutor.learning.teach_ai import handoff as teach_handoff
 
@@ -48,6 +54,10 @@ def project_handoff(progress, store=None):
         ),
         "learning_support": agent_context(progress),
         "teach_ai": teach_handoff(progress),
+        "roundtable": roundtable_handoff(store, progress.book_id) if store is not None else [],
+        "roundtable_context": (
+            roundtable_focused_handoff(store, progress.book_id) if store is not None else None
+        ),
         "independent_check": check_handoff(progress),
         "reading_context": next(
             (

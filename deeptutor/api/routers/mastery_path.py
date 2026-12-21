@@ -11,7 +11,16 @@ import time
 from typing import Literal
 import uuid
 
-from fastapi import APIRouter, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import (
+    APIRouter,
+    File,
+    HTTPException,
+    Request,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StrictInt
 from pydantic import ValidationError as PydanticValidationError
 
@@ -2319,6 +2328,163 @@ async def control_teach_ai(path_id: str, sid: str, body: TeachAIControl):
     return await _dataset_call(path_id, control, sid, body.action)
 
 
+class RoundtableCreate(BaseModel):
+    objective_id: str = Field(min_length=1, max_length=200)
+    seats: list[str] | None = Field(default=None, max_length=3)
+    prompt: str = Field(default="", max_length=500)
+    inquiry_id: str = Field(default="", max_length=100)
+    artifact_version: StrictInt = Field(default=0, ge=0)
+    request_id: str = Field(min_length=8, max_length=120, pattern=r"^[A-Za-z0-9_:-]+$")
+
+
+class RoundtableInterject(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    target_seat: str | None = Field(default=None, max_length=40)
+    request_id: str = Field(min_length=8, max_length=120, pattern=r"^[A-Za-z0-9_:-]+$")
+
+
+class RoundtableCue(BaseModel):
+    request_id: str = Field(min_length=8, max_length=120, pattern=r"^[A-Za-z0-9_:-]+$")
+
+
+class RoundtableControl(BaseModel):
+    action: Literal["pause", "resume", "retry", "finish"]
+    request_id: str = Field(min_length=8, max_length=120, pattern=r"^[A-Za-z0-9_:-]+$")
+
+
+async def _roundtable_call(path_id: str, function, *args):
+    from deeptutor.learning.roundtable import StorageUnavailable
+
+    try:
+        return await asyncio.to_thread(function, LearningStore(), path_id, *args)
+    except StorageUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/topics/{path_id}/roundtables/recommend")
+async def recommend_roundtable(path_id: str, objective_id: str):
+    from deeptutor.learning.roundtable import recommend
+
+    return await _roundtable_call(path_id, recommend, objective_id)
+
+
+@router.get("/topics/{path_id}/roundtables")
+async def list_roundtables(path_id: str):
+    from deeptutor.learning.roundtable import listing
+
+    return await _roundtable_call(path_id, listing)
+
+
+@router.post("/topics/{path_id}/roundtables")
+async def create_roundtable(path_id: str, body: RoundtableCreate):
+    from deeptutor.learning.roundtable import create
+
+    return await _roundtable_call(
+        path_id,
+        create,
+        body.objective_id,
+        body.seats,
+        body.prompt,
+        body.request_id,
+        body.inquiry_id,
+        body.artifact_version,
+    )
+
+
+@router.get("/topics/{path_id}/roundtables/{rid}")
+async def load_roundtable(path_id: str, rid: str):
+    from deeptutor.learning.roundtable import load
+
+    return await _roundtable_call(path_id, load, rid)
+
+
+@router.get("/topics/{path_id}/roundtables/{rid}/events")
+async def roundtable_events(path_id: str, rid: str, request: Request):
+    from deeptutor.learning.personal_training import scope as training_scope
+    from deeptutor.learning.roundtable import load, roundtable_event_hub
+
+    initial = await _roundtable_call(path_id, load, rid)
+    scope_key = training_scope(LearningStore())
+
+    async def stream():
+        sub = roundtable_event_hub.subscribe(scope_key, path_id, rid)
+        try:
+            hello = {
+                "event": "connected",
+                "roundtable_id": rid,
+                "state": initial["state"],
+            }
+            yield f"data: {json.dumps(hello, ensure_ascii=False)}\n\n"
+            while not await request.is_disconnected():
+                try:
+                    msg = await asyncio.wait_for(sub.get(), timeout=15.0)
+                    yield f"id: {msg['seq']}\ndata: {json.dumps(msg, ensure_ascii=False)}\n\n"
+                except TimeoutError:
+                    yield ": heartbeat\n\n"
+        except asyncio.CancelledError:
+            raise
+        finally:
+            sub.close()
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "Content-Encoding": "identity",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.post("/topics/{path_id}/roundtables/{rid}/interject")
+async def interject_roundtable(path_id: str, rid: str, body: RoundtableInterject):
+    from deeptutor.learning.roundtable import interject
+
+    return await _roundtable_call(
+        path_id,
+        interject,
+        rid,
+        body.text,
+        body.request_id,
+        body.target_seat,
+    )
+
+
+@router.post("/topics/{path_id}/roundtables/{rid}/cue")
+async def cue_roundtable(path_id: str, rid: str, body: RoundtableCue):
+    from deeptutor.learning.roundtable import cue
+
+    return await _roundtable_call(path_id, cue, rid, body.request_id)
+
+
+@router.post("/topics/{path_id}/roundtables/{rid}/control")
+async def control_roundtable(path_id: str, rid: str, body: RoundtableControl):
+    from deeptutor.learning.roundtable import control
+
+    return await _roundtable_call(path_id, control, rid, body.action, body.request_id)
+
+
+@router.post("/topics/{path_id}/roundtables/{rid}/tutor-handoff")
+async def roundtable_tutor_handoff(path_id: str, rid: str):
+    from deeptutor.learning.roundtable import tutor_handoff
+
+    return await _roundtable_call(path_id, tutor_handoff, rid)
+
+
+@router.post("/topics/{path_id}/roundtables/{rid}/start-check")
+async def roundtable_start_check(path_id: str, rid: str):
+    from deeptutor.learning.roundtable import start_check
+
+    return await _roundtable_call(path_id, start_check, rid)
+
+
 class LearningPortraitUpdate(BaseModel):
     source_revision: int = Field(ge=0)
     fields: dict[str, str] = Field(max_length=4)
@@ -2523,6 +2689,13 @@ async def personal_training_readiness(path_id: str):
 
 # Inquiry workspace owns artifact/task facts, never mastery labels.
 from deeptutor.learning.inquiry_models import InquiryCommand
+
+
+@router.get("/topics/{path_id}/inquiry/catalog")
+async def inquiry_artifact_catalog(path_id: str):
+    from deeptutor.learning.inquiry import artifact_catalog
+
+    return await _dataset_call(path_id, artifact_catalog)
 
 
 @router.get("/topics/{path_id}/inquiry")

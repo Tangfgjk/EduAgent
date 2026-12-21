@@ -709,6 +709,60 @@ def bind_teach_session(tx, task_id, artifact_version, objective_id, session_id):
     return context
 
 
+def artifact_catalog(store, project):
+    """Read-only metadata catalog of project inquiry tasks and artifact versions.
+
+    Never exposes artifact body content and never records assistance exposure.
+    """
+    progress = store.load(project)
+    if progress is None:
+        raise LookupError("学习项目不存在")
+    runs = sorted(
+        progress.inquiry_runs.values(),
+        key=lambda r: r.updated_at,
+        reverse=True,
+    )
+    tasks_out = []
+    for run in runs:
+        contract = run.contracts[-1] if run.contracts else None
+        spec = contract.spec if contract else run.proposal
+        milestones = {m.id: m for m in spec.milestones}
+        artifacts_out = []
+        for item in sorted(run.artifacts, key=lambda a: a.version, reverse=True):
+            ms = milestones.get(item.milestone_id)
+            artifacts_out.append(
+                {
+                    "version": item.version,
+                    "milestone_id": item.milestone_id,
+                    "milestone_title": ms.title if ms else "",
+                    "objective_ids": list(ms.objective_ids) if ms else [],
+                    "contribution": item.contribution,
+                    "created_at": item.at,
+                    "linkable": bool(contract and ms is not None),
+                }
+            )
+        tasks_out.append(
+            {
+                "id": run.id,
+                "title": spec.title,
+                "state": run.state,
+                "confirmed": bool(contract),
+                "updated_at": run.updated_at,
+                "objective_ids": list(
+                    dict.fromkeys(k for m in spec.milestones for k in m.objective_ids)
+                ),
+                "latest_version": max((a.version for a in run.artifacts), default=0),
+                "artifact_count": len(run.artifacts),
+                "artifacts": artifacts_out,
+            }
+        )
+    return {
+        "project_id": progress.book_id,
+        "source_revision": progress.version,
+        "tasks": tasks_out,
+    }
+
+
 def learner_view(store, project, task_id="", artifact_version=0):
     """Public delivery of AI work is not private tutor inspection."""
     data = load(store, project, task_id, artifact_version)

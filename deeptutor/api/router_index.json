@@ -1,5 +1,5 @@
 {
-  "fingerprint": "225bce2c63aaf548ab1af523376735b97ab5d4a77cf6b58ad37cb18f652aa4a5",
+  "fingerprint": "48d2b98fe0ba46c9387074e34dcd25fa69fc71cf485c0d319d01f4738d0e3d49",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -1538,8 +1538,40 @@
         ]
       },
       {
+        "path": "/topics/{path_id}/project-materials/change",
+        "name": "change_project_material",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/topics/{path_id}/project",
         "name": "get_learning_project",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/chapters/{chapter_id}/status",
+        "name": "chapter_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/chapters/{chapter_id}/cancel/{run_id}",
+        "name": "cancel_project_chapter",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/chapters/{chapter_id}/references/{ref}",
+        "name": "chapter_reference",
         "kind": "http",
         "methods": [
           "GET"
@@ -1906,6 +1938,86 @@
         ]
       },
       {
+        "path": "/topics/{path_id}/roundtables/recommend",
+        "name": "recommend_roundtable",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables",
+        "name": "list_roundtables",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables",
+        "name": "create_roundtable",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables/{rid}",
+        "name": "load_roundtable",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables/{rid}/events",
+        "name": "roundtable_events",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables/{rid}/interject",
+        "name": "interject_roundtable",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables/{rid}/cue",
+        "name": "cue_roundtable",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables/{rid}/control",
+        "name": "control_roundtable",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables/{rid}/tutor-handoff",
+        "name": "roundtable_tutor_handoff",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/roundtables/{rid}/start-check",
+        "name": "roundtable_start_check",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "path": "/topics/{path_id}/learning-support",
         "name": "learning_portrait",
         "kind": "http",
@@ -1996,6 +2108,166 @@
       {
         "path": "/topics/{path_id}/goal-contract",
         "name": "confirm_goal_contract",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/learning-process",
+        "name": "learning_process",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/learning-process",
+        "name": "record_learning_process",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/diagnosis/training/readiness",
+        "name": "personal_training_readiness",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/inquiry/catalog",
+        "name": "inquiry_artifact_catalog",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/inquiry",
+        "name": "inquiry_workspace",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/inquiry",
+        "name": "inquiry_command",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/inquiry/jobs",
+        "name": "inquiry_jobs",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/inquiry/jobs",
+        "name": "inquiry_job_submit",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/inquiry/jobs/{job_id}",
+        "name": "inquiry_job_control",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/inquiry/activity",
+        "name": "inquiry_activity",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/learning-history",
+        "name": "learning_history",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/learning-history",
+        "name": "learning_history_command",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/strategy-library",
+        "name": "strategy_library",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/strategy-library",
+        "name": "strategy_library_command",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/diagnosis/agent",
+        "name": "diagnostic_agent_status",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/diagnosis/agent",
+        "name": "diagnostic_agent_preference",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/math-history",
+        "name": "math_history",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/diagnosis/math",
+        "name": "math_bank",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/diagnosis/math/round",
+        "name": "math_round",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/topics/{path_id}/diagnosis/math",
+        "name": "math_submit",
         "kind": "http",
         "methods": [
           "POST"

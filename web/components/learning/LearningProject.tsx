@@ -391,6 +391,12 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
         </Link>
         <Link
           className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted"
+          href={scopedUrl('/learning/projects/' + encodeURIComponent(pathId) + '/roundtable')}
+        >
+          {tr('圆桌研讨', 'Roundtable')}
+        </Link>
+        <Link
+          className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted"
           href={scopedUrl('/learning/projects/' + encodeURIComponent(pathId) + '/classroom')}
         >
           互动课堂
@@ -778,6 +784,20 @@ function ChapterReader({
                 )}
               >
                 {tr('我教 AI', 'Teach AI')}
+              </Link>
+            </p>
+            <p className="mt-2">
+              <Link
+                href={scopedUrl(
+                  '/learning/projects/' +
+                    encodeURIComponent(pathId) +
+                    '/roundtable' +
+                    (chapter.knowledge_points[0]?.id
+                      ? '?objective=' + encodeURIComponent(chapter.knowledge_points[0].id)
+                      : '')
+                )}
+              >
+                {tr('圆桌研讨', 'Roundtable')}
               </Link>
             </p>
             <p className="mt-2">

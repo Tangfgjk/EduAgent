@@ -84,6 +84,14 @@ def catalogue(store, path_id):
             rows.append(row)
         latest = store.load(path_id)
         if latest and latest.version == p.version:
+            from deeptutor.learning.roundtable import (
+                activity_summary as roundtable_activity,
+            )
+            from deeptutor.learning.roundtable import (
+                effectiveness_summary as roundtable_effectiveness,
+            )
+
+            rt_activity = roundtable_activity(store, path_id)
             return {
                 "project_id": path_id,
                 "name": p.name,
@@ -104,6 +112,8 @@ def catalogue(store, path_id):
                         p.teach_ai_sessions.values(), key=lambda s: s["updated_at"], reverse=True
                     )[:40]
                 ],
+                "roundtable_activity": rt_activity,
+                "roundtable_effectiveness": roundtable_effectiveness(rt_activity),
                 "support_activity": [
                     {
                         "id": e.id,

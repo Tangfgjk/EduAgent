@@ -56,6 +56,45 @@ type Catalogue = {
     human_turn_count: number
     updated_at: number
   }[]
+  roundtable_activity?: {
+    id: string
+    objective_id?: string
+    objective_name: string
+    state: string
+    stale?: boolean
+    seats: string[]
+    round_count?: number
+    completed_round_count?: number
+    human_turn_count: number
+    targeted_turn_count?: number
+    correction_count?: number
+    dissent_count: number
+    cognitive_conflict_count?: number
+    hypothesis_count?: number
+    unresolved_dissent?: string[]
+    has_conclusion?: boolean
+    has_subsequent_check?: boolean
+    linked_check_directly?: boolean
+    pre_check_result?: string | null
+    post_check_result?: string | null
+    outcome_signal?:
+      | 'improved_after_roundtable'
+      | 'verified_correct'
+      | 'still_needs_work'
+      | 'awaiting_independent_check'
+    updated_at: number
+  }[]
+  roundtable_effectiveness?: {
+    total_sessions: number
+    active_material_sessions: number
+    checked_sessions: number
+    direct_check_sessions: number
+    improved_after_roundtable: number
+    verified_correct: number
+    still_needs_work: number
+    awaiting_check: number
+    disclaimer: string
+  }
   name: string
   source_revision: number
   rows: Row[]
@@ -572,6 +611,106 @@ function DiagnosisCenter({ pathId }: { pathId: string }) {
                       {new Date(s.updated_at * 1000).toLocaleString()}
                     </span>
                   </Link>
+                ))}
+              </details>
+              <details className="mt-5">
+                <summary>圆桌研讨记录（不计入训练标签）</summary>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  这里仅展示圆桌研讨的参与轮次、主动插话、点名追问、未解决分歧与后续独立核查状态，不计入独立掌握证据或个人 BKT 训练样本。
+                </p>
+                {!data.roundtable_activity?.length && (
+                  <p className="mt-2 text-xs text-muted-foreground">暂无圆桌研讨记录。</p>
+                )}
+                {data.roundtable_effectiveness &&
+                  data.roundtable_effectiveness.total_sessions > 0 && (
+                    <div className="mt-2 rounded-lg border border-border bg-muted/40 p-3 text-xs space-y-1">
+                      <p className="font-medium">
+                        观察性复盘（同资料版本）：有效圆桌{' '}
+                        {data.roundtable_effectiveness.active_material_sessions} 场 · 已核查{' '}
+                        {data.roundtable_effectiveness.checked_sessions} 场（定向核查{' '}
+                        {data.roundtable_effectiveness.direct_check_sessions} 场）· 核查改善{' '}
+                        {data.roundtable_effectiveness.improved_after_roundtable} 场 · 独立通过{' '}
+                        {data.roundtable_effectiveness.verified_correct} 场 · 仍需巩固{' '}
+                        {data.roundtable_effectiveness.still_needs_work} 场
+                      </p>
+                      <p className="text-muted-foreground">
+                        {data.roundtable_effectiveness.disclaimer}
+                      </p>
+                    </div>
+                  )}
+                {data.roundtable_activity?.map(item => (
+                  <div
+                    key={item.id}
+                    className="mt-2 rounded-lg border border-border p-3 text-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium">
+                        {item.objective_name} · 轮次 {item.round_count ?? 1} · 主动发言{' '}
+                        {item.human_turn_count} 次
+                        {(item.targeted_turn_count ?? 0) > 0
+                          ? `（点名追问 ${item.targeted_turn_count} 次）`
+                          : ''}
+                        {' · '}分歧 {item.dissent_count} 条
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        {item.stale && (
+                          <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-amber-700 dark:text-amber-300">
+                            资料已更新
+                          </span>
+                        )}
+                        {item.linked_check_directly && (
+                          <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">
+                            定向核查关联
+                          </span>
+                        )}
+                        <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+                          {item.outcome_signal === 'improved_after_roundtable'
+                            ? '核查表现改善'
+                            : item.outcome_signal === 'verified_correct'
+                              ? '后续独立核查通过'
+                              : item.outcome_signal === 'still_needs_work'
+                                ? '后续核查仍需巩固'
+                                : item.has_subsequent_check
+                                  ? '已有后续独立核查'
+                                  : '待独立核查'}
+                        </span>
+                      </div>
+                    </div>
+                    {!!item.unresolved_dissent?.length && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        未解决分歧：{item.unresolved_dissent.join('；')}
+                      </p>
+                    )}
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                      <Link
+                        href={scopedUrl(
+                          '/learning/projects/' +
+                            encodeURIComponent(pathId) +
+                            '/roundtable?roundtable=' +
+                            encodeURIComponent(item.id)
+                        )}
+                        className="text-primary underline"
+                      >
+                        {item.has_conclusion ? '查看结论卡与记录' : '查看圆桌研讨记录'}
+                      </Link>
+                      {item.objective_id && (
+                        <Link
+                          href={scopedUrl(
+                            '/learning/projects/' +
+                              encodeURIComponent(pathId) +
+                              '/checks?objective=' +
+                              encodeURIComponent(item.objective_id)
+                          )}
+                          className="text-primary underline"
+                        >
+                          进入独立核查
+                        </Link>
+                      )}
+                      <span className="text-muted-foreground">
+                        {new Date(item.updated_at * 1000).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
                 ))}
               </details>
               <details className="mt-5">

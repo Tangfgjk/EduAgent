@@ -171,7 +171,7 @@ def snapshot(store, project, *, now=None):
     }
 
 
-def start(store, project, objective_id, *, now=None):
+def start(store, project, objective_id, *, now=None, roundtable_focus=None):
     moment = time.time() if now is None else now
 
     def change(tx):
@@ -198,6 +198,18 @@ def start(store, project, objective_id, *, now=None):
                 tx.emit("check.scope_changed", {"objective_id": kp.id, "previous": cycle})
             cycle = {"scope": objective_scope(kp, tx.progress), "rounds": []}
             tx.progress.check_cycles[kp.id] = cycle
+        origin = None
+        if isinstance(roundtable_focus, dict) and roundtable_focus.get("roundtable_id"):
+            origin = {
+                "roundtable_id": str(roundtable_focus["roundtable_id"])[:80],
+                "dissent": [str(x)[:220] for x in (roundtable_focus.get("dissent") or [])[:3]],
+                "hypotheses": [
+                    str(x)[:220] for x in (roundtable_focus.get("hypotheses") or [])[:3]
+                ],
+                "open_questions": [
+                    str(x)[:220] for x in (roundtable_focus.get("open_questions") or [])[:3]
+                ],
+            }
         r = state["active_round"]
         if not r:
             if len(cycle["rounds"]) >= 200:
@@ -209,21 +221,54 @@ def start(store, project, objective_id, *, now=None):
                 "questions": [],
                 "interval": wait_interval(tx.progress, kp, moment),
             }
+            if origin is not None:
+                r["roundtable_origin"] = origin
             cycle["rounds"].append(r)
             tx.emit(
-                "check.started", {"objective_id": kp.id, "round_id": r["id"], "phase": r["phase"]}
+                "check.started",
+                {
+                    "objective_id": kp.id,
+                    "round_id": r["id"],
+                    "phase": r["phase"],
+                    **({"roundtable_id": origin["roundtable_id"]} if origin else {}),
+                },
             )
-        tx.progress.check_intent = {"objective_id": kp.id, "round_id": r["id"]}
+        elif origin is not None and not r.get("roundtable_origin"):
+            r["roundtable_origin"] = origin
+        tx.progress.check_intent = {
+            "objective_id": kp.id,
+            "round_id": r["id"],
+            **(
+                {"roundtable_id": str(r["roundtable_origin"]["roundtable_id"])}
+                if r.get("roundtable_origin")
+                else {}
+            ),
+        }
         tx.touch()
         seen = [
             o.question_id
             for o in project_facts(tx.progress).observations
             if o.objective_id == kp.id
         ]
-        prompt = (
-            f"我想对「{kp.name}」做一次{STAGES[r['phase']]}。"
-            "请给我一道没做过的新任务，先让我独立尝试，不要提前给答案或提示。"
-        )
+        effective_origin = r.get("roundtable_origin")
+        if effective_origin:
+            focus_items = (
+                effective_origin.get("hypotheses")
+                or effective_origin.get("dissent")
+                or effective_origin.get("open_questions")
+                or []
+            )
+            focus_clause = f"重点验证圆桌中留下的争议/假设：{'；'.join(focus_items[:2])}。" if focus_items else ""
+            prompt = (
+                f"我想针对刚结束的圆桌研讨，对「{kp.name}」做一次{STAGES[r['phase']]}。"
+                f"{focus_clause}"
+                "请给我一道没做过的新任务来独立检验理解，先让我独立尝试，不要提前给答案或提示，也不要把圆桌讨论当成已掌握证据。"
+            )
+        else:
+            prompt = (
+                f"我想对「{kp.name}」做一次{STAGES[r['phase']]}。"
+                "请给我一道没做过的新任务，先让我独立尝试，不要提前给答案或提示。"
+            )
         return {
             "pending": False,
             "round_id": r["id"],
@@ -231,6 +276,7 @@ def start(store, project, objective_id, *, now=None):
             "session_id": "",
             "prompt": prompt,
             "avoid_question_ids": seen[-30:],
+            **({"roundtable_focus": effective_origin} if effective_origin else {}),
         }
 
     _, result = store.mutate(project, change)
@@ -346,6 +392,7 @@ def handoff(progress):
         "question_ids": current_round.get("questions", []),
         "required_evidence_kind": s["required_evidence_kind"] if active else None,
         "latest_feedback": s["feedback"],
+        "roundtable_focus": current_round.get("roundtable_origin"),
         "rules": (
             "For an active check, register one NEW task for this objective with required_evidence_kind, "
             "withhold answers and hints, wait for the learner, and grade using existing tools. "
