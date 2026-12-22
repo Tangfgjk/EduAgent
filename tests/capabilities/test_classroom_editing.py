@@ -4,11 +4,11 @@ import runpy
 
 import pytest
 
-from deeptutor.learning import classroom as cr
-from deeptutor.learning import classroom_editing as edit
-from deeptutor.learning import classroom_media as media
-from deeptutor.learning.models import LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning import classroom as cr
+from wenjin.learning import classroom_editing as edit
+from wenjin.learning import classroom_media as media
+from wenjin.learning.models import LearningProgress
+from wenjin.learning.storage import LearningStore
 
 helpers = runpy.run_path(str(Path(__file__).with_name("test_classroom.py")))
 room = helpers["room"]
@@ -154,7 +154,7 @@ def test_visual_schema_formula_and_coordinates_are_checked_before_save(room, mon
         )
     with pytest.raises(ValueError):
         edit.save_page(store, "p", cid, d["id"], 1, "lecture", {"lines": [[1, float("nan"), 1]]})
-    from deeptutor.learning import slide_visuals
+    from wenjin.learning import slide_visuals
 
     def bad(_):
         raise ValueError("公式语法错误")
@@ -169,7 +169,7 @@ async def test_http_revision_and_owner_boundary(room, monkeypatch):
     from fastapi import FastAPI
     import httpx
 
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     store, cid = prepare(room)
     monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
@@ -201,7 +201,7 @@ async def test_http_revision_and_owner_boundary(room, monkeypatch):
 
 
 def test_content_edits_invalidate_stale_scripts_but_accept_new_narration(room):
-    from deeptutor.learning import classroom_av as av
+    from wenjin.learning import classroom_av as av
 
     store, cid = prepare(room, visual=True)
     d = edit.start(store, "p", cid)

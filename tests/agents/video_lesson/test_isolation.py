@@ -1,4 +1,4 @@
-"""Real Wasm checks; CI enables these with DEEPTUTOR_TEST_VIDEO_SANDBOX=1."""
+"""Real Wasm checks; CI enables these with WENJIN_TEST_VIDEO_SANDBOX=1."""
 
 from __future__ import annotations
 
@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.agents.video_lesson import runtime
+from wenjin.agents.video_lesson import runtime
 
 pytestmark = [
     pytest.mark.asyncio,
     pytest.mark.skipif(
-        os.environ.get("DEEPTUTOR_TEST_VIDEO_SANDBOX") != "1",
+        os.environ.get("WENJIN_TEST_VIDEO_SANDBOX") != "1",
         reason="requires Node and the Remotion npm runtime",
     ),
 ]
@@ -74,7 +74,7 @@ async def test_model_cannot_read_host_secrets_files_or_connect_to_network(
 ) -> None:
     marker = tmp_path / "host-secret.txt"
     marker.write_text("dummy-host-secret")
-    monkeypatch.setenv("DT_REVIEW_SENTINEL", "dummy-environment-secret")
+    monkeypatch.setenv("WJ_REVIEW_SENTINEL", "dummy-environment-secret")
     code = """
 for (const name of ["process", "require", "fetch", "XMLHttpRequest", "WebSocket", "Worker"]) {
   if (typeof globalThis[name] !== "undefined") throw new Error("host API exposed: " + name);
@@ -164,7 +164,7 @@ async def test_build_script_uses_isolation_without_container_configuration(tmp_p
             str(tmp_path / "player.js"),
         ],
         timeout=30,
-        env={"DEEPTUTOR_REMOTION_RUNTIME": str(root)},
+        env={"WENJIN_REMOTION_RUNTIME": str(root)},
     )
     assert result.exit_code == 0, result.stderr
     assert json.loads(result.stdout.strip().splitlines()[-1])["ok"]

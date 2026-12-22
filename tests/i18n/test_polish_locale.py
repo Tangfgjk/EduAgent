@@ -8,12 +8,12 @@ import re
 
 import pytest
 
-from deeptutor.services.config.launch_settings import (
+from wenjin.services.config.launch_settings import (
     _normalize_language as _launch_language,
 )
-from deeptutor.services.config.settings_spec import _LANGUAGE_CHOICES
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import _normalize_language
+from wenjin.services.config.settings_spec import _LANGUAGE_CHOICES
+from wenjin.services.prompt.language import language_directive, language_label
+from wenjin.services.settings.interface_settings import _normalize_language
 
 WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 

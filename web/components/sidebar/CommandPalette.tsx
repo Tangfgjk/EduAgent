@@ -147,17 +147,17 @@ export function CommandPalette({
   }
   let index = -1
   return createPortal(
-    <div className="dt-palette-backdrop" onPointerDown={event => event.target === event.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={t('navigation.searchEverything')} className="dt-palette">
-        <div className="dt-palette-field">
+    <div className="wj-palette-backdrop" onPointerDown={event => event.target === event.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={t('navigation.searchEverything')} className="wj-palette">
+        <div className="wj-palette-field">
           <Search size={17} strokeWidth={1.7} className="shrink-0 opacity-50" />
           <input
             ref={inputRef}
             value={query}
             role="combobox"
             aria-expanded
-            aria-controls="dt-palette-results"
-            aria-activedescendant={flat[current] ? `dt-palette-${current}` : undefined}
+            aria-controls="wj-palette-results"
+            aria-activedescendant={flat[current] ? `wj-palette-${current}` : undefined}
             placeholder={t('navigation.searchEverything')}
             onChange={event => {
               setQuery(event.target.value)
@@ -178,36 +178,36 @@ export function CommandPalette({
             }}
           />
         </div>
-        <div ref={listRef} id="dt-palette-results" role="listbox" className="dt-palette-results">
+        <div ref={listRef} id="wj-palette-results" role="listbox" className="wj-palette-results">
           {groups.map(group => (
             <div key={group.title} role="group" aria-label={group.title}>
-              <div className="dt-palette-group">{group.title}</div>
+              <div className="wj-palette-group">{group.title}</div>
               {group.items.map(item => {
                 index += 1
                 const position = index
                 return (
                   <div
                     key={item.id}
-                    id={`dt-palette-${position}`}
+                    id={`wj-palette-${position}`}
                     data-index={position}
                     role="option"
                     aria-selected={position === current}
                     onPointerMove={() => position !== current && setActiveIndex(position)}
                     onClick={() => run(item)}
-                    className="dt-palette-item"
+                    className="wj-palette-item"
                   >
-                    <span className="dt-palette-icon">{item.icon}</span>
+                    <span className="wj-palette-icon">{item.icon}</span>
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    {item.detail && <span className="dt-palette-detail">{item.detail}</span>}
+                    {item.detail && <span className="wj-palette-detail">{item.detail}</span>}
                     {position === current && <CornerDownLeft size={14} strokeWidth={1.8} className="shrink-0 opacity-50" />}
                   </div>
                 )
               })}
             </div>
           ))}
-          {!flat.length && <p className="dt-palette-empty">{t('navigation.noResults')}</p>}
+          {!flat.length && <p className="wj-palette-empty">{t('navigation.noResults')}</p>}
         </div>
-        <div className="dt-palette-hints" aria-hidden>
+        <div className="wj-palette-hints" aria-hidden>
           <span><kbd>↑</kbd><kbd>↓</kbd> {t('navigation.paletteSelect')}</span>
           <span><kbd>↵</kbd> {t('navigation.paletteOpen')}</span>
           <span><kbd>esc</kbd> {t('navigation.paletteClose')}</span>

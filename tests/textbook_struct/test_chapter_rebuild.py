@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.textbook_struct.chapter_rebuild import Chapter, _dedupe_keep_last
+from wenjin.textbook_struct.chapter_rebuild import Chapter, _dedupe_keep_last
 
 
 def test_dedupe_keeps_higher_page_regardless_of_list_order() -> None:

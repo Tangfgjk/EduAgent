@@ -4,9 +4,9 @@ from pathlib import Path
 
 import yaml
 
-from deeptutor.tools.exec_tool import ExecTool
-from deeptutor.tools.prompting import load_prompt_hints
-from deeptutor.tools.workspace import WorkspacePresentTool
+from wenjin.tools.exec_tool import ExecTool
+from wenjin.tools.prompting import load_prompt_hints
+from wenjin.tools.workspace import WorkspacePresentTool
 
 
 def test_exec_schema_is_the_single_source_and_shell_execution_surface() -> None:
@@ -28,12 +28,12 @@ def test_unified_exec_guidance_is_bilingual() -> None:
         assert "heredoc" in exec_hint.guideline
         assert "code_execution" not in exec_hint.guideline
         assert "shell" in exec_hint.input_format
-        assert "DEEPTUTOR_WORKSPACE_ROOT" not in exec_hint.guideline
+        assert "WENJIN_WORKSPACE_ROOT" not in exec_hint.guideline
         assert "workspace_present" not in exec_hint.guideline
 
 
 def test_chat_prompts_delegate_tool_syntax_to_tool_guidance() -> None:
-    root = Path(__file__).parents[2] / "deeptutor" / "agents" / "chat" / "prompts"
+    root = Path(__file__).parents[2] / "wenjin" / "agents" / "chat" / "prompts"
     scope_rules = {
         "en": "Preserve explicit user quantities and other scope constraints exactly",
         "zh": "必须完整保留用户明确给出的数量和其他范围约束",
@@ -57,7 +57,7 @@ def test_chat_prompts_delegate_tool_syntax_to_tool_guidance() -> None:
 
 
 def test_solve_prompts_delegate_tool_routing_to_shared_guidance() -> None:
-    root = Path(__file__).parents[2] / "deeptutor" / "capabilities" / "solve" / "prompts"
+    root = Path(__file__).parents[2] / "wenjin" / "capabilities" / "solve" / "prompts"
 
     for language in ("en", "zh"):
         prompt = (root / language / "system.md").read_text()
@@ -68,7 +68,7 @@ def test_solve_prompts_delegate_tool_routing_to_shared_guidance() -> None:
 
 
 def test_office_skills_use_unified_exec_for_python_deliverables() -> None:
-    root = Path(__file__).parents[2] / "deeptutor" / "skills" / "builtin"
+    root = Path(__file__).parents[2] / "wenjin" / "skills" / "builtin"
 
     for skill in ("docx", "pdf", "pptx", "xlsx"):
         document = (root / skill / "SKILL.md").read_text()
@@ -76,13 +76,13 @@ def test_office_skills_use_unified_exec_for_python_deliverables() -> None:
         assert "`exec`" in document
         assert "language: python" in document
         assert "**User workspace**" in document
-        assert "DEEPTUTOR_WORKSPACE_ROOT" not in document
+        assert "WENJIN_WORKSPACE_ROOT" not in document
         assert "python -c" not in document
         assert "heredoc" not in document
 
 
 def test_pdf_skill_preserves_requested_scope_and_requires_changed_retries() -> None:
-    root = Path(__file__).parents[2] / "deeptutor" / "skills" / "builtin"
+    root = Path(__file__).parents[2] / "wenjin" / "skills" / "builtin"
     document = (root / "pdf" / "SKILL.md").read_text()
 
     assert "such as 500 words" in document

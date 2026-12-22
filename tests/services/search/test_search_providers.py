@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.search.providers.brave import BraveProvider
-from deeptutor.services.search.providers.jina import JinaProvider
-from deeptutor.services.search.providers.serper import SerperProvider
-from deeptutor.services.search.providers.tavily import TavilyProvider
+from wenjin.services.search.providers.brave import BraveProvider
+from wenjin.services.search.providers.jina import JinaProvider
+from wenjin.services.search.providers.serper import SerperProvider
+from wenjin.services.search.providers.tavily import TavilyProvider
 
 PROXY = "http://127.0.0.1:7890"
 
@@ -50,7 +50,7 @@ def calls(monkeypatch):
         return _call
 
     for module in ("serper", "tavily", "brave", "jina"):
-        target = f"deeptutor.services.search.providers.{module}.requests"
+        target = f"wenjin.services.search.providers.{module}.requests"
 
         class _FakeRequests:
             get = staticmethod(_record("GET"))
@@ -95,7 +95,7 @@ def test_jina_truncates_results_to_max_results(monkeypatch) -> None:
         def get(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse({"data": rows})
 
-    monkeypatch.setattr("deeptutor.services.search.providers.jina.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.jina.requests", _FakeRequests)
 
     capped = JinaProvider(api_key="k").search("q", max_results=2)
     assert len(capped.search_results) == 2
@@ -107,7 +107,7 @@ def test_jina_truncates_results_to_max_results(monkeypatch) -> None:
 
 
 def test_provider_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
+    from wenjin.services.config import SEARCH_PROVIDERS
 
     for cls in (SerperProvider, TavilyProvider, BraveProvider, JinaProvider):
         spec = SEARCH_PROVIDERS[cls.name]
@@ -154,7 +154,7 @@ _NEW_PROVIDERS = [
 def _provider_class(module: str, name: str):
     import importlib
 
-    return getattr(importlib.import_module(f"deeptutor.services.search.providers.{module}"), name)
+    return getattr(importlib.import_module(f"wenjin.services.search.providers.{module}"), name)
 
 
 @pytest.fixture
@@ -175,7 +175,7 @@ def new_calls(monkeypatch):
             get = staticmethod(_record("GET"))
             post = staticmethod(_record("POST"))
 
-        monkeypatch.setattr(f"deeptutor.services.search.providers.{module}.requests", _FakeRequests)
+        monkeypatch.setattr(f"wenjin.services.search.providers.{module}.requests", _FakeRequests)
     return captured
 
 
@@ -192,7 +192,7 @@ def test_new_providers_carry_max_results_and_proxy(module, cls_name, read_limit,
 
 @pytest.mark.parametrize(("module", "cls_name", "_read_limit"), _NEW_PROVIDERS)
 def test_new_provider_metadata_comes_from_the_spec_table(module, cls_name, _read_limit) -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
+    from wenjin.services.config import SEARCH_PROVIDERS
 
     cls = _provider_class(module, cls_name)
     spec = SEARCH_PROVIDERS[cls.name]
@@ -251,9 +251,9 @@ def test_doubao_reads_answer_and_citations_off_annotations(monkeypatch) -> None:
         def post(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse(body)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.doubao.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.doubao.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.doubao import DoubaoProvider
+    from wenjin.services.search.providers.doubao import DoubaoProvider
 
     result = DoubaoProvider(api_key="k").search("q")
     assert result.answer == "答案。"
@@ -265,7 +265,7 @@ def test_doubao_reads_answer_and_citations_off_annotations(monkeypatch) -> None:
 
 
 def test_doubao_rejects_an_unknown_source() -> None:
-    from deeptutor.services.search.providers.doubao import DoubaoProvider
+    from wenjin.services.search.providers.doubao import DoubaoProvider
 
     with pytest.raises(ValueError, match="Doubao source"):
         DoubaoProvider(api_key="k").search("q", sources=["weibo"])
@@ -296,9 +296,9 @@ def test_qianfan_maps_its_native_citation_fields(monkeypatch) -> None:
         def post(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse(body)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.qianfan.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.qianfan.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.qianfan import QianfanProvider
+    from wenjin.services.search.providers.qianfan import QianfanProvider
 
     citation = QianfanProvider(api_key="k").search("q").citations[0]
     assert citation.web_anchor == "anchor"
@@ -331,9 +331,9 @@ def test_aliyun_iqs_caps_results_client_side(monkeypatch) -> None:
         def get(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse(body)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.aliyun_iqs.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.aliyun_iqs.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.aliyun_iqs import AliyunIQSProvider
+    from wenjin.services.search.providers.aliyun_iqs import AliyunIQSProvider
 
     result = AliyunIQSProvider(api_key="k").search("q", max_results=3)
     assert len(result.search_results) == 3
@@ -348,9 +348,9 @@ def test_bocha_surfaces_an_error_carried_inside_a_200(monkeypatch) -> None:
         def post(url: str, **kwargs: Any) -> _FakeResponse:
             return _FakeResponse({"code": 403, "msg": "quota exhausted"})
 
-    monkeypatch.setattr("deeptutor.services.search.providers.bocha.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.bocha.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.bocha import BochaProvider
+    from wenjin.services.search.providers.bocha import BochaProvider
 
     with pytest.raises(Exception, match="quota exhausted"):
         BochaProvider(api_key="k").search("q")
@@ -416,12 +416,12 @@ def serply_calls(monkeypatch):
     class _FakeRequests:
         get = staticmethod(_get)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.serply.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.serply.requests", _FakeRequests)
     return captured
 
 
 def test_serply_carries_max_results_proxy_and_base_url_root(serply_calls) -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from wenjin.services.search.providers.serply import SerplyProvider
 
     provider = SerplyProvider(api_key="k", proxy=PROXY)
     provider.search("attention & focus", max_results=3, base_url="https://gateway.example/v1/")
@@ -434,9 +434,9 @@ def test_serply_carries_max_results_proxy_and_base_url_root(serply_calls) -> Non
 
 
 def test_serply_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from wenjin.services.config import SEARCH_PROVIDERS
+    from wenjin.services.search.providers import list_providers
+    from wenjin.services.search.providers.serply import SerplyProvider
 
     spec = SEARCH_PROVIDERS["serply"]
     assert "serply" in list_providers()
@@ -448,7 +448,7 @@ def test_serply_metadata_comes_from_the_spec_table() -> None:
 
 
 def test_serply_web_rows_map_onto_search_results(serply_calls) -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from wenjin.services.search.providers.serply import SerplyProvider
 
     response = SerplyProvider(api_key="k").search("attention is all you need")
 
@@ -462,7 +462,7 @@ def test_serply_web_rows_map_onto_search_results(serply_calls) -> None:
 
 
 def test_serply_news_trims_client_side_and_strips_html(serply_calls) -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from wenjin.services.search.providers.serply import SerplyProvider
 
     response = SerplyProvider(api_key="k").search("chatbots", mode="news", max_results=4)
 
@@ -474,8 +474,8 @@ def test_serply_news_trims_client_side_and_strips_html(serply_calls) -> None:
 
 
 def test_serply_scholar_rows_render_through_the_academic_template(serply_calls) -> None:
-    from deeptutor.services.search.consolidation import AnswerConsolidator
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from wenjin.services.search.consolidation import AnswerConsolidator
+    from wenjin.services.search.providers.serply import SerplyProvider
 
     response = SerplyProvider(api_key="k").search("attention", mode="scholar")
 
@@ -493,7 +493,7 @@ def test_serply_scholar_rows_render_through_the_academic_template(serply_calls) 
 
 
 def test_serply_rejects_an_unknown_mode() -> None:
-    from deeptutor.services.search.providers.serply import SerplyProvider
+    from wenjin.services.search.providers.serply import SerplyProvider
 
     with pytest.raises(ValueError, match="mode"):
         SerplyProvider(api_key="k").search("q", mode="images")
@@ -535,12 +535,12 @@ def youcom_calls(monkeypatch):
     class _FakeRequests:
         get = staticmethod(_get)
 
-    monkeypatch.setattr("deeptutor.services.search.providers.youcom.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.youcom.requests", _FakeRequests)
     return captured
 
 
 def test_youcom_rejects_missing_key_before_network(youcom_calls, monkeypatch) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from wenjin.services.search.providers.youcom import YouComProvider
 
     monkeypatch.setattr(YouComProvider, "_get_api_key", lambda self: "")
     with pytest.raises(ValueError, match="requires an API key"):
@@ -549,7 +549,7 @@ def test_youcom_rejects_missing_key_before_network(youcom_calls, monkeypatch) ->
 
 
 def test_youcom_keyed_request_uses_search_api_endpoint_and_header(youcom_calls) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from wenjin.services.search.providers.youcom import YouComProvider
 
     YouComProvider(api_key="k").search("attention", max_results=3)
 
@@ -560,7 +560,7 @@ def test_youcom_keyed_request_uses_search_api_endpoint_and_header(youcom_calls) 
 
 
 def test_youcom_maps_rows_snippets_and_metadata(youcom_calls) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from wenjin.services.search.providers.youcom import YouComProvider
 
     response = YouComProvider(api_key="k").search("attention", max_results=1)
 
@@ -582,7 +582,7 @@ def test_youcom_maps_rows_snippets_and_metadata(youcom_calls) -> None:
 
 
 def test_youcom_maps_description_when_snippets_are_absent(youcom_calls) -> None:
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from wenjin.services.search.providers.youcom import YouComProvider
 
     response = YouComProvider(api_key="k").search("attention", max_results=2)
 
@@ -591,9 +591,9 @@ def test_youcom_maps_description_when_snippets_are_absent(youcom_calls) -> None:
 
 
 def test_youcom_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from wenjin.services.config import SEARCH_PROVIDERS
+    from wenjin.services.search.providers import list_providers
+    from wenjin.services.search.providers.youcom import YouComProvider
 
     spec = SEARCH_PROVIDERS["you"]
     assert "you" in list_providers()
@@ -616,9 +616,9 @@ def test_youcom_surfaces_http_errors(monkeypatch) -> None:
         def get(url: str, **kwargs: Any) -> _ErrorResponse:
             return _ErrorResponse()
 
-    monkeypatch.setattr("deeptutor.services.search.providers.youcom.requests", _FakeRequests)
+    monkeypatch.setattr("wenjin.services.search.providers.youcom.requests", _FakeRequests)
 
-    from deeptutor.services.search.providers.youcom import YouComProvider
+    from wenjin.services.search.providers.youcom import YouComProvider
 
     with pytest.raises(Exception, match="429 - rate limit exceeded"):
         YouComProvider(api_key="k").search("q")
@@ -627,14 +627,14 @@ def test_youcom_surfaces_http_errors(monkeypatch) -> None:
 def test_perplexity_client_sends_integration_header() -> None:
     from perplexity._models import FinalRequestOptions
 
-    from deeptutor.services.search.providers.perplexity import PerplexityProvider
+    from wenjin.services.search.providers.perplexity import PerplexityProvider
 
     client = PerplexityProvider(api_key="test").client
     request = client._build_request(
         FinalRequestOptions.construct(method="post", url="/chat/completions", json_data={})
     )
     assert request.url.host == "api.perplexity.ai"
-    assert request.headers["X-Pplx-Integration"] == "deeptutor"
+    assert request.headers["X-Pplx-Integration"] == "wenjin"
 
 
 # --------------------------------------------------------------------------
@@ -675,13 +675,13 @@ def gbs(monkeypatch):
         exceptions = __import__("requests").exceptions
 
     monkeypatch.setattr(
-        "deeptutor.services.search.providers.google_browser_scraper.requests", _FakeRequests
+        "wenjin.services.search.providers.google_browser_scraper.requests", _FakeRequests
     )
     return state
 
 
 def test_gbs_queries_search_json_with_key_proxy_and_cap(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from wenjin.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -710,7 +710,7 @@ def test_gbs_queries_search_json_with_key_proxy_and_cap(gbs) -> None:
 
 
 def test_gbs_sends_no_key_when_none_is_set(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from wenjin.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -722,7 +722,7 @@ def test_gbs_sends_no_key_when_none_is_set(gbs) -> None:
 
 
 def test_gbs_skips_rows_without_a_web_link(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from wenjin.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -745,7 +745,7 @@ def test_gbs_skips_rows_without_a_web_link(gbs) -> None:
 
 
 def test_gbs_reports_a_blocked_page_instead_of_no_results(gbs) -> None:
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from wenjin.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperError,
         GoogleBrowserScraperProvider,
     )
@@ -758,7 +758,7 @@ def test_gbs_reports_a_blocked_page_instead_of_no_results(gbs) -> None:
 def test_gbs_http_errors_keep_the_status_without_the_body(gbs) -> None:
     import requests
 
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from wenjin.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -773,7 +773,7 @@ def test_gbs_http_errors_keep_the_status_without_the_body(gbs) -> None:
 def test_gbs_requires_a_valid_base_url() -> None:
     import requests
 
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from wenjin.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 
@@ -785,9 +785,9 @@ def test_gbs_requires_a_valid_base_url() -> None:
 
 
 def test_gbs_metadata_comes_from_the_spec_table() -> None:
-    from deeptutor.services.config import SEARCH_PROVIDERS, search_missing_credential
-    from deeptutor.services.search.providers import list_providers
-    from deeptutor.services.search.providers.google_browser_scraper import (
+    from wenjin.services.config import SEARCH_PROVIDERS, search_missing_credential
+    from wenjin.services.search.providers import list_providers
+    from wenjin.services.search.providers.google_browser_scraper import (
         GoogleBrowserScraperProvider,
     )
 

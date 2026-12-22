@@ -6,16 +6,16 @@ import asyncio
 
 import pytest
 
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.multi_user.paths import get_account_path_service, user_context
-from deeptutor.services.path_service import get_path_service
-from deeptutor.services.workspace import ContentWorkspaceService, WorkspaceError
-from deeptutor.services.workspace.context import workspace_context
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.multi_user.paths import get_account_path_service, user_context
+from wenjin.services.path_service import get_path_service
+from wenjin.services.workspace import ContentWorkspaceService, WorkspaceError
+from wenjin.services.workspace.context import workspace_context
 
 
 @pytest.fixture
 def account(tmp_path, monkeypatch):
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ROOT", raising=False)
     user = CurrentUser("scope-test", "test", "admin", UserScope("admin", "scope-test", tmp_path))
     with user_context(user):
         get_account_path_service().ensure_all_directories()
@@ -23,10 +23,10 @@ def account(tmp_path, monkeypatch):
 
 
 def test_feature_paths_and_cache_identity_are_isolated_but_settings_and_memory_are_global(account):
-    from deeptutor.book.storage import get_book_storage
-    from deeptutor.learning.storage import LearningStore
-    from deeptutor.reading.store import ReadingStore
-    from deeptutor.video_learning.service import get_timed_media_store
+    from wenjin.book.storage import get_book_storage
+    from wenjin.learning.storage import LearningStore
+    from wenjin.reading.store import ReadingStore
+    from wenjin.video_learning.service import get_timed_media_store
 
     base = get_account_path_service()
     a, b = account.create_workspace("A"), account.create_workspace("B")
@@ -60,7 +60,7 @@ def test_feature_paths_and_cache_identity_are_isolated_but_settings_and_memory_a
 
 @pytest.mark.asyncio
 async def test_sessions_and_turns_are_not_accessible_from_other_workspaces(account):
-    from deeptutor.services.session import get_sqlite_session_store
+    from wenjin.services.session import get_sqlite_session_store
 
     a = account.create_workspace("A")["workspace_id"]
     with workspace_context(a):
@@ -78,7 +78,7 @@ async def test_sessions_and_turns_are_not_accessible_from_other_workspaces(accou
 
 @pytest.mark.asyncio
 async def test_chat_attachments_are_searchable_in_selected_workspace(account):
-    from deeptutor.services.storage.attachment_store import (
+    from wenjin.services.storage.attachment_store import (
         _legacy_attachment_root,
         get_attachment_store,
     )

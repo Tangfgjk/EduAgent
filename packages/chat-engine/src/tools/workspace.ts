@@ -34,7 +34,7 @@ async function confined(
     isAbsolute(value) ||
     /^[A-Za-z]:/.test(value) ||
     value.includes("\0") ||
-    value.split("/").some((x) => x === ".." || x === ".deeptutor")
+    value.split("/").some((x) => x === ".." || x === ".wenjin")
   )
     throw new Error("Workspace path is not allowed");
   if (!allowRoot && (!value || value === "."))
@@ -43,7 +43,7 @@ async function confined(
     path = await realpath(join(resolvedRoot, value || "."));
   if (
     !inside(resolvedRoot, path) ||
-    relative(resolvedRoot, path).split(sep).includes(".deeptutor")
+    relative(resolvedRoot, path).split(sep).includes(".wenjin")
   )
     throw new Error("The path leaves the selected workspace");
   return path;
@@ -72,7 +72,7 @@ async function walk(
     }
     for await (const entry of handle) {
       signal.throwIfAborted();
-      if (entry.name === ".deeptutor" || entry.isSymbolicLink()) continue;
+      if (entry.name === ".wenjin" || entry.isSymbolicLink()) continue;
       if (entries.length >= limit) {
         truncated = true;
         return { entries, truncated };

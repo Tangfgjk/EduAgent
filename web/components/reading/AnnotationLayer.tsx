@@ -111,7 +111,7 @@ export function AnnotationLayer({
           <span
             key={`flash-${index}`}
             aria-hidden
-            className="dt-reader-flash absolute rounded-[2px]"
+            className="wj-reader-flash absolute rounded-[2px]"
             style={{
               left: `${x0 * 100}%`,
               top: `${y0 * 100}%`,

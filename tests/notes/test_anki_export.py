@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from deeptutor.co_writer.storage import CoWriterStorage
-from deeptutor.notes.anki_export import (
+from tests.notes.test_block_pages import Paths
+from wenjin.co_writer.storage import CoWriterStorage
+from wenjin.notes.anki_export import (
     ANKI_HEADERS,
     cards_from_document,
     cards_from_storage,
@@ -15,8 +16,7 @@ from deeptutor.notes.anki_export import (
     note_tags,
     render_anki_export,
 )
-from deeptutor.notes.review import page_cards
-from tests.notes.test_block_pages import Paths
+from wenjin.notes.review import page_cards
 
 
 def _flash_block(block_id: str, cards: object, *, kind: str = "flashcards") -> dict:
@@ -58,8 +58,8 @@ def test_headers_and_one_row_per_card_with_deck_tag_guid_columns():
     front, back, deck, tags, guid = rows[0]
     assert "frequency" in front
     assert "Cycles" in back
-    assert deck == "DeepTutor::Fourier analysis"
-    assert tags == "deeptutor fourier-analysis"
+    assert deck == "Wenjin::Fourier analysis"
+    assert tags == "wenjin fourier-analysis"
     assert guid == cards[0]["card_id"]
     assert guid.startswith("flash:")
 
@@ -183,11 +183,11 @@ def test_latex_becomes_anki_mathjax_and_markdown_inline_is_html():
 
 
 def test_deck_title_sanitises_hierarchy_and_tags_slug_the_title():
-    assert deck_name("Child::Name") == "DeepTutor::Child — Name"
-    assert deck_name("") == "DeepTutor::Untitled"
-    assert note_tags("Fourier Transform") == "deeptutor fourier-transform"
-    assert note_tags("") == "deeptutor"
-    assert note_tags("deeptutor") == "deeptutor"
+    assert deck_name("Child::Name") == "Wenjin::Child — Name"
+    assert deck_name("") == "Wenjin::Untitled"
+    assert note_tags("Fourier Transform") == "wenjin fourier-transform"
+    assert note_tags("") == "wenjin"
+    assert note_tags("wenjin") == "wenjin"
 
 
 def test_storage_export_covers_every_note_in_the_workspace(tmp_path):
@@ -205,8 +205,8 @@ def test_storage_export_covers_every_note_in_the_workspace(tmp_path):
     fronts = {card["front"] for card in cards}
     assert fronts == {"From alpha", "From beta"}
     text = render_anki_export(cards)
-    assert "DeepTutor::Alpha" in text
-    assert "DeepTutor::Beta" in text
+    assert "Wenjin::Alpha" in text
+    assert "Wenjin::Beta" in text
 
 
 def test_protected_spans_do_not_nest_or_accept_user_placeholders():

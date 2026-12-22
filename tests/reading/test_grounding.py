@@ -1,4 +1,4 @@
-from deeptutor.reading._grounding import grounding_context, selection_range
+from wenjin.reading._grounding import grounding_context, selection_range
 
 
 def test_selection_range_maps_collapsed_whitespace_back_to_source() -> None:

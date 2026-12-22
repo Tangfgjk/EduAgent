@@ -11,7 +11,7 @@ from pptx import Presentation
 from pptx.util import Inches
 import pytest
 
-from deeptutor.utils.document_images import ImageBudget, build_marker, extract_pptx_rich
+from wenjin.utils.document_images import ImageBudget, build_marker, extract_pptx_rich
 
 
 def _presentation(*, pictures: int = 1, grouped: bool = False) -> bytes:

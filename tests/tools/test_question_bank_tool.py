@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.tools.question_bank import run_question_bank
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.tools.question_bank import run_question_bank
 
 
 @pytest.fixture
@@ -250,15 +250,15 @@ async def test_record_requires_the_question(store: SQLiteSessionStore) -> None:
 async def test_record_routes_to_the_bank_the_family_browses(
     store: SQLiteSessionStore, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.path_service import PathService
-    from deeptutor.services.session.sqlite_store import (
+    from wenjin.services.path_service import PathService
+    from wenjin.services.session.sqlite_store import (
         get_sqlite_session_store_for,
     )
 
     learner_paths = PathService(workspace_root=tmp_path / "learner-scope")
     fake_context = _FakePartnerContext(shared_memory=learner_paths)
     monkeypatch.setattr(
-        "deeptutor.services.partners.interaction.get_partner_turn_context",
+        "wenjin.services.partners.interaction.get_partner_turn_context",
         lambda: fake_context,
     )
 
@@ -277,8 +277,8 @@ async def test_record_routes_to_the_bank_the_family_browses(
 async def test_partner_turns_mount_the_bank_even_when_it_is_empty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.agents._shared.tool_composition import partner_can_record_questions
-    from deeptutor.services.path_service import PathService
+    from wenjin.agents._shared.tool_composition import partner_can_record_questions
+    from wenjin.services.path_service import PathService
 
     assert partner_can_record_questions() is False
 
@@ -286,7 +286,7 @@ async def test_partner_turns_mount_the_bank_even_when_it_is_empty(
         shared_memory=PathService(workspace_root=Path(tmp_path) / "scope")
     )
     monkeypatch.setattr(
-        "deeptutor.services.partners.interaction.get_partner_turn_context",
+        "wenjin.services.partners.interaction.get_partner_turn_context",
         lambda: fake_context,
     )
     assert partner_can_record_questions() is True

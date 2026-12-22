@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.capabilities.reading.figure_view import ViewFigureTool
+from wenjin.capabilities.reading.figure_view import ViewFigureTool
 
 
 class _FigureStore:
@@ -40,13 +40,13 @@ class _FigureStore:
 def configure_tool(monkeypatch):
     monkeypatch.setattr(ViewFigureTool, "_material_id", staticmethod(lambda _kwargs: "material-1"))
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.llamaindex.config.image_description_limits",
+        "wenjin.services.rag.pipelines.llamaindex.config.image_description_limits",
         lambda: (0, 2.0),
     )
 
     def configure(image: Path | None, client: object) -> ViewFigureTool:
         monkeypatch.setattr(ViewFigureTool, "_store", staticmethod(lambda: _FigureStore(image)))
-        monkeypatch.setattr("deeptutor.services.llm.client.get_llm_client", lambda: client)
+        monkeypatch.setattr("wenjin.services.llm.client.get_llm_client", lambda: client)
         return ViewFigureTool()
 
     return configure

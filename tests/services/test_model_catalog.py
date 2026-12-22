@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.config.model_catalog import SERVICE_NAMES, ModelCatalogService
+from wenjin.services.config.model_catalog import SERVICE_NAMES, ModelCatalogService
 
 
 def test_load_creates_empty_catalog_without_dotenv_hydration(tmp_path: Path):

@@ -21,8 +21,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.memory.snapshot import adapters
-from deeptutor.services.path_service import PathService
+from wenjin.services.memory.snapshot import adapters
+from wenjin.services.path_service import PathService
 
 
 class _FakePathService:
@@ -102,8 +102,8 @@ def _binding(workspace_id: str, ws_root: Path) -> SimpleNamespace:
 
 
 def _workspace_data_root(ws_root: Path) -> Path:
-    # Mirror WorkspacePathService: data lives under <content_root>/.deeptutor/data.
-    return ws_root / ".deeptutor" / "data"
+    # Mirror WorkspacePathService: data lives under <content_root>/.wenjin/data.
+    return ws_root / ".wenjin" / "data"
 
 
 def _with_bindings(
@@ -113,7 +113,7 @@ def _with_bindings(
 ) -> None:
     monkeypatch.setattr(adapters, "get_account_path_service", lambda: _FakePathService(default_db))
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service",
+        "wenjin.services.workspace.get_content_workspace_service",
         lambda: SimpleNamespace(registered_bindings=lambda: bindings),
     )
 
@@ -243,7 +243,7 @@ def test_enumeration_failure_falls_back_to_default_only(
 ) -> None:
     _add_session(default_db, "s1", "Chain rule")
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service",
+        "wenjin.services.workspace.get_content_workspace_service",
         lambda: (_ for _ in ()).throw(RuntimeError("registry unreadable")),
     )
 
@@ -254,7 +254,7 @@ def test_enumeration_failure_falls_back_to_default_only(
 
 @pytest.mark.parametrize(
     "redirected",
-    [".deeptutor", ".deeptutor/data", ".deeptutor/data/user", ".deeptutor/data/user/workspace"],
+    [".wenjin", ".wenjin/data", ".wenjin/data/user", ".wenjin/data/user/workspace"],
 )
 def test_redirected_private_store_is_skipped(
     tmp_path: Path, default_db: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch, redirected: str
@@ -285,7 +285,7 @@ def test_redirected_private_store_is_skipped(
 def test_active_custom_workspace_does_not_replace_default(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.workspace.context import (
+    from wenjin.services.workspace.context import (
         WorkspacePathService,
         WorkspaceScope,
         workspace_context,
@@ -300,10 +300,10 @@ def test_active_custom_workspace_does_not_replace_default(
         db_path.parent.mkdir(parents=True, exist_ok=True)
         with _make_db(db_path) as conn:
             _add_session(conn, "shared", title, question=title)
-    monkeypatch.setattr("deeptutor.multi_user.paths.get_account_path_service", lambda: account)
+    monkeypatch.setattr("wenjin.multi_user.paths.get_account_path_service", lambda: account)
     monkeypatch.setattr(adapters, "get_account_path_service", lambda: account)
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service",
+        "wenjin.services.workspace.get_content_workspace_service",
         lambda: SimpleNamespace(
             registered_bindings=lambda: [_binding("custom", root)],
             binding_by_id=lambda _: _binding("custom", root),

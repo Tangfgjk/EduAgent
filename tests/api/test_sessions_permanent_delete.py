@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, Mock
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.api.routers import sessions as router
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.api.routers import sessions as router
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.mark.asyncio
@@ -19,9 +19,9 @@ async def test_delete_removes_conversation_descendants_and_messages(tmp_path, mo
     attachments = SimpleNamespace(delete_session=AsyncMock())
     learning = SimpleNamespace(detach_session=Mock())
     monkeypatch.setattr(router, "get_attachment_store", lambda: attachments)
-    monkeypatch.setattr("deeptutor.learning.storage.LearningStore", lambda: learning)
+    monkeypatch.setattr("wenjin.learning.storage.LearningStore", lambda: learning)
     reading = SimpleNamespace(forget_session=Mock())
-    monkeypatch.setattr("deeptutor.reading.catalog_store.ReadingCatalogStore", lambda: reading)
+    monkeypatch.setattr("wenjin.reading.catalog_store.ReadingCatalogStore", lambda: reading)
     turns = SimpleNamespace(cancel_turn_and_wait=AsyncMock(return_value=True))
     monkeypatch.setattr(router, "_turn_application_service", lambda: turns)
     monkeypatch.setattr(

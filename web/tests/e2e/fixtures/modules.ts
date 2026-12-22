@@ -5,7 +5,7 @@ import type { ModuleStatus } from "../../../hooks/useModules";
 
 // Model the source checkout's installed modules from the authoritative catalog.
 // Browser-only audits have no backend to answer this deployment inventory API.
-const manifests = resolve(__dirname, "../../../../deeptutor/modules/manifests");
+const manifests = resolve(__dirname, "../../../../wenjin/modules/manifests");
 export const sourceModuleInventory: { modules: ModuleStatus[] } = {
   modules: readdirSync(manifests).filter(name => name.endsWith(".json")).map(name => {
     const manifest = JSON.parse(readFileSync(resolve(manifests, name), "utf8"));

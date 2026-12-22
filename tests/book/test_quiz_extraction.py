@@ -8,7 +8,7 @@ rule the facade used to back-fill.
 
 from __future__ import annotations
 
-from deeptutor.book.blocks.quiz import QuizGenerator
+from wenjin.book.blocks.quiz import QuizGenerator
 
 
 def _qa(qid: str) -> dict:
@@ -69,7 +69,7 @@ def test_the_legacy_facade_is_no_longer_imported() -> None:
     import ast
     import inspect
 
-    import deeptutor.book.blocks.quiz as module
+    import wenjin.book.blocks.quiz as module
 
     imported: set[str] = set()
     for node in ast.walk(ast.parse(inspect.getsource(module))):
@@ -92,7 +92,7 @@ def test_the_legacy_facade_is_no_longer_imported() -> None:
 def test_the_pipeline_call_is_signature_correct() -> None:
     import inspect
 
-    from deeptutor.agents.question.pipeline import QuestionPipeline
+    from wenjin.agents.question.pipeline import QuestionPipeline
 
     run = inspect.signature(QuestionPipeline.run)
     accepted = set(run.parameters) - {"self"}
@@ -119,7 +119,7 @@ def test_the_pipeline_call_is_signature_correct() -> None:
 def test_the_pipeline_constructor_accepts_what_quiz_passes() -> None:
     import inspect
 
-    from deeptutor.agents.question.pipeline import QuestionPipeline
+    from wenjin.agents.question.pipeline import QuestionPipeline
 
     ctor = set(inspect.signature(QuestionPipeline.__init__).parameters) - {"self"}
     assert {"language", "kb_name"} <= ctor
@@ -128,7 +128,7 @@ def test_the_pipeline_constructor_accepts_what_quiz_passes() -> None:
 def test_the_context_fields_quiz_sets_all_exist() -> None:
     import inspect
 
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.core.context import UnifiedContext
 
     fields = set(inspect.signature(UnifiedContext.__init__).parameters) - {"self"}
     mine = {
@@ -145,7 +145,7 @@ def test_progress_reaches_the_books_own_stream() -> None:
     """The reason for going direct: the facade discarded the stream."""
     import inspect
 
-    import deeptutor.book.blocks.quiz as module
+    import wenjin.book.blocks.quiz as module
 
     source = inspect.getsource(module)
     assert "get_book_bus(ctx.book_id)" in source, (

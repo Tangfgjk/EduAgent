@@ -4,18 +4,18 @@
 
 This guide covers moving existing notes from Obsidian, Hermes, or another
 Markdown-based tool into the current Knowledge Center. For moving existing
-DeepTutor data between workspaces, use [workspace data migration](workspaces.md).
+Wenjin data between workspaces, use [workspace data migration](workspaces.md).
 
 ## Choose a migration path
 
-| Path | What DeepTutor keeps | Best fit | Trade-off |
+| Path | What Wenjin keeps | Best fit | Trade-off |
 | --- | --- | --- | --- |
 | Connect an Obsidian vault | A live pointer to the vault | Continue using Obsidian as the source of truth | The vault is not copied into a vector index, so it is not a RAG corpus |
 | Import an indexed knowledge base | Markdown and other supported files copied into `raw/`, then indexed | Search a copied corpus with the selected retrieval engine | Later changes in the original notes are not automatically imported |
 
-DeepTutor has no dedicated one-click Hermes importer. Export Hermes notes as
+Wenjin has no dedicated one-click Hermes importer. Export Hermes notes as
 Markdown and follow the imported knowledge base path. Check the export in your
-note tool first; DeepTutor does not convert proprietary formats.
+note tool first; Wenjin does not convert proprietary formats.
 
 ## Prepare the source
 
@@ -24,7 +24,7 @@ note tool first; DeepTutor does not convert proprietary formats.
 2. Export notes as `.md` or `.markdown`. Include linked image and document
    assets when your note tool offers that option.
 3. If the app exports HTML or another format, convert it to Markdown outside
-   DeepTutor, inspect a sample, and verify that links and attachments still
+   Wenjin, inspect a sample, and verify that links and attachments still
    resolve.
 4. Choose one of the two routes in the table above. You can use both: connect
    the live Obsidian vault for note work, and import a copy when you want a
@@ -32,23 +32,23 @@ note tool first; DeepTutor does not convert proprietary formats.
 
 ## Connect Obsidian
 
-Use this path when Obsidian remains your primary editor and you want DeepTutor
+Use this path when Obsidian remains your primary editor and you want Wenjin
 to browse and add to the same notes.
 
-1. In DeepTutor, open **Knowledge Center**, choose **Create KB**, then select
+1. In Wenjin, open **Knowledge Center**, choose **Create KB**, then select
    **Link existing** and **Obsidian**.
-2. Enter the absolute path to the vault folder that the DeepTutor server can
+2. Enter the absolute path to the vault folder that the Wenjin server can
    reach, for example `/Users/example/Documents/MyVault`. Do not enter a path
    from another machine.
 3. Give the knowledge base a distinct name and connect it.
 4. Select that KB in Chat. Obsidian tools then operate on the selected vault.
 
-DeepTutor creates a pointer rather than an upload or index. It recognizes
+Wenjin creates a pointer rather than an upload or index. It recognizes
 Markdown notes, follows vault links and tags, and ignores `.obsidian`,
 `.trash`, and `.git` internals. Writes are additive: notes can be created,
 appended, or given frontmatter properties, but the assistant does not delete or
 rewrite existing note bodies. Deleting the knowledge base removes only the
-DeepTutor pointer; the vault remains untouched.
+Wenjin pointer; the vault remains untouched.
 
 For a self-hosted container, mount the host vault so the same path is visible
 inside the server container, then connect the server-visible path. A path valid
@@ -66,7 +66,7 @@ their original location.
 ### Web
 
 1. Export the notes and assets to a local Markdown folder.
-2. In DeepTutor, open **Knowledge Center** and choose **Create KB**.
+2. In Wenjin, open **Knowledge Center** and choose **Create KB**.
 3. Select **Create new** and a retrieval engine. LlamaIndex is the default;
    choose another engine only when its trade-offs fit the corpus.
 4. Upload files, a folder, or a `.zip` archive.
@@ -89,21 +89,21 @@ same upload policy.
 From an export directory:
 
 ```bash
-deeptutor kb create hermes-notes --docs-dir /path/to/hermes-export
+wenjin kb create hermes-notes --docs-dir /path/to/hermes-export
 ```
 
 For a single file or later additions:
 
 ```bash
-deeptutor kb create one-note --doc /path/to/note.md
-deeptutor kb add hermes-notes --docs-dir /path/to/more-notes
+wenjin kb create one-note --doc /path/to/note.md
+wenjin kb add hermes-notes --docs-dir /path/to/more-notes
 ```
 
 The CLI recursively collects supported files from `--docs-dir`, then copies
 each matched file into the top level of the KB's `raw/` directory. Because a
 duplicate filename can overwrite an earlier copy, prefer the web folder upload
-when filenames repeat or hierarchy is meaningful. Use `deeptutor kb list` and
-`deeptutor kb info hermes-notes` to confirm creation and document counts.
+when filenames repeat or hierarchy is meaningful. Use `wenjin kb list` and
+`wenjin kb info hermes-notes` to confirm creation and document counts.
 
 ## Verify the migration
 
@@ -118,6 +118,6 @@ when filenames repeat or hierarchy is meaningful. Use `deeptutor kb list` and
 
 ## Implementation and verification
 
-- [deeptutor/capabilities/obsidian/vault.py](../deeptutor/capabilities/obsidian/vault.py)
-- [deeptutor/api/routers/knowledge.py](../deeptutor/api/routers/knowledge.py)
-- [deeptutor_cli/kb.py](../deeptutor_cli/kb.py)
+- [wenjin/capabilities/obsidian/vault.py](../wenjin/capabilities/obsidian/vault.py)
+- [wenjin/api/routers/knowledge.py](../wenjin/api/routers/knowledge.py)
+- [wenjin_cli/kb.py](../wenjin_cli/kb.py)

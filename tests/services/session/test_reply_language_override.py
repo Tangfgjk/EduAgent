@@ -6,10 +6,10 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.api.routers import sessions as sessions_router
-from deeptutor.core.turn_request import TurnRequest
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.api.routers import sessions as sessions_router
+from wenjin.core.turn_request import TurnRequest
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
 
 
 @pytest.mark.asyncio

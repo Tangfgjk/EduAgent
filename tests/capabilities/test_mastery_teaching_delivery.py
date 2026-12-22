@@ -4,22 +4,22 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.agents.loop.agent_loop import AgentLoop, LLMCallResult
-from deeptutor.agents.loop.pipeline import AgenticLoopPipeline
-from deeptutor.capabilities.mastery import tools
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.learning.models import (
+from wenjin.agents.loop.agent_loop import AgentLoop, LLMCallResult
+from wenjin.agents.loop.pipeline import AgenticLoopPipeline
+from wenjin.capabilities.mastery import tools
+from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+from wenjin.core.context import UnifiedContext
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.policy import learning_stage
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.learning.policy import learning_stage
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.runtime.stream_bus import StreamBus
 
 EXPLANATION = "A membrane is a boundary, separating the inside of the cell from its surroundings."
 
@@ -222,7 +222,7 @@ async def test_native_dispatch_binds_the_live_public_stream(lesson, monkeypatch)
         )
         return await tools.MasteryNoteExplainedTool().execute(**bound)
 
-    monkeypatch.setattr("deeptutor.agents.loop.pipeline.dispatch_tool_calls", dispatch)
+    monkeypatch.setattr("wenjin.agents.loop.pipeline.dispatch_tool_calls", dispatch)
     result = await pipeline._dispatch_tool_calls(
         tool_calls=[],
         context=context,

@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.runtime.coordination.journal import TurnEventJournal
-from deeptutor.runtime.coordination.recovery import TurnRecoveryService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.runtime.coordination import MemoryCoordinator
+from wenjin.runtime.coordination.journal import TurnEventJournal
+from wenjin.runtime.coordination.recovery import TurnRecoveryService
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.mark.asyncio

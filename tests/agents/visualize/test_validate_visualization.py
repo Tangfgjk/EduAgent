@@ -1,6 +1,6 @@
 import pytest
 
-from deeptutor.agents.visualize.utils import validate_visualization
+from wenjin.agents.visualize.utils import validate_visualization
 
 VALID_MINDMAP = """mindmap
   root((Cell biology))

@@ -10,8 +10,8 @@ import time
 
 import pytest
 
-from deeptutor.services import codebuddy_credentials
-from deeptutor.services.codebuddy_credentials import (
+from wenjin.services import codebuddy_credentials
+from wenjin.services.codebuddy_credentials import (
     INTERNAL_ENDPOINT,
     OVERSEAS_ENDPOINT,
     CodeBuddyAuthUnavailable,
@@ -38,7 +38,7 @@ def _write_auth_file(tmp_path: Path, monkeypatch, **auth_overrides) -> Path:
         json.dumps({"account": {"uid": "uid-1", "nickname": "tester"}, "auth": auth}),
         encoding="utf-8",
     )
-    monkeypatch.setenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", str(path))
+    monkeypatch.setenv("WENJIN_CODEBUDDY_AUTH_FILE", str(path))
     return path
 
 
@@ -65,7 +65,7 @@ def test_load_credentials_returns_none_when_signed_out() -> None:
 def test_load_credentials_rejects_file_without_token(tmp_path, monkeypatch) -> None:
     path = tmp_path / "Tencent-Cloud.coding-copilot.info"
     path.write_text(json.dumps({"auth": {"refreshToken": "only-refresh"}}), encoding="utf-8")
-    monkeypatch.setenv("DEEPTUTOR_CODEBUDDY_AUTH_FILE", str(path))
+    monkeypatch.setenv("WENJIN_CODEBUDDY_AUTH_FILE", str(path))
 
     assert load_credentials() is None
 
@@ -127,7 +127,7 @@ def test_a_cached_endpoint_cannot_redirect_the_bearer_token(tmp_path, monkeypatc
     import gzip
     import json
 
-    from deeptutor.services import codebuddy_credentials as creds
+    from wenjin.services import codebuddy_credentials as creds
 
     storage = tmp_path / ".codebuddy" / "local_storage"
     storage.mkdir(parents=True)
@@ -148,7 +148,7 @@ def test_a_trusted_cached_endpoint_is_still_honoured(tmp_path, monkeypatch) -> N
     import gzip
     import json
 
-    from deeptutor.services import codebuddy_credentials as creds
+    from wenjin.services import codebuddy_credentials as creds
 
     storage = tmp_path / ".codebuddy" / "local_storage"
     storage.mkdir(parents=True)

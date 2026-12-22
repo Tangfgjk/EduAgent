@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import TOOL_EVENT_PROJECTION, ToolEventProjection, ToolResult
-from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.core.context import UnifiedContext
+from wenjin.core.tool_protocol import TOOL_EVENT_PROJECTION, ToolEventProjection, ToolResult
+from wenjin.runtime.agentic.tool_dispatch import dispatch_tool_calls
+from wenjin.runtime.stream_bus import StreamBus
 
 
 @pytest.mark.asyncio
@@ -57,7 +57,7 @@ async def test_public_projection_preserves_private_model_evidence_and_replay(tmp
     )
     await bus.close()
     await consumer
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
     store = SQLiteSessionStore(tmp_path / "synthetic-source-replay.db")
     session = await store.create_session("Synthetic source replay")
@@ -74,7 +74,7 @@ async def test_public_projection_preserves_private_model_evidence_and_replay(tmp
 
 @pytest.mark.asyncio
 async def test_read_source_uses_private_projection_for_mastery():
-    from deeptutor.tools.builtin import ReadSourceTool
+    from wenjin.tools.builtin import ReadSourceTool
 
     result = await ReadSourceTool().execute(
         source_id="qb-example",
@@ -90,7 +90,7 @@ async def test_read_source_uses_private_projection_for_mastery():
 
 
 def test_model_json_cannot_authorize_public_invocation_projection():
-    from deeptutor.runtime.agentic.tool_dispatch import _public_invocation_args
+    from wenjin.runtime.agentic.tool_dispatch import _public_invocation_args
 
     arguments = {
         "query": "keep visible",

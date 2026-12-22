@@ -49,7 +49,7 @@ function restoreUrlMethod(name: "createObjectURL" | "revokeObjectURL", descripto
 }
 
 beforeEach(() => {
-  window.history.replaceState({}, "", "/chat?dt_workspace=active-workspace");
+  window.history.replaceState({}, "", "/chat?wj_workspace=active-workspace");
   fixture.apiFetch.mockReset();
   createObjectURL.mockClear();
   revokeObjectURL.mockClear();
@@ -72,7 +72,7 @@ afterEach(() => {
 it("requests a served Office file by local URL in its source workspace and shows the converted PDF", async () => {
   fixture.apiFetch.mockResolvedValue(conversionResponse());
   const source =
-    "/files/workspace-items/item-1/report.docx?dt_workspace=source-workspace";
+    "/files/workspace-items/item-1/report.docx?wj_workspace=source-workspace";
   const view = render(
     <OfficePdfPreview
       url={source}
@@ -90,7 +90,7 @@ it("requests a served Office file by local URL in its source workspace and shows
   const requestUrl = new URL(endpoint, window.location.origin);
   expect(requestUrl.pathname).toBe("/api/file-preview/pdf");
   expect(requestUrl.searchParams.get("source")).toBe(source);
-  expect(requestUrl.searchParams.get("dt_workspace")).toBe("source-workspace");
+  expect(requestUrl.searchParams.get("wj_workspace")).toBe("source-workspace");
   expect(options).toEqual(
     expect.objectContaining({ cache: "no-store", signal: expect.any(AbortSignal) }),
   );
@@ -131,7 +131,7 @@ it.each([
   const [endpoint, options] = fixture.apiFetch.mock.calls[1] as [string, RequestInit];
   const requestUrl = new URL(endpoint, window.location.origin);
   expect(requestUrl.pathname).toBe("/api/file-preview/pdf");
-  expect(requestUrl.searchParams.get("dt_workspace")).toBe("active-workspace");
+  expect(requestUrl.searchParams.get("wj_workspace")).toBe("active-workspace");
   expect(requestUrl.searchParams.has("source")).toBe(false);
   expect(options.method).toBe("POST");
   expect(options.signal).toEqual(expect.any(AbortSignal));

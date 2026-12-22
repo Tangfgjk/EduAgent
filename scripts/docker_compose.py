@@ -51,13 +51,13 @@ def render_docker_env(
     system = _read_json_object(settings_dir / "system.json")
     integrations = _read_json_object(settings_dir / "integrations.json")
     values = {
-        "DEEPTUTOR_DOCKER_BACKEND_PORT": str(
+        "WENJIN_DOCKER_BACKEND_PORT": str(
             _coerce_port(system.get("backend_port"), DEFAULT_BACKEND_PORT)
         ),
-        "DEEPTUTOR_DOCKER_FRONTEND_PORT": str(
+        "WENJIN_DOCKER_FRONTEND_PORT": str(
             _coerce_port(system.get("frontend_port"), DEFAULT_FRONTEND_PORT)
         ),
-        "DEEPTUTOR_DOCKER_POCKETBASE_PORT": str(
+        "WENJIN_DOCKER_POCKETBASE_PORT": str(
             _coerce_port(integrations.get("pocketbase_port"), DEFAULT_POCKETBASE_PORT)
         ),
     }
@@ -85,7 +85,7 @@ def ensure_workspace_host(raw_path: str | None = None) -> Path:
     unprivileged app/runner unable to write it. Preparing both directories as
     the invoking user also makes the effective path explicit before startup.
     """
-    raw = str(raw_path or os.environ.get("DEEPTUTOR_WORKSPACE_HOST") or "").strip()
+    raw = str(raw_path or os.environ.get("WENJIN_WORKSPACE_HOST") or "").strip()
     candidate = Path(raw).expanduser() if raw else DEFAULT_WORKSPACE_HOST
     if not candidate.is_absolute():
         candidate = PROJECT_ROOT / candidate
@@ -104,9 +104,9 @@ def main(argv: list[str] | None = None) -> int:
     workspace_host = ensure_workspace_host()
     print(
         "Docker settings: "
-        f"backend={values['DEEPTUTOR_DOCKER_BACKEND_PORT']} "
-        f"frontend={values['DEEPTUTOR_DOCKER_FRONTEND_PORT']} "
-        f"pocketbase={values['DEEPTUTOR_DOCKER_POCKETBASE_PORT']} "
+        f"backend={values['WENJIN_DOCKER_BACKEND_PORT']} "
+        f"frontend={values['WENJIN_DOCKER_FRONTEND_PORT']} "
+        f"pocketbase={values['WENJIN_DOCKER_POCKETBASE_PORT']} "
         f"workspace={workspace_host}",
         file=sys.stderr,
     )

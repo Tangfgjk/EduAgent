@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import dashboard
+from wenjin.api.routers import dashboard
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def client() -> TestClient:
 def test_suggestions_is_not_swallowed_by_the_entry_route(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import deeptutor.services.suggestions as service
+    import wenjin.services.suggestions as service
 
     async def _get() -> dict[str, Any]:
         # The language is resolved server-side from the learner's model-output
@@ -50,8 +50,8 @@ def test_suggestions_is_not_swallowed_by_the_entry_route(
 
 
 def test_refresh_returns_a_fresh_set(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    import deeptutor.services.suggestions as service
-    from deeptutor.services.suggestions import Suggestion, SuggestionSet
+    import wenjin.services.suggestions as service
+    from wenjin.services.suggestions import Suggestion, SuggestionSet
 
     async def _refresh() -> SuggestionSet:
         return SuggestionSet(

@@ -18,9 +18,9 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.knowledge.manifest import KbDocument, KbManifest
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.core.context import UnifiedContext
+from wenjin.knowledge.manifest import KbDocument, KbManifest
 
 
 def _manifest(name: str, *documents: str, total: int | None = None) -> KbManifest:
@@ -37,7 +37,7 @@ def _manifest(name: str, *documents: str, total: int | None = None) -> KbManifes
 
 def _pipeline(monkeypatch: pytest.MonkeyPatch, *, language: str = "en") -> AgenticChatPipeline:
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai", model="gpt-test", api_key="k", base_url="u", api_version=None
         ),
@@ -56,7 +56,7 @@ def _stub_resolver(
         return manifests.get(kb_ref)
 
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_manifest", _resolve, raising=False
+        "wenjin.multi_user.knowledge_access.resolve_kb_manifest", _resolve, raising=False
     )
     return asked
 
@@ -117,7 +117,7 @@ async def test_pageindex_kbs_are_not_described_twice(monkeypatch: pytest.MonkeyP
     """PageIndex discovery belongs to its tools, not the generic inventory."""
     pipeline = _pipeline(monkeypatch)
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.pageindex.is_pageindex_kb",
+        "wenjin.services.rag.pipelines.pageindex.is_pageindex_kb",
         lambda name: name == "hosted",
     )
     asked = _stub_resolver(monkeypatch, {"course": _manifest("course", "a.pdf")})
@@ -172,7 +172,7 @@ async def test_unreadable_kb_costs_the_manifest_not_the_turn(
         return _manifest(kb_ref, "a.pdf")
 
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_manifest", _boom, raising=False
+        "wenjin.multi_user.knowledge_access.resolve_kb_manifest", _boom, raising=False
     )
     context = UnifiedContext(
         session_id="s1", user_message="how many?", knowledge_bases=["broken", "course"]

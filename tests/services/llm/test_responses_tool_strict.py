@@ -6,7 +6,7 @@ import copy
 
 import pytest
 
-from deeptutor.services.llm.provider_core.openai_responses import convert_tools
+from wenjin.services.llm.provider_core.openai_responses import convert_tools
 
 
 def _tool(**function_fields):

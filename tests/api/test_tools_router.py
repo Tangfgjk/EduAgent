@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.api.routers import tools as tools_router
-from deeptutor.services.settings import interface_settings
-from deeptutor.tools.builtin import (
+from wenjin.api.routers import settings as settings_router
+from wenjin.api.routers import tools as tools_router
+from wenjin.services.settings import interface_settings
+from wenjin.tools.builtin import (
     BUILTIN_TOOL_NAMES,
     COMING_SOON_TOOL_NAMES,
     USER_TOGGLEABLE_TOOL_NAMES,
@@ -15,7 +15,7 @@ from deeptutor.tools.builtin import (
 
 
 def test_nullable_request_schema_does_not_corrupt_public_tool_metadata():
-    from deeptutor.core.tool_protocol import ToolDefinition, ToolParameter
+    from wenjin.core.tool_protocol import ToolDefinition, ToolParameter
 
     definition = ToolDefinition(
         name="source_view",
@@ -42,7 +42,7 @@ def test_nullable_request_schema_does_not_corrupt_public_tool_metadata():
 
 
 def test_rag_definition_can_be_serialised_for_tools_ui():
-    from deeptutor.tools.builtin import RAGTool
+    from wenjin.tools.builtin import RAGTool
 
     definition = RAGTool().get_definition()
     name, _, parameters = tools_router._serialise_definition(definition)

@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "deeptutor-learning-echo"
+name = "wenjin-learning-echo"
 version = "1.0.0"
-description = "Minimal DeepTutor Tool and Capability plugin example"
+description = "Minimal Wenjin Tool and Capability plugin example"
 requires-python = ">=3.11"
 dependencies = []
 
@@ -13,4 +13,4 @@ dependencies = []
 packages = ["learning_echo"]
 
 [tool.setuptools.package-data]
-learning_echo = ["deeptutor.plugin.json", "frontend/*"]
+learning_echo = ["wenjin.plugin.json", "frontend/*"]

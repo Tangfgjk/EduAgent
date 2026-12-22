@@ -7,10 +7,10 @@ import uuid
 from psycopg import sql
 import pytest
 
-from deeptutor.learning import inquiry
-from deeptutor.learning import inquiry_jobs as jobs
-from deeptutor.learning.inquiry_models import InquirySpec
 from tests.capabilities.test_inquiry_workspace import confirmed, save, spec
+from wenjin.learning import inquiry
+from wenjin.learning import inquiry_jobs as jobs
+from wenjin.learning.inquiry_models import InquirySpec
 
 pytest_plugins = ["tests.capabilities.test_inquiry_workspace"]
 
@@ -129,8 +129,8 @@ def test_jobs_do_not_expose_owner_roots_or_model_payloads_and_are_scope_bound(qu
     st, _ = queue
     job = submit(st)
     assert not {"owner", "workspace", "basis", "scope", "request"} & set(job)
-    from deeptutor.learning.models import LearningProgress
-    from deeptutor.learning.storage import LearningStore
+    from wenjin.learning.models import LearningProgress
+    from wenjin.learning.storage import LearningStore
 
     other = LearningStore(tmp_path / "other")
     other.save(LearningProgress(book_id="p"))

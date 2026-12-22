@@ -72,7 +72,7 @@ export default function NoteFavoriteBlock({
   }, [expanded])
   return (
     <div
-      className={`dt-note-favorite${expanded ? ' is-open' : ''}`}
+      className={`wj-note-favorite${expanded ? ' is-open' : ''}`}
       contentEditable={false}
       onFocusCapture={onActivate}
       onMouseDownCapture={event => {
@@ -81,17 +81,17 @@ export default function NoteFavoriteBlock({
       }}
       onClick={event => event.stopPropagation()}
     >
-      <div className="dt-note-favorite-head">
+      <div className="wj-note-favorite-head">
         <button
           type="button"
-          className="dt-note-favorite-toggle"
+          className="wj-note-favorite-toggle"
           aria-expanded={expanded}
           aria-label={`${title || t('Favorite content')} · ${t('Saved original')}`}
           onClick={toggle}
         >
           <FavoriteKindIcon kind={kind} size={17} />
           <span className="min-w-0 flex-1 text-left">
-            <span className="dt-note-favorite-kind">
+            <span className="wj-note-favorite-kind">
               {t(favoriteLabel(kind))}
               {collection ? (
                 <> · {t('From “{{name}}”', { name: collection })}</>
@@ -100,11 +100,11 @@ export default function NoteFavoriteBlock({
               )}
               {savedAt ? <> · {formatRelativeTime(savedAt, i18n.language)}</> : null}
             </span>
-            <strong className="dt-note-favorite-title">{title || t('Favorite content')}</strong>
-            {summary && !expanded && <span className="dt-note-favorite-summary">{summary}</span>}
+            <strong className="wj-note-favorite-title">{title || t('Favorite content')}</strong>
+            {summary && !expanded && <span className="wj-note-favorite-summary">{summary}</span>}
           </span>
         </button>
-        <div className="dt-note-favorite-tools">
+        <div className="wj-note-favorite-tools">
           {sourceUrl && (
             <Tooltip label={t('Return to source')}>
               <a data-note-source href={sourceUrl} aria-label={t('Return to source')}>
@@ -126,7 +126,7 @@ export default function NoteFavoriteBlock({
       {expanded && (
         <div
           ref={body}
-          className={`dt-note-favorite-body${overflows && !showAll ? ' is-capped' : ''}`}
+          className={`wj-note-favorite-body${overflows && !showAll ? ' is-capped' : ''}`}
           style={overflows && !showAll ? { maxHeight: BODY_CAP } : undefined}
         >
           <FavoriteContent type={type} markdown={markdown} metadata={meta} />
@@ -135,7 +135,7 @@ export default function NoteFavoriteBlock({
       {expanded && overflows && (
         <button
           type="button"
-          className="dt-note-favorite-more"
+          className="wj-note-favorite-more"
           onClick={() => setShowAll(!showAll)}
         >
           {t(showAll ? 'Show less' : 'Show all')}

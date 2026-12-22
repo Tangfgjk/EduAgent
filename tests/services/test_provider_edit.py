@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import pytest
 
-from deeptutor.services.config.model_catalog import ModelCatalogService, redact_catalog_secrets
-from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
-from deeptutor.services.settings.provider_edit import merge_provider_edit
+from wenjin.services.config.model_catalog import ModelCatalogService, redact_catalog_secrets
+from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
+from wenjin.services.settings.provider_edit import merge_provider_edit
 
 
 def legacy(tmp_path):
@@ -124,7 +124,7 @@ def test_task_reference_reuses_credentials_and_keeps_legacy_models(tmp_path):
     assert config.api_key == "test-new-credential"
     assert saved["services"]["task"]["profiles"] == before
     task["mode"] = "inherit"
-    from deeptutor.services.model_selection.tasks import task_service_configured
+    from wenjin.services.model_selection.tasks import task_service_configured
 
     assert not task_service_configured(current)
     assert store.save(current)["services"]["task"]["profiles"] == before
@@ -136,8 +136,8 @@ async def test_provider_api_preserves_other_saved_drafts_and_restores_draft_secr
 ):
     import contextlib
 
-    from deeptutor.api.routers import settings as router
-    from deeptutor.services.config.settings_draft import SettingsDraftService
+    from wenjin.api.routers import settings as router
+    from wenjin.services.config.settings_draft import SettingsDraftService
 
     store, current = legacy(tmp_path)
     drafts = SettingsDraftService(tmp_path / "draft.json")
@@ -171,8 +171,8 @@ async def test_provider_api_preserves_other_saved_drafts_and_restores_draft_secr
 async def test_model_probe_uses_draft_key_without_saving_or_changing_default(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.api.routers import settings as router
-    from deeptutor.services.config.settings_draft import SettingsDraftService
+    from wenjin.api.routers import settings as router
+    from wenjin.services.config.settings_draft import SettingsDraftService
 
     store, current = legacy(tmp_path)
     drafts = SettingsDraftService(tmp_path / "draft.json")
@@ -204,8 +204,8 @@ async def test_model_probe_uses_draft_key_without_saving_or_changing_default(tmp
 async def test_task_choice_rejects_missing_reference_without_writing(tmp_path, monkeypatch):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import settings as router
-    from deeptutor.services.config.settings_draft import SettingsDraftService
+    from wenjin.api.routers import settings as router
+    from wenjin.services.config.settings_draft import SettingsDraftService
 
     store, current = legacy(tmp_path)
     drafts = SettingsDraftService(tmp_path / "draft.json")

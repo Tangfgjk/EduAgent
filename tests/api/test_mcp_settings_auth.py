@@ -13,9 +13,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import mcp_settings
-from deeptutor.api.routers.auth import require_admin
-from deeptutor.services.mcp.config import MCPConfig, MCPServerConfig
+from wenjin.api.routers import mcp_settings
+from wenjin.api.routers.auth import require_admin
+from wenjin.services.mcp.config import MCPConfig, MCPServerConfig
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +24,7 @@ def _offline_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     import socket
 
     monkeypatch.setattr(
-        "deeptutor.services.mcp.network.socket.getaddrinfo",
+        "wenjin.services.mcp.network.socket.getaddrinfo",
         lambda host, *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))],
     )
 
@@ -34,7 +34,7 @@ def admin_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     """Mount the router with the admin gate satisfied and config on tmp disk."""
     config_path = tmp_path / "mcp.json"
     monkeypatch.setattr(
-        "deeptutor.services.mcp.config.mcp_config_path",
+        "wenjin.services.mcp.config.mcp_config_path",
         lambda: config_path,
     )
 

@@ -11,10 +11,10 @@ from fastapi.testclient import TestClient
 import pytest
 from starlette.datastructures import QueryParams
 
-from deeptutor.api.routers import file_preview, outputs
-from deeptutor.multi_user import learning_access
-from deeptutor.services import office_preview
-from deeptutor.services.path_service import PathService
+from wenjin.api.routers import file_preview, outputs
+from wenjin.multi_user import learning_access
+from wenjin.services import office_preview
+from wenjin.services.path_service import PathService
 
 
 def _request(query: str = "") -> SimpleNamespace:
@@ -50,7 +50,7 @@ def _file_preview_routes(app):
 def test_file_preview_route_normalizer_keeps_auth_dependency(lazy: bool) -> None:
     from fastapi import Depends
 
-    from deeptutor.api.routers.auth import require_auth
+    from wenjin.api.routers.auth import require_auth
 
     eager_dependency = SimpleNamespace(call=require_auth)
     if lazy:
@@ -77,8 +77,8 @@ def test_file_preview_route_normalizer_keeps_auth_dependency(lazy: bool) -> None
 
 
 def test_preview_route_requires_authentication(monkeypatch) -> None:
-    from deeptutor.api.main import app
-    from deeptutor.api.routers import auth
+    from wenjin.api.main import app
+    from wenjin.api.routers import auth
 
     routes = _file_preview_routes(app)
     assert len(routes) == 2  # GET source and POST uploaded bytes
@@ -117,12 +117,12 @@ def test_source_url_must_be_local_and_workspace_scope_must_match(
     assert external.value.status_code == 400
     with pytest.raises(file_preview.HTTPException) as conflict:
         file_preview._source_path(
-            "/files/outputs/report.docx?dt_workspace=one", _request("dt_workspace=two")
+            "/files/outputs/report.docx?wj_workspace=one", _request("wj_workspace=two")
         )
     assert conflict.value.status_code == 400
     assert file_preview._source_path(
-        "/files/outputs/%E6%8A%A5%E5%91%8A.docx?dt_workspace=",
-        _request("dt_workspace="),
+        "/files/outputs/%E6%8A%A5%E5%91%8A.docx?wj_workspace=",
+        _request("wj_workspace="),
     ) == (source, "report.docx", tmp_path / "cache")
     assert seen == ["/files/outputs/报告.docx"]
 

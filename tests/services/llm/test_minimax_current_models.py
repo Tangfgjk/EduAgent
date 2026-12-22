@@ -8,16 +8,16 @@ import json
 import httpx
 import pytest
 
-from deeptutor.runtime.agentic.client import (
+from wenjin.runtime.agentic.client import (
     LLMClientConfig,
     _build_openai_client,
     build_completion_kwargs,
 )
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.context_window import known_context_window
-from deeptutor.services.llm.minimax_models import prioritize_model_names
-from deeptutor.services.llm.provider_factory import _build_runtime_provider
-from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.llm.context_window import known_context_window
+from wenjin.services.llm.minimax_models import prioritize_model_names
+from wenjin.services.llm.provider_factory import _build_runtime_provider
+from wenjin.services.model_selection.reasoning import supported_reasoning_efforts
 
 
 def mocked_sdk(sdk, handle):

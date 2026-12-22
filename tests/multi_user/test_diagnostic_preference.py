@@ -2,13 +2,13 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.learning.models import LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.models import LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
 async def test_preference_owner_scoped_and_never_grants_mastery(as_user):
-    from deeptutor.api.routers.mastery_path import (
+    from wenjin.api.routers.mastery_path import (
         DiagnosticPreferenceRequest,
         set_diagnostic_preference,
     )

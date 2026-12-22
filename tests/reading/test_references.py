@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.reading.references import (
+from wenjin.reading.references import (
     MAX_READING_REFERENCE_UNITS,
     normalize_reading_references,
     resolve_reading_sources,
 )
-from deeptutor.reading.store import ReadingStore
+from wenjin.reading.store import ReadingStore
 
 
 def test_reference_normalization_rejects_paths_and_deduplicates_locators() -> None:

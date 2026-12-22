@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.api.utils import tool_options as tool_options_mod
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-from deeptutor.runtime.registry import tool_registry as tool_registry_mod
-from deeptutor.services import mcp as mcp_mod
+from wenjin.api.utils import tool_options as tool_options_mod
+from wenjin.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+from wenjin.runtime.registry import tool_registry as tool_registry_mod
+from wenjin.services import mcp as mcp_mod
 
 
 class _FakeTool(BaseTool):
@@ -168,7 +168,7 @@ async def test_unreadable_tool_is_skipped_with_warning(stub_registry, caplog) ->
     """A skipped tool must be named in a warning, not vanish silently."""
     stub_registry([_BrokenTool("mcp_broken_thing"), _McpTool("mcp_notion_search", "notion")])
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.api.utils.tool_options"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.api.utils.tool_options"):
         payload = await tool_options_mod.build_tool_options()
 
     # The warning names the provider the tool came from and the failure reason.

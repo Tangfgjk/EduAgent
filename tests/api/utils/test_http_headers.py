@@ -8,7 +8,7 @@ response-splitting shape that the ASGI server rejects (500).
 
 from __future__ import annotations
 
-from deeptutor.api.utils.http_headers import content_disposition
+from wenjin.api.utils.http_headers import content_disposition
 
 
 def test_control_characters_are_stripped_from_ascii_fallback() -> None:

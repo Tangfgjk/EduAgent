@@ -6,12 +6,12 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth as auth_router
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import Block, BlockStatus, BlockType, Book, Page, PageStatus
-from deeptutor.book.storage import BookStorage
-from deeptutor.multi_user.book_permission import BookPermission
-from deeptutor.services.auth import TokenPayload
+from wenjin.api.routers import auth as auth_router
+from wenjin.api.routers import book as book_router
+from wenjin.book.models import Block, BlockStatus, BlockType, Book, Page, PageStatus
+from wenjin.book.storage import BookStorage
+from wenjin.multi_user.book_permission import BookPermission
+from wenjin.services.auth import TokenPayload
 
 
 def _headers(token: str) -> dict[str, str]:
@@ -20,13 +20,13 @@ def _headers(token: str) -> dict[str, str]:
 
 @pytest.fixture
 def shared_env(tmp_path, monkeypatch):
-    from deeptutor.book import engine as engine_module
-    from deeptutor.book import storage as storage_module
-    from deeptutor.multi_user import audit, grants, identity, paths
-    from deeptutor.multi_user.grants import learner_grant, save_grant
-    from deeptutor.multi_user.identity import save_user, set_book_permission
-    from deeptutor.multi_user.paths import get_admin_path_service
-    from deeptutor.services import auth as auth_service
+    from wenjin.book import engine as engine_module
+    from wenjin.book import storage as storage_module
+    from wenjin.multi_user import audit, grants, identity, paths
+    from wenjin.multi_user.grants import learner_grant, save_grant
+    from wenjin.multi_user.identity import save_user, set_book_permission
+    from wenjin.multi_user.paths import get_admin_path_service
+    from wenjin.services import auth as auth_service
 
     admin_root = (tmp_path / "data").resolve()
     system_root = admin_root / "system"
@@ -314,8 +314,8 @@ def test_shared_capabilities_are_returned_in_list_and_detail(shared_env) -> None
 
 
 def test_admin_delete_cleans_explicit_book_permissions(shared_env) -> None:
-    from deeptutor.multi_user.book_permission import normalize_book_permission
-    from deeptutor.multi_user.identity import get_user
+    from wenjin.multi_user.book_permission import normalize_book_permission
+    from wenjin.multi_user.identity import get_user
 
     client, canonical = shared_env
     response = client.delete(

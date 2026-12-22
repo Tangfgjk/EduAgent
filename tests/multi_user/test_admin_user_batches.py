@@ -10,8 +10,8 @@ def batch_client(mu_isolated_root, seed_user, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    import deeptutor.api.routers.auth as auth_router
-    from deeptutor.services.auth import TokenPayload
+    import wenjin.api.routers.auth as auth_router
+    from wenjin.services.auth import TokenPayload
 
     admin = seed_user("root", role="admin")
     tokens = {
@@ -87,7 +87,7 @@ def test_import_rejects_role_column_and_creates_nothing(batch_client):
 
 def test_import_rolls_back_learner_when_grant_initialization_fails(batch_client, monkeypatch):
     client, headers = batch_client
-    from deeptutor.multi_user import grants
+    from wenjin.multi_user import grants
 
     def fail_save_grant(*args, **kwargs):
         raise RuntimeError("grant initialization unavailable")

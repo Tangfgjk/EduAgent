@@ -340,12 +340,12 @@ export default memo(function ChatComposer({
   onSelectPartner?: (id: string | null) => void;
   selectedPartnerGroup?: string | null;
   onSelectPartnerGroup?: (id: string | null) => void;
-  /** Who answers instead of DeepTutor: `partner:<id>`, `subagent:<name>`, or null. */
+  /** Who answers instead of Wenjin: `partner:<id>`, `subagent:<name>`, or null. */
   answerBy?: string | null;
   onAnswerByChange?: (value: string | null) => void;
   selectedAgent?: string | null;
   onSelectAgent?: (name: string | null) => void;
-  /** Max times DeepTutor may consult the selected agent this turn. */
+  /** Max times Wenjin may consult the selected agent this turn. */
   subagentBudget?: number | null;
   onSubagentBudgetChange?: (budget: number) => void;
   llmOptions: LLMOption[];
@@ -704,10 +704,10 @@ export default memo(function ChatComposer({
         }),
       );
     };
-    window.addEventListener("deeptutor:before-workspace-switch", save);
+    window.addEventListener("wenjin:before-workspace-switch", save);
     return () => {
       alive = false;
-      window.removeEventListener("deeptutor:before-workspace-switch", save);
+      window.removeEventListener("wenjin:before-workspace-switch", save);
       if (draftSaveTimerRef.current) {
         clearTimeout(draftSaveTimerRef.current);
         draftSaveTimerRef.current = null;
@@ -1140,7 +1140,7 @@ export default memo(function ChatComposer({
           onOpenChange: onPersonaSelectorOpenChange,
         }
       : undefined;
-  // Working with partners: DeepTutor still answers, having asked them first.
+  // Working with partners: Wenjin still answers, having asked them first.
   const partnerLinks: PartnerLinkProps | undefined =
     onSelectAgent || onSelectPartner || onSelectPartnerGroup
       ? {
@@ -1278,7 +1278,7 @@ export default memo(function ChatComposer({
 
       <div className="relative">
         <div
-          className={`${styles.surface} dt-composer-surface relative rounded-[26px] border bg-[var(--card)] shadow-[0_1px_2px_rgba(0,0,0,0.025),0_10px_28px_-10px_rgba(0,0,0,0.08)] transition-colors ${
+          className={`${styles.surface} wj-composer-surface relative rounded-[26px] border bg-[var(--card)] shadow-[0_1px_2px_rgba(0,0,0,0.025),0_10px_28px_-10px_rgba(0,0,0,0.08)] transition-colors ${
             dragging
               ? "border-[var(--primary)] bg-[var(--primary)]/[0.03]"
               : "border-[var(--border)]/55"
@@ -1450,7 +1450,7 @@ export default memo(function ChatComposer({
                     {capMenuOpen && (
                       <div
                         ref={capMenuRef}
-                        className="dt-popup-up absolute bottom-full left-0 z-50 mb-1.5 w-[260px] overflow-visible rounded-xl border border-[var(--border)] bg-[var(--popover)] py-1 shadow-lg backdrop-blur-md"
+                        className="wj-popup-up absolute bottom-full left-0 z-50 mb-1.5 w-[260px] overflow-visible rounded-xl border border-[var(--border)] bg-[var(--popover)] py-1 shadow-lg backdrop-blur-md"
                       >
                         {capabilities
                           .filter((cap) => !cap.secondary && !cap.legacy)

@@ -1,4 +1,4 @@
-# Developing DeepTutor
+# Developing Wenjin
 
 [Handbook](README.md) · [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md)
 
@@ -31,15 +31,15 @@ outputs out of Git.
 
 ## Use a dedicated runtime home
 
-`DEEPTUTOR_HOME` is the directory that owns `data/`, not `data/` itself. Pick
+`WENJIN_HOME` is the directory that owns `data/`, not `data/` itself. Pick
 an explicit, private development home and use it for every command. For
 example, in a fresh shell:
 
 ```bash
-export DEEPTUTOR_HOME="$HOME/.local/share/deeptutor-dev"
-deeptutor init --non-interactive
-deeptutor config show
-deeptutor module list
+export WENJIN_HOME="$HOME/.local/share/wenjin-dev"
+wenjin init --non-interactive
+wenjin config show
+wenjin module list
 ```
 
 Do not point fixtures at an existing learner's runtime. A Content Workspace
@@ -48,24 +48,24 @@ The application does not automatically load the project's `.env` file.
 
 ## Run and inspect
 
-For the combined launcher, use `deeptutor start` and read the actual URLs in
+For the combined launcher, use `wenjin start` and read the actual URLs in
 its output. For separate development processes, run the API and frontend in
 two terminals with the same chosen runtime home:
 
 ```bash
 # Terminal 1: API, with reload
-deeptutor serve --host 127.0.0.1 --port 8001 --reload
+wenjin serve --host 127.0.0.1 --port 8001 --reload
 ```
 
 ```bash
 # Terminal 2: frontend, from web/
-DEEPTUTOR_API_BASE_URL=http://127.0.0.1:8001 npm run dev
+WENJIN_API_BASE_URL=http://127.0.0.1:8001 npm run dev
 ```
 
 Choose free ports; do not stop unrelated services. Confirm browser requests
 reach the intended API through the frontend proxy. A listening frontend alone
 does not establish provider, module or turn readiness. Use
-`deeptutor doctor --format json` and the original user operation to verify.
+`wenjin doctor --format json` and the original user operation to verify.
 
 ## Make a change at its owner
 

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from deeptutor.runtime.agentic import client as agentic_client
-from deeptutor.runtime.agentic.client import LLMClientConfig, can_use_native_tool_calling
-from deeptutor.services.llm.capabilities import set_catalog_capability_overrides
+from wenjin.runtime.agentic import client as agentic_client
+from wenjin.runtime.agentic.client import LLMClientConfig, can_use_native_tool_calling
+from wenjin.services.llm.capabilities import set_catalog_capability_overrides
 
 
 def test_api_format_and_wire_api_stay_in_step() -> None:
@@ -39,7 +39,7 @@ def test_custom_endpoint_in_anthropic_format_routes_through_anthropic_adapter(mo
             captured.update(kwargs)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.AnthropicProvider", FakeAnthropicProvider
+        "wenjin.services.llm.provider_core.AnthropicProvider", FakeAnthropicProvider
     )
     client = agentic_client._build_openai_client(
         LLMClientConfig(
@@ -63,7 +63,7 @@ def test_minimax_anthropic_format_falls_back_to_the_vendor_anthropic_endpoint(mo
             captured.update(kwargs)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.AnthropicProvider", FakeAnthropicProvider
+        "wenjin.services.llm.provider_core.AnthropicProvider", FakeAnthropicProvider
     )
     agentic_client._build_openai_client(
         LLMClientConfig(

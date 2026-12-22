@@ -1,6 +1,6 @@
 /** Normalize a version string into a ``vMAJOR.MINOR.PATCH`` tag form.
  *
- * Accepts PEP 440 / semver forms used in ``deeptutor/__version__.py`` and
+ * Accepts PEP 440 / semver forms used in ``wenjin/__version__.py`` and
  * GitHub release tags (``1.4.0``, ``v1.4.0``, ``1.4.0rc1``, ``v1.0.0-beta.4``)
  * while rejecting git-describe output like ``v1.2.3-5-gabc1234``.
  */
@@ -41,8 +41,8 @@ const EDITIONS: Record<string, ClientEdition> = {
   Windows: { full: "桂子问津 for Windows", short: "Windows" },
 };
 
-/** The desktop shell appends ``OpenDeepTutor/<version> (macOS; arm64)`` to its user agent. */
-const DESKTOP_AGENT = /\bOpenDeepTutor\/\S+ \(([^)]+)\)/;
+/** The desktop shell appends ``WenjinDesktop/<version> (macOS; arm64)`` to its user agent. */
+const DESKTOP_AGENT = /\bWenjinDesktop\/\S+ \(([^)]+)\)/;
 
 /** The client this page runs in: a desktop edition, or the web UI in a browser. */
 export function clientEdition(userAgent?: string | null): ClientEdition {

@@ -3,12 +3,12 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from deeptutor.notes.resources import normalize_note_resources, saved_note_resources
+from wenjin.notes.resources import normalize_note_resources, saved_note_resources
 
 
 @pytest.fixture
 def workspace(monkeypatch):
-    import deeptutor.services.workspace as module
+    import wenjin.services.workspace as module
 
     service = Mock()
     service.publish.return_value = [SimpleNamespace(url="/files/workspace-items/scoped/chart")]
@@ -44,7 +44,7 @@ def test_existing_links_and_code_are_not_published(workspace):
 
 
 def test_invalid_workspace_path_is_not_converted_to_a_public_url(workspace):
-    from deeptutor.services.workspace import WorkspaceError
+    from wenjin.services.workspace import WorkspaceError
 
     workspace.publish.side_effect = WorkspaceError("Path leaves workspace")
     with pytest.raises(WorkspaceError):
@@ -55,7 +55,7 @@ def test_invalid_workspace_path_is_not_converted_to_a_public_url(workspace):
 async def test_legacy_paths_resolve_only_from_authorized_session_attachments(
     monkeypatch, workspace
 ):
-    import deeptutor.services.session as module
+    import wenjin.services.session as module
 
     path = "outputs/chat/unified_test/turn/chart.png"
     store = SimpleNamespace(
@@ -88,7 +88,7 @@ async def test_legacy_paths_resolve_only_from_authorized_session_attachments(
 
 
 def test_review_ignores_default_formatting_but_detects_user_edits():
-    from deeptutor.notes.proposals import same_block
+    from wenjin.notes.proposals import same_block
 
     original = {"id": "a", "type": "paragraph", "props": {}, "content": "Original"}
     normalized = {

@@ -29,8 +29,8 @@ export const inputClass = `${fieldControlClass} bg-transparent placeholder:text-
 
 export const nativeSelectClass = `${fieldControlClass} bg-[var(--background)] cursor-pointer`;
 
-// `appearance-none` strips the platform arrow, so `dt-select` paints one back.
-export const selectClass = `${nativeSelectClass} dt-select appearance-none`;
+// `appearance-none` strips the platform arrow, so `wj-select` paints one back.
+export const selectClass = `${nativeSelectClass} wj-select appearance-none`;
 
 export const selectOptionClass =
   "bg-[var(--background)] text-[var(--foreground)]";

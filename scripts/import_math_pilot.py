@@ -13,9 +13,9 @@ import secrets
 from diagnosis_archive import Archive
 from psycopg.types.json import Jsonb
 
-from deeptutor.learning.akt_cpu import DIGEST, checkpoint, replay
-from deeptutor.multi_user import identity
-from deeptutor.services.storage import postgres_accounts as accounts
+from wenjin.learning.akt_cpu import DIGEST, checkpoint, replay
+from wenjin.multi_user import identity
+from wenjin.services.storage import postgres_accounts as accounts
 
 BATCH = "math-2024-pilot-v1"
 
@@ -376,8 +376,8 @@ def refresh_sample(db, catalog, fingerprint, people, papers):
 def commit(catalog, people, papers, *, refresh=False):
     import os
 
-    from deeptutor.learning.math_bank import SCHEMA
-    from deeptutor.services.auth import hash_password
+    from wenjin.learning.math_bank import SCHEMA
+    from wenjin.services.auth import hash_password
 
     fingerprint = hashlib.sha256(json.dumps([catalog, people], sort_keys=True).encode()).hexdigest()
     with accounts.AccountLock():
@@ -463,7 +463,7 @@ def commit(catalog, people, papers, *, refresh=False):
 
 
 def revoke():
-    from deeptutor.services.auth import hash_password
+    from wenjin.services.auth import hash_password
 
     # Remove pilot data only. Never delete accounts, learning projects or native BKT evidence.
     with accounts.AccountLock():

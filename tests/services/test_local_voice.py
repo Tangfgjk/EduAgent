@@ -1,10 +1,10 @@
 import io
-import wave
 from unittest.mock import AsyncMock
+import wave
 
 import pytest
 
-from deeptutor.services.voice import local
+from wenjin.services.voice import local
 
 
 def test_local_voice_is_explicitly_enabled_and_requires_installed_models(tmp_path,monkeypatch):
@@ -28,7 +28,7 @@ def test_local_fallback_never_replaces_an_explicit_personal_selection(monkeypatc
 
 @pytest.mark.asyncio
 async def test_recordings_longer_than_two_minutes_are_rejected_before_inference(monkeypatch):
-    from deeptutor.services.voice import audio
+    from wenjin.services.voice import audio
     output=io.BytesIO()
     with wave.open(output,"wb") as wav:
         wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(16000);wav.writeframes(bytes(121*16000*2))
@@ -39,9 +39,9 @@ async def test_recordings_longer_than_two_minutes_are_rejected_before_inference(
 
 @pytest.mark.asyncio
 async def test_facade_uses_local_speech_only_when_no_provider_is_selected(monkeypatch):
-    from deeptutor.services import voice
+    from wenjin.services import voice
     def missing(**kwargs):raise ValueError("not configured")
-    monkeypatch.setattr("deeptutor.services.config.provider_runtime.resolve_tts_runtime_config",missing)
+    monkeypatch.setattr("wenjin.services.config.provider_runtime.resolve_tts_runtime_config",missing)
     monkeypatch.setattr(local,"available",lambda _:True)
     synth=AsyncMock(return_value=(b"RIFF-audio","audio/wav"))
     monkeypatch.setattr(local,"synthesize",synth)

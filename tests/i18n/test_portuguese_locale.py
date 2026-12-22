@@ -9,17 +9,17 @@ import re
 
 import pytest
 
-from deeptutor.api.routers.quiz_judge import (
+from wenjin.api.routers.quiz_judge import (
     _JUDGE_SYSTEM_PROMPTS,
     SUPPORTED_JUDGE_LANGUAGES,
 )
-from deeptutor.runtime.banner import LABELS, labels_for
-from deeptutor.services.config.launch_settings import (
+from wenjin.runtime.banner import LABELS, labels_for
+from wenjin.services.config.launch_settings import (
     _normalize_language as _launch_language,
 )
-from deeptutor.services.config.settings_spec import _LANGUAGE_CHOICES
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import _normalize_language
+from wenjin.services.config.settings_spec import _LANGUAGE_CHOICES
+from wenjin.services.prompt.language import language_directive, language_label
+from wenjin.services.settings.interface_settings import _normalize_language
 
 WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 
@@ -134,8 +134,8 @@ def test_english_fallback_cannot_replace_a_completed_translation() -> None:
 def test_backend_catalogs_keep_every_formatted_argument() -> None:
     from string import Formatter
 
-    from deeptutor.book.export import _LABELS
-    from deeptutor.services.i18n import _MESSAGES
+    from wenjin.book.export import _LABELS
+    from wenjin.services.i18n import _MESSAGES
 
     formatter = Formatter()
     for catalogs in (LABELS, _LABELS, _MESSAGES):

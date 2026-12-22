@@ -8,11 +8,11 @@ before the loop runs mounts as its own block, right beside memory.
 
 from __future__ import annotations
 
-from deeptutor.agents.loop.prompt_blocks import ChatPromptAssembler
-from deeptutor.core.context import UnifiedContext
+from wenjin.agents.loop.prompt_blocks import ChatPromptAssembler
+from wenjin.core.context import UnifiedContext
 
 PROMPTS = {
-    "general": "You are DeepTutor, an interactive tutor.",
+    "general": "You are Wenjin, an interactive tutor.",
     "runtime_policy": "policy",
     "loop": {"system": "loop"},
 }

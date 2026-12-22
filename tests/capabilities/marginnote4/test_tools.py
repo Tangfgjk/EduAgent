@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.marginnote4.models import (
+from wenjin.capabilities.marginnote4.models import (
     CARD,
     NOTE,
     MarginNoteObject,
     SyncBatch,
 )
-from deeptutor.capabilities.marginnote4.store import MarginNoteStore
-from deeptutor.capabilities.marginnote4.tools import (
+from wenjin.capabilities.marginnote4.store import MarginNoteStore
+from wenjin.capabilities.marginnote4.tools import (
     MarginNoteCardsTool,
     MarginNoteDocumentsTool,
     MarginNoteLinksTool,

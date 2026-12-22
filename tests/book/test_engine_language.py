@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.models import BookInputs, BookProposal
+from wenjin.book.engine import BookEngine
+from wenjin.book.models import BookInputs, BookProposal
 
 
 class _RecordingStorage:

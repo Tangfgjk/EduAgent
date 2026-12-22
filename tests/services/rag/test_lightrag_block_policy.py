@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.rag.pipelines.lightrag import block_policy
+from wenjin.services.rag.pipelines.lightrag import block_policy
 
 
 def test_mineru_policy_filters_layout_and_preserves_semantic_order() -> None:

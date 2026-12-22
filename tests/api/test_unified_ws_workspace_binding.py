@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from fastapi import WebSocketDisconnect
 import pytest
 
-from deeptutor.api.routers.unified_ws import unified_websocket
+from wenjin.api.routers.unified_ws import unified_websocket
 
 
 @pytest.mark.asyncio
@@ -64,7 +64,7 @@ async def test_start_turn_preserves_workspace_and_parent_field_presence(monkeypa
         async def send_text(self, _text):
             pass
 
-    monkeypatch.setattr("deeptutor.api.routers.auth.ws_require_auth", authenticate)
+    monkeypatch.setattr("wenjin.api.routers.auth.ws_require_auth", authenticate)
     await unified_websocket(Socket())
     assert len(captured) == 2
     for payload in captured:

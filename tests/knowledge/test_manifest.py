@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.knowledge.manifest import (
+from wenjin.knowledge.manifest import (
     UNAVAILABLE_AGENT,
     UNAVAILABLE_MISSING,
     UNAVAILABLE_REMOTE,

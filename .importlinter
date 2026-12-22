@@ -1,37 +1,37 @@
 [importlinter]
-root_package = deeptutor
+root_package = wenjin
 
 [importlinter:contract:core-purity]
 name = Core contains values and protocols only
 type = forbidden
 source_modules =
-    deeptutor.core
+    wenjin.core
 forbidden_modules =
-    deeptutor.app
-    deeptutor.api
-    deeptutor.runtime
-    deeptutor.services
+    wenjin.app
+    wenjin.api
+    wenjin.runtime
+    wenjin.services
 
 [importlinter:contract:no-api-backimports]
 name = Runtime and service layers do not import API adapters
 type = forbidden
 source_modules =
-    deeptutor.runtime
-    deeptutor.services
-    deeptutor.knowledge
-    deeptutor.learning
-    deeptutor.multi_user
-    deeptutor.capabilities
-    deeptutor.agents
+    wenjin.runtime
+    wenjin.services
+    wenjin.knowledge
+    wenjin.learning
+    wenjin.multi_user
+    wenjin.capabilities
+    wenjin.agents
 forbidden_modules =
-    deeptutor.api
+    wenjin.api
 ignore_imports =
-    deeptutor.learning.tests.** -> deeptutor.api.**
+    wenjin.learning.tests.** -> wenjin.api.**
 
 [importlinter:contract:app-adapter-direction]
 name = Application does not import API adapters
 type = forbidden
 source_modules =
-    deeptutor.app
+    wenjin.app
 forbidden_modules =
-    deeptutor.api
+    wenjin.api

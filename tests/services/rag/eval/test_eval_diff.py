@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.rag.eval import EvalReport, MatchPolicy, QueryEvaluation, evaluate_hits
-from deeptutor.services.rag.eval.diff import diff_reports
+from wenjin.services.rag.eval import EvalReport, MatchPolicy, QueryEvaluation, evaluate_hits
+from wenjin.services.rag.eval.diff import diff_reports
 
 K = 5
 KEYS = (f"recall@{K}", f"precision@{K}", f"ndcg@{K}", "mrr", f"hit@{K}", f"map@{K}")

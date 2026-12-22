@@ -1,6 +1,6 @@
 # 桂子问津审查问题修复记录（2026-11-22）
 
-代码目录：`C:\Users\21709\Desktop\DeepTutor\DeepTutor`。本记录对应当前工作树，没有提交或推送。
+代码目录：`C:\Users\21709\Desktop\Wenjin\Wenjin`。本记录对应当前工作树，没有提交或推送。
 
 依据：[架构与工程质量审查](WENJIN_ARCHITECTURE_AUDIT_2026-11-22.md)。原审查是修复前快照，不能用其中的失败数代替修复后结果。
 
@@ -67,7 +67,7 @@
 - Python 架构边界、前端依赖边界、i18n 检查通过；ESLint 0 错误，仍有历史警告。
 - 独立目录 `.next-wenjin-audit` 已在后续路由变更后再次完成生产构建；没有覆盖正在使用的默认前端构建。
 
-扩大回归覆盖 `tests/capabilities`、`deeptutor/learning/tests`、`tests/multi_user`、`tests/services/storage` 和 `tests/architecture`。最终结果另见本文最后的结果更新；不把测试进程中断、Docker 关闭造成的连接失败算成已确认业务缺陷。
+扩大回归覆盖 `tests/capabilities`、`wenjin/learning/tests`、`tests/multi_user`、`tests/services/storage` 和 `tests/architecture`。最终结果另见本文最后的结果更新；不把测试进程中断、Docker 关闭造成的连接失败算成已确认业务缺陷。
 
 ## 四、仍需处理或验收
 
@@ -82,7 +82,7 @@
 示例（管理员 PowerShell，仅在需要恢复时）：
 
 ```powershell
-& "C:\Users\21709\Desktop\DeepTutor\DeepTutor\scripts\windows_long_paths.ps1" -Action Restore
+& "C:\Users\21709\Desktop\Wenjin\Wenjin\scripts\windows_long_paths.ps1" -Action Restore
 ```
 
 
@@ -114,7 +114,7 @@ CI 配置是在本地核对，尚未远程执行；未进行新的真实学生�
 最终扩大回归命令：
 
 ```powershell
-.venv/Scripts/python.exe -m pytest -q tests/capabilities deeptutor/learning/tests tests/multi_user tests/services/storage tests/architecture --tb=short -ra
+.venv/Scripts/python.exe -m pytest -q tests/capabilities wenjin/learning/tests tests/multi_user tests/services/storage tests/architecture --tb=short -ra
 ```
 
 跳过项的原因是旧音频测试仅使用 `shutil.which("ffmpeg")` 查询系统 PATH，而课堂媒体使用已安装的 imageio-ffmpeg。补测使用同一真实二进制生成、合并并解码 MP3，不是用 mock 替代媒体有效性验证。单次全量运行的跳过与后续补测分别报告，没有把测试数重复相加。

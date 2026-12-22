@@ -10,9 +10,9 @@ footer path.
 
 from __future__ import annotations
 
-from deeptutor.textbook_struct import Chapter, rebuild_from_headers_level, verify_offset
-from deeptutor.textbook_struct.chapter_rebuild import assign_page_ranges
-from deeptutor.textbook_struct.page_headers import (
+from wenjin.textbook_struct import Chapter, rebuild_from_headers_level, verify_offset
+from wenjin.textbook_struct.chapter_rebuild import assign_page_ranges
+from wenjin.textbook_struct.page_headers import (
     normalize_header_chapter,
     page_facts,
 )

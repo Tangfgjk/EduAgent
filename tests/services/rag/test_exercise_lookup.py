@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from deeptutor.services.rag.pipelines.llamaindex.exercise_lookup import (
+from wenjin.services.rag.pipelines.llamaindex.exercise_lookup import (
     _source_hash,
     collect_exercises,
     lookup_exercises,
@@ -176,7 +176,7 @@ class ExerciseLookupTests(unittest.TestCase):
 
 class PipelineRoutingTests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_parse_keeps_existing_retrieval(self) -> None:
-        from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+        from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
         with tempfile.TemporaryDirectory() as tmp:
             pipeline = LlamaIndexPipeline(kb_base_dir=tmp)
@@ -187,7 +187,7 @@ class PipelineRoutingTests(unittest.IsolatedAsyncioTestCase):
                     await pipeline.search("习题2-13", "no-parsed-source")
 
     async def test_lookup_error_keeps_existing_retrieval(self) -> None:
-        from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+        from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
         with tempfile.TemporaryDirectory() as tmp:
             pipeline = LlamaIndexPipeline(kb_base_dir=tmp)
@@ -196,7 +196,7 @@ class PipelineRoutingTests(unittest.IsolatedAsyncioTestCase):
                     pipeline, "_configure_settings", side_effect=RuntimeError("normal retrieval")
                 ),
                 patch(
-                    "deeptutor.services.rag.pipelines.llamaindex.exercise_lookup.lookup_exercises",
+                    "wenjin.services.rag.pipelines.llamaindex.exercise_lookup.lookup_exercises",
                     side_effect=OSError("unreadable cache"),
                 ),
             ):
@@ -204,7 +204,7 @@ class PipelineRoutingTests(unittest.IsolatedAsyncioTestCase):
                     await pipeline.search("习题2-13", "kb")
 
     async def test_exact_lookup_precedes_embedding_and_topk(self):
-        from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+        from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
         expected = {
             "content": "all eight questions",
@@ -218,14 +218,14 @@ class PipelineRoutingTests(unittest.IsolatedAsyncioTestCase):
                 p, "_configure_settings", side_effect=AssertionError("No embedding allowed")
             ):
                 with patch(
-                    "deeptutor.services.rag.pipelines.llamaindex.exercise_lookup.lookup_exercises",
+                    "wenjin.services.rag.pipelines.llamaindex.exercise_lookup.lookup_exercises",
                     return_value=expected,
                 ):
                     result = await p.search("习题2-13", "kb", top_k=1)
             self.assertEqual(result, expected)
 
     async def test_concept_queries_keep_existing_retrieval(self):
-        from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+        from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
         p = LlamaIndexPipeline(kb_base_dir="/tmp")
         with patch.object(p, "_configure_settings", side_effect=RuntimeError("original path")):

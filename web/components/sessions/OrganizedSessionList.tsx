@@ -391,7 +391,7 @@ export default function OrganizedSessionList({
             >
               <span
                 className={isPlaceholderSessionTitle(session.title)
-                  ? "dt-breathing-text min-w-0 flex-1 truncate text-[12.5px] italic text-[var(--foreground)]"
+                  ? "wj-breathing-text min-w-0 flex-1 truncate text-[12.5px] italic text-[var(--foreground)]"
                   : "min-w-0 flex-1 truncate text-[12.5px]"}
               >
                 {displaySessionTitle(session.title, placeholderLabel)}
@@ -688,7 +688,7 @@ export default function OrganizedSessionList({
           time={time}
           renderRow={(row) => renderRow(row)}
           empty={
-            <p className="dt-navigation-empty">
+            <p className="wj-navigation-empty">
               {timeline.query ? t("navigation.noResults") : emptyLabel ?? t("navigation.noSessions")}
             </p>
           }

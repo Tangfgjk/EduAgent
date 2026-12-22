@@ -82,19 +82,19 @@ export function RecordHeader({
   const rootRef = useMenuPopover<HTMLDivElement>(open, setOpen)
   const close = () => view.setSearching(false)
   return (
-    <div className="dt-record-header">
-      <div className="dt-navigation-heading">
+    <div className="wj-record-header">
+      <div className="wj-navigation-heading">
         <h2>
           {title}
-          {count !== undefined && <span className="dt-navigation-count">{count}</span>}
+          {count !== undefined && <span className="wj-navigation-count">{count}</span>}
         </h2>
-        <div className="dt-navigation-actions">
+        <div className="wj-navigation-actions">
           {sorts.length > 1 && (
             <div ref={rootRef} className="relative">
               <Tooltip label={t('navigation.sortRecords')} suppressed={open}>
                 <button
                   type="button"
-                  className="dt-nav-icon"
+                  className="wj-nav-icon"
                   aria-label={t('navigation.sortRecords')}
                   aria-haspopup="menu"
                   aria-expanded={open}
@@ -104,15 +104,15 @@ export function RecordHeader({
                 </button>
               </Tooltip>
               {open && (
-                <div role="menu" aria-label={t('navigation.sortRecords')} className="dt-popover dt-record-sort-menu">
-                  <div className="dt-menu-label">{t('navigation.sortRecords')}</div>
+                <div role="menu" aria-label={t('navigation.sortRecords')} className="wj-popover wj-record-sort-menu">
+                  <div className="wj-menu-label">{t('navigation.sortRecords')}</div>
                   {sorts.map(value => (
                     <button
                       key={value}
                       type="button"
                       role="menuitemradio"
                       aria-checked={view.sort === value}
-                      className="dt-menu-item"
+                      className="wj-menu-item"
                       onClick={() => {
                         view.setSort(value)
                         setOpen(false)
@@ -131,7 +131,7 @@ export function RecordHeader({
           <Tooltip label={searchLabel}>
             <button
               type="button"
-              className={`dt-nav-icon ${view.searching ? 'is-active' : ''}`}
+              className={`wj-nav-icon ${view.searching ? 'is-active' : ''}`}
               aria-label={searchLabel}
               aria-expanded={view.searching}
               onClick={() => view.setSearching(!view.searching)}
@@ -142,7 +142,7 @@ export function RecordHeader({
         </div>
       </div>
       {view.searching && (
-        <label className="dt-record-search">
+        <label className="wj-record-search">
           <Search size={13} strokeWidth={1.7} aria-hidden />
           <input
             autoFocus
@@ -169,7 +169,7 @@ export function RecordTime({ seconds, className = '' }: { seconds: number; class
   const { i18n } = useTranslation()
   return (
     <time
-      className={`dt-record-time ${className}`}
+      className={`wj-record-time ${className}`}
       dateTime={new Date(seconds * 1000).toISOString()}
       title={new Date(seconds * 1000).toLocaleString(i18n.language)}
     >
@@ -200,20 +200,20 @@ export function RecordGroups<T>({
   return (
     <>
       {lead && lead.rows.length > 0 && (
-        <section className="dt-record-group">
+        <section className="wj-record-group">
           <h2>{lead.label}</h2>
           {lead.rows.map(renderRow)}
         </section>
       )}
       {groupByDay(shown, time).map(([group, items]) => (
-        <section className="dt-record-group" key={group}>
+        <section className="wj-record-group" key={group}>
           <h2>{t(dayGroupLabel(group))}</h2>
           {items.map(renderRow)}
         </section>
       ))}
       {!rows.length && !lead?.rows.length && empty}
       {rows.length > view.limit && (
-        <button type="button" className="dt-navigation-row w-full" onClick={view.more}>
+        <button type="button" className="wj-navigation-row w-full" onClick={view.more}>
           <ChevronDown size={15} />
           {t('Show more')}
         </button>

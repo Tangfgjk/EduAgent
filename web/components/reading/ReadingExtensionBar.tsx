@@ -204,7 +204,7 @@ function ExtensionToolbar({
     <>
       <div
         data-reading-presentation={ageMode}
-        className="dt-reading-extensions flex shrink-0 gap-1.5 overflow-x-auto border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_25%,transparent)] px-2.5 py-2"
+        className="wj-reading-extensions flex shrink-0 gap-1.5 overflow-x-auto border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--muted)_25%,transparent)] px-2.5 py-2"
       >
         {actions.map(({ extension, action }) => {
           const key = `${extension.id}:${action.id}`;
@@ -277,7 +277,7 @@ function ExtensionToolbar({
       {speaking ? (
         <div
           role="status"
-          className="mx-3 mb-2 flex shrink-0 items-center gap-2 rounded-xl bg-[var(--card)] px-3 py-2 text-xs text-[var(--muted-foreground)] shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]"
+          className="mx-3 mb-2 flex shrink-0 items-center gap-2 rounded-xl bg-[var(--card)] px-3 py-2 text-xs text-[var(--muted-foreground)] shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]"
         >
           <Volume2 size={14} />
           <span>{t("Reading aloud")}</span>
@@ -388,7 +388,7 @@ export function ExtensionResult({
       className={
         card
           ? "text-[12.5px] leading-relaxed text-[var(--foreground)] [&>*:first-child]:mt-0"
-          : "relative mx-3 mb-2 shrink-0 rounded-xl bg-[var(--card)] px-3 py-3 text-xs text-[var(--foreground)] shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]"
+          : "relative mx-3 mb-2 shrink-0 rounded-xl bg-[var(--card)] px-3 py-3 text-xs text-[var(--foreground)] shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]"
       }
     >
       {card ? null : (

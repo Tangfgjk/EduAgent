@@ -6,8 +6,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.services import app_update
-from deeptutor.services.app_update import UpdateJobStore, VersionCheckError, VersionCheckService
+from wenjin.services import app_update
+from wenjin.services.app_update import UpdateJobStore, VersionCheckError, VersionCheckService
 
 
 def _client_factory(payload: dict, *, status_code: int = 200):
@@ -20,9 +20,9 @@ def _client_factory(payload: dict, *, status_code: int = 200):
 def _release(**overrides: object) -> dict:
     payload = {
         "tag_name": "v1.7.0",
-        "name": "DeepTutor 1.7",
+        "name": "Wenjin 1.7",
         "published_at": "2026-08-30T00:00:00Z",
-        "html_url": "https://github.com/HKUDS/DeepTutor/releases/tag/v1.7.0",
+        "html_url": "https://github.com/Tangfgjk/EduAgent/releases/tag/v1.7.0",
         "body": "A stable release.",
         "draft": False,
         "prerelease": False,
@@ -66,7 +66,7 @@ async def test_version_check_falls_back_to_latest_redirect_when_api_is_rate_limi
             return httpx.Response(403, json={"message": "API rate limit exceeded"})
         return httpx.Response(
             302,
-            headers={"location": "https://github.com/HKUDS/DeepTutor/releases/tag/v1.6.1"},
+            headers={"location": "https://github.com/Tangfgjk/EduAgent/releases/tag/v1.6.1"},
         )
 
     service = VersionCheckService(
@@ -80,7 +80,7 @@ async def test_version_check_falls_back_to_latest_redirect_when_api_is_rate_limi
         ("HEAD", app_update.GITHUB_LATEST_RELEASE_WEB_URL),
     ]
     assert result.release.version == "1.6.1"
-    assert result.release.url == "https://github.com/HKUDS/DeepTutor/releases/tag/v1.6.1"
+    assert result.release.url == "https://github.com/Tangfgjk/EduAgent/releases/tag/v1.6.1"
     assert result.update_available is False
 
 
@@ -131,7 +131,7 @@ async def test_release_excerpt_is_clean_plain_text() -> None:
         client_factory=_client_factory(
             _release(
                 body=(
-                    "# DeepTutor release notes\n\n"
+                    "# Wenjin release notes\n\n"
                     "**Release Date:** 2026.08.30\n\n"
                     "Use the [new updater](https://example.com) with **one confirmation**."
                 )
@@ -173,14 +173,14 @@ def test_systemd_service_cgroup_disables_in_app_update(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     assert (
-        app_update._systemd_service_unit("0::/system.slice/deeptutor.service\n")
-        == "deeptutor.service"
+        app_update._systemd_service_unit("0::/system.slice/wenjin.service\n")
+        == "wenjin.service"
     )
     assert (
         app_update._systemd_service_unit(
-            "1:name=systemd:/user.slice/user@1000.service/app.slice/deeptutor.service\n"
+            "1:name=systemd:/user.slice/user@1000.service/app.slice/wenjin.service\n"
         )
-        == "deeptutor.service"
+        == "wenjin.service"
     )
     assert app_update._systemd_service_unit("0::/user.slice/session-2.scope\n") is None
     assert (
@@ -191,8 +191,8 @@ def test_systemd_service_cgroup_disables_in_app_update(
     )
     assert app_update._systemd_service_unit("0::/user.slice/user@1000.service/app.slice\n") is None
     assert (
-        app_update._systemd_service_unit("0::/system.slice/deeptutor.service/worker\n")
-        == "deeptutor.service"
+        app_update._systemd_service_unit("0::/system.slice/wenjin.service/worker\n")
+        == "wenjin.service"
     )
 
     monkeypatch.setattr(app_update, "_running_in_container", lambda: False)
@@ -230,13 +230,13 @@ def test_detect_installation_prefers_source_checkout_when_metadata_is_shadowed(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    checkout_root = tmp_path / "DeepTutor"
-    module_path = checkout_root / "deeptutor" / "services" / "app_update.py"
+    checkout_root = tmp_path / "Wenjin"
+    module_path = checkout_root / "wenjin" / "services" / "app_update.py"
     module_path.parent.mkdir(parents=True)
     module_path.touch()
     (checkout_root / ".git").mkdir()
     (checkout_root / "pyproject.toml").write_text(
-        '[project]\nname = "deeptutor"\n',
+        '[project]\nname = "wenjin"\n',
         encoding="utf-8",
     )
 

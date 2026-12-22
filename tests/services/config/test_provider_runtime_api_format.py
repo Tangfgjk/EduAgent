@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from deeptutor.runtime.agentic.client import can_use_native_tool_calling
-from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
-from deeptutor.services.llm import provider_factory
-from deeptutor.services.llm.capabilities import (
+from wenjin.runtime.agentic.client import can_use_native_tool_calling
+from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
+from wenjin.services.llm import provider_factory
+from wenjin.services.llm.capabilities import (
     catalog_capability_override,
     set_catalog_capability_overrides,
     supports_tools,
 )
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.provider_core.anthropic_provider import AnthropicProvider
-from deeptutor.services.llm.provider_core.azure_openai_provider import AzureOpenAIProvider
-from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.llm.provider_core.anthropic_provider import AnthropicProvider
+from wenjin.services.llm.provider_core.azure_openai_provider import AzureOpenAIProvider
+from wenjin.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
 
 
 def _catalog(profile: dict[str, Any]) -> dict[str, Any]:

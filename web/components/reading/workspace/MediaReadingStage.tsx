@@ -335,7 +335,7 @@ export function MediaReadingStage({
       if (error === 101 || error === 150) {
         setPlayerError(
           t(
-            "This video's owner disabled embedded playback. Open it on YouTube; DeepTutor can still use captions when they are available.",
+            "This video's owner disabled embedded playback. Open it on YouTube; Wenjin can still use captions when they are available.",
           ),
         );
       } else if (error === 153) {
@@ -496,7 +496,7 @@ export function MediaReadingStage({
         const answers = document.querySelectorAll('[role="article"]');
         const anchor = answers[
           answers.length - 1
-        ]?.querySelector<HTMLAnchorElement>('a[href^="#dt-media-time-"]');
+        ]?.querySelector<HTMLAnchorElement>('a[href^="#wj-media-time-"]');
         const seconds = mediaTimeFromHref(anchor?.getAttribute("href"));
         if (seconds === null) return;
         controllerRef.current?.seek(seconds);
@@ -634,7 +634,7 @@ export function MediaReadingStage({
                 />
               </div>
             ) : material.render_mode === "audio" ? (
-              <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl bg-[var(--card)] p-8 shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
+              <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl bg-[var(--card)] p-8 shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
                 <span className="mb-5 flex size-20 items-center justify-center rounded-full bg-[var(--muted)] text-[var(--primary)]">
                   <FileAudio size={30} />
                 </span>
@@ -666,7 +666,7 @@ export function MediaReadingStage({
 
             <div
               aria-live="polite"
-              className="grid shrink-0 grid-cols-1 gap-1 rounded-xl bg-[var(--card)] px-3 py-2 text-[11.5px] leading-[1.55] shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]"
+              className="grid shrink-0 grid-cols-1 gap-1 rounded-xl bg-[var(--card)] px-3 py-2 text-[11.5px] leading-[1.55] shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]"
             >
               {[activeCue, nextCue].map((row, index) =>
                 row ? (
@@ -698,7 +698,7 @@ export function MediaReadingStage({
           </div>
 
           {(playerError || transcriptUnavailable) && (
-            <div className="mt-3 rounded-xl bg-[var(--card)] px-4 py-3 text-[10.5px] leading-relaxed text-[var(--muted-foreground)] shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
+            <div className="mt-3 rounded-xl bg-[var(--card)] px-4 py-3 text-[10.5px] leading-relaxed text-[var(--muted-foreground)] shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
               {playerError ||
                 (chaptersOnly
                   ? t(
@@ -721,7 +721,7 @@ export function MediaReadingStage({
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between rounded-xl bg-[var(--card)] px-4 py-3 shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
+          <div className="mt-4 flex items-center justify-between rounded-xl bg-[var(--card)] px-4 py-3 shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
                 {t("Current passage")}
@@ -774,7 +774,7 @@ export function MediaReadingStage({
             </div>
           </div>
 
-          <div className="mt-3 overflow-hidden rounded-xl bg-[var(--card)] shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
+          <div className="mt-3 overflow-hidden rounded-xl bg-[var(--card)] shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
             {noteEditorOpen && (
               <div className="bg-[var(--muted)]/40 p-3">
                 <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
@@ -791,7 +791,7 @@ export function MediaReadingStage({
                     }
                   }}
                   rows={3}
-                  className="dt-soft-input mt-2 w-full resize-y rounded-lg bg-[var(--background)] p-2 text-[11.5px] leading-relaxed outline-none"
+                  className="wj-soft-input mt-2 w-full resize-y rounded-lg bg-[var(--background)] p-2 text-[11.5px] leading-relaxed outline-none"
                 />
                 {noteError && <p role="alert" className="mt-2 text-xs text-destructive">{noteError}</p>}
                 <div className="mt-2 flex justify-end gap-1">
@@ -880,7 +880,7 @@ export function MediaReadingStage({
             )}
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-xl bg-[var(--card)] shadow-[var(--dt-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
+          <div className="mt-4 overflow-hidden rounded-xl bg-[var(--card)] shadow-[var(--wj-shadow-xs,0_0_0_1px_rgba(0,0,0,.06))]">
             <div className="flex flex-wrap items-center gap-2 px-3 pb-1 pt-2.5">
               <label className="relative min-w-[180px] flex-1">
                 <span className="sr-only">{t("Search transcript")}</span>

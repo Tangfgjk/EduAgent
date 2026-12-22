@@ -14,8 +14,8 @@ from tests.api.test_workspace_router import workspace_api as workspace_api
 
 @pytest.fixture
 def render_api(workspace_api, monkeypatch: pytest.MonkeyPatch):
-    from deeptutor.api.routers import render_storage
-    from deeptutor.services import session
+    from wenjin.api.routers import render_storage
+    from wenjin.services import session
 
     client, service = workspace_api
     monkeypatch.setattr(render_storage, "get_content_workspace_service", lambda: service)
@@ -82,7 +82,7 @@ def test_cleanup_refuses_active_turns(render_api):
 
 
 def test_cleanup_excludes_other_writers(render_api):
-    from deeptutor.services.workspace.activity import data_activity
+    from wenjin.services.workspace.activity import data_activity
 
     client, _, item, turn, _ = render_api
     preview = client.get(item.url + "/render-storage").json()
@@ -132,7 +132,7 @@ def test_unrelated_and_missing_originals_are_not_cleanable(render_api):
 
 
 def test_reveal_requires_local_origin_and_uses_validated_path(render_api, monkeypatch):
-    from deeptutor.api.routers import render_storage
+    from wenjin.api.routers import render_storage
 
     client, _, item, turn, _ = render_api
     run = Mock()
@@ -234,7 +234,7 @@ def test_chat_output_removal_refuses_changed_files(chat_output_api):
 
 
 def test_chat_output_removal_refuses_active_turns(chat_output_api, monkeypatch):
-    from deeptutor.services import session
+    from wenjin.services import session
 
     client, _, item, output = chat_output_api
     store = SimpleNamespace(list_nonterminal_turns=AsyncMock(return_value=[{"id": "running"}]))
@@ -260,7 +260,7 @@ def test_chat_output_actions_reject_other_paths(chat_output_api):
 
 
 def test_chat_output_reveal_requires_local_browser(chat_output_api, monkeypatch):
-    from deeptutor.api.routers import render_storage
+    from wenjin.api.routers import render_storage
 
     client, _, item, _ = chat_output_api
     run = Mock()

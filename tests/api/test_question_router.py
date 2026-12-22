@@ -18,7 +18,7 @@ WebSocketDisconnect = pytest.importorskip("fastapi").WebSocketDisconnect
 @pytest.fixture(autouse=True)
 def _cleanup_question_router_module():
     yield
-    sys.modules.pop("deeptutor.api.routers.question", None)
+    sys.modules.pop("wenjin.api.routers.question", None)
 
 
 class _DummyProcessLogEvent:
@@ -41,20 +41,20 @@ def _package(name: str) -> types.ModuleType:
 
 
 def _fake_config_module() -> types.ModuleType:
-    """Stand in for ``deeptutor.services.config``, deferring the rest to the real one.
+    """Stand in for ``wenjin.services.config``, deferring the rest to the real one.
 
     Only the two names the question router reads at import time are overridden.
     Everything else resolves to the real attribute, because the websocket
-    handler lazily imports ``deeptutor.api.routers.auth``, which pulls
+    handler lazily imports ``wenjin.api.routers.auth``, which pulls
     *unrelated* loaders (auth settings, integrations, …) out of this same
     package. Stubbing those one at a time was whack-a-mole, and skipping them
     left the test passing only when an earlier test had already put
-    ``deeptutor.api.routers.auth`` in ``sys.modules`` — so the lazy import was
+    ``wenjin.api.routers.auth`` in ``sys.modules`` — so the lazy import was
     a cache hit that never reached this stand-in. Green in a full run, red on
     its own.
     """
-    real = importlib.import_module("deeptutor.services.config")
-    module = types.ModuleType("deeptutor.services.config")
+    real = importlib.import_module("wenjin.services.config")
+    module = types.ModuleType("wenjin.services.config")
     module.__getattr__ = lambda name: getattr(real, name)  # PEP 562
     module.PROJECT_ROOT = Path.cwd()
     module.load_config_with_main = lambda *_args, **_kwargs: {}
@@ -62,58 +62,58 @@ def _fake_config_module() -> types.ModuleType:
 
 
 def _load_question_router_module(monkeypatch: pytest.MonkeyPatch):
-    sys.modules.pop("deeptutor.api.routers.question", None)
+    sys.modules.pop("wenjin.api.routers.question", None)
 
-    fake_agents = _package("deeptutor.agents")
-    fake_agents_question = types.ModuleType("deeptutor.agents.question")
+    fake_agents = _package("wenjin.agents")
+    fake_agents_question = types.ModuleType("wenjin.agents.question")
     fake_agents_question.AgentCoordinator = object
     fake_agents.question = fake_agents_question
-    monkeypatch.setitem(sys.modules, "deeptutor.agents", fake_agents)
-    monkeypatch.setitem(sys.modules, "deeptutor.agents.question", fake_agents_question)
+    monkeypatch.setitem(sys.modules, "wenjin.agents", fake_agents)
+    monkeypatch.setitem(sys.modules, "wenjin.agents.question", fake_agents_question)
 
-    fake_logging = _package("deeptutor.logging")
+    fake_logging = _package("wenjin.logging")
     fake_logging.ProcessLogEvent = _DummyProcessLogEvent
     fake_logging.bind_log_context = _noop_context
     fake_logging.capture_process_logs = _noop_context
     fake_logging.current_log_context = lambda: {}
-    monkeypatch.setitem(sys.modules, "deeptutor.logging", fake_logging)
+    monkeypatch.setitem(sys.modules, "wenjin.logging", fake_logging)
 
-    monkeypatch.setitem(sys.modules, "deeptutor.services.config", _fake_config_module())
+    monkeypatch.setitem(sys.modules, "wenjin.services.config", _fake_config_module())
 
-    fake_llm_package = _package("deeptutor.services.llm")
-    fake_llm_config = types.ModuleType("deeptutor.services.llm.config")
+    fake_llm_package = _package("wenjin.services.llm")
+    fake_llm_config = types.ModuleType("wenjin.services.llm.config")
     fake_llm_config.get_llm_config = lambda: None
     fake_llm_package.config = fake_llm_config
-    monkeypatch.setitem(sys.modules, "deeptutor.services.llm", fake_llm_package)
-    monkeypatch.setitem(sys.modules, "deeptutor.services.llm.config", fake_llm_config)
+    monkeypatch.setitem(sys.modules, "wenjin.services.llm", fake_llm_package)
+    monkeypatch.setitem(sys.modules, "wenjin.services.llm.config", fake_llm_config)
 
-    fake_settings_package = _package("deeptutor.services.settings")
-    fake_interface_settings = types.ModuleType("deeptutor.services.settings.interface_settings")
+    fake_settings_package = _package("wenjin.services.settings")
+    fake_interface_settings = types.ModuleType("wenjin.services.settings.interface_settings")
     fake_interface_settings.get_ui_language = lambda default="en": default
     # The router asks for the *response* language now that reader-facing output
     # no longer follows the interface locale; the stand-in module has to offer
     # both readers the real one does.
     fake_interface_settings.get_response_language = lambda default="en": default
     fake_settings_package.interface_settings = fake_interface_settings
-    monkeypatch.setitem(sys.modules, "deeptutor.services.settings", fake_settings_package)
+    monkeypatch.setitem(sys.modules, "wenjin.services.settings", fake_settings_package)
     monkeypatch.setitem(
         sys.modules,
-        "deeptutor.services.settings.interface_settings",
+        "wenjin.services.settings.interface_settings",
         fake_interface_settings,
     )
 
-    fake_tools = _package("deeptutor.tools")
-    fake_tools_question = types.ModuleType("deeptutor.tools.question")
+    fake_tools = _package("wenjin.tools")
+    fake_tools_question = types.ModuleType("wenjin.tools.question")
 
     async def _default_mimic_exam_questions(*_args, **_kwargs):
         return {"success": True}
 
     fake_tools_question.mimic_exam_questions = _default_mimic_exam_questions
     fake_tools.question = fake_tools_question
-    monkeypatch.setitem(sys.modules, "deeptutor.tools", fake_tools)
-    monkeypatch.setitem(sys.modules, "deeptutor.tools.question", fake_tools_question)
+    monkeypatch.setitem(sys.modules, "wenjin.tools", fake_tools)
+    monkeypatch.setitem(sys.modules, "wenjin.tools.question", fake_tools_question)
 
-    return importlib.import_module("deeptutor.api.routers.question")
+    return importlib.import_module("wenjin.api.routers.question")
 
 
 def _build_app(router_module) -> FastAPI:
@@ -251,7 +251,7 @@ async def _run_mimic_endpoint(
     async def _allow(_websocket) -> str:
         return "test-user-token"
 
-    monkeypatch.setattr("deeptutor.api.routers.auth.ws_require_auth", _allow)
+    monkeypatch.setattr("wenjin.api.routers.auth.ws_require_auth", _allow)
 
     await asyncio.wait_for(question_router_module.websocket_mimic_generate(websocket), timeout=10)
 
@@ -443,7 +443,7 @@ async def _run_mimic_endpoint_until_error_send(
     async def _anonymous_ws_auth(_websocket):
         return None
 
-    monkeypatch.setattr("deeptutor.api.routers.auth.ws_require_auth", _anonymous_ws_auth)
+    monkeypatch.setattr("wenjin.api.routers.auth.ws_require_auth", _anonymous_ws_auth)
 
     websocket = _FakeMimicWebSocket(
         incoming=[_parsed_mode_config(tmp_path)],
@@ -461,7 +461,7 @@ async def test_mimic_error_event_send_failure_is_logged(
 ) -> None:
     question_router_module = _load_question_router_module(monkeypatch)
 
-    with caplog.at_level(logging.DEBUG, logger="deeptutor.api.routers.question"):
+    with caplog.at_level(logging.DEBUG, logger="wenjin.api.routers.question"):
         websocket = await _run_mimic_endpoint_until_error_send(
             question_router_module, monkeypatch, tmp_path, ConnectionError("peer reset")
         )
@@ -495,7 +495,7 @@ async def test_mimic_error_event_send_failure_on_closed_socket_is_not_an_error(
 ) -> None:
     question_router_module = _load_question_router_module(monkeypatch)
 
-    with caplog.at_level(logging.DEBUG, logger="deeptutor.api.routers.question"):
+    with caplog.at_level(logging.DEBUG, logger="wenjin.api.routers.question"):
         await _run_mimic_endpoint_until_error_send(
             question_router_module, monkeypatch, tmp_path, send_exc
         )

@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.whatsapp import WhatsAppChannel, WhatsAppConfig
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels.whatsapp import WhatsAppChannel, WhatsAppConfig
 
 
 def _channel() -> WhatsAppChannel:

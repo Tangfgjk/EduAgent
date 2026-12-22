@@ -5,8 +5,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.video_learning import service
-from deeptutor.video_learning.marks import create_mark
+from wenjin.video_learning import service
+from wenjin.video_learning.marks import create_mark
 
 
 @pytest.mark.asyncio

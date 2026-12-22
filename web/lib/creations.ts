@@ -1,7 +1,7 @@
 /**
  * The kinds of artifact create mode can author. A kind is an adapter: the
  * capability, tool, store and router never branch on it (see
- * `deeptutor/services/creations/kinds.py`); this table is the web client's
+ * `wenjin/services/creations/kinds.py`); this table is the web client's
  * mirror, used by the tray menu, the lead chip, and the draft card.
  */
 
@@ -66,7 +66,7 @@ export function creationKindDef(value: string | null | undefined): CreationKindD
  * draft card's Approve button fires, so it needs an explicit nudge to refetch
  * rather than reload.
  */
-export const CREATIONS_SAVED_EVENT = "deeptutor:creation-saved";
+export const CREATIONS_SAVED_EVENT = "wenjin:creation-saved";
 
 export function notifyCreationSaved(kind: CreationKind): void {
   if (typeof window === "undefined") return;

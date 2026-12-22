@@ -17,7 +17,7 @@ export const DEFAULT_LEARNING_DISPLAY: LearningDisplay = {
   content_font_scale: 100,
   content_line_spacing: "normal",
 };
-export const LEARNING_DISPLAY_APPLIED = "deeptutor:learning-display-applied";
+export const LEARNING_DISPLAY_APPLIED = "wenjin:learning-display-applied";
 export function normalizeLearningDisplay(
   value: Partial<LearningDisplay> | null | undefined,
 ): LearningDisplay {

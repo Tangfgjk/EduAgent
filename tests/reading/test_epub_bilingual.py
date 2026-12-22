@@ -9,15 +9,15 @@ import zipfile
 
 import pytest
 
-import deeptutor.reading.epub_bilingual as bilingual
-from deeptutor.reading.epub_bilingual import (
+import wenjin.reading.epub_bilingual as bilingual
+from wenjin.reading.epub_bilingual import (
     create_epub_pairing,
     delete_epub_pairing,
     list_epub_pairings,
     recommend_epub_candidates,
 )
-from deeptutor.reading.models import ReadingError
-from deeptutor.reading.store import ReadingStore
+from wenjin.reading.models import ReadingError
+from wenjin.reading.store import ReadingStore
 
 PNG_BYTES = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="

@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from wenjin.knowledge.manager import KnowledgeBaseManager
 
 ACTIVE_SIGNATURE = "active-signature"
 
@@ -51,8 +51,8 @@ def _create_ready_version(
 def _patch_active_embedding(
     monkeypatch: pytest.MonkeyPatch, sig_hash: str = ACTIVE_SIGNATURE
 ) -> None:
-    from deeptutor.knowledge import manager as manager_module
-    from deeptutor.services.rag import embedding_signature
+    from wenjin.knowledge import manager as manager_module
+    from wenjin.services.rag import embedding_signature
 
     monkeypatch.setattr(
         manager_module, "_get_embedding_fingerprint", lambda: ("embed-active", 4096)
@@ -292,7 +292,7 @@ def test_get_info_does_not_reparse_docstore_on_repeat_calls(
     manager.update_kb_status(name="kb-perf", status="ready")
     _create_ready_version(tmp_path / "kb-perf")
 
-    from deeptutor.services.rag import index_probe as probe_module
+    from wenjin.services.rag import index_probe as probe_module
 
     real_read = probe_module._read_json
     reads: list[str] = []

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.blocks import text as text_block
-from deeptutor.book.blocks.base import BlockContext
-from deeptutor.book.models import Block, BlockStatus, BlockType, Chapter, Page
+from wenjin.book.blocks import text as text_block
+from wenjin.book.blocks.base import BlockContext
+from wenjin.book.models import Block, BlockStatus, BlockType, Chapter, Page
 
 
 def _text_context() -> BlockContext:

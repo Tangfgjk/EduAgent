@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.video_learning import service
-from deeptutor.video_learning.marks import create_mark
+from wenjin.video_learning import service
+from wenjin.video_learning.marks import create_mark
 
 
 class _Paths:
@@ -482,7 +482,7 @@ async def test_refresh_invidious_transcript_does_not_overwrite_on_failure(
 
 
 def test_service_module_does_not_bind_fcntl_at_import() -> None:
-    # Top-level ``import fcntl`` breaks ``deeptutor start`` on Windows (#1140).
+    # Top-level ``import fcntl`` breaks ``wenjin start`` on Windows (#1140).
     assert "fcntl" not in service.__dict__
 
 

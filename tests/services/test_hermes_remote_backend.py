@@ -10,12 +10,12 @@ import anyio
 import httpx
 import pytest
 
-from deeptutor.services.subagent.config import BackendConfig
-from deeptutor.services.subagent.hermes_remote import (
+from wenjin.services.subagent.config import BackendConfig
+from wenjin.services.subagent.hermes_remote import (
     CONSULT_ORIGIN_INSTRUCTION,
     HermesRemoteBackend,
 )
-from deeptutor.services.subagent.types import EVENT_TEXT, EVENT_TOOL, EVENT_TOOL_RESULT
+from wenjin.services.subagent.types import EVENT_TEXT, EVENT_TOOL, EVENT_TOOL_RESULT
 
 
 class _BlockingStream(httpx.AsyncByteStream):
@@ -241,7 +241,7 @@ async def test_consult_prepends_custom_system_prompt_on_fresh_run(
         "question",
         on_event=on_event,
         config=config,
-        images=["/private/deeptutor/secret-image.png"],
+        images=["/private/wenjin/secret-image.png"],
     )
     body = json.loads(transport.requests[0].content)
     assert result.success is True

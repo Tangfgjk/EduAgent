@@ -4,22 +4,22 @@
 
 /* Feature-page standards. Queries measure usable content after the sidebar
    and gutters, so the same cards behave consistently in both route groups. */
-.dt-page-container {
+.wj-page-container {
   container: feature-page / inline-size;
 }
 
-.dt-page-icon {
+.wj-page-icon {
   /* Revealed per UI layout; see features/ui-layout/modern/modern.css. */
   display: none;
 }
 
-.dt-page-title {
+.wj-page-title {
   font-size: 27px;
   /* A UI layout token: see features/ui-layout/{classic,modern}. */
-  font-family: var(--dt-page-title-font, theme("fontFamily.sans"));
+  font-family: var(--wj-page-title-font, theme("fontFamily.sans"));
 }
 
-.dt-page-action,
+.wj-page-action,
 [data-page-actions] > button,
 [data-page-actions] > a,
 [data-page-actions] > div > button,
@@ -30,33 +30,33 @@
   line-height: 18px;
 }
 
-.dt-page-grid {
+.wj-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
-.dt-page-grid > * {
+.wj-page-grid > * {
   min-width: 0;
 }
 
 @container feature-page (min-width: 520px) {
-  .dt-page-grid-2,
-  .dt-page-grid-3,
-  .dt-page-grid-4,
-  .dt-page-grid-5 {
+  .wj-page-grid-2,
+  .wj-page-grid-3,
+  .wj-page-grid-4,
+  .wj-page-grid-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @container feature-page (min-width: 640px) {
-  .dt-page-title { font-size: 30px; }
-  .dt-page-header {
+  .wj-page-title { font-size: 30px; }
+  .wj-page-header {
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
   }
-  .dt-page-action,
+  .wj-page-action,
   [data-page-actions] > button,
   [data-page-actions] > a,
   [data-page-actions] > div > button,
@@ -64,16 +64,16 @@
 }
 
 @container feature-page (min-width: 800px) {
-  .dt-page-grid-3,
-  .dt-page-grid-5,
-  .dt-page-grid-board {
+  .wj-page-grid-3,
+  .wj-page-grid-5,
+  .wj-page-grid-board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @container feature-page (min-width: 1040px) {
-  .dt-page-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .dt-page-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .wj-page-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wj-page-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 @layer base {
@@ -388,7 +388,7 @@
      our inputs, which also removes the platform disclosure arrow — leaving a
      control that reads as a read-only text box. This paints the arrow back
      with a theme-neutral stroke that holds up on all four palettes. */
-  .dt-select {
+  .wj-select {
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909090' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
     background-repeat: no-repeat;
     background-position: right 0.7rem center;
@@ -781,7 +781,7 @@
 }
 
 /* Keep transform free for Reading toolbar hover and press motion. */
-@keyframes dt-reading-button-enter {
+@keyframes wj-reading-button-enter {
   from {
     opacity: 0;
   }
@@ -796,7 +796,7 @@
 
 /* Picker chrome: a soft scrim fade + a small spring-in for the card, so
    modal pickers feel placed rather than popped. */
-@keyframes dt-overlay-in {
+@keyframes wj-overlay-in {
   from {
     opacity: 0;
   }
@@ -805,9 +805,9 @@
   }
 }
 .animate-overlay-in {
-  animation: dt-overlay-in 160ms ease-out;
+  animation: wj-overlay-in 160ms ease-out;
 }
-@keyframes dt-pop-in {
+@keyframes wj-pop-in {
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.985);
@@ -818,13 +818,13 @@
   }
 }
 .animate-pop-in {
-  animation: dt-pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: wj-pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Streaming "breathing" label — used above the trace panel to surface that
    the assistant is still working. Cycles between full and dim opacity with
    a slow ease, mirroring Claude desktop's reasoning indicator. */
-@keyframes dt-breathing {
+@keyframes wj-breathing {
   0%,
   100% {
     opacity: 0.45;
@@ -834,14 +834,14 @@
   }
 }
 
-.dt-breathing-text {
-  animation: dt-breathing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.wj-breathing-text {
+  animation: wj-breathing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Whoever a turn was handed to, in the orb's place. A partner's face or an
    agent's mark on a soft tile; while they work a hairline ring breathes out
    from it — the orb's "still going" in their shape. */
-.dt-answerer-mark {
+.wj-answerer-mark {
   position: relative;
   display: inline-flex;
   flex: none;
@@ -849,8 +849,8 @@
   justify-content: center;
   border-radius: 999px;
 }
-.dt-answerer-mark[data-kind="subagent"] { border-radius: 6px; }
-.dt-answerer-tile {
+.wj-answerer-mark[data-kind="subagent"] { border-radius: 6px; }
+.wj-answerer-tile {
   display: inline-flex;
   width: 100%;
   height: 100%;
@@ -860,27 +860,27 @@
   color: var(--foreground);
   background: color-mix(in srgb, var(--foreground) 7%, transparent);
 }
-.dt-answerer-mark.is-working::after {
+.wj-answerer-mark.is-working::after {
   content: "";
   position: absolute;
   inset: -3px;
   border-radius: inherit;
   border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
-  animation: dt-answerer-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: wj-answerer-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   pointer-events: none;
 }
-.dt-answerer-mark[data-kind="subagent"].is-working::after { border-radius: 8px; }
-@keyframes dt-answerer-ring {
+.wj-answerer-mark[data-kind="subagent"].is-working::after { border-radius: 8px; }
+@keyframes wj-answerer-ring {
   0%, 100% { opacity: 0.25; transform: scale(0.94); }
   50% { opacity: 1; transform: scale(1.04); }
 }
-.dt-answerer-name {
+.wj-answerer-name {
   margin-right: -4px;
   color: var(--foreground);
   font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dt-answerer-mark.is-working::after { animation: none; opacity: 0.7; }
+  .wj-answerer-mark.is-working::after { animation: none; opacity: 0.7; }
 }
 
 /* Trace detail, opening.
@@ -889,7 +889,7 @@
    is a lot of markdown kept alive to animate something nobody is looking at.
    Fading the body in on mount costs nothing and reads as an unfold; closing
    is instant, which is what a reader wants after deciding they are done. */
-@keyframes dt-detail-in {
+@keyframes wj-detail-in {
   from {
     opacity: 0;
     transform: translateY(-2px);
@@ -900,17 +900,17 @@
   }
 }
 
-.dt-detail-in {
-  animation: dt-detail-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+.wj-detail-in {
+  animation: wj-detail-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Trace-row status dot, running state.
-   Wider swing than the status header's own breathing (`dt-breathing-text`
+   Wider swing than the status header's own breathing (`wj-breathing-text`
    fades 0.45→1): a 5px dot has far less area to signal with than a line of
    text, so it needs the extra contrast to read as "this step is live" from
    across the column. Scale and opacity share one period here — at this size
    the out-of-phase drift the header uses just looks unsteady. */
-@keyframes dt-dot-live {
+@keyframes wj-dot-live {
   0%,
   100% {
     opacity: 0.3;
@@ -922,8 +922,8 @@
   }
 }
 
-.dt-dot-live {
-  animation: dt-dot-live 1.25s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.wj-dot-live {
+  animation: wj-dot-live 1.25s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   will-change: opacity, transform;
 }
 
@@ -966,15 +966,15 @@
 
    Canvas-backed marks cannot be reached this way — `ActivityOrb` reads the
    same `data-picker-open` flag in JS and passes `paused` to its rAF loop. */
-body[data-picker-open] .dt-dot-live,
-body[data-picker-open] .dt-breathing-text {
+body[data-picker-open] .wj-dot-live,
+body[data-picker-open] .wj-breathing-text {
   animation-play-state: paused !important;
 }
 
 /* Capability menu pop-up — the dropdown blooms out of the chip itself
    rather than fading in from above the composer. Origin at bottom-left so
    the menu visually "unfurls" from the chevron corner of the chip. */
-@keyframes dt-popup-up {
+@keyframes wj-popup-up {
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.96);
@@ -985,8 +985,8 @@ body[data-picker-open] .dt-breathing-text {
   }
 }
 
-.dt-popup-up {
-  animation: dt-popup-up 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.wj-popup-up {
+  animation: wj-popup-up 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   transform-origin: bottom left;
   will-change: opacity, transform;
 }
@@ -1001,7 +1001,7 @@ body[data-picker-open] .dt-breathing-text {
    would sit at its natural, fully visible state through its delay and then
    animate from there. Kept as keyframes rather than transitions because the
    chips animate on mount, which a transition cannot do. */
-@keyframes dt-rail-chip-in {
+@keyframes wj-rail-chip-in {
   from {
     opacity: 0;
     transform: translateX(-6px) scale(0.96);
@@ -1012,7 +1012,7 @@ body[data-picker-open] .dt-breathing-text {
   }
 }
 
-@keyframes dt-rail-chip-out {
+@keyframes wj-rail-chip-out {
   from {
     opacity: 1;
     transform: translateX(0) scale(1);
@@ -1023,19 +1023,19 @@ body[data-picker-open] .dt-breathing-text {
   }
 }
 
-.dt-rail-chip-in,
-.dt-rail-chip-out {
+.wj-rail-chip-in,
+.wj-rail-chip-out {
   animation-duration: 220ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   animation-fill-mode: both;
 }
 
-.dt-rail-chip-in {
-  animation-name: dt-rail-chip-in;
+.wj-rail-chip-in {
+  animation-name: wj-rail-chip-in;
 }
 
-.dt-rail-chip-out {
-  animation-name: dt-rail-chip-out;
+.wj-rail-chip-out {
+  animation-name: wj-rail-chip-out;
   /* On its way out the chip is no longer a target. */
   pointer-events: none;
 }
@@ -1043,8 +1043,8 @@ body[data-picker-open] .dt-breathing-text {
 @media (prefers-reduced-motion: reduce) {
   /* The global override shortens the duration but leaves the delays, which
      would still walk the chips in one at a time. */
-  .dt-rail-chip-in,
-  .dt-rail-chip-out {
+  .wj-rail-chip-in,
+  .wj-rail-chip-out {
     animation-delay: 0ms !important;
   }
 }
@@ -1108,14 +1108,14 @@ body[data-picker-open] .dt-breathing-text {
    edge and turns hidden once the slide finishes — so its shadow never
    bleeds back on screen and its contents drop out of the tab order. The
    shadow is constant rather than toggled, so nothing pops at either end. */
-.dt-viewer-panel {
+.wj-viewer-panel {
   transform: translateX(calc(100% + var(--viewer-inset)));
   visibility: hidden;
   transition:
     transform var(--viewer-dur) var(--viewer-ease),
     visibility 0s linear var(--viewer-dur);
 }
-.dt-viewer-panel[data-open="true"] {
+.wj-viewer-panel[data-open="true"] {
   transform: translateX(0);
   visibility: visible;
   transition:
@@ -1123,7 +1123,7 @@ body[data-picker-open] .dt-breathing-text {
     visibility 0s;
 }
 @media (min-width: 768px) {
-  .dt-viewer-panel {
+  .wj-viewer-panel {
     top: var(--viewer-inset);
     right: var(--viewer-inset);
     bottom: var(--viewer-inset);
@@ -1140,7 +1140,7 @@ body[data-picker-open] .dt-breathing-text {
 @media (min-width: 1024px) {
   /* Docked beside the squeezed column it overlaps nothing — a whisper of
      depth is enough to separate it from the page. */
-  .dt-viewer-panel {
+  .wj-viewer-panel {
     box-shadow:
       0 1px 2px color-mix(in srgb, var(--foreground) 3%, transparent),
       0 6px 20px -12px color-mix(in srgb, var(--foreground) 10%, transparent);
@@ -1149,7 +1149,7 @@ body[data-picker-open] .dt-breathing-text {
 
 /* ----- Reading media source browser -------------------------------------
    Watching shares the conversation renderer and owns its responsive video surface. */
-.dt-watching-shell {
+.wj-watching-shell {
   position: absolute;
   inset: 0 auto 0 0;
   z-index: 30;
@@ -1161,16 +1161,16 @@ body[data-picker-open] .dt-breathing-text {
     visibility 240ms;
   visibility: hidden;
 }
-.dt-watching-shell[data-watching-open="true"] {
+.wj-watching-shell[data-watching-open="true"] {
   transform: translateX(0);
   visibility: visible;
 }
-.dt-watching-shell > * {
+.wj-watching-shell > * {
   flex: 1;
   min-width: 0;
 }
 @media (min-width: 1024px) {
-  .dt-watching-shell {
+  .wj-watching-shell {
     width: 64%;
   }
   .chat-preview-shell[data-watching-open="true"] {
@@ -1236,12 +1236,12 @@ body[data-picker-open] .dt-breathing-text {
    — "which words is the assistant citing?" — is one the reader asks while
    reading the answer, not in the two seconds after the page moved. A highlight
    that vanished on a timer was simply missed. */
-.dt-reader-flash {
+.wj-reader-flash {
   background: rgb(96 165 250 / 0.3);
-  animation: dt-reader-flash 1.5s ease-out forwards;
+  animation: wj-reader-flash 1.5s ease-out forwards;
   mix-blend-mode: multiply;
 }
-@keyframes dt-reader-flash {
+@keyframes wj-reader-flash {
   0%,
   22% {
     background: rgb(96 165 250 / 0.62);
@@ -1253,7 +1253,7 @@ body[data-picker-open] .dt-breathing-text {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dt-reader-flash {
+  .wj-reader-flash {
     animation: none;
     box-shadow: 0 0 0 1px rgb(96 165 250 / 0.28);
   }
@@ -1261,7 +1261,7 @@ body[data-picker-open] .dt-breathing-text {
 
 /* Citation chips in assistant prose. Styled by href prefix so the reading
    feature adds no props to the shared Markdown renderer. */
-a[href^="#dt-locator-"] {
+a[href^="#wj-locator-"] {
   display: inline-flex;
   align-items: center;
   border-radius: 5px;
@@ -1278,7 +1278,7 @@ a[href^="#dt-locator-"] {
     background 120ms ease-out,
     color 120ms ease-out;
 }
-a[href^="#dt-locator-"]:hover {
+a[href^="#wj-locator-"]:hover {
   background: color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
@@ -1299,24 +1299,24 @@ a[href^="#dt-locator-"]:hover {
   height: 100dvh;
 }
 
-.dt-reader-scroll {
+.wj-reader-scroll {
   scrollbar-width: thin;
 }
-.dt-reader-scroll::-webkit-scrollbar {
+.wj-reader-scroll::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
-.dt-reader-scroll::-webkit-scrollbar-thumb {
+.wj-reader-scroll::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--foreground) 18%, transparent);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
-.dt-reader-scroll::-webkit-scrollbar-thumb:hover {
+.wj-reader-scroll::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--foreground) 30%, transparent);
   background-clip: content-box;
 }
-.dt-reader-scroll::-webkit-scrollbar-track {
+.wj-reader-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
@@ -1324,16 +1324,16 @@ a[href^="#dt-locator-"]:hover {
    The package's global stylesheet also changes html/body overscroll and every
    selection in the app, so importing it would leak reader behaviour into chat.
    Source: @recogito/text-annotator 4.2.5 (BSD-3-Clause). */
-.dt-reader-scroll .r6o-annotatable {
+.wj-reader-scroll .r6o-annotatable {
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }
 
-.dt-reader-scroll .r6o-annotatable.no-focus-outline {
+.wj-reader-scroll .r6o-annotatable.no-focus-outline {
   outline: none;
 }
 
-.dt-reader-scroll .r6o-annotatable .r6o-span-highlight-layer {
+.wj-reader-scroll .r6o-annotatable .r6o-span-highlight-layer {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -1345,11 +1345,11 @@ a[href^="#dt-locator-"]:hover {
   mix-blend-mode: multiply;
 }
 
-.dt-reader-scroll .r6o-annotatable .r6o-span-highlight-layer.hidden {
+.wj-reader-scroll .r6o-annotatable .r6o-span-highlight-layer.hidden {
   display: none;
 }
 
-.dt-reader-scroll .r6o-annotatable .r6o-span-highlight-layer .r6o-annotation {
+.wj-reader-scroll .r6o-annotatable .r6o-span-highlight-layer .r6o-annotation {
   position: absolute;
   display: block;
   box-sizing: content-box;
@@ -1357,7 +1357,7 @@ a[href^="#dt-locator-"]:hover {
   border-width: 0;
 }
 
-.dt-reader-scroll .r6o-annotatable .hovered * {
+.wj-reader-scroll .r6o-annotatable .hovered * {
   cursor: pointer;
 }
 
@@ -1377,9 +1377,9 @@ a[href^="#dt-locator-"]:hover {
     scroll-behavior: auto !important;
   }
 
-  .dt-detail-in,
-  .dt-dot-live,
-  .dt-breathing-text,
+  .wj-detail-in,
+  .wj-dot-live,
+  .wj-breathing-text,
   .animate-spin {
     animation: none !important;
   }
@@ -1409,10 +1409,10 @@ a[href^="#dt-locator-"]:hover {
     background: var(--muted);
     font-weight: 600;
   }
-  .watching-surface .dt-watching-shell {
+  .watching-surface .wj-watching-shell {
     top: 44px;
   }
-  .watching-surface[data-mobile-view="chat"] .dt-watching-shell {
+  .watching-surface[data-mobile-view="chat"] .wj-watching-shell {
     visibility: hidden;
     pointer-events: none;
   }
@@ -1507,13 +1507,13 @@ a[href^="#dt-locator-"]:hover {
     grid-template-columns: 1fr;
   }
 }
-.watching-surface .dt-watching-shell { top: 48px; }
+.watching-surface .wj-watching-shell { top: 48px; }
 [data-watching-workspace="true"] > .chat-preview-shell { padding-top: 48px; }
 @media (max-width: 1023px) {
-  .watching-surface .dt-watching-shell { top: 92px; }
+  .watching-surface .wj-watching-shell { top: 92px; }
   [data-watching-workspace="true"] > .chat-preview-shell { padding-top: 92px; }
 }
-.watching-surface[data-browsing] .dt-watching-shell,
+.watching-surface[data-browsing] .wj-watching-shell,
 .watching-surface[data-browsing] .watching-mobile-tabs {
   visibility: hidden;
   pointer-events: none;

@@ -5,17 +5,17 @@ import json
 
 import pytest
 
-from deeptutor.learning.bkt import BKTParameters, diagnostic_estimate, update
-from deeptutor.learning.diagnosis import assessment_context
-from deeptutor.learning.models import (
+from wenjin.learning.bkt import BKTParameters, diagnostic_estimate, update
+from wenjin.learning.diagnosis import assessment_context
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningEvidence,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.policy import is_assessed_mastered
-from deeptutor.learning.wenjin import teaching_decision
+from wenjin.learning.policy import is_assessed_mastered
+from wenjin.learning.wenjin import teaching_decision
 
 
 def state():
@@ -188,9 +188,9 @@ def test_high_estimate_does_not_clear_missing_ability_or_command_fading():
 
 @pytest.mark.asyncio
 async def test_actual_status_tool_delivers_diagnostic_context(tmp_path, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.learning.service import LearningService
-    from deeptutor.learning.storage import LearningStore
+    from wenjin.capabilities.mastery import tools
+    from wenjin.learning.service import LearningService
+    from wenjin.learning.storage import LearningStore
 
     store = LearningStore(tmp_path / "learning")
     p = state()

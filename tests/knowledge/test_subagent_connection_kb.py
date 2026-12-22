@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from wenjin.knowledge.manager import KnowledgeBaseManager
 
 
 def test_partners_are_selected_directly_not_registered(tmp_path: Path) -> None:

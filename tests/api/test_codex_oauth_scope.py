@@ -19,9 +19,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.partners.scope import PARTNER_USER_PREFIX
+from wenjin.api.routers import settings as settings_router
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.partners.scope import PARTNER_USER_PREFIX
 
 CODEX_ROUTES = [
     ("post", "/api/settings/providers/openai-codex/oauth/start"),

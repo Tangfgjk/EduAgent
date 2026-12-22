@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import asyncio
 
-from deeptutor.agents.video_lesson import narration
-from deeptutor.agents.video_lesson.narration import Clip, NarrationLine, estimate, voice_module
+from wenjin.agents.video_lesson import narration
+from wenjin.agents.video_lesson.narration import Clip, NarrationLine, estimate, voice_module
 
 
 def test_estimate_spaces_captions_by_sentence() -> None:
@@ -38,7 +38,7 @@ def test_voice_module_inlines_audio() -> None:
 def _tts(monkeypatch, **config) -> None:
     from types import SimpleNamespace
 
-    from deeptutor.services.config import provider_runtime
+    from wenjin.services.config import provider_runtime
 
     monkeypatch.setattr(
         provider_runtime, "resolve_tts_runtime_config", lambda: SimpleNamespace(**config)
@@ -91,7 +91,7 @@ def test_edge_settings_leave_narration_to_edge(monkeypatch) -> None:
 
 
 def test_settings_pcm_preserves_input_rate_and_channels(monkeypatch):
-    from deeptutor.agents.video_lesson import narration
+    from wenjin.agents.video_lesson import narration
 
     calls = []
 
@@ -102,14 +102,14 @@ def test_settings_pcm_preserves_input_rate_and_channels(monkeypatch):
         calls.append(args)
         return b"\0" * 4800
 
-    monkeypatch.setattr("deeptutor.services.voice.synthesize_speech", synthesize)
+    monkeypatch.setattr("wenjin.services.voice.synthesize_speech", synthesize)
     monkeypatch.setattr(narration, "_ffmpeg", convert)
     asyncio.run(narration.speak_with_settings("Hello"))
     assert calls[0][:8] == ["-f", "s16le", "-ar", "16000", "-ac", "2", "-i", "pipe:0"]
 
 
 def test_ffmpeg_is_killed_and_reaped_when_cancelled(monkeypatch):
-    from deeptutor.agents.video_lesson import narration
+    from wenjin.agents.video_lesson import narration
 
     class Process:
         returncode = None

@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.services.config.model_catalog import SERVICE_NAMES
-from deeptutor.services.config.readiness import (
+from wenjin.api.routers import settings as settings_router
+from wenjin.services.config.model_catalog import SERVICE_NAMES
+from wenjin.services.config.readiness import (
     DETAIL_CODES,
     PARSER_REPORT_REASONS,
     READINESS_STATES,
@@ -265,7 +265,7 @@ async def test_readiness_endpoint_is_admin_guarded_and_delegates(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     guarded = False
-    expected = {"schema_version": "deeptutor.settings-readiness/v2", "rows": []}
+    expected = {"schema_version": "wenjin.settings-readiness/v2", "rows": []}
 
     def require_admin() -> None:
         nonlocal guarded
@@ -275,7 +275,7 @@ async def test_readiness_endpoint_is_admin_guarded_and_delegates(
         return expected
 
     monkeypatch.setattr(settings_router, "_require_settings_admin", require_admin)
-    monkeypatch.setattr("deeptutor.services.config.readiness.build_settings_readiness", build)
+    monkeypatch.setattr("wenjin.services.config.readiness.build_settings_readiness", build)
 
     assert await settings_router.get_settings_readiness() is expected
     assert guarded is True
@@ -292,7 +292,7 @@ def test_every_detail_code_this_module_emits_is_declared() -> None:
     import ast
     import inspect
 
-    from deeptutor.services.config import readiness as module
+    from wenjin.services.config import readiness as module
 
     tree = ast.parse(inspect.getsource(module))
     emitted: set[str] = set()
@@ -340,7 +340,7 @@ def test_every_detail_code_this_module_emits_is_declared() -> None:
 def test_declared_row_labels_cover_the_label_tables() -> None:
     """The two label tables feed rows directly, so they cannot drift silently."""
 
-    from deeptutor.services.config.readiness import (
+    from wenjin.services.config.readiness import (
         _SERVICE_LABELS,
         _TOOL_LABELS,
         TRANSLATABLE_ROW_LABELS,

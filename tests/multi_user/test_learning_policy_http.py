@@ -9,11 +9,11 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import dashboard, reading, reading_extensions
-from deeptutor.api.routers.auth import require_auth, require_learning_surface
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.extensions import (
+from wenjin.api.routers import dashboard, reading, reading_extensions
+from wenjin.api.routers.auth import require_auth, require_learning_surface
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.reading import ReadingStore
+from wenjin.reading.extensions import (
     ReadingAction,
     ReadingExtensionManifest,
     ReadingExtensionRegistry,
@@ -83,7 +83,7 @@ def _seed_material(root: Path, name: str, text: str):
 def _save_learner_grant(
     user_id: str, material_id: str, *, allowed_surfaces: list[str] | None = None
 ):
-    from deeptutor.multi_user.grants import save_grant
+    from wenjin.multi_user.grants import save_grant
 
     save_grant(
         user_id,
@@ -116,7 +116,7 @@ def _seed_learner(seed_user):
 def test_reading_upload_material_and_listing_follow_the_policy(learner_client, as_user):
     client, learner, current_user, tmp_path = learner_client
     with as_user(current_user.id, username="student"):
-        from deeptutor.reading.catalog_store import ReadingCatalogStore
+        from wenjin.reading.catalog_store import ReadingCatalogStore
 
         allowed = _seed_material(tmp_path, "allowed.txt", "Allowed passage.")
         private = _seed_material(tmp_path, "private.txt", "Private passage.")
@@ -192,7 +192,7 @@ def test_reading_extensions_and_actions_follow_the_policy(learner_client, as_use
 def test_dashboard_learning_library_follows_the_policy(learner_client, as_user):
     client, learner, current_user, tmp_path = learner_client
     with as_user(current_user.id, username="student"):
-        from deeptutor.reading.catalog_store import ReadingCatalogStore
+        from wenjin.reading.catalog_store import ReadingCatalogStore
 
         allowed = _seed_material(tmp_path, "allowed.txt", "Allowed passage.")
         private = _seed_material(tmp_path, "private.txt", "Private passage.")
@@ -244,8 +244,8 @@ def test_learning_navigation_index_filters_sources_without_opening_dashboard(
 )
 def test_learning_home_only_reads_granted_surfaces(learner_client, monkeypatch, surfaces):
     """#1987: the aggregate page works without opening a denied source reader."""
-    from deeptutor.api.routers import book, mastery_path
-    from deeptutor.services.session import organization
+    from wenjin.api.routers import book, mastery_path
+    from wenjin.services.session import organization
 
     client, learner, _current_user, _tmp_path = learner_client
     _save_learner_grant(learner["id"], "assigned", allowed_surfaces=surfaces)
@@ -290,7 +290,7 @@ def test_learning_home_only_reads_granted_surfaces(learner_client, monkeypatch, 
 
 
 def test_learning_home_retains_assigned_material_filtering(learner_client, as_user):
-    from deeptutor.reading.catalog_store import ReadingCatalogStore
+    from wenjin.reading.catalog_store import ReadingCatalogStore
 
     client, learner, current_user, tmp_path = learner_client
     with as_user(current_user.id, username="student"):
@@ -312,7 +312,7 @@ def test_learning_home_retains_assigned_material_filtering(learner_client, as_us
 
 @pytest.mark.parametrize("surfaces,expected", [(["chat"], 200), (["reading"], 403)])
 def test_mastery_library_obeys_chat_surface(learner_client, monkeypatch, surfaces, expected):
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     client, learner, _current_user, _tmp_path = learner_client
     _save_learner_grant(learner["id"], "assigned", allowed_surfaces=surfaces)

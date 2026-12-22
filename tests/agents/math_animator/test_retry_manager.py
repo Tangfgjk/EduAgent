@@ -4,9 +4,9 @@ import asyncio
 
 import pytest
 
-from deeptutor.agents.math_animator.models import GeneratedCode, RenderResult, VisualReviewResult
-from deeptutor.agents.math_animator.renderer import ManimRenderError
-from deeptutor.agents.math_animator.retry_manager import CodeRetryManager
+from wenjin.agents.math_animator.models import GeneratedCode, RenderResult, VisualReviewResult
+from wenjin.agents.math_animator.renderer import ManimRenderError
+from wenjin.agents.math_animator.retry_manager import CodeRetryManager
 
 
 class _FakeRenderer:
@@ -241,7 +241,7 @@ async def test_unavailable_review_is_not_recorded_as_passed():
 
 @pytest.mark.asyncio
 async def test_geometry_probe_reaps_cancelled_process(monkeypatch):
-    from deeptutor.agents.math_animator import layout_probe
+    from wenjin.agents.math_animator import layout_probe
 
     class Process:
         returncode = None
@@ -269,7 +269,7 @@ async def test_geometry_probe_reaps_cancelled_process(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_geometry_probe_unsupported_subprocess_transport_is_unavailable(monkeypatch):
-    from deeptutor.agents.math_animator import layout_probe
+    from wenjin.agents.math_animator import layout_probe
 
     async def unsupported(*args, **kwargs):
         raise NotImplementedError("SelectorEventLoop subprocess transport")
@@ -283,7 +283,7 @@ async def test_geometry_probe_unsupported_subprocess_transport_is_unavailable(mo
 async def test_geometry_probe_reaps_real_process_on_timeout_or_cancel(monkeypatch, cancel):
     import sys
 
-    from deeptutor.agents.math_animator import layout_probe
+    from wenjin.agents.math_animator import layout_probe
 
     if sys.platform == "win32":
         pytest.skip("Asyncio subprocess transport is loop-dependent on Windows")
@@ -314,7 +314,7 @@ async def test_geometry_probe_reaps_real_process_on_timeout_or_cancel(monkeypatc
 
 @pytest.mark.asyncio
 async def test_geometry_probe_timeout_preserves_rendered_video(monkeypatch):
-    from deeptutor.agents.math_animator import layout_probe
+    from wenjin.agents.math_animator import layout_probe
 
     class Renderer:
         async def render(self, **kwargs):

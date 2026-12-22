@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.base_sync import is_stale
-from deeptutor.services.github_source import sync as sync_module
+from wenjin.services.base_sync import is_stale
+from wenjin.services.github_source import sync as sync_module
 
 
 class _Client:
@@ -52,9 +52,9 @@ def recorded_state(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         def update_github_source_state(self, **fields: Any) -> None:
             writes.append(fields)
 
-    monkeypatch.setattr("deeptutor.knowledge.manager.KnowledgeBaseManager", _Manager)
+    monkeypatch.setattr("wenjin.knowledge.manager.KnowledgeBaseManager", _Manager)
     monkeypatch.setattr(
-        "deeptutor.services.rag.provider_binding.resolve_bound_provider",
+        "wenjin.services.rag.provider_binding.resolve_bound_provider",
         lambda base_dir, kb_name: "llamaindex",
     )
 

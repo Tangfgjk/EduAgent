@@ -13,7 +13,7 @@ import time
 import psutil
 import pytest
 
-from deeptutor.runtime import launcher
+from wenjin.runtime import launcher
 
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="POSIX sessions and signals")
 

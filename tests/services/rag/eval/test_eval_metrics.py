@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.rag.eval import (
+from wenjin.services.rag.eval import (
     aggregate_query_metrics,
     evaluate_hits,
     hit_flags,

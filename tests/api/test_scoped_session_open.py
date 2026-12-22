@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, Mock
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.api.routers import sessions
-from deeptutor.learning import storage
+from wenjin.api.routers import sessions
+from wenjin.learning import storage
 
 
 def test_open_only_bound_session(monkeypatch):
@@ -33,9 +33,9 @@ def test_open_only_bound_session(monkeypatch):
 def test_leaving_project_during_replay_releases_subscription(monkeypatch):
     from fastapi import WebSocketDisconnect
 
-    from deeptutor.api.routers import auth, mastery_path
-    from deeptutor.learning.event_hub import mastery_topic_event_hub
-    from deeptutor.multi_user import context
+    from wenjin.api.routers import auth, mastery_path
+    from wenjin.learning.event_hub import mastery_topic_event_hub
+    from wenjin.multi_user import context
 
     ws = AsyncMock()
     ws.receive_json.return_value = {"type": "subscribe", "path_id": "p"}

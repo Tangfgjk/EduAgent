@@ -12,7 +12,7 @@ vi.mock('@/lib/partner-groups-api', () => ({
 const translate = (key: string) => key
 
 it('reads the current workspace indexes and pins file expansion and book hydration to their source', async () => {
-  window.history.replaceState({}, '', '/learning/books?dt_workspace=destination')
+  window.history.replaceState({}, '', '/learning/books?wj_workspace=destination')
   const origin = { content_workspace_id: 'original', content_workspace_name: 'Original' }
   vi.mocked(apiFetch).mockImplementation(async url => {
     const path = new URL(String(url), 'http://localhost').pathname
@@ -52,12 +52,12 @@ it('reads the current workspace indexes and pins file expansion and book hydrati
   expect(
     urls
       .filter(url => url.pathname.includes('source-library'))
-      .every(url => url.searchParams.get('dt_workspace') === 'destination')
+      .every(url => url.searchParams.get('wj_workspace') === 'destination')
   ).toBe(true)
   expect(
     urls
       .filter(url => /\/(files|spine)$/.test(url.pathname))
-      .every(url => url.searchParams.get('dt_workspace') === 'original')
+      .every(url => url.searchParams.get('wj_workspace') === 'original')
   ).toBe(true)
-  expect(window.location.search).toBe('?dt_workspace=destination')
+  expect(window.location.search).toBe('?wj_workspace=destination')
 })

@@ -1,6 +1,6 @@
 """Millisecond suffixes must not be parsed as minutes."""
 
-from deeptutor.agents.math_animator.duration_utils import parse_target_duration_seconds
+from wenjin.agents.math_animator.duration_utils import parse_target_duration_seconds
 
 
 def test_ms_suffix_is_not_a_minute() -> None:

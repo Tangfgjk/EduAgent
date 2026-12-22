@@ -54,7 +54,7 @@ def _resolve_from_import(
 
 
 def collect_import_edges(project_root: Path) -> list[ImportEdge]:
-    package_root = project_root / "deeptutor"
+    package_root = project_root / "wenjin"
     edges: list[ImportEdge] = []
     for path in sorted(package_root.rglob("*.py")):
         if "__pycache__" in path.parts or "tests" in path.parts:
@@ -72,7 +72,7 @@ def collect_import_edges(project_root: Path) -> list[ImportEdge]:
                     node=node,
                 )
             for imported in imported_names:
-                if imported == "deeptutor" or imported.startswith("deeptutor."):
+                if imported == "wenjin" or imported.startswith("wenjin."):
                     edges.append(
                         ImportEdge(
                             importer=importer,

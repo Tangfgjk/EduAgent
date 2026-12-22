@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from deeptutor.services import chat_hints
-from deeptutor.services.settings import starter_settings
+from wenjin.services import chat_hints
+from wenjin.services.settings import starter_settings
 
 
 @pytest.fixture(autouse=True)

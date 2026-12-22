@@ -5,8 +5,8 @@ import asyncio
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from deeptutor.api.routers import sessions as sessions_router
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.api.routers import sessions as sessions_router
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 def test_message_trace_is_paginated_and_session_scoped(tmp_path, monkeypatch) -> None:

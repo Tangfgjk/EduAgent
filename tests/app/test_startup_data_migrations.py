@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.app.container import ApplicationContainer
+from wenjin.app.container import ApplicationContainer
 
 
 @pytest.mark.asyncio

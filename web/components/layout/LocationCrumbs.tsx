@@ -28,14 +28,14 @@ export function FeatureCrumb({ section, page }: { section: PageSection; page: Pa
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(value => !value)}
-        className="dt-crumb is-feature"
+        className="wj-crumb is-feature"
       >
         <page.icon size={16} strokeWidth={1.6} className="shrink-0 opacity-75" />
         <span className="truncate">{page.label}</span>
       </button>
       {open && (
-        <div role="menu" aria-label={section.label} className="dt-popover dt-crumb-panel">
-          <div className="dt-menu-label">{section.label}</div>
+        <div role="menu" aria-label={section.label} className="wj-popover wj-crumb-panel">
+          <div className="wj-menu-label">{section.label}</div>
           {section.pages.map(entry => (
             <Link
               key={entry.href}
@@ -44,7 +44,7 @@ export function FeatureCrumb({ section, page }: { section: PageSection; page: Pa
               prefetch={false}
               aria-current={entry.href === page.href ? 'page' : undefined}
               onClick={() => setOpen(false)}
-              className="dt-menu-item"
+              className="wj-menu-item"
             >
               <entry.icon size={16} strokeWidth={1.6} />
               <span className="min-w-0 flex-1 truncate">{entry.label}</span>
@@ -182,7 +182,7 @@ export function InstanceCrumb({
   return (
     <>
       {separator && (
-        <span aria-hidden className="dt-crumb-sep">
+        <span aria-hidden className="wj-crumb-sep">
           /
         </span>
       )}
@@ -193,22 +193,22 @@ export function InstanceCrumb({
           aria-expanded={open}
           onClick={toggle}
           onDoubleClick={onRename ? () => (setOpen(false), onRename()) : undefined}
-          className={`dt-crumb is-instance${placeholder ? ' is-placeholder' : ''}`}
+          className={`wj-crumb is-instance${placeholder ? ' is-placeholder' : ''}`}
         >
           {lead ??
             (color ? (
-              <span aria-hidden className="dt-crumb-dot" style={{ background: color }} />
+              <span aria-hidden className="wj-crumb-dot" style={{ background: color }} />
             ) : Icon ? (
               <Icon size={15} strokeWidth={1.6} className="shrink-0 opacity-70" />
             ) : null)}
           <span className="truncate">{label}</span>
           {trail}
-          <ChevronDown size={13} strokeWidth={1.8} aria-hidden className="dt-crumb-caret" />
+          <ChevronDown size={13} strokeWidth={1.8} aria-hidden className="wj-crumb-caret" />
         </button>
         {open && (
-          <div role="menu" aria-label={menuLabel} className="dt-popover dt-crumb-panel is-instances">
+          <div role="menu" aria-label={menuLabel} className="wj-popover wj-crumb-panel is-instances">
             {searchable && (
-              <label className="dt-crumb-search">
+              <label className="wj-crumb-search">
                 <Search size={14} strokeWidth={1.7} aria-hidden />
                 <input
                   ref={inputRef}
@@ -226,7 +226,7 @@ export function InstanceCrumb({
                   href={create.href}
                   prefetch={false}
                   onClick={() => setOpen(false)}
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                 >
                   <Plus size={16} strokeWidth={1.6} />
                   <span className="min-w-0 flex-1 truncate">{create.label}</span>
@@ -236,18 +236,18 @@ export function InstanceCrumb({
                   type="button"
                   role="menuitem"
                   onClick={() => (setOpen(false), create.onSelect?.())}
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                 >
                   <Plus size={16} strokeWidth={1.6} />
                   <span className="min-w-0 flex-1 truncate">{create.label}</span>
                 </button>
               ))}
-            <div className="dt-menu-label">{menuLabel}</div>
-            <div className="dt-crumb-rows">
+            <div className="wj-menu-label">{menuLabel}</div>
+            <div className="wj-crumb-rows">
               {rows === null ? (
-                <div className="dt-crumb-empty">{failed ? t('Failed to load') : t('Loading...')}</div>
+                <div className="wj-crumb-empty">{failed ? t('Failed to load') : t('Loading...')}</div>
               ) : rows.length === 0 ? (
-                <div className="dt-crumb-empty">{trimmed ? t('No matches') : t('Nothing here yet')}</div>
+                <div className="wj-crumb-empty">{trimmed ? t('No matches') : t('Nothing here yet')}</div>
               ) : (
                 rows.map(item => {
                   const current = item.id === currentId
@@ -258,33 +258,33 @@ export function InstanceCrumb({
                       role="menuitem"
                       aria-current={current ? 'page' : undefined}
                       onClick={() => choose(item)}
-                      className="dt-menu-item"
+                      className="wj-menu-item"
                     >
                       {item.color ? (
-                        <span aria-hidden className="dt-crumb-dot" style={{ background: item.color }} />
+                        <span aria-hidden className="wj-crumb-dot" style={{ background: item.color }} />
                       ) : item.icon ? (
                         <item.icon size={15} strokeWidth={1.6} />
                       ) : null}
                       <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       {current ? (
-                        <Check size={14} strokeWidth={1.8} className="dt-crumb-check" />
+                        <Check size={14} strokeWidth={1.8} className="wj-crumb-check" />
                       ) : item.updatedAt ? (
-                        <span className="dt-crumb-detail">{formatRelativeTime(item.updatedAt, i18n.language)}</span>
+                        <span className="wj-crumb-detail">{formatRelativeTime(item.updatedAt, i18n.language)}</span>
                       ) : item.detail ? (
-                        <span className="dt-crumb-detail">{item.detail}</span>
+                        <span className="wj-crumb-detail">{item.detail}</span>
                       ) : null}
                     </button>
                   )
                 })
               )}
             </div>
-            {(all || onRename) && <div className="dt-menu-divider" />}
+            {(all || onRename) && <div className="wj-menu-divider" />}
             {onRename && (
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => (setOpen(false), onRename())}
-                className="dt-menu-item is-quiet"
+                className="wj-menu-item is-quiet"
               >
                 <PenLine size={15} strokeWidth={1.6} />
                 <span className="min-w-0 flex-1 truncate">{t('Rename')}</span>
@@ -296,7 +296,7 @@ export function InstanceCrumb({
                 href={all.href}
                 prefetch={false}
                 onClick={() => setOpen(false)}
-                className="dt-menu-item is-quiet"
+                className="wj-menu-item is-quiet"
               >
                 <span className="min-w-0 flex-1 truncate">{all.label}</span>
               </Link>
@@ -336,7 +336,7 @@ export function CrumbRename({
   }, [])
   return (
     <>
-      <span aria-hidden className="dt-crumb-sep">
+      <span aria-hidden className="wj-crumb-sep">
         /
       </span>
       <input
@@ -357,7 +357,7 @@ export function CrumbRename({
         aria-label={label}
         maxLength={maxLength}
         size={Math.max(8, Math.min(48, value.length + 2))}
-        className="dt-crumb-input"
+        className="wj-crumb-input"
       />
     </>
   )

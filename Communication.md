@@ -1,5 +1,5 @@
-We provide QR codes for joining the HKUDS discussion groups on WeChat and Feishu.
+# Community & Contact
 
-You can join by scanning the QR codes below:
+For Wenjin (桂子问津) feedback, issues, and discussions, please use GitHub Issues and Discussions at:
 
-<img src="https://github.com/HKUDS/.github/blob/main/profile/QR.png" alt="WeChat QR Code" width="400"/>
+https://github.com/Tangfgjk/EduAgent

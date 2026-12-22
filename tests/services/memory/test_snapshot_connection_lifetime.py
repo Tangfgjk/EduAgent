@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.memory.snapshot import adapters
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.memory.snapshot import adapters
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.mark.parametrize(
@@ -23,7 +23,7 @@ def test_snapshot_reader_closes_connection(tmp_path: Path, monkeypatch, reader: 
         lambda: SimpleNamespace(get_chat_history_db=lambda: database),
     )
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service",
+        "wenjin.services.workspace.get_content_workspace_service",
         lambda: SimpleNamespace(registered_bindings=lambda: []),
     )
     connect = sqlite3.connect

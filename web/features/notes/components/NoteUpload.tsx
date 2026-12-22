@@ -18,7 +18,7 @@ export const noteUpload = createReactBlockSpec(
       const { t } = useTranslation()
       const pending = activeNoteUploads.has(block.id)
       return (
-        <div className="dt-note-upload" contentEditable={false} aria-busy={pending}>
+        <div className="wj-note-upload" contentEditable={false} aria-busy={pending}>
           {pending ? <LoaderCircle size={18} className="animate-spin" /> : <FileUp size={18} />}
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm">{block.props.name}</div>
@@ -33,7 +33,7 @@ export const noteUpload = createReactBlockSpec(
           </div>
           {!pending && (
             <button
-              className="dt-note-action"
+              className="wj-note-action"
               onClick={e =>
                 e.currentTarget.dispatchEvent(
                   new CustomEvent('note-upload-retry', {

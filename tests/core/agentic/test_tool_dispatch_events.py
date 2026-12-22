@@ -22,14 +22,14 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.tool_protocol import ToolDefinition, ToolParameter, ToolResult
-from deeptutor.core.trace import derive_trace_metadata
-from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.sandbox import Mount
+from wenjin.core.context import UnifiedContext
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.core.tool_protocol import ToolDefinition, ToolParameter, ToolResult
+from wenjin.core.trace import derive_trace_metadata
+from wenjin.runtime.agentic.tool_dispatch import dispatch_tool_calls
+from wenjin.runtime.registry.tool_registry import ToolRegistry
+from wenjin.runtime.stream_bus import StreamBus
+from wenjin.services.sandbox import Mount
 
 
 class _Registry:

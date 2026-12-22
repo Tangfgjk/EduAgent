@@ -7,11 +7,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.orchestrator import ChatOrchestrator
-from deeptutor.runtime.stream_bus import StreamBus, get_bus
+from wenjin.core.capability_protocol import CapabilityManifest, TurnCapability
+from wenjin.core.context import UnifiedContext
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.runtime.orchestrator import ChatOrchestrator
+from wenjin.runtime.stream_bus import StreamBus, get_bus
 
 
 @pytest.fixture(autouse=True)
@@ -19,9 +19,9 @@ def _patch_event_bus():
     """Prevent EventBus background processor from running during tests."""
     mock_bus = MagicMock()
     mock_bus.publish = AsyncMock()
-    with patch("deeptutor.runtime.orchestrator.get_event_bus", return_value=mock_bus):
+    with patch("wenjin.runtime.orchestrator.get_event_bus", return_value=mock_bus):
         yield
-    from deeptutor.events.event_bus import EventBus
+    from wenjin.events.event_bus import EventBus
 
     EventBus.reset()
 
@@ -208,7 +208,7 @@ class TestOrchestratorErrorHandling:
             error = next(e for e in events if e.type == StreamEventType.ERROR)
             assert error.metadata["turn_terminal"] is True
             assert notice in error.content
-            from deeptutor.services.session._turn_runtime_shared import (
+            from wenjin.services.session._turn_runtime_shared import (
                 _resolve_turn_failure_metadata,
                 _resolve_turn_outcome,
             )
@@ -396,7 +396,7 @@ class TestOrchestratorHelpers:
 
 class TestCompletionEventFields:
     def test_reads_agent_output_and_declared_event_metadata(self) -> None:
-        from deeptutor.runtime.orchestrator import completion_event_fields
+        from wenjin.runtime.orchestrator import completion_event_fields
 
         ctx = UnifiedContext(
             user_message="hi",
@@ -421,7 +421,7 @@ class TestCompletionEventFields:
         EventBus fans out to the Partner channels, and a JSON-serialising
         subscriber cannot encode a function anyway.
         """
-        from deeptutor.runtime.orchestrator import completion_event_fields
+        from wenjin.runtime.orchestrator import completion_event_fields
 
         ctx = UnifiedContext(
             user_message="hi",
@@ -438,7 +438,7 @@ class TestCompletionEventFields:
         assert "ask_user_answers" not in meta
 
     def test_capability_and_ids_cannot_be_spoofed(self) -> None:
-        from deeptutor.runtime.orchestrator import completion_event_fields
+        from wenjin.runtime.orchestrator import completion_event_fields
 
         ctx = UnifiedContext(
             user_message="hi",
@@ -458,7 +458,7 @@ class TestCompletionEventFields:
         assert meta["turn_id"] == "t1"
 
     def test_non_dict_event_metadata_is_ignored(self) -> None:
-        from deeptutor.runtime.orchestrator import completion_event_fields
+        from wenjin.runtime.orchestrator import completion_event_fields
 
         ctx = UnifiedContext(
             user_message="hi",
@@ -469,7 +469,7 @@ class TestCompletionEventFields:
         assert meta == {"capability": "chat", "session_id": "s", "turn_id": ""}
 
     def test_empty_agent_output_when_unset(self) -> None:
-        from deeptutor.runtime.orchestrator import completion_event_fields
+        from wenjin.runtime.orchestrator import completion_event_fields
 
         ctx = UnifiedContext(user_message="hi", session_id="s", metadata={})
         output, meta = completion_event_fields(ctx, "chat")

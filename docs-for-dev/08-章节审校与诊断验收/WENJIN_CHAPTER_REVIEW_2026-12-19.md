@@ -18,5 +18,5 @@
 
 ## 回归入口
 
-- 后端运行 `pytest tests/capabilities/test_learning_projects.py deeptutor/learning/tests/test_topic_materials.py tests/multi_user/test_learning_projects_isolation.py`。重点覆盖第 5、16 个文件长文尾部、引用失效、替换版本冲突、无上传、补检修订、取消与重复生成、旧课堂停止和策略试用隔离。
+- 后端运行 `pytest tests/capabilities/test_learning_projects.py wenjin/learning/tests/test_topic_materials.py tests/multi_user/test_learning_projects_isolation.py`。重点覆盖第 5、16 个文件长文尾部、引用失效、替换版本冲突、无上传、补检修订、取消与重复生成、旧课堂停止和策略试用隔离。
 - 前端在 web 目录运行 `npm run test:unit -- tests/chapter-evidence.spec.tsx tests/learning-project-state.spec.tsx` 和 `npm run typecheck`。模型调用用受控响应验证，真实模型的教学准确性和耗时需要另外实测。

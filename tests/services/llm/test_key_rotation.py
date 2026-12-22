@@ -10,7 +10,7 @@ import pytest
 async def test_openai_compatible_llm_tries_every_api_key_after_429(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.llm.provider_core import openai_compat_provider as provider_module
+    from wenjin.services.llm.provider_core import openai_compat_provider as provider_module
 
     seen_auth: list[str] = []
 

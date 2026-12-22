@@ -7,7 +7,7 @@ import { getLearningJournal, type LearningJournal } from "@/lib/learning-journal
 const route = vi.hoisted(() => ({ workspace: "a" }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/space/journal",
-  useSearchParams: () => new URLSearchParams({ dt_workspace: route.workspace }),
+  useSearchParams: () => new URLSearchParams({ wj_workspace: route.workspace }),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@/lib/learning-journal-api", () => ({ getLearningJournal: vi.fn() }));

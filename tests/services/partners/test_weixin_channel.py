@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.api.routers._partners_channel_schema import all_channel_schemas
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels import weixin as weixin_mod
-from deeptutor.partners.channels.registry import discover_all, discover_channel_names
-from deeptutor.partners.channels.weixin import (
+from wenjin.api.routers._partners_channel_schema import all_channel_schemas
+from wenjin.partners.bus.events import OutboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels import weixin as weixin_mod
+from wenjin.partners.channels.registry import discover_all, discover_channel_names
+from wenjin.partners.channels.weixin import (
     CONTEXT_TOKEN_MAX_AGE_S,
     ITEM_IMAGE,
     ITEM_TEXT,
@@ -23,8 +23,8 @@ from deeptutor.partners.channels.weixin import (
     _parse_aes_key,
     _pkcs7_unpad_safe,
 )
-from deeptutor.partners.config import paths as partner_paths
-from deeptutor.partners.helpers import ensure_dir
+from wenjin.partners.config import paths as partner_paths
+from wenjin.partners.helpers import ensure_dir
 
 
 @pytest.fixture
@@ -343,7 +343,7 @@ class TestOutbound:
         assert body["msg"]["to_user_id"] == "wx-user-1"
         assert body["msg"]["context_token"] == "ctx-1"
         assert body["msg"]["item_list"][0]["text_item"]["text"] == "hello"
-        assert body["msg"]["client_id"].startswith("deeptutor-")
+        assert body["msg"]["client_id"].startswith("wenjin-")
 
     @pytest.mark.asyncio
     async def test_send_text_raises_api_error(self, state_dir):

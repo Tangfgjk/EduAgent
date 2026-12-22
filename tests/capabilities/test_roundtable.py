@@ -6,17 +6,17 @@ from psycopg import sql
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.learning import roundtable as rt
-from deeptutor.learning.inquiry import command as inquiry_command
-from deeptutor.learning.inquiry_models import InquiryCommand
-from deeptutor.learning.models import (
+from wenjin.learning import roundtable as rt
+from wenjin.learning.inquiry import command as inquiry_command
+from wenjin.learning.inquiry_models import InquiryCommand
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningModule,
     LearningProgress,
     TopicMetadata,
     TopicSource,
 )
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.storage import LearningStore
 
 # ---------------------------------------------------------------------------
 # Pure unit tests (no PostgreSQL required) — Task 1.1
@@ -109,7 +109,7 @@ def test_stage2_validators_and_readonly_recommendation(tmp_path):
     assert yielded["action"] == "yield_to_student"
 
     # Read-only recommend adapts to objective type and evidence without mutating pending_question
-    from deeptutor.learning.models import (
+    from wenjin.learning.models import (
         DiagnosticContext,
         LearningEvidence,
         PendingQuestion,
@@ -365,9 +365,9 @@ def test_storage_unavailable_when_postgres_unconfigured(monkeypatch):
 def test_pg_main_lifespan_starts_and_stops_roundtable_worker(monkeypatch):
     from fastapi.testclient import TestClient
 
-    from deeptutor.api import main as api_main
-    from deeptutor.learning import classroom, classroom_media, inquiry_jobs, training_jobs
-    from deeptutor.services.storage import postgres_adapter
+    from wenjin.api import main as api_main
+    from wenjin.learning import classroom, classroom_media, inquiry_jobs, training_jobs
+    from wenjin.services.storage import postgres_adapter
 
     assert postgres_adapter.config_path().exists()
 
@@ -554,7 +554,7 @@ def test_pg_interject_target_seat_token_revocation_and_staleness(pg_roundtable, 
     note_state = {
         "text": "二次函数定义：形如 y = ax^2 + bx + c 且 a != 0 的函数称为二次函数。开口方向由 a 的符号决定。"
     }
-    import deeptutor.learning.projects as learning_projects
+    import wenjin.learning.projects as learning_projects
 
     monkeypatch.setattr(
         learning_projects,
@@ -1123,7 +1123,7 @@ def test_pg_http_and_sse_endpoints(pg_roundtable, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import mastery_path as mp
+    from wenjin.api.routers import mastery_path as mp
 
     store, _ = pg_roundtable
     monkeypatch.setattr(mp, "LearningStore", lambda *a, **kw: store)
@@ -1219,8 +1219,8 @@ def test_pg_http_and_sse_endpoints(pg_roundtable, monkeypatch):
 
 
 def test_pg_handoff_and_diagnostic_activity_without_bkt_leakage(pg_roundtable, monkeypatch):
-    from deeptutor.learning.diagnostic_datasets import catalogue
-    from deeptutor.learning.project_continuity import project_handoff
+    from wenjin.learning.diagnostic_datasets import catalogue
+    from wenjin.learning.project_continuity import project_handoff
 
     store, _ = pg_roundtable
     session = rt.create(
@@ -1279,13 +1279,13 @@ def test_inquiry_catalog_is_readonly_and_does_not_mark_assistance_used(tmp_path,
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import mastery_path as mp
-    from deeptutor.learning.models import (
+    from tests.capabilities.test_inquiry_workspace import spec
+    from wenjin.api.routers import mastery_path as mp
+    from wenjin.learning.models import (
         InteractionStatus,
         MasteryInteraction,
         PendingQuestion,
     )
-    from tests.capabilities.test_inquiry_workspace import spec
 
     store = LearningStore(tmp_path / "learning")
     store.save(_sample_progress("p"))
@@ -1370,8 +1370,8 @@ def test_inquiry_catalog_is_readonly_and_does_not_mark_assistance_used(tmp_path,
 
 
 def test_pg_stale_roundtable_excluded_from_listing_handoff_and_activity(pg_roundtable):
-    from deeptutor.learning.diagnostic_datasets import catalogue
-    from deeptutor.learning.project_continuity import project_handoff
+    from wenjin.learning.diagnostic_datasets import catalogue
+    from wenjin.learning.project_continuity import project_handoff
 
     store, _ = pg_roundtable
     s1 = rt.create(store, "p", "kp1", seats=["example", "skeptic"], request_id="rt-stale-all-1")
@@ -1493,7 +1493,7 @@ def test_pg_finish_requires_completed_round_review_and_preserves_queue(pg_roundt
 
 
 def test_pg_explicit_tutor_handoff_pins_older_roundtable_over_newer_ones(pg_roundtable):
-    from deeptutor.learning.project_continuity import project_handoff
+    from wenjin.learning.project_continuity import project_handoff
 
     store, _ = pg_roundtable
     r1 = rt.create(store, "p", "kp1", prompt="第 1 场旧圆桌", request_id="rt-pin-create-01")["id"]
@@ -1546,7 +1546,7 @@ def test_pg_explicit_tutor_handoff_pins_older_roundtable_over_newer_ones(pg_roun
 
 
 def test_pg_personalized_topic_frame_and_dynamic_early_yield_to_student(pg_roundtable):
-    from deeptutor.learning.models import DiagnosticContext, LearningEvidence
+    from wenjin.learning.models import DiagnosticContext, LearningEvidence
 
     store, _ = pg_roundtable
     # Seed a factual historical mistake on kp1
@@ -1690,11 +1690,11 @@ def test_pg_start_check_from_roundtable_and_observational_effectiveness(pg_round
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import mastery_path as mp
-    from deeptutor.learning.check_cycles import handoff as check_handoff
-    from deeptutor.learning.check_cycles import objective_scope
-    from deeptutor.learning.diagnostic_datasets import catalogue
-    from deeptutor.learning.models import (
+    from wenjin.api.routers import mastery_path as mp
+    from wenjin.learning.check_cycles import handoff as check_handoff
+    from wenjin.learning.check_cycles import objective_scope
+    from wenjin.learning.diagnostic_datasets import catalogue
+    from wenjin.learning.models import (
         DiagnosticContext,
         InteractionStatus,
         LearningEvidence,
@@ -1874,7 +1874,7 @@ def test_model_reply_reasoning_effort_uses_real_llm_config(monkeypatch):
     import asyncio
     import json
 
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.services.llm.config import LLMConfig
 
     calls: list[tuple[str | None, int]] = []
 
@@ -1928,7 +1928,7 @@ def test_model_reply_reasoning_effort_uses_real_llm_config(monkeypatch):
         )
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.factory.complete_with_config",
+        "wenjin.services.llm.factory.complete_with_config",
         fake_complete_with_config,
     )
 
@@ -1938,7 +1938,7 @@ def test_model_reply_reasoning_effort_uses_real_llm_config(monkeypatch):
         binding="deepseek",
         provider_name="deepseek",
     )
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: deepseek_cfg)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: deepseek_cfg)
 
     mod_parsed, mod_model = asyncio.run(
         rt.model_reply("moderate_turn", {"remaining_seats": ["skeptic"]}, rt.ModeratorTurnPlan)
@@ -1960,7 +1960,7 @@ def test_model_reply_reasoning_effort_uses_real_llm_config(monkeypatch):
         binding="gemini",
         provider_name="routing",
     )
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: gemini_cfg)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: gemini_cfg)
     asyncio.run(
         rt.model_reply("moderate_turn", {"remaining_seats": ["example"]}, rt.ModeratorTurnPlan)
     )

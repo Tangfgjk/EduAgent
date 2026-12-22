@@ -167,7 +167,7 @@ export function TrayMenu({
   return (
     <div
       ref={rootRef}
-      className={`dt-tray-menu is-${align}`}
+      className={`wj-tray-menu is-${align}`}
       onKeyDown={open ? onKeyDown : undefined}
     >
       {/* Named on hover too: in a narrow column the tray keeps only icons.
@@ -192,26 +192,26 @@ export function TrayMenu({
           setOpen(!open);
         }}
         data-fold={fold || undefined}
-        className="dt-tray-button"
+        className="wj-tray-button"
       >
         {icon}
         {fold === undefined ? (
           <>
-            <span className="dt-tray-label">{label}</span>
+            <span className="wj-tray-label">{label}</span>
             {dots}
-            {value && <span className="dt-tray-value">{value}</span>}
-            <ChevronDown size={12} strokeWidth={2} aria-hidden className="dt-tray-chevron" />
+            {value && <span className="wj-tray-value">{value}</span>}
+            <ChevronDown size={12} strokeWidth={2} aria-hidden className="wj-tray-chevron" />
           </>
         ) : (
           <>
             <TrayReveal>
-              <span className="dt-tray-label">{label}</span>
+              <span className="wj-tray-label">{label}</span>
               {dots}
             </TrayReveal>
-            {valueIcon && <span className="dt-tray-value-icon">{valueIcon}</span>}
+            {valueIcon && <span className="wj-tray-value-icon">{valueIcon}</span>}
             <TrayReveal>
-              {value && <span className="dt-tray-value">{value}</span>}
-              <ChevronDown size={12} strokeWidth={2} aria-hidden className="dt-tray-chevron" />
+              {value && <span className="wj-tray-value">{value}</span>}
+              <ChevronDown size={12} strokeWidth={2} aria-hidden className="wj-tray-chevron" />
             </TrayReveal>
           </>
         )}
@@ -224,7 +224,7 @@ export function TrayMenu({
             id={id}
             role="dialog"
             aria-label={label}
-            className={`dt-tray-popover is-${side} is-${align}`}
+            className={`wj-tray-popover is-${side} is-${align}`}
             style={room ? { maxHeight: room.max } : undefined}
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: lift, scale: 0.97 }}
             animate={{
@@ -255,9 +255,9 @@ export function TrayMenu({
  */
 function TrayReveal({ children }: { children: ReactNode }) {
   return (
-    <span className="dt-tray-reveal">
+    <span className="wj-tray-reveal">
       <span>
-        <span className="dt-tray-reveal-run">{children}</span>
+        <span className="wj-tray-reveal-run">{children}</span>
       </span>
     </span>
   );
@@ -282,7 +282,7 @@ export function TrayList({
       aria-label={label}
       aria-multiselectable={multi || undefined}
       data-bare={bare || undefined}
-      className="dt-tray-list"
+      className="wj-tray-list"
     >
       {children}
     </div>
@@ -306,12 +306,12 @@ export function TraySection({
       role="group"
       aria-labelledby={id}
       aria-describedby={hint ? `${id}-hint` : undefined}
-      className="dt-tray-group"
+      className="wj-tray-group"
     >
-      <div className="dt-tray-section">
+      <div className="wj-tray-section">
         <span id={id}>{title}</span>
         {hint ? (
-          <span id={`${id}-hint`} className="dt-tray-section-hint">
+          <span id={`${id}-hint`} className="wj-tray-section-hint">
             {hint}
           </span>
         ) : null}
@@ -344,16 +344,16 @@ export function TrayOption({
       data-tray-option
       disabled={disabled}
       onClick={onSelect}
-      className="dt-tray-row"
+      className="wj-tray-row"
     >
-      <span aria-hidden className="dt-tray-lead">
+      <span aria-hidden className="wj-tray-lead">
         {leading}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="dt-tray-row-title">{title}</span>
-        {meta ? <span className="dt-tray-row-meta">{meta}</span> : null}
+        <span className="wj-tray-row-title">{title}</span>
+        {meta ? <span className="wj-tray-row-meta">{meta}</span> : null}
       </span>
-      <span aria-hidden className="dt-tray-check">
+      <span aria-hidden className="wj-tray-check">
         <Check size={11} strokeWidth={3} />
       </span>
     </button>
@@ -370,7 +370,7 @@ export function TraySearch({
   placeholder: string;
 }) {
   return (
-    <label className="dt-tray-search">
+    <label className="wj-tray-search">
       <Search size={13} strokeWidth={1.8} aria-hidden />
       <input
         data-tray-search
@@ -394,19 +394,19 @@ export function TrayReuse({ kinds }: { kinds: readonly ResourceKind[] }) {
   if (!context) return null;
   const enabled = kinds.every((kind) => context.policy[kind]);
   return (
-    <label className="dt-tray-reuse">
+    <label className="wj-tray-reuse">
       <input
         type="checkbox"
         className="sr-only"
         checked={enabled}
         onChange={(event) => kinds.forEach((kind) => context.setEveryTurn(kind, event.target.checked))}
       />
-      <span aria-hidden className="dt-tray-switch" />
+      <span aria-hidden className="wj-tray-switch" />
       {t("Every turn")}
     </label>
   );
 }
 
 export function TrayFoot({ children }: { children: ReactNode }) {
-  return <div className="dt-tray-foot">{children}</div>;
+  return <div className="wj-tray-foot">{children}</div>;
 }

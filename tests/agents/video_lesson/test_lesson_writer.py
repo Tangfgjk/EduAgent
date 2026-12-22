@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.agents.video_lesson.lesson_writer import LessonWriterAgent, parse_draft
+from wenjin.agents.video_lesson.lesson_writer import LessonWriterAgent, parse_draft
 
 REPLY = """```json
 {"title": "Golden ratio", "summary": "Cobweb first, then the proof."}
@@ -36,7 +36,7 @@ def test_parse_draft_without_code_is_unusable(reply: str) -> None:
 
 def test_writer_agent_starts_a_conversation_with_the_kit(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.agents.base_agent.get_agent_params",
+        "wenjin.agents.base_agent.get_agent_params",
         lambda _: {"temperature": 0.7, "max_tokens": 16000},
     )
     agent = LessonWriterAgent(api_key="test", base_url="http://localhost", language="en")

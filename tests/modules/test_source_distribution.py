@@ -2,14 +2,14 @@
 
 from importlib.metadata import PackageNotFoundError
 
-from deeptutor.modules import catalog
+from wenjin.modules import catalog
 
 
 def test_exported_source_enables_modules_without_git(tmp_path, monkeypatch):
     (tmp_path / "pyproject.toml").touch()
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts/build_modules.py").touch()
-    monkeypatch.setattr(catalog, "__file__", str(tmp_path / "deeptutor/modules/catalog.py"))
+    monkeypatch.setattr(catalog, "__file__", str(tmp_path / "wenjin/modules/catalog.py"))
     monkeypatch.setattr(catalog, "selection", lambda: {})
 
     def no_wheel(name):

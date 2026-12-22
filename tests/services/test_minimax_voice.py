@@ -6,12 +6,12 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.config.provider_runtime import TTS_PROVIDERS, resolve_tts_runtime_config
-from deeptutor.services.voice import synthesize_speech
-from deeptutor.services.voice.adapters.minimax import MiniMaxTTSAdapter
-from deeptutor.services.voice.base import VoiceProviderError
-from deeptutor.services.voice.config import TTSConfig
-from deeptutor.services.voice.options import voice_model_options, voice_options
+from wenjin.services.config.provider_runtime import TTS_PROVIDERS, resolve_tts_runtime_config
+from wenjin.services.voice import synthesize_speech
+from wenjin.services.voice.adapters.minimax import MiniMaxTTSAdapter
+from wenjin.services.voice.base import VoiceProviderError
+from wenjin.services.voice.config import TTSConfig
+from wenjin.services.voice.options import voice_model_options, voice_options
 
 
 def transport(monkeypatch, handler):

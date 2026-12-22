@@ -124,14 +124,14 @@ function applyEpubDisplayPreferences(
   // publishers often set font and ink directly on paragraphs or spans; a
   // body-only epub.js override cannot beat those declarations (#1447).
   rendition.themes.registerCss(
-    "deeptutor",
+    "wenjin",
     `body { font-family: ${fontFamily} !important; font-size: ${preferences.fontSize}px !important; ${paper ? `background-color: ${paper.background} !important; color: ${paper.color} !important;` : ""} }
      body :is(p, span, div, li, blockquote) { font-family: ${fontFamily} !important; font-size: inherit !important; ${paper ? `color: ${paper.color} !important;` : ""} }
      body :is(h1, h2, h3, h4, h5, h6) { font-family: ${fontFamily} !important; ${paper ? `color: ${paper.color} !important;` : ""} }
      body * { vertical-align: baseline; }
      img { max-width: 100% !important; max-height: 85vh !important; height: auto !important; object-fit: contain !important; }`,
   );
-  rendition.themes.select("deeptutor");
+  rendition.themes.select("wenjin");
   rendition.themes.fontSize(`${preferences.fontSize}px`);
   // epub.js sets column-width but leaves column-count automatic. A wide pane
   // can fit a third visible column after the sidebar collapses (#1447).
@@ -583,7 +583,7 @@ export function EpubDocumentView({
           anchor,
           { annotationId: annotation.annotation_id },
           () => annotationClickRef.current?.(annotation),
-          `dt-epub-annotation-${annotation.annotation_id}`,
+          `wj-epub-annotation-${annotation.annotation_id}`,
           {
             fill: HIGHLIGHT_COLORS[annotation.color] ?? HIGHLIGHT_COLORS.yellow,
             "fill-opacity":
@@ -617,7 +617,7 @@ export function EpubDocumentView({
           matches[0].cfi,
           {},
           undefined,
-          "dt-epub-jump",
+          "wj-epub-jump",
           { fill: "rgba(99, 102, 241, 0.35)" },
         );
         window.setTimeout(() => {

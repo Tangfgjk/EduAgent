@@ -1551,7 +1551,7 @@ export interface paths {
      *
      *     No language parameter: the output language is the learner's own
      *     model-output setting, resolved server-side. See
-     *     :mod:`deeptutor.services.suggestions`.
+     *     :mod:`wenjin.services.suggestions`.
      */
     readonly get: operations["get_starter_suggestions_api_dashboard_suggestions_get"];
     readonly put?: never;
@@ -3746,7 +3746,7 @@ export interface paths {
     readonly put?: never;
     /**
      * Pair Device
-     * @description Pair a new MN4 device. Requires a DeepTutor session.
+     * @description Pair a new MN4 device. Requires a Wenjin session.
      *
      *     Returns a one-time token the Add-on stores and presents on every sync.
      */
@@ -3806,6 +3806,23 @@ export interface paths {
     };
     /** Classroom Media Capabilities */
     readonly get: operations["classroom_media_capabilities_api_mastery_paths_classroom_media_capabilities_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/math-history": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Math History */
+    readonly get: operations["math_history_api_mastery_paths_math_history_get"];
     readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
@@ -4246,6 +4263,57 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/mastery-paths/topics/{path_id}/chapters/{chapter_id}/cancel/{run_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Cancel Project Chapter */
+    readonly post: operations["cancel_project_chapter_api_mastery_paths_topics__path_id__chapters__chapter_id__cancel__run_id__post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/chapters/{chapter_id}/references/{ref}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Chapter Reference */
+    readonly get: operations["chapter_reference_api_mastery_paths_topics__path_id__chapters__chapter_id__references__ref__get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/chapters/{chapter_id}/status": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Chapter Status */
+    readonly get: operations["chapter_status_api_mastery_paths_topics__path_id__chapters__chapter_id__status_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/mastery-paths/topics/{path_id}/checks": {
     readonly parameters: {
       readonly query?: never;
@@ -4590,6 +4658,24 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/mastery-paths/topics/{path_id}/diagnosis/agent": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Diagnostic Agent Status */
+    readonly get: operations["diagnostic_agent_status_api_mastery_paths_topics__path_id__diagnosis_agent_get"];
+    readonly put?: never;
+    /** Diagnostic Agent Preference */
+    readonly post: operations["diagnostic_agent_preference_api_mastery_paths_topics__path_id__diagnosis_agent_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/mastery-paths/topics/{path_id}/diagnosis/datasets": {
     readonly parameters: {
       readonly query?: never;
@@ -4636,6 +4722,41 @@ export interface paths {
     readonly get: operations["diagnostic_catalogue_api_mastery_paths_topics__path_id__diagnosis_evidence_get"];
     readonly put?: never;
     readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/diagnosis/math": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Math Bank */
+    readonly get: operations["math_bank_api_mastery_paths_topics__path_id__diagnosis_math_get"];
+    readonly put?: never;
+    /** Math Submit */
+    readonly post: operations["math_submit_api_mastery_paths_topics__path_id__diagnosis_math_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/diagnosis/math/round": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Math Round */
+    readonly post: operations["math_round_api_mastery_paths_topics__path_id__diagnosis_math_round_post"];
     readonly delete?: never;
     readonly options?: never;
     readonly head?: never;
@@ -4921,6 +5042,23 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/mastery-paths/topics/{path_id}/inquiry/catalog": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Inquiry Artifact Catalog */
+    readonly get: operations["inquiry_artifact_catalog_api_mastery_paths_topics__path_id__inquiry_catalog_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/mastery-paths/topics/{path_id}/inquiry/jobs": {
     readonly parameters: {
       readonly query?: never;
@@ -5111,6 +5249,23 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/mastery-paths/topics/{path_id}/project-materials/change": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Change Project Material */
+    readonly post: operations["change_project_material_api_mastery_paths_topics__path_id__project_materials_change_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/mastery-paths/topics/{path_id}/project/location": {
     readonly parameters: {
       readonly query?: never;
@@ -5165,6 +5320,160 @@ export interface paths {
      *     current target.
      */
     readonly put: operations["update_path_review_strategy_api_mastery_paths_topics__path_id__review_strategy_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** List Roundtables */
+    readonly get: operations["list_roundtables_api_mastery_paths_topics__path_id__roundtables_get"];
+    readonly put?: never;
+    /** Create Roundtable */
+    readonly post: operations["create_roundtable_api_mastery_paths_topics__path_id__roundtables_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/{rid}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Load Roundtable */
+    readonly get: operations["load_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/{rid}/control": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Control Roundtable */
+    readonly post: operations["control_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__control_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/{rid}/cue": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Cue Roundtable */
+    readonly post: operations["cue_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__cue_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/{rid}/events": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Roundtable Events */
+    readonly get: operations["roundtable_events_api_mastery_paths_topics__path_id__roundtables__rid__events_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/{rid}/interject": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Interject Roundtable */
+    readonly post: operations["interject_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__interject_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/{rid}/start-check": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Roundtable Start Check */
+    readonly post: operations["roundtable_start_check_api_mastery_paths_topics__path_id__roundtables__rid__start_check_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/{rid}/tutor-handoff": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /** Roundtable Tutor Handoff */
+    readonly post: operations["roundtable_tutor_handoff_api_mastery_paths_topics__path_id__roundtables__rid__tutor_handoff_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/mastery-paths/topics/{path_id}/roundtables/recommend": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Recommend Roundtable */
+    readonly get: operations["recommend_roundtable_api_mastery_paths_topics__path_id__roundtables_recommend_get"];
+    readonly put?: never;
     readonly post?: never;
     readonly delete?: never;
     readonly options?: never;
@@ -5975,7 +6284,7 @@ export interface paths {
      *     The skill lands in the admin workspace — the same pool ``/admin/resources``
      *     lists — so it stays invisible to non-admin users until a grant assigns it.
      *     The install pipeline (verdict gate, safe extraction, ``always`` stripping)
-     *     lives in :func:`deeptutor.services.skill.hub.install_from_hub`; this
+     *     lives in :func:`wenjin.services.skill.hub.install_from_hub`; this
      *     endpoint only chooses the target root and audits the action.
      */
     readonly post: operations["admin_install_skill_api_multi_user_admin_skills_install_post"];
@@ -8453,7 +8762,7 @@ export interface paths {
      * @description Download the material with its annotations applied.
      *
      *     ``pdf`` writes real PDF annotations into a copy of the original, so the
-     *     export keeps working outside DeepTutor; ``markdown`` returns the marks as
+     *     export keeps working outside Wenjin; ``markdown`` returns the marks as
      *     text, which is what every non-PDF format gets.
      */
     readonly get: operations["export_api_reading_materials__material_id__export_get"];
@@ -11185,7 +11494,7 @@ export interface paths {
      * Hub Catalog
      * @description Proxy a skill hub's public catalog for the in-app browser.
      *
-     *     The web "Import from EduHub" panel renders these rows in DeepTutor's own
+     *     The web "Import from EduHub" panel renders these rows in Wenjin's own
      *     UI — no embedded iframe, no login — so users can browse, search, and
      *     one-click download skills. Returns ``web_url`` (the hub's site origin) so
      *     the panel can offer a "view on EduHub" link out.
@@ -11235,7 +11544,7 @@ export interface paths {
      *     Lands the package in the same per-user dir that ``/create`` writes to, so
      *     the imported skill shows up in this user's Skills list. The install gate
      *     (``suspicious`` verdict abort, safe extraction, ``always`` stripping)
-     *     lives in :func:`deeptutor.services.skill.hub.install_from_hub`.
+     *     lives in :func:`wenjin.services.skill.hub.install_from_hub`.
      */
     readonly post: operations["install_skill_api_skills_install_post"];
     readonly delete?: never;
@@ -11673,7 +11982,7 @@ export interface paths {
      * @description Send a message straight to a connected subagent and stream its run.
      *
      *     This is the sidebar's "talk to the agent directly" path: it resumes the same
-     *     live session DeepTutor consults (shared via the cross-turn registry, keyed by
+     *     live session Wenjin consults (shared via the cross-turn registry, keyed by
      *     chat session + connection), so the agent keeps full context. Streams the
      *     native run as newline-delimited JSON, in the same channel shape the chat WS
      *     uses, so the sidebar transcript renders it identically.
@@ -11738,7 +12047,7 @@ export interface paths {
     };
     /**
      * Get Memory Usage
-     * @description Resident memory of the running DeepTutor process tree.
+     * @description Resident memory of the running Wenjin process tree.
      *
      *     Deliberately separate from ``/status``: that snapshot resolves the LLM,
      *     embedding and search configs and is fetched once per settings mount, while
@@ -13279,7 +13588,7 @@ export interface components {
        */
       readonly language: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["wenjin__api__routers__memory__LLMSelectionPayload"]
         | null;
     };
     /**
@@ -13317,7 +13626,7 @@ export interface components {
     /** AutoMarkRequest */
     readonly AutoMarkRequest: {
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"]
+        | components["schemas"]["wenjin__api__routers__co_writer__LLMSelectionPayload"]
         | null;
       /** Text */
       readonly text: string;
@@ -13947,6 +14256,15 @@ export interface components {
       readonly current_password: string;
       /** New Password */
       readonly new_password: string;
+    };
+    /** ChangeProjectMaterial */
+    readonly ChangeProjectMaterial: {
+      /** Id */
+      readonly id: string;
+      /** Replacement */
+      readonly replacement?: string | null;
+      /** Revision */
+      readonly revision: number;
     };
     /** ChannelOnboardingStartRequest */
     readonly ChannelOnboardingStartRequest: {
@@ -14856,7 +15174,7 @@ export interface components {
        */
       readonly language: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["wenjin__api__routers__memory__LLMSelectionPayload"]
         | null;
     };
     /** DeepDiveRequest */
@@ -14876,39 +15194,6 @@ export interface components {
       readonly parent_page_id: string;
       /** Topic */
       readonly topic: string;
-    };
-    /** ProgressRequest */
-    readonly deeptutor__api__routers__book__ProgressRequest: {
-      /** Book Id */
-      readonly book_id: string;
-      /** Page Id */
-      readonly page_id: string;
-    };
-    /** LLMSelectionPayload */
-    readonly deeptutor__api__routers__co_writer__LLMSelectionPayload: {
-      /** Model Id */
-      readonly model_id: string;
-      /** Profile Id */
-      readonly profile_id: string;
-      /** Reasoning Effort */
-      readonly reasoning_effort?: string | null;
-    };
-    /** LLMSelectionPayload */
-    readonly deeptutor__api__routers__memory__LLMSelectionPayload: {
-      /** Model Id */
-      readonly model_id: string;
-      /** Profile Id */
-      readonly profile_id: string;
-    };
-    /** ProgressRequest */
-    readonly deeptutor__api__routers__video_learning__ProgressRequest: {
-      /**
-       * Duration Seconds
-       * @default 0
-       */
-      readonly duration_seconds: number;
-      /** Time Seconds */
-      readonly time_seconds: number;
     };
     /** DeleteBlockRequest */
     readonly DeleteBlockRequest: {
@@ -14976,6 +15261,13 @@ export interface components {
        * @default false
        */
       readonly synthetic: boolean;
+    };
+    /** DiagnosticPreference */
+    readonly DiagnosticPreference: {
+      /** Enabled */
+      readonly enabled: boolean;
+      /** Revision */
+      readonly revision: number;
     };
     /** DiagnosticPreferenceRequest */
     readonly DiagnosticPreferenceRequest: {
@@ -15207,7 +15499,7 @@ export interface components {
       /** Kb Name */
       readonly kb_name?: string | null;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"]
+        | components["schemas"]["wenjin__api__routers__co_writer__LLMSelectionPayload"]
         | null;
       /** Source */
       readonly source?: ("rag" | "web") | null;
@@ -16856,6 +17148,60 @@ export interface components {
       /** Unit Count */
       readonly unit_count: number;
     };
+    /** MathChoice */
+    readonly MathChoice: {
+      /**
+       * Answer
+       * @enum {string}
+       */
+      readonly answer: "A" | "B" | "C" | "D";
+      /**
+       * Auto Plan
+       * @default true
+       */
+      readonly auto_plan: boolean;
+      /**
+       * Grade
+       * @default 七年级
+       * @enum {string}
+       */
+      readonly grade: "七年级" | "八年级" | "九年级";
+      /**
+       * Objective
+       * @default
+       */
+      readonly objective: string;
+      /** Pid */
+      readonly pid: number;
+      /** Round Id */
+      readonly round_id?: string | null;
+      /**
+       * Surface
+       * @default diagnosis
+       * @enum {string}
+       */
+      readonly surface: "diagnosis" | "tutor" | "classroom" | "teach_ai";
+    };
+    /** MathRound */
+    readonly MathRound: {
+      /**
+       * Grade
+       * @default 七年级
+       * @enum {string}
+       */
+      readonly grade: "七年级" | "八年级" | "九年级";
+      /**
+       * Objective
+       * @default
+       */
+      readonly objective: string;
+      /**
+       * Surface
+       * @default diagnosis
+       * @enum {string}
+       */
+      readonly surface: "diagnosis" | "tutor" | "classroom" | "teach_ai";
+    };
     /**
      * MCPServerConfig
      * @description One MCP server entry.
@@ -18145,7 +18491,7 @@ export interface components {
       /** Kb Name */
       readonly kb_name?: string | null;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"]
+        | components["schemas"]["wenjin__api__routers__co_writer__LLMSelectionPayload"]
         | null;
       /**
        * Mode
@@ -18511,6 +18857,54 @@ export interface components {
       /** Session Key */
       readonly session_key: string;
     };
+    /** RoundtableControl */
+    readonly RoundtableControl: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      readonly action: "pause" | "resume" | "retry" | "finish";
+      /** Request Id */
+      readonly request_id: string;
+    };
+    /** RoundtableCreate */
+    readonly RoundtableCreate: {
+      /**
+       * Artifact Version
+       * @default 0
+       */
+      readonly artifact_version: number;
+      /**
+       * Inquiry Id
+       * @default
+       */
+      readonly inquiry_id: string;
+      /** Objective Id */
+      readonly objective_id: string;
+      /**
+       * Prompt
+       * @default
+       */
+      readonly prompt: string;
+      /** Request Id */
+      readonly request_id: string;
+      /** Seats */
+      readonly seats?: readonly string[] | null;
+    };
+    /** RoundtableCue */
+    readonly RoundtableCue: {
+      /** Request Id */
+      readonly request_id: string;
+    };
+    /** RoundtableInterject */
+    readonly RoundtableInterject: {
+      /** Request Id */
+      readonly request_id: string;
+      /** Target Seat */
+      readonly target_seat?: string | null;
+      /** Text */
+      readonly text: string;
+    };
     /** RunStartRequest */
     readonly RunStartRequest: {
       /** Budget */
@@ -18527,7 +18921,7 @@ export interface components {
       /** Layer */
       readonly layer: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["wenjin__api__routers__memory__LLMSelectionPayload"]
         | null;
       /**
        * Mode
@@ -19418,7 +19812,7 @@ export interface components {
      * TopicSourceKind
      * @description What a learner may point a mastery goal at.
      *
-     *     Everything DeepTutor already holds for them is fair game: their library
+     *     Everything Wenjin already holds for them is fair game: their library
      *     (``BOOK``), their notes (``NOTEBOOK``), an indexed corpus or one document
      *     inside it (``KNOWLEDGE_BASE`` / ``FILE``), and — added with the mastery
      *     goal rework — the working history that shows what they have actually been
@@ -20060,7 +20454,7 @@ export interface components {
        */
       readonly language: string;
       readonly llm_selection?:
-        | components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"]
+        | components["schemas"]["wenjin__api__routers__memory__LLMSelectionPayload"]
         | null;
     };
     /** UpdateSettingsRequest */
@@ -20535,6 +20929,39 @@ export interface components {
       /** State */
       readonly state: string;
     };
+    /** ProgressRequest */
+    readonly wenjin__api__routers__book__ProgressRequest: {
+      /** Book Id */
+      readonly book_id: string;
+      /** Page Id */
+      readonly page_id: string;
+    };
+    /** LLMSelectionPayload */
+    readonly wenjin__api__routers__co_writer__LLMSelectionPayload: {
+      /** Model Id */
+      readonly model_id: string;
+      /** Profile Id */
+      readonly profile_id: string;
+      /** Reasoning Effort */
+      readonly reasoning_effort?: string | null;
+    };
+    /** LLMSelectionPayload */
+    readonly wenjin__api__routers__memory__LLMSelectionPayload: {
+      /** Model Id */
+      readonly model_id: string;
+      /** Profile Id */
+      readonly profile_id: string;
+    };
+    /** ProgressRequest */
+    readonly wenjin__api__routers__video_learning__ProgressRequest: {
+      /**
+       * Duration Seconds
+       * @default 0
+       */
+      readonly duration_seconds: number;
+      /** Time Seconds */
+      readonly time_seconds: number;
+    };
     /** WenjinConsentRequest */
     readonly WenjinConsentRequest: {
       /** Enabled */
@@ -20747,6 +21174,8 @@ export type SchemaChangeBlockTypeRequest =
   components["schemas"]["ChangeBlockTypeRequest"];
 export type SchemaChangePasswordRequest =
   components["schemas"]["ChangePasswordRequest"];
+export type SchemaChangeProjectMaterial =
+  components["schemas"]["ChangeProjectMaterial"];
 export type SchemaChannelOnboardingStartRequest =
   components["schemas"]["ChannelOnboardingStartRequest"];
 export type SchemaChapterImport = components["schemas"]["ChapterImport"];
@@ -20851,14 +21280,6 @@ export type SchemaDataMigrationPayload =
   components["schemas"]["DataMigrationPayload"];
 export type SchemaDedupRequest = components["schemas"]["DedupRequest"];
 export type SchemaDeepDiveRequest = components["schemas"]["DeepDiveRequest"];
-export type SchemaDeeptutorApiRoutersBookProgressRequest =
-  components["schemas"]["deeptutor__api__routers__book__ProgressRequest"];
-export type SchemaDeeptutorApiRoutersCoWriterLlmSelectionPayload =
-  components["schemas"]["deeptutor__api__routers__co_writer__LLMSelectionPayload"];
-export type SchemaDeeptutorApiRoutersMemoryLlmSelectionPayload =
-  components["schemas"]["deeptutor__api__routers__memory__LLMSelectionPayload"];
-export type SchemaDeeptutorApiRoutersVideoLearningProgressRequest =
-  components["schemas"]["deeptutor__api__routers__video_learning__ProgressRequest"];
 export type SchemaDeleteBlockRequest =
   components["schemas"]["DeleteBlockRequest"];
 export type SchemaDeleteKnowledgeBaseRequest =
@@ -20870,6 +21291,8 @@ export type SchemaDeviceLoginRequest =
   components["schemas"]["DeviceLoginRequest"];
 export type SchemaDiagnosticDatasetRequest =
   components["schemas"]["DiagnosticDatasetRequest"];
+export type SchemaDiagnosticPreference =
+  components["schemas"]["DiagnosticPreference"];
 export type SchemaDiagnosticPreferenceRequest =
   components["schemas"]["DiagnosticPreferenceRequest"];
 export type SchemaDisplaySettings = components["schemas"]["DisplaySettings"];
@@ -21045,6 +21468,8 @@ export type SchemaMasteryCardAnswer =
 export type SchemaMasteryCardSkip = components["schemas"]["MasteryCardSkip"];
 export type SchemaMaterialDetail = components["schemas"]["MaterialDetail"];
 export type SchemaMaterialInfo = components["schemas"]["MaterialInfo"];
+export type SchemaMathChoice = components["schemas"]["MathChoice"];
+export type SchemaMathRound = components["schemas"]["MathRound"];
 export type SchemaMcpServerConfig = components["schemas"]["MCPServerConfig"];
 export type SchemaMcpSettingsPayload =
   components["schemas"]["MCPSettingsPayload"];
@@ -21194,6 +21619,12 @@ export type SchemaReviewSuggestionRequest =
   components["schemas"]["ReviewSuggestionRequest"];
 export type SchemaRoundSummaryRequest =
   components["schemas"]["RoundSummaryRequest"];
+export type SchemaRoundtableControl =
+  components["schemas"]["RoundtableControl"];
+export type SchemaRoundtableCreate = components["schemas"]["RoundtableCreate"];
+export type SchemaRoundtableCue = components["schemas"]["RoundtableCue"];
+export type SchemaRoundtableInterject =
+  components["schemas"]["RoundtableInterject"];
 export type SchemaRunStartRequest = components["schemas"]["RunStartRequest"];
 export type SchemaRuntimeStatus = components["schemas"]["RuntimeStatus"];
 export type SchemaServerPayload = components["schemas"]["ServerPayload"];
@@ -21350,6 +21781,14 @@ export type SchemaWebSourceScheduleUpdate =
   components["schemas"]["WebSourceScheduleUpdate"];
 export type SchemaWebSourceSyncJobInfo =
   components["schemas"]["WebSourceSyncJobInfo"];
+export type SchemaWenjinApiRoutersBookProgressRequest =
+  components["schemas"]["wenjin__api__routers__book__ProgressRequest"];
+export type SchemaWenjinApiRoutersCoWriterLlmSelectionPayload =
+  components["schemas"]["wenjin__api__routers__co_writer__LLMSelectionPayload"];
+export type SchemaWenjinApiRoutersMemoryLlmSelectionPayload =
+  components["schemas"]["wenjin__api__routers__memory__LLMSelectionPayload"];
+export type SchemaWenjinApiRoutersVideoLearningProgressRequest =
+  components["schemas"]["wenjin__api__routers__video_learning__ProgressRequest"];
 export type SchemaWenjinConsentRequest =
   components["schemas"]["WenjinConsentRequest"];
 export type SchemaWhiteboardPinRequest =
@@ -21401,7 +21840,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21436,7 +21875,7 @@ export interface operations {
         readonly agent_type: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21471,7 +21910,7 @@ export interface operations {
         readonly user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21539,7 +21978,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21577,7 +22016,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21612,7 +22051,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -21653,7 +22092,7 @@ export interface operations {
         readonly device_credential_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21800,7 +22239,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21833,7 +22272,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -21872,7 +22311,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -21911,7 +22350,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21946,7 +22385,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -21981,7 +22420,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22020,7 +22459,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22094,7 +22533,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22203,7 +22642,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22236,7 +22675,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22269,7 +22708,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22310,7 +22749,7 @@ export interface operations {
         readonly username: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22347,7 +22786,7 @@ export interface operations {
         readonly username: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22384,7 +22823,7 @@ export interface operations {
         readonly username: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22425,7 +22864,7 @@ export interface operations {
         readonly username: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22466,7 +22905,7 @@ export interface operations {
         readonly username: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22505,7 +22944,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22544,7 +22983,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22583,7 +23022,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22618,7 +23057,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22661,7 +23100,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22698,7 +23137,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22735,7 +23174,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22770,7 +23209,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22809,7 +23248,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22846,7 +23285,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22888,7 +23327,7 @@ export interface operations {
         readonly capture_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -22930,7 +23369,7 @@ export interface operations {
         readonly page_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -22970,7 +23409,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23007,7 +23446,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23042,7 +23481,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23079,7 +23518,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23118,7 +23557,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23157,7 +23596,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23196,7 +23635,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23235,7 +23674,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23274,7 +23713,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23315,7 +23754,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23350,7 +23789,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23385,7 +23824,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23424,7 +23863,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23463,7 +23902,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23502,7 +23941,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23541,12 +23980,12 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["deeptutor__api__routers__book__ProgressRequest"];
+        readonly "application/json": components["schemas"]["wenjin__api__routers__book__ProgressRequest"];
       };
     };
     readonly responses: {
@@ -23580,12 +24019,12 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["deeptutor__api__routers__book__ProgressRequest"];
+        readonly "application/json": components["schemas"]["wenjin__api__routers__book__ProgressRequest"];
       };
     };
     readonly responses: {
@@ -23619,7 +24058,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23658,7 +24097,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23697,7 +24136,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23736,7 +24175,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23775,7 +24214,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23814,7 +24253,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23855,7 +24294,7 @@ export interface operations {
         readonly job_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23888,7 +24327,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23921,7 +24360,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -23960,7 +24399,7 @@ export interface operations {
         readonly id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -23995,7 +24434,7 @@ export interface operations {
         readonly id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -24036,7 +24475,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24069,7 +24508,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -24111,7 +24550,7 @@ export interface operations {
         readonly id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24146,7 +24585,7 @@ export interface operations {
         readonly id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -24185,7 +24624,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24222,7 +24661,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24258,7 +24697,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24291,7 +24730,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24324,7 +24763,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24361,7 +24800,7 @@ export interface operations {
         readonly token: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24394,7 +24833,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24431,7 +24870,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24466,7 +24905,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -24509,7 +24948,7 @@ export interface operations {
         readonly draft_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24546,7 +24985,7 @@ export interface operations {
         readonly draft_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -24587,7 +25026,7 @@ export interface operations {
         readonly entry_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24620,7 +25059,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24655,7 +25094,7 @@ export interface operations {
         readonly kind: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24691,7 +25130,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24726,7 +25165,7 @@ export interface operations {
         readonly kind: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24759,7 +25198,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24792,7 +25231,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24825,7 +25264,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24862,7 +25301,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -24901,7 +25340,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -24936,7 +25375,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -24975,7 +25414,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25012,7 +25451,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25052,7 +25491,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25087,7 +25526,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25122,7 +25561,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25161,7 +25600,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25196,7 +25635,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25235,7 +25674,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25270,7 +25709,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25310,7 +25749,7 @@ export interface operations {
         readonly suggestion_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25349,7 +25788,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25384,7 +25823,7 @@ export interface operations {
         readonly doc_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25424,7 +25863,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25457,7 +25896,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25494,7 +25933,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25531,7 +25970,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25568,7 +26007,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25605,7 +26044,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25642,7 +26081,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25675,7 +26114,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25710,7 +26149,7 @@ export interface operations {
         readonly operation_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25743,7 +26182,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25780,7 +26219,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25815,7 +26254,7 @@ export interface operations {
         readonly operation_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25850,7 +26289,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25883,7 +26322,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25923,7 +26362,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -25958,7 +26397,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -25997,7 +26436,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26030,7 +26469,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -26069,7 +26508,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26104,7 +26543,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26139,7 +26578,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26174,7 +26613,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -26216,7 +26655,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26251,7 +26690,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26287,7 +26726,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26323,7 +26762,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26358,7 +26797,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -26397,7 +26836,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -26436,7 +26875,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -26476,7 +26915,7 @@ export interface operations {
         readonly source_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26511,7 +26950,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26546,7 +26985,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -26589,7 +27028,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26624,7 +27063,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26660,7 +27099,7 @@ export interface operations {
         readonly task_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26695,7 +27134,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -26734,7 +27173,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26770,7 +27209,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26805,7 +27244,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26840,7 +27279,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26875,7 +27314,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: {
@@ -26918,7 +27357,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26955,7 +27394,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -26997,7 +27436,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27033,7 +27472,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27068,7 +27507,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27103,7 +27542,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27138,7 +27577,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27178,7 +27617,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27217,7 +27656,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27252,7 +27691,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27291,7 +27730,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27327,7 +27766,7 @@ export interface operations {
         readonly source_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27363,7 +27802,7 @@ export interface operations {
         readonly source_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27399,7 +27838,7 @@ export interface operations {
         readonly source_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27435,7 +27874,7 @@ export interface operations {
         readonly source_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27471,7 +27910,7 @@ export interface operations {
         readonly source_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27510,7 +27949,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27543,7 +27982,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27576,7 +28015,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27609,7 +28048,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27646,7 +28085,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27683,7 +28122,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27722,7 +28161,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27759,7 +28198,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27796,7 +28235,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27833,7 +28272,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27870,7 +28309,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27905,7 +28344,7 @@ export interface operations {
         readonly kb_name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -27938,7 +28377,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -27975,7 +28414,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28008,7 +28447,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28044,7 +28483,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28082,7 +28521,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28117,7 +28556,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28154,7 +28593,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28191,7 +28630,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28228,7 +28667,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28267,7 +28706,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28304,7 +28743,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28343,7 +28782,7 @@ export interface operations {
         readonly provider: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28376,7 +28815,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28413,7 +28852,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28446,7 +28885,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28483,7 +28922,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28520,7 +28959,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28553,7 +28992,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28590,7 +29029,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28623,7 +29062,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28660,7 +29099,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28693,7 +29132,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28730,7 +29169,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28763,7 +29202,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28796,7 +29235,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28835,7 +29274,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28868,7 +29307,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28901,7 +29340,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -28938,7 +29377,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -28973,7 +29412,7 @@ export interface operations {
         readonly provider: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29010,7 +29449,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29045,7 +29484,7 @@ export interface operations {
         readonly task_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29078,7 +29517,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29111,7 +29550,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29146,7 +29585,7 @@ export interface operations {
         readonly device_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29214,7 +29653,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29251,7 +29690,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29321,7 +29760,40 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly math_history_api_mastery_paths_math_history_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29354,7 +29826,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29389,7 +29861,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29424,7 +29896,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29459,7 +29931,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29498,7 +29970,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29535,7 +30007,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29570,7 +30042,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29609,7 +30081,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29648,7 +30120,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29687,7 +30159,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29726,7 +30198,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29762,7 +30234,7 @@ export interface operations {
         readonly kp_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29797,7 +30269,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29832,7 +30304,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29867,7 +30339,7 @@ export interface operations {
         readonly book_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29900,7 +30372,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -29937,7 +30409,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -29970,7 +30442,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30003,7 +30475,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30042,7 +30514,7 @@ export interface operations {
         readonly template_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30077,7 +30549,7 @@ export interface operations {
         readonly template_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30116,7 +30588,7 @@ export interface operations {
         readonly template_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30151,7 +30623,7 @@ export interface operations {
         readonly template_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30188,7 +30660,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30221,7 +30693,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30260,7 +30732,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30297,7 +30769,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30333,7 +30805,119 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly cancel_project_chapter_api_mastery_paths_topics__path_id__chapters__chapter_id__cancel__run_id__post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly chapter_id: string;
+        readonly path_id: string;
+        readonly run_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly chapter_reference_api_mastery_paths_topics__path_id__chapters__chapter_id__references__ref__get: {
+    readonly parameters: {
+      readonly query: {
+        readonly signature: string;
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly chapter_id: string;
+        readonly path_id: string;
+        readonly ref: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly chapter_status_api_mastery_paths_topics__path_id__chapters__chapter_id__status_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly chapter_id: string;
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30368,7 +30952,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30403,7 +30987,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30442,7 +31026,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30477,7 +31061,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30517,7 +31101,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30553,7 +31137,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30589,7 +31173,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30629,7 +31213,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30669,7 +31253,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30705,7 +31289,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30746,7 +31330,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30783,7 +31367,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30825,7 +31409,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -30862,7 +31446,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30902,7 +31486,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30944,7 +31528,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -30984,7 +31568,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31020,7 +31604,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31057,7 +31641,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31094,7 +31678,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31135,7 +31719,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31176,7 +31760,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31217,7 +31801,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31257,12 +31841,86 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
       readonly content: {
         readonly "application/json": components["schemas"]["SlideTutorRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly diagnostic_agent_status_api_mastery_paths_topics__path_id__diagnosis_agent_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly diagnostic_agent_preference_api_mastery_paths_topics__path_id__diagnosis_agent_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["DiagnosticPreference"];
       };
     };
     readonly responses: {
@@ -31296,7 +31954,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31331,7 +31989,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31371,7 +32029,7 @@ export interface operations {
         readonly snapshot_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31406,10 +32064,127 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly math_bank_api_mastery_paths_topics__path_id__diagnosis_math_get: {
+    readonly parameters: {
+      readonly query?: {
+        readonly grade?: "七年级" | "八年级" | "九年级";
+        readonly objective?: string;
+        readonly surface?: "diagnosis" | "tutor" | "classroom" | "teach_ai";
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly math_submit_api_mastery_paths_topics__path_id__diagnosis_math_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["MathChoice"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly math_round_api_mastery_paths_topics__path_id__diagnosis_math_round_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["MathRound"];
+      };
+    };
     readonly responses: {
       /** @description Successful Response */
       readonly 200: {
@@ -31441,7 +32216,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31476,7 +32251,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31517,7 +32292,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31552,7 +32327,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31587,7 +32362,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31626,7 +32401,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31662,7 +32437,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31697,7 +32472,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31732,7 +32507,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31771,7 +32546,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31806,7 +32581,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31841,7 +32616,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31876,7 +32651,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31916,7 +32691,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -31951,7 +32726,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -31990,7 +32765,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32025,7 +32800,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32067,7 +32842,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32102,7 +32877,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32141,7 +32916,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32149,6 +32924,41 @@ export interface operations {
         readonly "application/json": components["schemas"]["InquiryActivityRequest"];
       };
     };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly inquiry_artifact_catalog_api_mastery_paths_topics__path_id__inquiry_catalog_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
     readonly responses: {
       /** @description Successful Response */
       readonly 200: {
@@ -32180,7 +32990,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32215,7 +33025,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32255,7 +33065,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32294,7 +33104,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32329,7 +33139,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32368,7 +33178,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32403,7 +33213,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32442,7 +33252,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32477,7 +33287,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32516,7 +33326,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32555,7 +33365,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32595,7 +33405,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32634,7 +33444,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32669,12 +33479,51 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
       readonly content: {
         readonly "application/json": components["schemas"]["AttachProjectMaterialRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly change_project_material_api_mastery_paths_topics__path_id__project_materials_change_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["ChangeProjectMaterial"];
       };
     };
     readonly responses: {
@@ -32708,7 +33557,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32747,7 +33596,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32782,7 +33631,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32821,7 +33670,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32829,6 +33678,381 @@ export interface operations {
         readonly "application/json": components["schemas"]["PathReviewStrategyRequest"];
       };
     };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly list_roundtables_api_mastery_paths_topics__path_id__roundtables_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly create_roundtable_api_mastery_paths_topics__path_id__roundtables_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["RoundtableCreate"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly load_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+        readonly rid: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly control_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__control_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+        readonly rid: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["RoundtableControl"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly cue_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__cue_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+        readonly rid: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["RoundtableCue"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly roundtable_events_api_mastery_paths_topics__path_id__roundtables__rid__events_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+        readonly rid: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly interject_roundtable_api_mastery_paths_topics__path_id__roundtables__rid__interject_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+        readonly rid: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["RoundtableInterject"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly roundtable_start_check_api_mastery_paths_topics__path_id__roundtables__rid__start_check_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+        readonly rid: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly roundtable_tutor_handoff_api_mastery_paths_topics__path_id__roundtables__rid__tutor_handoff_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+        readonly rid: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly recommend_roundtable_api_mastery_paths_topics__path_id__roundtables_recommend_get: {
+    readonly parameters: {
+      readonly query: {
+        readonly objective_id: string;
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly path_id: string;
+      };
+      readonly cookie?: {
+        readonly wj_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
     readonly responses: {
       /** @description Successful Response */
       readonly 200: {
@@ -32860,7 +34084,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32896,7 +34120,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -32935,7 +34159,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -32970,7 +34194,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33009,7 +34233,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33044,7 +34268,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33084,7 +34308,7 @@ export interface operations {
         readonly sid: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33120,7 +34344,7 @@ export interface operations {
         readonly sid: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33160,7 +34384,7 @@ export interface operations {
         readonly sid: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33199,7 +34423,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33234,7 +34458,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33273,7 +34497,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33308,7 +34532,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33347,7 +34571,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33386,7 +34610,7 @@ export interface operations {
         readonly path_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33419,7 +34643,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33456,7 +34680,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33489,7 +34713,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33525,7 +34749,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33561,7 +34785,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33601,7 +34825,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -33641,7 +34865,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: {
@@ -33682,7 +34906,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: {
@@ -33724,7 +34948,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33760,7 +34984,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33796,7 +35020,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33832,7 +35056,7 @@ export interface operations {
         readonly layer: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: {
@@ -33870,7 +35094,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33905,7 +35129,7 @@ export interface operations {
         readonly entry_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33941,7 +35165,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -33976,7 +35200,7 @@ export interface operations {
         readonly run_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34011,7 +35235,7 @@ export interface operations {
         readonly run_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34048,7 +35272,7 @@ export interface operations {
         readonly run_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34083,7 +35307,7 @@ export interface operations {
         readonly run_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34116,7 +35340,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -34153,7 +35377,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34186,7 +35410,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -34227,7 +35451,7 @@ export interface operations {
         readonly surface: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34265,7 +35489,7 @@ export interface operations {
         readonly surface: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34300,7 +35524,7 @@ export interface operations {
         readonly surface: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34335,7 +35559,7 @@ export interface operations {
         readonly surface: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34373,7 +35597,7 @@ export interface operations {
         readonly surface: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34408,7 +35632,7 @@ export interface operations {
         readonly surface: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34444,7 +35668,7 @@ export interface operations {
         readonly surface: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34477,7 +35701,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34510,7 +35734,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34545,7 +35769,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34580,7 +35804,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -34621,7 +35845,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34656,7 +35880,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -34697,7 +35921,7 @@ export interface operations {
         readonly relationship_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34734,7 +35958,7 @@ export interface operations {
         readonly learner_user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -34775,7 +35999,7 @@ export interface operations {
         readonly learner_user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34812,7 +36036,7 @@ export interface operations {
         readonly learner_user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34849,7 +36073,7 @@ export interface operations {
         readonly learner_user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -34890,7 +36114,7 @@ export interface operations {
         readonly learner_user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -34927,7 +36151,7 @@ export interface operations {
         readonly learner_user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -34966,7 +36190,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35003,7 +36227,7 @@ export interface operations {
         readonly relationship_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35038,7 +36262,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35075,7 +36299,7 @@ export interface operations {
         readonly user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35112,7 +36336,7 @@ export interface operations {
         readonly user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35153,7 +36377,7 @@ export interface operations {
         readonly user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35190,7 +36414,7 @@ export interface operations {
         readonly user_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35229,7 +36453,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35262,7 +36486,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35301,7 +36525,7 @@ export interface operations {
         readonly notebook_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35336,7 +36560,7 @@ export interface operations {
         readonly notebook_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35375,7 +36599,7 @@ export interface operations {
         readonly notebook_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35410,7 +36634,7 @@ export interface operations {
         readonly notebook_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35446,7 +36670,7 @@ export interface operations {
         readonly record_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35486,7 +36710,7 @@ export interface operations {
         readonly record_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35522,7 +36746,7 @@ export interface operations {
         readonly record_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35562,7 +36786,7 @@ export interface operations {
         readonly record_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35599,7 +36823,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35636,7 +36860,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35673,7 +36897,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35710,7 +36934,7 @@ export interface operations {
         readonly record_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35743,7 +36967,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35776,7 +37000,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35809,7 +37033,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35848,7 +37072,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35883,7 +37107,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35918,7 +37142,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -35960,7 +37184,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -35998,7 +37222,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36033,7 +37257,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36073,7 +37297,7 @@ export interface operations {
         readonly invocation_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36113,7 +37337,7 @@ export interface operations {
         readonly invocation_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36152,7 +37376,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36192,7 +37416,7 @@ export interface operations {
         readonly turn_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36231,7 +37455,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36266,7 +37490,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36302,7 +37526,7 @@ export interface operations {
         readonly session_key: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36339,7 +37563,7 @@ export interface operations {
         readonly turn_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36380,7 +37604,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36415,7 +37639,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36455,7 +37679,7 @@ export interface operations {
         readonly group_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36488,7 +37712,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36521,7 +37745,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36554,7 +37778,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36587,7 +37811,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36629,7 +37853,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36664,7 +37888,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36699,7 +37923,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36738,7 +37962,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36773,7 +37997,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36814,7 +38038,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36850,7 +38074,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36886,7 +38110,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36922,7 +38146,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -36957,7 +38181,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -36996,7 +38220,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37031,7 +38255,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37066,7 +38290,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37102,7 +38326,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37137,7 +38361,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37178,7 +38402,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37221,7 +38445,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37260,7 +38484,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37295,7 +38519,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37331,7 +38555,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37366,7 +38590,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37401,7 +38625,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37436,7 +38660,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37475,7 +38699,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37514,7 +38738,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37553,7 +38777,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37592,7 +38816,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37627,7 +38851,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37666,7 +38890,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37701,7 +38925,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37736,7 +38960,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37771,7 +38995,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -37810,7 +39034,7 @@ export interface operations {
         readonly partner_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37843,7 +39067,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37876,7 +39100,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37912,7 +39136,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37947,7 +39171,7 @@ export interface operations {
         readonly draft_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -37982,7 +39206,7 @@ export interface operations {
         readonly draft_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -38019,7 +39243,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38054,7 +39278,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38087,7 +39311,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38120,7 +39344,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38153,7 +39377,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -38192,7 +39416,7 @@ export interface operations {
         readonly soul_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38227,7 +39451,7 @@ export interface operations {
         readonly soul_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -38266,7 +39490,7 @@ export interface operations {
         readonly soul_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38299,7 +39523,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38332,7 +39556,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38369,7 +39593,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -38410,7 +39634,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38447,7 +39671,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -38488,7 +39712,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -38970,7 +40194,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39003,7 +40227,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39042,7 +40266,7 @@ export interface operations {
         readonly category_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39077,7 +40301,7 @@ export interface operations {
         readonly category_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39143,7 +40367,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39178,7 +40402,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39213,7 +40437,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39248,7 +40472,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39287,7 +40511,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39327,7 +40551,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39360,7 +40584,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39406,7 +40630,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39439,7 +40663,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39476,7 +40700,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39512,7 +40736,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39545,7 +40769,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39582,7 +40806,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39621,7 +40845,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39656,7 +40880,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39691,7 +40915,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39730,7 +40954,7 @@ export interface operations {
         readonly entry_id: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39771,7 +40995,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39806,7 +41030,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39839,7 +41063,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39872,7 +41096,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39907,7 +41131,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -39948,7 +41172,7 @@ export interface operations {
         readonly pairing_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -39983,7 +41207,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40018,7 +41242,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40057,7 +41281,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40096,7 +41320,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40139,7 +41363,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40174,7 +41398,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40209,7 +41433,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40248,7 +41472,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40283,7 +41507,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40320,7 +41544,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40355,7 +41579,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40395,7 +41619,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40433,7 +41657,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40468,7 +41692,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40503,7 +41727,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40543,7 +41767,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40580,7 +41804,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40619,7 +41843,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40656,7 +41880,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40697,7 +41921,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40738,7 +41962,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40776,7 +42000,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40811,7 +42035,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40846,7 +42070,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40885,7 +42109,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40922,7 +42146,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -40957,7 +42181,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -40996,7 +42220,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41031,7 +42255,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41068,7 +42292,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41107,7 +42331,7 @@ export interface operations {
         readonly revision: number;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41142,7 +42366,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41180,7 +42404,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41213,7 +42437,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41248,7 +42472,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41283,7 +42507,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41324,7 +42548,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41361,7 +42585,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41398,7 +42622,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41443,7 +42667,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41480,7 +42704,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41522,7 +42746,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41560,7 +42784,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41597,7 +42821,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41638,7 +42862,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41679,7 +42903,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41720,7 +42944,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41757,7 +42981,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41799,7 +43023,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41837,7 +43061,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41879,7 +43103,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -41922,7 +43146,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41957,7 +43181,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -41997,7 +43221,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42034,7 +43258,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42069,7 +43293,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42104,7 +43328,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42143,7 +43367,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42180,7 +43404,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42220,7 +43444,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42259,7 +43483,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42294,7 +43518,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42329,7 +43553,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42364,7 +43588,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42403,7 +43627,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42438,7 +43662,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42477,7 +43701,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42516,7 +43740,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42551,7 +43775,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42584,7 +43808,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42620,7 +43844,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42657,7 +43881,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42690,7 +43914,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42727,7 +43951,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42760,7 +43984,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: {
@@ -42798,7 +44022,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42835,7 +44059,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42872,7 +44096,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42909,7 +44133,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -42942,7 +44166,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -42979,7 +44203,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43012,7 +44236,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43049,7 +44273,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43086,7 +44310,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43119,7 +44343,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43156,7 +44380,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43189,7 +44413,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43222,7 +44446,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43259,7 +44483,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43296,7 +44520,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43333,7 +44557,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43368,7 +44592,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43401,7 +44625,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43438,7 +44662,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43475,7 +44699,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43512,7 +44736,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43545,7 +44769,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43582,7 +44806,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43615,7 +44839,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43652,7 +44876,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43689,7 +44913,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43726,7 +44950,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43759,7 +44983,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43794,7 +45018,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43835,7 +45059,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43876,7 +45100,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43911,7 +45135,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -43950,7 +45174,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -43983,7 +45207,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44020,7 +45244,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44057,7 +45281,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44092,7 +45316,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44125,7 +45349,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44162,7 +45386,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44199,7 +45423,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44232,7 +45456,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44269,7 +45493,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44302,7 +45526,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44339,7 +45563,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44376,7 +45600,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44409,7 +45633,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44446,7 +45670,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44479,7 +45703,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44514,7 +45738,7 @@ export interface operations {
         readonly preset_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44553,7 +45777,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44586,7 +45810,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44623,7 +45847,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44658,7 +45882,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44693,7 +45917,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44728,7 +45952,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44763,7 +45987,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44802,7 +46026,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44837,7 +46061,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44872,7 +46096,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -44911,7 +46135,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44946,7 +46170,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -44981,7 +46205,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45016,7 +46240,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45049,7 +46273,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45084,7 +46308,7 @@ export interface operations {
         readonly service: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45121,7 +46345,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45154,7 +46378,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45191,7 +46415,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45228,7 +46452,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45268,7 +46492,7 @@ export interface operations {
         readonly service: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45304,7 +46528,7 @@ export interface operations {
         readonly service: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45339,7 +46563,7 @@ export interface operations {
         readonly service: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: {
@@ -45377,7 +46601,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45414,7 +46638,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45447,7 +46671,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: {
@@ -45485,7 +46709,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45518,7 +46742,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45571,7 +46795,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45611,7 +46835,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45644,7 +46868,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45679,7 +46903,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45718,7 +46942,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45757,7 +46981,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45794,7 +47018,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45831,7 +47055,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45869,7 +47093,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45906,7 +47130,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -45941,7 +47165,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -45982,7 +47206,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46017,7 +47241,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46058,7 +47282,7 @@ export interface operations {
         readonly operation_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46091,7 +47315,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46130,7 +47354,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46167,7 +47391,7 @@ export interface operations {
         readonly operation_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46202,7 +47426,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46243,7 +47467,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46278,7 +47502,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46317,7 +47541,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46356,7 +47580,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46391,7 +47615,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46432,7 +47656,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46473,7 +47697,7 @@ export interface operations {
         readonly workspace_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46512,7 +47736,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46551,7 +47775,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46586,7 +47810,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46625,7 +47849,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46662,7 +47886,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46697,7 +47921,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46738,7 +47962,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46775,7 +47999,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46816,7 +48040,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46851,7 +48075,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -46894,7 +48118,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46932,7 +48156,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -46967,7 +48191,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47006,7 +48230,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47045,7 +48269,7 @@ export interface operations {
         readonly tag: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47086,7 +48310,7 @@ export interface operations {
         readonly tag: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47121,7 +48345,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47160,7 +48384,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47195,7 +48419,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47232,7 +48456,7 @@ export interface operations {
         readonly app_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47269,7 +48493,7 @@ export interface operations {
         readonly app_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47314,7 +48538,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47351,7 +48575,7 @@ export interface operations {
         readonly app_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47392,7 +48616,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47429,7 +48653,7 @@ export interface operations {
         readonly entry_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47473,7 +48697,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47506,7 +48730,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47543,7 +48767,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47584,7 +48808,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47621,7 +48845,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47658,7 +48882,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47699,7 +48923,7 @@ export interface operations {
         readonly kind: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47732,7 +48956,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47765,7 +48989,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47798,7 +49022,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47837,7 +49061,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47872,7 +49096,7 @@ export interface operations {
         readonly name: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -47909,7 +49133,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47942,7 +49166,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -47975,7 +49199,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48012,7 +49236,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48045,7 +49269,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48078,7 +49302,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48111,7 +49335,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48144,7 +49368,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48177,7 +49401,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48210,7 +49434,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48245,7 +49469,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48284,7 +49508,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48319,7 +49543,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48354,7 +49578,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48393,7 +49617,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48426,7 +49650,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48465,7 +49689,7 @@ export interface operations {
         readonly card_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48502,7 +49726,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48539,7 +49763,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48574,7 +49798,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48613,7 +49837,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48650,7 +49874,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48683,7 +49907,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48721,7 +49945,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48754,7 +49978,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48789,7 +50013,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48830,7 +50054,7 @@ export interface operations {
         readonly kind: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48865,7 +50089,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48902,7 +50126,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -48943,7 +50167,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -48980,7 +50204,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49022,7 +50246,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49060,7 +50284,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49098,7 +50322,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49139,7 +50363,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49176,7 +50400,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49217,7 +50441,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49253,7 +50477,7 @@ export interface operations {
         readonly note_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49295,7 +50519,7 @@ export interface operations {
         readonly note_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49332,12 +50556,12 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
       readonly content: {
-        readonly "application/json": components["schemas"]["deeptutor__api__routers__video_learning__ProgressRequest"];
+        readonly "application/json": components["schemas"]["wenjin__api__routers__video_learning__ProgressRequest"];
       };
     };
     readonly responses: {
@@ -49374,7 +50598,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49410,7 +50634,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49445,7 +50669,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49480,7 +50704,7 @@ export interface operations {
         readonly material_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49515,7 +50739,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49556,7 +50780,7 @@ export interface operations {
         readonly visualizer_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49594,7 +50818,7 @@ export interface operations {
         readonly visualizer_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49629,7 +50853,7 @@ export interface operations {
         readonly visualizer_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49666,7 +50890,7 @@ export interface operations {
         readonly visualizer_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49703,7 +50927,7 @@ export interface operations {
         readonly visualizer_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49738,7 +50962,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49777,7 +51001,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49812,7 +51036,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49845,7 +51069,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49884,7 +51108,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -49925,7 +51149,7 @@ export interface operations {
         readonly session_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49961,7 +51185,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -49996,7 +51220,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -50037,7 +51261,7 @@ export interface operations {
         readonly file_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50074,7 +51298,7 @@ export interface operations {
         readonly file_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50111,7 +51335,7 @@ export interface operations {
         readonly file_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50146,7 +51370,7 @@ export interface operations {
         readonly file_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50181,7 +51405,7 @@ export interface operations {
         readonly file_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50218,7 +51442,7 @@ export interface operations {
       };
       readonly path?: never;
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50255,7 +51479,7 @@ export interface operations {
         readonly output_path: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50290,7 +51514,7 @@ export interface operations {
         readonly output_path: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50326,7 +51550,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50362,7 +51586,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50398,7 +51622,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -50440,7 +51664,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50478,7 +51702,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody: {
@@ -50520,7 +51744,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50558,7 +51782,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;
@@ -50596,7 +51820,7 @@ export interface operations {
         readonly workspace_item_id: string;
       };
       readonly cookie?: {
-        readonly dt_token?: string | null;
+        readonly wj_token?: string | null;
       };
     };
     readonly requestBody?: never;

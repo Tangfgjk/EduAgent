@@ -48,10 +48,10 @@ export default function ChatMarkdownNoteTab({ sessionId }: { sessionId: string |
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-sm">
         <p>{t('An earlier conversation draft has unsaved changes.')}</p>
-        <button className="dt-note-button" disabled={busy} onClick={() => void create()}>
+        <button className="wj-note-button" disabled={busy} onClick={() => void create()}>
           {t('Save draft as a new page')}
         </button>
-        <button className="dt-note-button" onClick={() => setRecoverable(false)}>
+        <button className="wj-note-button" onClick={() => setRecoverable(false)}>
           {t('Open saved page')}
         </button>
         {error && <p role="alert">{error}</p>}

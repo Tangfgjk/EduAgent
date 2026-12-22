@@ -40,7 +40,7 @@ export function favoriteLabel(kind: string): string {
 /** The kind's icon on its tinted tile. */
 export function FavoriteKindIcon({ kind, size = 16 }: { kind: string; size?: number }) {
   return (
-    <span className="dt-fav-kind" data-kind={kind} aria-hidden>
+    <span className="wj-fav-kind" data-kind={kind} aria-hidden>
       {createElement(favoriteIcon(kind), { size, strokeWidth: 1.7 })}
     </span>
   )

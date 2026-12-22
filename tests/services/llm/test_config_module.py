@@ -6,10 +6,10 @@ import os
 
 import pytest
 
-from deeptutor.services.config.provider_runtime import ResolvedLLMConfig
-from deeptutor.services.llm import config as config_module
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.exceptions import LLMConfigError
+from wenjin.services.config.provider_runtime import ResolvedLLMConfig
+from wenjin.services.llm import config as config_module
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.llm.exceptions import LLMConfigError
 
 
 def _reset_config_cache() -> None:
@@ -234,7 +234,7 @@ def test_profile_api_key_list_resolves_without_crash(monkeypatch) -> None:
 
 def test_profile_api_key_list_reaches_provider_key_pool() -> None:
     """The full key list must flow resolver → LLMConfig → provider KeyPool."""
-    from deeptutor.services.llm.provider_factory import _build_runtime_provider
+    from wenjin.services.llm.provider_factory import _build_runtime_provider
 
     keys = ["sk-one", "sk-two", "sk-three", "sk-four"]
     config = LLMConfig(
@@ -305,7 +305,7 @@ def _catalog_with_profiles() -> dict:
 
 
 def _patch_catalog(monkeypatch, catalog: dict | None) -> None:
-    from deeptutor.services.config import model_catalog as mc_module
+    from wenjin.services.config import model_catalog as mc_module
 
     class _FakeService:
         def load(self):

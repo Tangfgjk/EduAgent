@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.agentic.tool_dispatch import _prepare_tool_args
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.tools.builtin import ReadSourceTool
+from wenjin.core.context import UnifiedContext
+from wenjin.runtime.agentic.tool_dispatch import _prepare_tool_args
+from wenjin.runtime.registry.tool_registry import ToolRegistry
+from wenjin.tools.builtin import ReadSourceTool
 
 
 def _registry() -> ToolRegistry:

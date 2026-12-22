@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.knowledge.staging import content_hash, stage_source
+from wenjin.knowledge.staging import content_hash, stage_source
 
 
 @pytest.mark.parametrize("supplied_hash", [False, True])

@@ -7,9 +7,9 @@ from typing import Any
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.services.config.model_catalog import CATALOG_SECRET_MASK
-from deeptutor.services.config.settings_draft import SettingsDraftService
+from wenjin.api.routers import settings as settings_router
+from wenjin.services.config.model_catalog import CATALOG_SECRET_MASK
+from wenjin.services.config.settings_draft import SettingsDraftService
 
 
 class _FakeCatalogService:

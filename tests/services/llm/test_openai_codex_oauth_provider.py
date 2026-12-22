@@ -8,11 +8,11 @@ import httpcore
 import httpx
 import pytest
 
-from deeptutor.services.codex_auth.constants import CODEX_RESPONSES_URL
-from deeptutor.services.codex_auth.contracts import CodexAuthError, CodexToken
-from deeptutor.services.llm.exceptions import LLMProviderTransportError
-from deeptutor.services.llm.provider_core import openai_codex_provider as module
-from deeptutor.services.llm.provider_core.openai_codex_provider import (
+from wenjin.services.codex_auth.constants import CODEX_RESPONSES_URL
+from wenjin.services.codex_auth.contracts import CodexAuthError, CodexToken
+from wenjin.services.llm.exceptions import LLMProviderTransportError
+from wenjin.services.llm.provider_core import openai_codex_provider as module
+from wenjin.services.llm.provider_core.openai_codex_provider import (
     CodexHTTPError,
     OpenAICodexProvider,
 )
@@ -61,7 +61,7 @@ class FakeCodexService:
     ("model_slug", "reasoning_effort"),
     [("gpt-5.6-sol", "medium"), ("gpt-5.6-luna", "none")],
 )
-async def test_provider_uses_deeptutor_token_service_and_raw_model_id(
+async def test_provider_uses_wenjin_token_service_and_raw_model_id(
     monkeypatch: pytest.MonkeyPatch,
     model_slug: str,
     reasoning_effort: str,
@@ -395,7 +395,7 @@ async def test_session_id_kwarg_scopes_header_and_body(
         await call(
             _summary_messages("Summary A"),
             model="openai-codex/gpt-5.6-sol",
-            deeptutor_session_id=session,
+            wenjin_session_id=session,
         )
 
     for headers, body in requests:
@@ -404,7 +404,7 @@ async def test_session_id_kwarg_scopes_header_and_body(
 
 
 def test_openai_codex_binding_threads_session_id() -> None:
-    from deeptutor.services.llm.capabilities import threads_session_id
+    from wenjin.services.llm.capabilities import threads_session_id
 
     assert threads_session_id("openai_codex")
 

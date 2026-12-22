@@ -73,7 +73,7 @@ export default function NoteSourcePicker({
       <div className="w-[min(540px,90vw)] rounded-xl bg-[var(--card)] p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-medium">{t('Reference a source')}</h2>
-          <button className="dt-note-button" onClick={onClose}>
+          <button className="wj-note-button" onClick={onClose}>
             {t('Close')}
           </button>
         </div>

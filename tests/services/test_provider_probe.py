@@ -7,7 +7,7 @@ import aiohttp
 import pytest
 import requests
 
-from deeptutor.services.settings import provider_probe
+from wenjin.services.settings import provider_probe
 
 
 @pytest.mark.asyncio
@@ -94,7 +94,7 @@ async def test_empty_search_results_verify_connection_but_warn(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_provider_probe_uses_the_form_search_proxy(monkeypatch):
-    from deeptutor.api.routers import settings as router
+    from wenjin.api.routers import settings as router
 
     monkeypatch.setattr(router, "_require_settings_admin", lambda: None)
     monkeypatch.setattr(
@@ -259,7 +259,7 @@ async def test_network_errors_do_not_leak_credentials(monkeypatch, error, status
 @pytest.mark.asyncio
 @pytest.mark.parametrize("connection", [False, True])
 async def test_route_resolves_draft_secrets_by_id_without_writes(monkeypatch, connection):
-    from deeptutor.api.routers import settings as router
+    from wenjin.api.routers import settings as router
 
     entry = {"id": "saved", "api_key": "live-key", "extra_headers": {"X-Key": "live-header"}}
     live = {"connections": [entry], "services": {"llm": {"profiles": [entry]}}}
@@ -304,7 +304,7 @@ async def test_route_resolves_draft_secrets_by_id_without_writes(monkeypatch, co
 async def test_probe_keeps_admin_boundary(monkeypatch):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import settings as router
+    from wenjin.api.routers import settings as router
 
     def denied():
         raise HTTPException(status_code=403)

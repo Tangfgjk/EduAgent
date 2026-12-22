@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from deeptutor.services.rag.pipelines.lightrag.cache_reuse import inherit_index_cache
-from deeptutor.services.rag.pipelines.lightrag.engine import workspace_for
+from wenjin.services.rag.pipelines.lightrag.cache_reuse import inherit_index_cache
+from wenjin.services.rag.pipelines.lightrag.engine import workspace_for
 
 
 def _policy(fingerprint: str) -> dict:

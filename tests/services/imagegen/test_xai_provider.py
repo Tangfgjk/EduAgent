@@ -1,6 +1,6 @@
 """xAI Grok Imagine image-generation provider tests."""
 
-from deeptutor.services.config.provider_runtime import (
+from wenjin.services.config.provider_runtime import (
     IMAGEGEN_PROVIDERS,
     resolve_imagegen_runtime_config,
 )

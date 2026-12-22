@@ -14,10 +14,10 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.agents.research.pipeline import ResearchPipeline, _RephraseLoopHost
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.agentic import DispatchOutcome
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.agents.research.pipeline import ResearchPipeline, _RephraseLoopHost
+from wenjin.core.context import UnifiedContext
+from wenjin.runtime.agentic import DispatchOutcome
+from wenjin.runtime.stream_bus import StreamBus
 
 
 class _FakeLLM:
@@ -44,9 +44,9 @@ class _FakeRegistry:
 
 
 def _make_pipeline(monkeypatch: pytest.MonkeyPatch) -> ResearchPipeline:
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
+    monkeypatch.setattr("wenjin.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
     monkeypatch.setattr(
-        "deeptutor.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
+        "wenjin.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
     )
     return ResearchPipeline(language="en", runtime_config={})
 

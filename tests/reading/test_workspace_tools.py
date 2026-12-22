@@ -3,16 +3,16 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from deeptutor.capabilities.reading import tools as reading_tools
-from deeptutor.capabilities.reading.tools import (
+from wenjin.capabilities.reading import tools as reading_tools
+from wenjin.capabilities.reading.tools import (
     BINDING_KWARG,
     WORKSPACE_KWARG,
     ReadingListTabsTool,
     ReadingSwitchTabTool,
     ReadMaterialTool,
 )
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.store import ReadingStore
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.reading.store import ReadingStore
 
 
 def test_tab_inventory_has_identity_but_never_material_body(tmp_path: Path, monkeypatch) -> None:

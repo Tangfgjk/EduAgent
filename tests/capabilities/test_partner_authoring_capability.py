@@ -4,16 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.partner_authoring import PartnerAuthoringCapability
-from deeptutor.capabilities.partner_authoring.binding import (
+from wenjin.capabilities.partner_authoring import PartnerAuthoringCapability
+from wenjin.capabilities.partner_authoring.binding import (
     is_partner_authoring_turn,
     partner_authoring_trigger,
 )
-from deeptutor.capabilities.partner_authoring.tools import ProposePartnerTool
-from deeptutor.capabilities.registry import active_loop_capabilities
-from deeptutor.core.context import UnifiedContext
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.multi_user.paths import user_context
+from wenjin.capabilities.partner_authoring.tools import ProposePartnerTool
+from wenjin.capabilities.registry import active_loop_capabilities
+from wenjin.core.context import UnifiedContext
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.multi_user.paths import user_context
 
 
 def _context(message: str) -> UnifiedContext:

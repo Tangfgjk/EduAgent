@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "notebook",
+  "distribution": "wenjin-notebook",
+  "requires": [],
+  "optional": [],
+  "paths": [
+    "wenjin/services/notebook",
+    "wenjin_cli/notebook.py",
+    "wenjin/api/routers/notebook.py"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {
+    "list_notebook": {
+      "class_path": "wenjin.tools.builtin:ListNotebookTool",
+      "order": 18
+    },
+    "list_favorites": {
+      "class_path": "wenjin.tools.builtin:ListFavoritesTool",
+      "order": 19
+    },
+    "save_favorite": {
+      "class_path": "wenjin.tools.builtin:SaveFavoriteTool",
+      "order": 20
+    }
+  },
+  "routes": [
+    {
+      "reference": "wenjin.api.routers.notebook:router",
+      "options": {
+        "prefix": "/api",
+        "tags": [
+          "notebooks"
+        ]
+      },
+      "auth": "learning",
+      "order": 631
+    }
+  ],
+  "commands": [
+    {
+      "name": "notebook",
+      "register": "wenjin_cli.notebook:register",
+      "help": "Manage notebook."
+    }
+  ],
+  "navigation": [
+    "/notebooks",
+    "/learning/practice"
+  ],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

@@ -1,5 +1,5 @@
 # ============================================
-# DeepTutor — Podman Compose (rootless, read-only rootfs)
+# Wenjin — Podman Compose (rootless, read-only rootfs)
 # ============================================
 # Requires:
 #   * podman 4.1+ (rootless)
@@ -14,7 +14,7 @@
 #   cp .env.example .env       # then edit
 #   podman compose -f compose.yaml up -d
 #   podman compose -f compose.yaml ps
-#   podman compose -f compose.yaml logs -f deeptutor
+#   podman compose -f compose.yaml logs -f wenjin
 #
 #   Tip: alias it for the session —  alias dc='podman compose -f compose.yaml'
 #   or export COMPOSE_FILE=compose.yaml so the default `podman compose`
@@ -33,49 +33,49 @@
 #     Files you create on the host are visible as your own user inside.
 #   * Host-side port bindings are LOOPBACK ONLY (127.0.0.1:). Drop the
 #     `127.0.0.1:` prefix to expose on all interfaces.
-#   * Two services: `deeptutor` (backend+frontend in one GHCR image, run
+#   * Two services: `wenjin` (backend+frontend in one GHCR image, run
 #     under supervisord) and `pocketbase` (optional auth/storage sidecar).
 #     The sandbox-runner sidecar from docker-compose.yml is intentionally
 #     NOT included: the main app falls back to bwrap (Linux, if installed
 #     in the image) or the restricted subprocess backend controlled by
 #     the `sandbox_allow_subprocess` setting in system.json. See
-#     deeptutor/services/sandbox/config.py:build_backend().
-#   * The backend and frontend run as a non-root `deeptutor` user (UID
+#     wenjin/services/sandbox/config.py:build_backend().
+#   * The backend and frontend run as a non-root `wenjin` user (UID
 #     1000). supervisord runs as root (PID 1), the entrypoint chowns
-#     `/app/data`, and each program is dropped to `deeptutor` via its
+#     `/app/data`, and each program is dropped to `wenjin` via its
 #     per-program `user=` directive, so the app processes are UID 1000
 #     inside the container. Under `userns_mode: keep-id` that maps to the
 #     host user.
 #   * URL knowledge lives in `data/user/settings/system.json` (in-network
 #     `next_public_api_base` for the typical case, or
 #     `next_public_api_base_external` for cloud/external). The entrypoint
-#     reads the JSON on every start and exports `DEEPTUTOR_API_BASE_URL`,
+#     reads the JSON on every start and exports `WENJIN_API_BASE_URL`,
 #     which `web/proxy.ts` reads to rewrite `/api/*` and `/ws/*` to the
 #     configured backend at request time. There is no build-time
 #     placeholder, no runtime `sed -i` on the bundle, and no compose env
 #     var for the API base.
 #   * Runtime settings (ports, auth, model catalog, integrations) live in
-#     data/user/settings/*.json INSIDE the deeptutor-data volume. The
+#     data/user/settings/*.json INSIDE the wenjin-data volume. The
 #     entrypoint unsets BACKEND_PORT, FRONTEND_PORT, NEXT_PUBLIC_API_BASE,
 #     NEXT_PUBLIC_API_BASE_EXTERNAL, AUTH_ENABLED, POCKETBASE_URL, etc.
 #     and re-exports them from the JSONs on every start. So: edit JSONs
-#     + `podman compose restart deeptutor`, NOT compose env vars.
+#     + `podman compose restart wenjin`, NOT compose env vars.
 # ============================================
 
-name: deeptutor
+name: wenjin
 
 services:
   # Internal-only coordination service for multi-worker mode.
   redis:
     image: docker.io/library/redis:7.4-alpine
-    container_name: deeptutor-redis
+    container_name: wenjin-redis
     restart: unless-stopped
     userns_mode: keep-id
     command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
     volumes:
       - ./data/redis:/data:U
     networks:
-      - deeptutor
+      - wenjin
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -90,7 +90,7 @@ services:
   # Leave blank to run with the SQLite fallback (single-user / invite-only).
   pocketbase:
     image: ghcr.io/muchobien/pocketbase:latest
-    container_name: deeptutor-pocketbase
+    container_name: wenjin-pocketbase
     pull_policy: always
     restart: unless-stopped
     userns_mode: keep-id
@@ -112,7 +112,7 @@ services:
       - ./data/pocketbase/public:/pb_public:U
       - ./data/pocketbase/hooks:/pb_hooks:U
     networks:
-      - deeptutor
+      - wenjin
     healthcheck:
       test:
         - CMD
@@ -127,16 +127,16 @@ services:
       start_period: 10s
 
   # ----------------------------------------------------------
-  # DeepTutor — backend (FastAPI :8001) + frontend (Next.js :3782)
+  # Wenjin — backend (FastAPI :8001) + frontend (Next.js :3782)
   # ----------------------------------------------------------
   # Both run inside the same image, supervised by supervisord under the
-  # unprivileged `deeptutor` user (UID 1000). The image's entrypoint loads
+  # unprivileged `wenjin` user (UID 1000). The image's entrypoint loads
   # runtime settings from data/user/settings/*.json and exports them into
   # the supervisord children's environment, so changing ports/auth/providers
   # means editing JSONs + `podman compose restart`.
-  deeptutor:
-    image: ghcr.io/hkuds/deeptutor:latest
-    container_name: deeptutor
+  wenjin:
+    image: ghcr.io/tangfgjk/wenjin:latest
+    container_name: wenjin
     pull_policy: always
     restart: unless-stopped
     userns_mode: keep-id
@@ -173,13 +173,13 @@ services:
       # knowledge bases, memory, logs. One tree to back up.
       - ./data:/app/data:U
       # Stable content workspace shared by every installation path. Override
-      # the host side with DEEPTUTOR_WORKSPACE_HOST=/absolute/folder.
-      - ${DEEPTUTOR_WORKSPACE_HOST:-./data/user/workspace}:/workspace:U
+      # the host side with WENJIN_WORKSPACE_HOST=/absolute/folder.
+      - ${WENJIN_WORKSPACE_HOST:-./data/user/workspace}:/workspace:U
     environment:
       # Time zone — picked up by Python (time.tzset) and Next.js at boot.
       - TZ=${TZ:-UTC}
-      - DEEPTUTOR_WORKSPACE_ROOT=/workspace
-      - DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS=/workspace
+      - WENJIN_WORKSPACE_ROOT=/workspace
+      - WENJIN_WORKSPACE_ALLOWED_ROOTS=/workspace
       # Local LLM (LM Studio / Ollama / vLLM) base URLs in
       # data/user/settings/model_catalog.json should use
       # `http://host.containers.internal:PORT` (podman) — NOT localhost,
@@ -203,7 +203,7 @@ services:
       pocketbase:
         condition: service_healthy
     networks:
-      - deeptutor
+      - wenjin
     # Optional hardening — uncomment to taste. supervisord runs as root
     # (PID 1) and setuids each program down to UID 1000, which needs
     # CAP_SETUID/CAP_SETGID — so do NOT `cap_drop: ALL` here, it would stop
@@ -212,7 +212,7 @@ services:
     # security_opt:
     #   - no-new-privileges:true
     # # cap_drop: ALL is unsafe — supervisord needs CAP_SETUID/CAP_SETGID to
-    # # drop its children to the deeptutor user.
+    # # drop its children to the wenjin user.
     # Resource limits. Honored on cgroup v2 hosts; podman warns and skips
     # on cgroup v1 or no-cgroup environments.
     # pids_limit: 1024
@@ -220,7 +220,7 @@ services:
     # cpus: 4.0
 
 networks:
-  deeptutor:
+  wenjin:
     driver: bridge
 
 # Named volumes intentionally not used: with userns_mode: keep-id the

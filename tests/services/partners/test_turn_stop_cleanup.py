@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from deeptutor.services.partners.manager import PartnerConfig, PartnerManager
+from wenjin.services.partners.manager import PartnerConfig, PartnerManager
 
 
 @pytest.mark.asyncio

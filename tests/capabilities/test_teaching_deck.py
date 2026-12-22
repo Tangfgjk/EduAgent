@@ -5,9 +5,9 @@ import zipfile
 
 import pytest
 
-from deeptutor.learning import classroom as cr
-from deeptutor.learning import slide_visuals as visual
-from deeptutor.learning import teaching_deck as deck
+from wenjin.learning import classroom as cr
+from wenjin.learning import slide_visuals as visual
+from wenjin.learning import teaching_deck as deck
 
 room = runpy.run_path(str(Path(__file__).with_name("test_classroom.py")))["room"]
 
@@ -44,7 +44,7 @@ def test_curriculum_has_no_second_outline_and_no_assessment(room):
     assert result["state"] == "ready" and len(result["pages"]) == 2
     assert all(p["kind"] == "slide" and p["canvas"] for p in result["pages"])
     cr.tutor_handoff(store, "p", course["id"], 1, "check")
-    from deeptutor.learning.project_continuity import project_handoff
+    from wenjin.learning.project_continuity import project_handoff
 
     packet = project_handoff(store.load("p"), store)["reading_context"]
     assert packet["slide_id"] == "scene-1" and packet["objective_id"] == "k"
@@ -116,7 +116,7 @@ def test_generation_uses_retry_feedback_to_repair_formula(room, monkeypatch):
             }
         )
 
-    monkeypatch.setattr("deeptutor.services.llm.client.LLMClient.complete", complete)
+    monkeypatch.setattr("wenjin.services.llm.client.LLMClient.complete", complete)
     with cr.locked(store, "p", course["id"]) as (c, d):
         cr.generation_failure(d, visual.FormulaRenderError("bad tex"))
         cr.put(c, d)

@@ -16,13 +16,13 @@ from typing import Any
 
 import pytest
 
-import deeptutor.agents.chat.agentic_pipeline as chat_pipeline
-from deeptutor.agents.visualize.capability import VisualizeCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm.capabilities import set_catalog_capability_overrides
-import deeptutor.services.llm.config as llm_config_module
+import wenjin.agents.chat.agentic_pipeline as chat_pipeline
+from wenjin.agents.visualize.capability import VisualizeCapability
+from wenjin.core.context import UnifiedContext
+from wenjin.core.stream import StreamEvent
+from wenjin.runtime.stream_bus import StreamBus
+from wenjin.services.llm.capabilities import set_catalog_capability_overrides
+import wenjin.services.llm.config as llm_config_module
 
 _LOCAL_BINDING = "lm_studio"
 _LOCAL_MODEL = "deepseek-r1-distill-qwen-32b"

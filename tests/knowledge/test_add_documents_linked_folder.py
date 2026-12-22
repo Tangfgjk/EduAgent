@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from deeptutor.knowledge.add_documents import DocumentAdder
+from wenjin.knowledge.add_documents import DocumentAdder
 
 
 def _ready_llamaindex_kb(kb_dir: Path) -> None:

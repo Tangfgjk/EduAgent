@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from deeptutor.services.rag.pipelines.lightrag import engine, roles
+from wenjin.services.rag.pipelines.lightrag import engine, roles
 
 pytestmark = pytest.mark.skipif(
     importlib.util.find_spec("lightrag") is None,
@@ -34,7 +34,7 @@ def _stub_build(monkeypatch) -> None:
         lambda: {role: roles.RoleCall(query_config, None, 4, 240) for role in ("keyword", "query")},
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.cache_identity_for_config",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.cache_identity_for_config",
         lambda _config: "query-fingerprint",
     )
 
@@ -103,7 +103,7 @@ def test_global_dedicated_selection_drives_query_roles_not_embedding(
 
 
 def test_constructor_forwards_captured_embedding_config(monkeypatch, tmp_path: Path) -> None:
-    from deeptutor.services.embedding.config import EmbeddingConfig
+    from wenjin.services.embedding.config import EmbeddingConfig
 
     _stub_build(monkeypatch)
     captured = []
@@ -130,7 +130,7 @@ def test_vlm_role_is_only_configured_when_enabled(monkeypatch, tmp_path: Path) -
         descriptor={"endpoint": "https://example.test/v1"},
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.cache_identity",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.cache_identity",
         lambda _snapshot: "snapshot-fingerprint",
     )
 
@@ -167,7 +167,7 @@ def test_indexing_uses_frozen_roles_without_resolving_query_models(
         descriptor={"endpoint": "https://example.test/v1"},
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.cache_identity",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.cache_identity",
         lambda _snapshot: "snapshot-fingerprint",
     )
 

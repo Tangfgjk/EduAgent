@@ -158,7 +158,7 @@ async function mockSettings(
       json = { backend: { status: "online" } };
     else if (path === "/api/settings/readiness")
       json = {
-        schema_version: "deeptutor.settings-readiness/v2",
+        schema_version: "wenjin.settings-readiness/v2",
         ok: true,
         summary: {},
         rows: [],
@@ -574,7 +574,7 @@ test("a delayed probe cannot attach results to changed credentials or another pr
 
 test("dark tablet settings keep provider hierarchy and keyboard access", async ({ page }) => {
   await mockSettings(page, { theme: "dark", language: "zh" });
-  await page.addInitScript(() => localStorage.setItem("deeptutor-theme", "dark"));
+  await page.addInitScript(() => localStorage.setItem("wenjin-theme", "dark"));
   await page.setViewportSize({ width: 900, height: 1100 });
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));

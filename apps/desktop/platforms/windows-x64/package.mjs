@@ -17,7 +17,7 @@ async function findMakensis() {
 /** Windows file versions are four numbers; 1.7.1rc2 becomes 1.7.1.0. */
 const fileVersion = version => [...(version.match(/^\d+\.\d+\.\d+/)?.[0] ?? '0.0.0').split('.'), '0'].join('.');
 
-// Open-DeepTutor-Windows-v<version>-Setup.exe and Open-DeepTutor-Windows-v<version>-Portable.zip
+// Open-Wenjin-Windows-v<version>-Setup.exe and Open-Wenjin-Windows-v<version>-Portable.zip
 export default async function packageWindows(target) {
   const { stage, version, pkg, out } = await stageApp(target);
   const [built] = await packager({
@@ -25,11 +25,11 @@ export default async function packageWindows(target) {
     appVersion: version, buildVersion: fileVersion(version), electronVersion: pkg.devDependencies.electron,
     platform: 'win32', arch: target.arch, icon: path.join(appRoot, 'assets/icon.ico'),
     extraResource: [target.seed],
-    appCopyright: 'Copyright HKUDS. Licensed under Apache-2.0.',
+    appCopyright: 'Copyright Wenjin. Licensed under Apache-2.0.',
     win32metadata: {
-      CompanyName: 'HKUDS', ProductName: 'Open DeepTutor',
-      FileDescription: 'Open DeepTutor for Windows', InternalName: 'Open DeepTutor',
-      OriginalFilename: 'Open DeepTutor.exe', 'requested-execution-level': 'asInvoker',
+      CompanyName: 'Wenjin', ProductName: 'Wenjin Desktop',
+      FileDescription: 'Wenjin Desktop for Windows', InternalName: 'Wenjin Desktop',
+      OriginalFilename: 'Wenjin Desktop.exe', 'requested-execution-level': 'asInvoker',
     },
   });
 

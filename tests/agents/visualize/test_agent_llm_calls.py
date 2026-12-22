@@ -1,6 +1,6 @@
 """The visualize agents must call the LLM through their own agent seam.
 
-Reaching for ``deeptutor.services.llm.complete`` directly silently drops what
+Reaching for ``wenjin.services.llm.complete`` directly silently drops what
 ``BaseAgent.call_llm`` carries: the image attachments the analysis stage was
 given, the trace metadata the Activity panel renders, and the per-agent
 api_key / base_url / binding routing (regression from #707).
@@ -13,10 +13,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.base_agent import BaseAgent
-from deeptutor.agents.visualize.agents.analysis_agent import AnalysisAgent
-from deeptutor.agents.visualize.agents.code_generator_agent import CodeGeneratorAgent
-from deeptutor.agents.visualize.models import VisualizationAnalysis
+from wenjin.agents.base_agent import BaseAgent
+from wenjin.agents.visualize.agents.analysis_agent import AnalysisAgent
+from wenjin.agents.visualize.agents.code_generator_agent import CodeGeneratorAgent
+from wenjin.agents.visualize.models import VisualizationAnalysis
 
 
 def _record_call_llm(monkeypatch: pytest.MonkeyPatch, reply: str) -> dict[str, Any]:

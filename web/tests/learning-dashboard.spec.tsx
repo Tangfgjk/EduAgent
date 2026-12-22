@@ -99,11 +99,11 @@ it('a failed source preserves other activities and user titles are never transla
   render(<LearningDashboard />)
   expect(await screen.findByRole('link', { name: /Home/ })).toHaveAttribute(
     'href',
-    '/learning/books/b?dt_workspace='
+    '/learning/books/b?wj_workspace='
   )
   expect(screen.getByRole('link', { name: /Memory/ })).toHaveAttribute(
     'href',
-    '/learning/watching/v?dt_workspace='
+    '/learning/watching/v?wj_workspace='
   )
   expect(screen.queryByText('主页')).toBeNull()
   expect(screen.getByRole('alert')).toBeInTheDocument()

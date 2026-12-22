@@ -41,8 +41,8 @@ it('retains duplicate question IDs from distinct workspaces and preserves exact 
   const rows = allLearningActivity(sources)
   expect(new Set(rows.map(row => row.key)).size).toBe(2)
   expect(rows.map(row => row.href)).toEqual([
-    '/learning/practice?question=1&dt_workspace=ws_other',
-    '/learning/practice?question=1&dt_workspace=',
+    '/learning/practice?question=1&wj_workspace=ws_other',
+    '/learning/practice?question=1&wj_workspace=',
   ])
   expect(sources.practice?.[0].question).toBe('Original question')
 })
@@ -58,14 +58,14 @@ it('encodes partner identities and session keys independently without rewriting 
 
 it('highlights only the open question in its original workspace', () => {
   const path = '/learning/practice'
-  const query = new URLSearchParams('question=7&dt_workspace=research')
+  const query = new URLSearchParams('question=7&wj_workspace=research')
   expect(
-    isNavigationTargetActive('/learning/practice?question=7&dt_workspace=research', path, query)
+    isNavigationTargetActive('/learning/practice?question=7&wj_workspace=research', path, query)
   ).toBe(true)
   expect(
-    isNavigationTargetActive('/learning/practice?question=8&dt_workspace=research', path, query)
+    isNavigationTargetActive('/learning/practice?question=8&wj_workspace=research', path, query)
   ).toBe(false)
-  expect(isNavigationTargetActive('/learning/practice?question=7&dt_workspace=', path, query)).toBe(
+  expect(isNavigationTargetActive('/learning/practice?question=7&wj_workspace=', path, query)).toBe(
     false
   )
   expect(isNavigationTargetActive('/learning', path, query)).toBe(true)

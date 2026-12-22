@@ -6,9 +6,9 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, task_board
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.task_board import (
+from wenjin.api.routers import auth, task_board
+from wenjin.services.auth import TokenPayload
+from wenjin.services.task_board import (
     CreateCard,
     LinkStatus,
     LinkTasks,
@@ -19,9 +19,9 @@ from deeptutor.services.task_board import (
     get_task_board_store,
     workspace_board,
 )
-from deeptutor.services.workspace import get_content_workspace_service
-from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
-from deeptutor.services.workspace.context import workspace_context
+from wenjin.services.workspace import get_content_workspace_service
+from wenjin.services.workspace.activity import WorkspaceActivityMiddleware
+from wenjin.services.workspace.context import workspace_context
 
 
 @pytest.fixture
@@ -64,8 +64,8 @@ def test_authentication_is_required_for_reads_and_writes(client):
 
 
 def test_learning_policy_allows_board_reads_and_writes_only_with_chat_surface(client, monkeypatch):
-    from deeptutor.multi_user.grants import learner_grant, save_grant
-    from deeptutor.multi_user.identity import save_user
+    from wenjin.multi_user.grants import learner_grant, save_grant
+    from wenjin.multi_user.identity import save_user
 
     save_user("admin", "placeholder", role="admin")
     learner = save_user("alice", "placeholder", preset="learner")
@@ -182,14 +182,14 @@ def test_each_workspace_reads_its_own_board_and_assignment_guards(client, as_use
 
     def board(workspace):
         return client.get(
-            "/api/task-board", headers=headers(), params={"dt_workspace": workspace}
+            "/api/task-board", headers=headers(), params={"wj_workspace": workspace}
         ).json()["cards"]
 
     card = client.post(
         "/api/task-board/cards",
         json={"title": "First task"},
         headers=headers(),
-        params={"dt_workspace": first["workspace_id"]},
+        params={"wj_workspace": first["workspace_id"]},
     ).json()["cards"][0]
     assert card["workspace_id"] == first["workspace_id"]
     assert board(first["workspace_id"]) == [card]
@@ -200,7 +200,7 @@ def test_each_workspace_reads_its_own_board_and_assignment_guards(client, as_use
         url,
         json={"workspace_id": second["workspace_id"]},
         headers=headers(),
-        params={"dt_workspace": first["workspace_id"]},
+        params={"wj_workspace": first["workspace_id"]},
     )
     assert moved.json()["cards"] == []
     assert [row["id"] for row in board(second["workspace_id"])] == [card["id"]]
@@ -215,7 +215,7 @@ def test_each_workspace_reads_its_own_board_and_assignment_guards(client, as_use
     )
     assert (
         client.get(
-            "/api/task-board", headers=headers(), params={"dt_workspace": other["workspace_id"]}
+            "/api/task-board", headers=headers(), params={"wj_workspace": other["workspace_id"]}
         ).status_code
         == 404
     )
@@ -233,7 +233,7 @@ def test_each_workspace_reads_its_own_board_and_assignment_guards(client, as_use
             url,
             json={"status": "done"},
             headers=headers(),
-            params={"dt_workspace": first["workspace_id"]},
+            params={"wj_workspace": first["workspace_id"]},
         ).status_code
         == 404
     )
@@ -334,7 +334,7 @@ def test_link_validation_is_transactional_and_colors_are_durable(tmp_path):
 
 
 def test_legacy_workspace_tasks_are_imported_once_without_losing_archive_state(as_user):
-    from deeptutor.services.path_service import get_path_service
+    from wenjin.services.path_service import get_path_service
 
     with as_user("alice"):
         service = get_content_workspace_service()
@@ -362,7 +362,7 @@ def test_legacy_workspace_tasks_are_imported_once_without_losing_archive_state(a
 def test_session_link_routes_validate_session_and_account(client, as_user):
     import asyncio
 
-    from deeptutor.services.session import get_session_store
+    from wenjin.services.session import get_session_store
 
     with as_user("alice"):
         session = asyncio.run(get_session_store().create_session())
@@ -439,7 +439,7 @@ def test_card_writes_require_the_source_workspace(client, as_user, changes):
         "/api/task-board/cards",
         json={"title": "First task"},
         headers=headers(),
-        params={"dt_workspace": first},
+        params={"wj_workspace": first},
     ).json()
     url = f"/api/task-board/cards/{created['cards'][0]['id']}"
     for workspace in (second, ""):
@@ -447,11 +447,11 @@ def test_card_writes_require_the_source_workspace(client, as_user, changes):
             url,
             json=changes,
             headers=headers(),
-            params={"dt_workspace": workspace},
+            params={"wj_workspace": workspace},
         )
         assert response.status_code == 404
     assert (
-        client.get("/api/task-board", headers=headers(), params={"dt_workspace": first}).json()
+        client.get("/api/task-board", headers=headers(), params={"wj_workspace": first}).json()
         == created
     )
     assert (
@@ -459,7 +459,7 @@ def test_card_writes_require_the_source_workspace(client, as_user, changes):
             url,
             json={"status": "done"},
             headers=headers(),
-            params={"dt_workspace": first},
+            params={"wj_workspace": first},
         ).json()["cards"][0]["status"]
         == "done"
     )
@@ -468,7 +468,7 @@ def test_card_writes_require_the_source_workspace(client, as_user, changes):
 def test_task_links_require_matching_request_session_and_card_workspaces(client, as_user):
     import asyncio
 
-    from deeptutor.services.session import get_session_store
+    from wenjin.services.session import get_session_store
 
     with as_user("alice"):
         workspace = get_content_workspace_service().create_workspace("Study")["workspace_id"]
@@ -480,7 +480,7 @@ def test_task_links_require_matching_request_session_and_card_workspaces(client,
         "/api/task-board/cards",
         json={"title": "Scoped task"},
         headers=headers(),
-        params={"dt_workspace": workspace},
+        params={"wj_workspace": workspace},
     ).json()["cards"][0]
     url = f"/api/task-board/sessions/{session['id']}"
     payload = {"workspace_id": workspace, "task_ids": [card["id"]]}
@@ -493,24 +493,24 @@ def test_task_links_require_matching_request_session_and_card_workspaces(client,
     )
     assert (
         client.put(
-            url, json=payload, headers=headers(), params={"dt_workspace": workspace}
+            url, json=payload, headers=headers(), params={"wj_workspace": workspace}
         ).status_code
         == 200
     )
     before = client.get(
-        "/api/task-board", headers=headers(), params={"dt_workspace": workspace}
+        "/api/task-board", headers=headers(), params={"wj_workspace": workspace}
     ).json()
     assert (
         client.put(
             url,
             json={**payload, "task_ids": [card["id"], legacy.id]},
             headers=headers(),
-            params={"dt_workspace": workspace},
+            params={"wj_workspace": workspace},
         ).status_code
         == 404
     )
     assert (
-        client.get("/api/task-board", headers=headers(), params={"dt_workspace": workspace}).json()
+        client.get("/api/task-board", headers=headers(), params={"wj_workspace": workspace}).json()
         == before
     )
     general_url = f"/api/task-board/sessions/{general_session['id']}"

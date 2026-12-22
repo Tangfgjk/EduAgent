@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock, MagicMock
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.telegram import TelegramChannel, TelegramConfig
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels.telegram import TelegramChannel, TelegramConfig
 
 
 def _make_channel(**overrides) -> TelegramChannel:
@@ -209,7 +209,7 @@ class TestGroupMessagePolicy:
 
 
 def test_channel_schema_inlines_chat_policy_items() -> None:
-    from deeptutor.api.routers._partners_channel_schema import channel_schema_payload
+    from wenjin.api.routers._partners_channel_schema import channel_schema_payload
 
     payload = channel_schema_payload(TelegramChannel)
     rule_schema = payload["json_schema"]["properties"]["chat_policies"]["items"]

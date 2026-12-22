@@ -6,7 +6,7 @@ PDFs with PyMuPDF and exercise the store-isolated helpers: a drawn page yields
 a JPEG render record (leading the attachment list), a prose-only page yields
 none, and the total never exceeds ``READING_VIEWPORT_MAX_IMAGES``.
 
-The store is isolated by pointing ``DEEPTUTOR_HOME`` at a temp dir and resetting
+The store is isolated by pointing ``WENJIN_HOME`` at a temp dir and resetting
 the path-service singleton, so the helpers' real ``ReadingStore()`` resolution
 path runs rather than a hand-injected store.
 """
@@ -19,9 +19,9 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.reading.page_render import page_has_render, page_render_record
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session._turn_runtime_shared import (
+from wenjin.reading.page_render import page_has_render, page_render_record
+from wenjin.services.path_service import PathService
+from wenjin.services.session._turn_runtime_shared import (
     READING_VIEWPORT_MAX_IMAGES,
     _reading_viewport_image_attachments,
     _reading_viewport_page_render,
@@ -32,8 +32,8 @@ pymupdf = pytest.importorskip("pymupdf")
 
 @pytest.fixture
 def reading_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    """A real per-user store rooted in a temp DEEPTUTOR_HOME."""
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    """A real per-user store rooted in a temp WENJIN_HOME."""
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     yield tmp_path
     PathService.reset_instance()
@@ -86,7 +86,7 @@ def _build_pdf(path: Path, *, embedded_images: int = 0) -> None:
 
 
 def _ingest_deck(reading_home: Path, *, embedded_images: int = 0):
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     source = reading_home / "day04_potential.pdf"
     _build_pdf(source, embedded_images=embedded_images)
@@ -145,7 +145,7 @@ def test_prose_only_page_has_no_render(reading_home: Path) -> None:
 
 
 def test_attachments_truncate_to_max_with_render_first(reading_home: Path) -> None:
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     source = reading_home / "day04_potential.pdf"
     _build_pdf(source)

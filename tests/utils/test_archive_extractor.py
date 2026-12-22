@@ -1,4 +1,4 @@
-"""Tests for the safe ZIP extractor (``deeptutor.utils.archive_extractor``).
+"""Tests for the safe ZIP extractor (``wenjin.utils.archive_extractor``).
 
 These lock in the security guards that a naive ``extractall`` lacks: Zip Slip
 defusal, extension whitelisting, nested-archive rejection, duplicate handling,
@@ -12,7 +12,7 @@ import zipfile
 
 import pytest
 
-from deeptutor.utils.archive_extractor import (
+from wenjin.utils.archive_extractor import (
     ArchiveTooLargeError,
     ZipExtractionLimits,
     safe_extract_zip,
@@ -233,7 +233,7 @@ def test_failed_member_closes_before_cleanup(tmp_path, monkeypatch, failure):
     """Simulate Windows deny-delete sharing and buffered flush/close failure."""
     import io
 
-    import deeptutor.utils.archive_extractor as extractor
+    import wenjin.utils.archive_extractor as extractor
 
     destination = tmp_path / "partial.txt"
     real_open = open

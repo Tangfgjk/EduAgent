@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.github_source import sync as sync_module
+from wenjin.services.github_source import sync as sync_module
 
 
 @dataclass
@@ -145,7 +145,7 @@ def test_failed_sync_does_not_advance_success_markers(tmp_path: Path, monkeypatc
         raise RuntimeError("indexing policy rejected")
 
     monkeypatch.setattr(sync_module, "_index_files", reject_indexing)
-    monkeypatch.setattr("deeptutor.knowledge.manager.KnowledgeBaseManager", Manager)
+    monkeypatch.setattr("wenjin.knowledge.manager.KnowledgeBaseManager", Manager)
     source = {"id": "source-1", "repo": "owner/repo", "branch": "main"}
 
     result = asyncio.run(
@@ -192,7 +192,7 @@ def test_failed_sync_redacts_credentials_from_result_and_state(tmp_path: Path, m
         )
 
     monkeypatch.setattr(sync_module, "_index_files", reject_indexing)
-    monkeypatch.setattr("deeptutor.knowledge.manager.KnowledgeBaseManager", Manager)
+    monkeypatch.setattr("wenjin.knowledge.manager.KnowledgeBaseManager", Manager)
     result = asyncio.run(
         sync_module.sync_source(
             "kb",

@@ -44,7 +44,7 @@ def _assert_call_is_valid(func, passed: set[str], label: str) -> None:
 
 
 def test_visualize_pipeline_construction() -> None:
-    from deeptutor.agents.visualize.pipeline import VisualizePipeline
+    from wenjin.agents.visualize.pipeline import VisualizePipeline
 
     _assert_call_is_valid(
         VisualizePipeline.__init__,
@@ -54,7 +54,7 @@ def test_visualize_pipeline_construction() -> None:
 
 
 def test_visualize_analysis_and_generation_calls() -> None:
-    from deeptutor.agents.visualize.pipeline import VisualizePipeline
+    from wenjin.agents.visualize.pipeline import VisualizePipeline
 
     _assert_call_is_valid(
         VisualizePipeline.run_analysis,
@@ -73,8 +73,8 @@ def test_visualize_analysis_and_generation_calls() -> None:
 
 def test_math_animator_request_config_fields() -> None:
     """A pydantic model — check declared fields, not the generated __init__."""
-    pytest.importorskip("deeptutor.agents.math_animator.pipeline")
-    from deeptutor.agents.math_animator.pipeline import MathAnimatorRequestConfig
+    pytest.importorskip("wenjin.agents.math_animator.pipeline")
+    from wenjin.agents.math_animator.pipeline import MathAnimatorRequestConfig
 
     fields = set(MathAnimatorRequestConfig.model_fields)
     passed = {"output_mode", "quality", "style_hint"}
@@ -82,8 +82,8 @@ def test_math_animator_request_config_fields() -> None:
 
 
 def test_math_animator_pipeline_construction() -> None:
-    pytest.importorskip("deeptutor.agents.math_animator.pipeline")
-    from deeptutor.agents.math_animator.pipeline import MathAnimatorPipeline
+    pytest.importorskip("wenjin.agents.math_animator.pipeline")
+    from wenjin.agents.math_animator.pipeline import MathAnimatorPipeline
 
     _assert_call_is_valid(
         MathAnimatorPipeline.__init__,
@@ -97,7 +97,7 @@ def test_math_animator_pipeline_construction() -> None:
 
 def test_the_book_prompt_loader_contract() -> None:
     """Every block now goes through these two; keep their shape pinned."""
-    from deeptutor.book.blocks._prompts import get_book_prompt, load_book_prompts
+    from wenjin.book.blocks._prompts import get_book_prompt, load_book_prompts
 
     assert len(_accepted(load_book_prompts)) >= 2
     assert len(_accepted(get_book_prompt)) >= 2

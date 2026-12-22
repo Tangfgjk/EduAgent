@@ -7,11 +7,11 @@ import pytest
 fastapi = pytest.importorskip("fastapi")
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-import deeptutor.services.config as config_package
-from deeptutor.services.config import loader as config_loader
-from deeptutor.services.web_source import scheduler as scheduler_module
-from deeptutor.services.web_source.repository import (
+from wenjin.knowledge.manager import KnowledgeBaseManager
+import wenjin.services.config as config_package
+from wenjin.services.config import loader as config_loader
+from wenjin.services.web_source import scheduler as scheduler_module
+from wenjin.services.web_source.repository import (
     SQLiteWebSourceSyncRepository,
 )
 
@@ -24,11 +24,11 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     settings_dir = runtime_home / "data" / "user" / "settings"
     settings_dir.mkdir(parents=True)
     (settings_dir / "main.yaml").write_text("system:\n  language: en\n", encoding="utf-8")
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(runtime_home))
+    monkeypatch.setenv("WENJIN_HOME", str(runtime_home))
     monkeypatch.setattr(config_package, "PROJECT_ROOT", runtime_home)
     monkeypatch.setattr(config_loader, "PROJECT_ROOT", runtime_home)
 
-    from deeptutor.api.routers import knowledge as knowledge_router
+    from wenjin.api.routers import knowledge as knowledge_router
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path / "kbs"))
     (manager.base_dir / "kb").mkdir(parents=True)

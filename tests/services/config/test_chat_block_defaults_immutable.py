@@ -15,8 +15,8 @@ import copy
 
 import pytest
 
-from deeptutor.services.config import capabilities_settings as module
-from deeptutor.services.config.loader import DEFAULT_CHAT_PARAMS
+from wenjin.services.config import capabilities_settings as module
+from wenjin.services.config.loader import DEFAULT_CHAT_PARAMS
 
 
 @pytest.fixture(autouse=True)

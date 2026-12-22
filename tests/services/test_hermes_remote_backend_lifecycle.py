@@ -9,14 +9,14 @@ import anyio
 import httpx
 import pytest
 
-from deeptutor.services.subagent.config import BackendConfig, settings_from_dict
-from deeptutor.services.subagent.hermes_remote import HermesRemoteBackend
-from deeptutor.services.subagent.hermes_remote_client import (
+from tests.services.test_hermes_remote_backend import _backend, _HermesTransport
+from wenjin.services.subagent.config import BackendConfig, settings_from_dict
+from wenjin.services.subagent.hermes_remote import HermesRemoteBackend
+from wenjin.services.subagent.hermes_remote_client import (
     HermesRemoteClient,
     HermesRemoteProtocolError,
 )
-from deeptutor.services.subagent.types import EVENT_ERROR, EVENT_LOG
-from tests.services.test_hermes_remote_backend import _backend, _HermesTransport
+from wenjin.services.subagent.types import EVENT_ERROR, EVENT_LOG
 
 
 @pytest.mark.asyncio

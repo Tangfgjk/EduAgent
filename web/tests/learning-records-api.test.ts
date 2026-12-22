@@ -23,7 +23,7 @@ test("learning records request the account reading summary", async () => {
     const records = await listLearningRecords();
     const requested = new URL(requestedUrl, "http://localhost");
     assert.equal(requested.pathname, "/api/mastery-paths/reading/records");
-    assert.ok(requested.searchParams.has("dt_workspace"));
+    assert.ok(requested.searchParams.has("wj_workspace"));
     assert.equal(requestedInit?.method, undefined);
     assert.deepEqual(requestedInit?.credentials, "include");
     assert.deepEqual(records, { progress: [], activities: [] });

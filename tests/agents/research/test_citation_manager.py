@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from deeptutor.agents.research.utils.citation_manager import CitationManager
+from wenjin.agents.research.utils.citation_manager import CitationManager
 
 
 def _trace() -> SimpleNamespace:

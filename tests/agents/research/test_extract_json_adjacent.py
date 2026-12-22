@@ -1,6 +1,6 @@
 """extract_json_from_text must parse the first object when another follows."""
 
-from deeptutor.agents.research.utils.json_utils import extract_json_from_text
+from wenjin.agents.research.utils.json_utils import extract_json_from_text
 
 
 def test_adjacent_objects_returns_first() -> None:

@@ -28,9 +28,9 @@ pytestmark = pytest.mark.skipif(
     FastAPI is None or TestClient is None, reason="fastapi not installed"
 )
 
-from deeptutor.services.creations import drafts as drafts_module
-from deeptutor.services.persona.service import PersonaService
-from deeptutor.services.skill.service import SkillService
+from wenjin.services.creations import drafts as drafts_module
+from wenjin.services.persona.service import PersonaService
+from wenjin.services.skill.service import SkillService
 
 
 @pytest.fixture
@@ -45,10 +45,10 @@ def services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace
     skills = SkillService(root=tmp_path / "skills", builtin_root=None)
     personas = PersonaService(root=tmp_path / "personas")
     admin_personas_root = tmp_path / "admin-personas" / "personas"
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", lambda: skills)
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", lambda: personas)
+    monkeypatch.setattr("wenjin.services.skill.get_skill_service", lambda: skills)
+    monkeypatch.setattr("wenjin.services.persona.get_persona_service", lambda: personas)
     monkeypatch.setattr(
-        "deeptutor.multi_user.paths.get_admin_path_service",
+        "wenjin.multi_user.paths.get_admin_path_service",
         lambda: SimpleNamespace(get_workspace_dir=lambda: admin_personas_root.parent),
     )
     return SimpleNamespace(skills=skills, personas=personas)
@@ -56,10 +56,10 @@ def services(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace
 
 @pytest.fixture
 def client(services, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    from deeptutor.api.routers import auth as auth_module
-    import deeptutor.api.routers.creations as creations_router_mod
-    from deeptutor.multi_user.context import reset_current_user, set_current_user
-    from deeptutor.multi_user.models import CurrentUser, UserScope
+    from wenjin.api.routers import auth as auth_module
+    import wenjin.api.routers.creations as creations_router_mod
+    from wenjin.multi_user.context import reset_current_user, set_current_user
+    from wenjin.multi_user.models import CurrentUser, UserScope
 
     monkeypatch.setattr(auth_module, "AUTH_ENABLED", False)
     token = set_current_user(
@@ -81,7 +81,7 @@ def client(services, monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 
 def _make_draft(*, kind: str = "skill", session_id: str = "session-a", **overrides):
-    from deeptutor.services.creations.drafts import CreationDraftStore
+    from wenjin.services.creations.drafts import CreationDraftStore
 
     fields = {
         "kind": kind,
@@ -118,7 +118,7 @@ class TestGetDraft:
 
     def test_update_state_for_a_same_session_revision(self, client: TestClient, services) -> None:
         services.skills.create("my-skill", "existing", "existing body")
-        from deeptutor.services.creations.drafts import CreationDraftStore
+        from wenjin.services.creations.drafts import CreationDraftStore
 
         earlier = _make_draft()
         CreationDraftStore().mark_created(earlier, created_name="my-skill", replaced=False)
@@ -169,7 +169,7 @@ class TestApprove:
         self, client: TestClient, services
     ) -> None:
         services.skills.create("my-skill", "first version", "first body")
-        from deeptutor.services.creations.drafts import CreationDraftStore
+        from wenjin.services.creations.drafts import CreationDraftStore
 
         earlier = _make_draft()
         CreationDraftStore().mark_created(earlier, created_name="my-skill", replaced=False)
@@ -206,8 +206,8 @@ class TestApprove:
     def test_owner_isolation_returns_404_for_another_users_draft(
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from deeptutor.multi_user.context import reset_current_user, set_current_user
-        from deeptutor.multi_user.models import CurrentUser, UserScope
+        from wenjin.multi_user.context import reset_current_user, set_current_user
+        from wenjin.multi_user.models import CurrentUser, UserScope
 
         draft = _make_draft()
 

@@ -9,10 +9,10 @@ from PIL import Image, ImageDraw
 import pymupdf
 import pytest
 
-from deeptutor.services.parsing.types import ParsedDocument
-from deeptutor.services.rag.source_visuals import page_image, retrieve_visual, source_state
-from deeptutor.services.rag.visual_assets import VisualAssetStore, collect_visual_assets
-from deeptutor.services.rag.visual_coverage import coverage_overview, record_coverage
+from wenjin.services.parsing.types import ParsedDocument
+from wenjin.services.rag.source_visuals import page_image, retrieve_visual, source_state
+from wenjin.services.rag.visual_assets import VisualAssetStore, collect_visual_assets
+from wenjin.services.rag.visual_coverage import coverage_overview, record_coverage
 
 
 @pytest.fixture
@@ -262,11 +262,11 @@ def test_source_access_is_bounded_to_managed_kb(textbook, tmp_path):
 
 
 def test_real_rag_tool_exact_grounding_pixels_and_text_only_fallback(textbook, monkeypatch):
-    from deeptutor.tools.builtin import RAGTool
+    from wenjin.tools.builtin import RAGTool
 
     kb, source, _, candidates = textbook
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_for_rag",
+        "wenjin.multi_user.knowledge_access.resolve_for_rag",
         lambda _: SimpleNamespace(base_dir=kb.parent, name=kb.name),
     )
     result = asyncio.run(
@@ -283,7 +283,7 @@ def test_real_rag_tool_exact_grounding_pixels_and_text_only_fallback(textbook, m
     )
     assert text_only.success and text_only.model_message is None
     assert "cannot inspect pixels" in text_only.content
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_for_rag", lambda _: None)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_for_rag", lambda _: None)
     denied = asyncio.run(RAGTool().execute(kb_name=kb.name, query="Explain Figure 1.99"))
     assert not denied.success and not denied.sources
 
@@ -292,7 +292,7 @@ def test_coverage_and_page_http_routes_retain_source_guard_and_hash(textbook, mo
     from fastapi import FastAPI, HTTPException
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import knowledge
+    from wenjin.api.routers import knowledge
 
     kb, source, _, candidates = textbook
     monkeypatch.setattr(knowledge, "_resolve_kb_raw_dir", lambda _: source.parent)
@@ -336,7 +336,7 @@ def test_coverage_and_page_http_routes_retain_source_guard_and_hash(textbook, mo
 def test_coverage_report_is_read_as_utf8_regardless_of_locale(tmp_path, monkeypatch):
     from hashlib import sha256
 
-    from deeptutor.services.rag.visual_assets import _sha256_file
+    from wenjin.services.rag.visual_assets import _sha256_file
 
     real = Path.read_text
 

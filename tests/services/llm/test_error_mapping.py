@@ -4,12 +4,12 @@ from datetime import datetime, timezone
 
 import pytest
 
-from deeptutor.services.llm.error_mapping import (
+from wenjin.services.llm.error_mapping import (
     map_error,
     parse_retry_after_seconds,
     retry_after_seconds,
 )
-from deeptutor.services.llm.exceptions import (
+from wenjin.services.llm.exceptions import (
     LLMAPIError,
     LLMAuthenticationError,
     LLMProviderTransportError,

@@ -101,7 +101,7 @@ test("a reading conversation route round-trips through the path parser", () => {
     }),
   );
 
-  assert.equal(route, "/learning/reading/rw_42/sessions/session-1?dt_workspace=");
+  assert.equal(route, "/learning/reading/rw_42/sessions/session-1?wj_workspace=");
   assert.equal(readingSessionIdFromPath(route), "session-1");
 });
 

@@ -1,11 +1,11 @@
 from datetime import date
 
-from deeptutor.learning.goal_models import GoalContract
-from deeptutor.learning.math_teaching import choose, guidance, scope_key
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.plan_versions import history, rollback
-from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.training_jobs import apply_decision
+from wenjin.learning.goal_models import GoalContract
+from wenjin.learning.math_teaching import choose, guidance, scope_key
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.plan_versions import history, rollback
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.training_jobs import apply_decision
 
 
 def course():
@@ -114,7 +114,7 @@ def test_roll_back_blocks_automatic_reapplication(tmp_path, monkeypatch):
     from contextlib import nullcontext
     from types import SimpleNamespace
 
-    from deeptutor.learning import math_teaching as mt
+    from wenjin.learning import math_teaching as mt
 
     store = LearningStore(tmp_path)
     store.save(course())

@@ -1,7 +1,7 @@
 """Advisory focus remains scoped and does not infer learning evidence."""
 
-from deeptutor.learning.models import LearnerProfile, TeachingObservation
-from deeptutor.learning.teaching import teaching_guidance
+from wenjin.learning.models import LearnerProfile, TeachingObservation
+from wenjin.learning.teaching import teaching_guidance
 
 
 def test_focus_uses_current_failed_strategy_without_mutating_profile():

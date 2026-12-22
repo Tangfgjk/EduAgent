@@ -11,7 +11,7 @@ export type Theme = "light" | "dark" | "glass" | "snow";
 /** Explicit palette, or "system" to follow prefers-color-scheme. */
 export type ThemePreference = Theme | "system";
 
-export const THEME_STORAGE_KEY = "deeptutor-theme";
+export const THEME_STORAGE_KEY = "wenjin-theme";
 
 const EXPLICIT_THEMES = new Set<string>(["light", "dark", "glass", "snow"]);
 

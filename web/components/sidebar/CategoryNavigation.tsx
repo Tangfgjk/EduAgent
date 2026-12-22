@@ -124,7 +124,7 @@ export function CategoryTabs({
           {active && (
             <m.span
               layoutId={`category-pill-${id}`}
-              className="dt-category-pill"
+              className="wj-category-pill"
               transition={{ duration: reduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             />
           )}
@@ -135,7 +135,7 @@ export function CategoryTabs({
     )
   }
   return (
-    <div className={`dt-category-bar ${collapsed ? 'is-collapsed' : ''}`}>
+    <div className={`wj-category-bar ${collapsed ? 'is-collapsed' : ''}`}>
       <div
         role="tablist"
         aria-label={t('navigation.categories')}
@@ -145,7 +145,7 @@ export function CategoryTabs({
       </div>
       {onSearch && (
         <Tooltip label={t('navigation.search')} side={collapsed ? 'right' : 'bottom'} shortcut={SHORTCUTS.search}>
-          <button type="button" className="dt-nav-icon" aria-label={t('navigation.search')} aria-haspopup="dialog" onClick={onSearch}>
+          <button type="button" className="wj-nav-icon" aria-label={t('navigation.search')} aria-haspopup="dialog" onClick={onSearch}>
             <Search size={16} strokeWidth={1.6} />
           </button>
         </Tooltip>
@@ -174,7 +174,7 @@ export function CategoryBody({
       id="category-content"
       role="tabpanel"
       aria-labelledby={`category-${nav.category}`}
-      className={`dt-category-content ${nav.category === 'learning' ? 'dt-category-content-fixed' : ''}`}
+      className={`wj-category-content ${nav.category === 'learning' ? 'wj-category-content-fixed' : ''}`}
     >
       {nav.category === 'home' && (
         <>
@@ -201,7 +201,7 @@ export function CategoryBody({
         </>
       )}
       {(nav.category === 'learning' || nav.visited.includes('learning')) && (
-        <div hidden={nav.category !== 'learning'} className="dt-category-panel">
+        <div hidden={nav.category !== 'learning'} className="wj-category-panel">
           <LearningNavigation active={nav.category === 'learning'} sessions={learningSessions} />
         </div>
       )}

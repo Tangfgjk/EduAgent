@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.co_writer.storage import CoWriterStorage, RevisionConflict
-from deeptutor.notes.blocks import blocks_to_markdown, validate_blocks
-from deeptutor.notes.proposals import list_proposals, propose, review
+from wenjin.co_writer.storage import CoWriterStorage, RevisionConflict
+from wenjin.notes.blocks import blocks_to_markdown, validate_blocks
+from wenjin.notes.proposals import list_proposals, propose, review
 
 
 class Paths:
@@ -276,7 +276,7 @@ def test_workspaces_are_independent(tmp_path):
 
 
 def test_rich_blocks_round_trip_and_readable_projection(tmp_path):
-    from deeptutor.notes.blocks import blocks_to_markdown, validate_blocks
+    from wenjin.notes.blocks import blocks_to_markdown, validate_blocks
 
     rich = [
         {
@@ -327,7 +327,7 @@ def test_rich_blocks_round_trip_and_readable_projection(tmp_path):
 def test_clip_into_empty_page_stays_a_source_block_after_reopen(store, monkeypatch):
     import asyncio
 
-    from deeptutor.api.routers import co_writer
+    from wenjin.api.routers import co_writer
 
     monkeypatch.setattr(co_writer, "get_co_writer_storage", lambda: store)
     doc = store.create_document(title="Favorite")
@@ -360,7 +360,7 @@ def test_clip_into_empty_page_stays_a_source_block_after_reopen(store, monkeypat
 
 
 def test_cards_drop_stray_text_and_tell_the_model_what_they_hold():
-    from deeptutor.notes.threads import card_content
+    from wenjin.notes.threads import card_content
 
     timeline = {
         "id": "t",

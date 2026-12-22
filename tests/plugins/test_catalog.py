@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.plugins.catalog import (
+from wenjin.plugins.catalog import (
     CATALOG_SCHEMA_VERSION,
     CatalogResolutionError,
     CatalogValidationError,
@@ -27,7 +27,7 @@ def _entry(plugin_id: str = "org.author.example") -> dict:
         "license": "Apache-2.0",
         "homepage": "https://example.com",
         "source_url": "https://github.com/author/example",
-        "compatibility": {"deeptutor": ">=1.6.0,<2", "api": {"tool": "1"}},
+        "compatibility": {"wenjin": ">=1.6.0,<2", "api": {"tool": "1"}},
         "permissions": {"network": ["https://api.example.com"]},
         "dependencies": ["helper==2.0"],
         "artifact": {
@@ -64,7 +64,7 @@ def test_catalog_v1_remains_readable_without_download_metadata() -> None:
     raw["artifact"].pop("size_bytes")
     raw["artifact"].pop("platform_tags")
 
-    entry = parse_catalog_entry(raw, schema_version="deeptutor.plugin-catalog/v1")
+    entry = parse_catalog_entry(raw, schema_version="wenjin.plugin-catalog/v1")
 
     assert entry.artifact.url == ""
     assert entry.to_dict()["artifact"] == {

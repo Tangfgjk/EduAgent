@@ -14,8 +14,8 @@ import zipfile
 
 import pytest
 
-import deeptutor.reading.epub_bilingual as bilingual
-from deeptutor.reading.epub_bilingual import (
+import wenjin.reading.epub_bilingual as bilingual
+from wenjin.reading.epub_bilingual import (
     PAIRINGS_NAME,
     create_epub_pairing,
     delete_epub_pairing,
@@ -23,8 +23,8 @@ from deeptutor.reading.epub_bilingual import (
     list_epub_pairings,
     recommend_epub_candidates,
 )
-from deeptutor.reading.models import ReadingError
-from deeptutor.reading.store import ReadingStore
+from wenjin.reading.models import ReadingError
+from wenjin.reading.store import ReadingStore
 
 _CONTAINER = (
     "<container xmlns='urn:oasis:names:tc:opendocument:xmlns:container'>"

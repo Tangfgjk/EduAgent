@@ -2,7 +2,7 @@
 
 import pytest
 
-from deeptutor.utils.bibtex_converter import bibtex_to_markdown
+from wenjin.utils.bibtex_converter import bibtex_to_markdown
 
 
 @pytest.mark.parametrize(("opener", "closer"), [("{", "}"), ("(", ")")])

@@ -29,7 +29,7 @@ export const callout = createReactBlockSpec(
       const tone = block.props.tone as keyof typeof icons
       const Icon = icons[tone] || Info
       return (
-        <div className="dt-note-callout" data-tone={tone}>
+        <div className="wj-note-callout" data-tone={tone}>
           <button
             contentEditable={false}
             aria-label={t('Change callout style')}
@@ -42,7 +42,7 @@ export const callout = createReactBlockSpec(
           >
             <Icon size={20} />
           </button>
-          <div ref={contentRef} className="dt-note-callout-text" />
+          <div ref={contentRef} className="wj-note-callout-text" />
         </div>
       )
     },
@@ -60,14 +60,14 @@ export const toggleHeading = createReactBlockSpec(
       <div
         role="heading"
         aria-level={block.props.level}
-        className={`dt-note-toggle-title level-${block.props.level}`}
+        className={`wj-note-toggle-title level-${block.props.level}`}
         ref={contentRef}
       />
     ),
     renderFrame: function Toggle({ block, editor, slotRef }) {
       const { t } = useTranslation()
       return (
-        <div className="dt-note-toggle" data-collapsed={block.props.collapsed}>
+        <div className="wj-note-toggle" data-collapsed={block.props.collapsed}>
           <button
             contentEditable={false}
             aria-label={t(block.props.collapsed ? 'Expand' : 'Collapse')}
@@ -78,7 +78,7 @@ export const toggleHeading = createReactBlockSpec(
           >
             <ChevronRight size={17} />
           </button>
-          <div className="dt-note-toggle-body" ref={slotRef} />
+          <div className="wj-note-toggle-body" ref={slotRef} />
         </div>
       )
     },
@@ -86,7 +86,7 @@ export const toggleHeading = createReactBlockSpec(
 )
 export const noteColumn = createReactBlockSpec(
   { type: 'noteColumn', content: 'none', propSchema: {}, layoutOnly: true, placeable: 'namedOnly' },
-  { renderFrame: ({ slotRef }) => <div className="dt-note-column" ref={slotRef} /> }
+  { renderFrame: ({ slotRef }) => <div className="wj-note-column" ref={slotRef} /> }
 )
 export const noteColumns = createReactBlockSpec(
   {
@@ -96,7 +96,7 @@ export const noteColumns = createReactBlockSpec(
     layoutOnly: true,
     children: { allow: ['noteColumn'], min: 2, dissolve: true },
   },
-  { renderFrame: ({ slotRef }) => <div className="dt-note-columns" ref={slotRef} /> }
+  { renderFrame: ({ slotRef }) => <div className="wj-note-columns" ref={slotRef} /> }
 )
 export const tableOfContents = createReactBlockSpec(
   { type: 'tableOfContents', content: 'none', propSchema: {} },
@@ -119,8 +119,8 @@ export const tableOfContents = createReactBlockSpec(
         return editor.onChange(refresh)
       }, [editor])
       return (
-        <nav className="dt-note-toc" contentEditable={false} aria-label={t('Table of contents')}>
-          <div className="dt-note-block-label">
+        <nav className="wj-note-toc" contentEditable={false} aria-label={t('Table of contents')}>
+          <div className="wj-note-block-label">
             <ListTree size={15} />
             {t('Table of contents')}
           </div>
@@ -175,7 +175,7 @@ export const webCard = createReactBlockSpec(
       const safe = safeNoteUrl(block.props.url)
       const host = safe && /^https?:/.test(safe) ? new URL(safe).hostname : ''
       return (
-        <div contentEditable={false} className="dt-note-web-card">
+        <div contentEditable={false} className="wj-note-web-card">
           {edit ? (
             <form
               onSubmit={e => {
@@ -212,20 +212,20 @@ export const webCard = createReactBlockSpec(
                 <input value={description} onChange={e => setDescription(e.target.value)} />
               </label>
               {error && <p role="alert">{error}</p>}
-              <div className="dt-note-form-actions">
+              <div className="wj-note-form-actions">
                 {block.props.url && (
-                  <button className="dt-note-action" type="button" onClick={() => setEdit(false)}>
+                  <button className="wj-note-action" type="button" onClick={() => setEdit(false)}>
                     {t('Cancel')}
                   </button>
                 )}
-                <button className="dt-note-action is-primary" type="submit">
+                <button className="wj-note-action is-primary" type="submit">
                   {t('Save')}
                 </button>
               </div>
             </form>
           ) : (
             <>
-              <div className="dt-note-web-card-header">
+              <div className="wj-note-web-card-header">
                 <Globe size={22} />
                 <a href={safe || undefined} target="_blank" rel="noopener noreferrer">
                   <strong>{block.props.title || host}</strong>
@@ -247,7 +247,7 @@ export const webCard = createReactBlockSpec(
                     referrerPolicy="no-referrer"
                     loading="lazy"
                   />
-                  <p className="dt-note-hint">
+                  <p className="wj-note-hint">
                     {t('If the site blocks embedding, open the link above')}
                   </p>
                 </>
@@ -266,11 +266,11 @@ export const htmlEmbed = createReactBlockSpec(
       const { t } = useTranslation()
       const [editing, setEditing] = useState(!block.props.source)
       return (
-        <div contentEditable={false} className="dt-note-html">
-          <div className="dt-note-block-label">
+        <div contentEditable={false} className="wj-note-html">
+          <div className="wj-note-block-label">
             <FileCode size={14} aria-hidden />
             <span>{t('HTML')}</span>
-            <span className="dt-note-segment" role="group" aria-label={t('HTML')}>
+            <span className="wj-note-segment" role="group" aria-label={t('HTML')}>
               <button aria-pressed={editing} onClick={() => setEditing(true)}>
                 {t('Edit')}
               </button>
@@ -304,7 +304,7 @@ export const taskView = createReactBlockSpec(
   { type: 'taskView', content: 'none', propSchema: { view: { default: 'table' } } },
   {
     render: ({ block, editor }) => (
-      <div contentEditable={false} className="dt-note-data-view">
+      <div contentEditable={false} className="wj-note-data-view">
         <TaskView
           view={block.props.view}
           onViewChange={view => editor.updateBlock(block, { props: { view } })}
@@ -320,7 +320,7 @@ export const noteDate = createReactInlineContentSpec(
       const { t } = useTranslation()
       return (
         <input
-          className="dt-note-date"
+          className="wj-note-date"
           contentEditable={false}
           aria-label={t('Date')}
           type="date"

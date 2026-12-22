@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.path_service import PathService
+from wenjin.services.path_service import PathService
 
 
 def test_only_the_lesson_page_is_public(tmp_path: Path) -> None:
@@ -28,9 +28,9 @@ def test_lesson_page_is_served_sandboxed(monkeypatch: pytest.MonkeyPatch, tmp_pa
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.api.routers import outputs
-    from deeptutor.multi_user import paths as multi_user_paths
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.api.routers import outputs
+    from wenjin.multi_user import paths as multi_user_paths
 
     admin_root = tmp_path / "data"
     monkeypatch.setattr(multi_user_paths, "ADMIN_WORKSPACE_ROOT", admin_root)

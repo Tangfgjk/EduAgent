@@ -6,13 +6,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading_extensions
-from deeptutor.modules.catalog import manifests
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.extensions import ReadingContext, ReadingExtensionRegistry
-from deeptutor.reading.vocabulary import VocabularyExtension
-from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
-from deeptutor.services.path_service import PathService
+from wenjin.api.routers import reading_extensions
+from wenjin.modules.catalog import manifests
+from wenjin.reading import ReadingStore
+from wenjin.reading.extensions import ReadingContext, ReadingExtensionRegistry
+from wenjin.reading.vocabulary import VocabularyExtension
+from wenjin.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+from wenjin.services.path_service import PathService
 
 
 def _context(selection: str = "verified phrase") -> ReadingContext:
@@ -47,7 +47,7 @@ async def test_vocabulary_returns_a_bounded_card(monkeypatch):
         calls.append(kwargs)
         return _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.vocabulary.complete", complete)
+    monkeypatch.setattr("wenjin.reading.vocabulary.complete", complete)
     result = await VocabularyExtension().run_action("explain", _context())
 
     assert result.type == "card"
@@ -75,7 +75,7 @@ async def test_vocabulary_retries_an_empty_model_answer_with_lower_reasoning(mon
         calls.append(kwargs)
         return "" if len(calls) == 1 else _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.vocabulary.complete", complete)
+    monkeypatch.setattr("wenjin.reading.vocabulary.complete", complete)
     result = await VocabularyExtension().run_action("explain", _context())
 
     assert result.payload["terms"][0]["term"] == "verified"
@@ -94,7 +94,7 @@ async def test_vocabulary_stops_after_two_empty_model_answers(monkeypatch):
         calls.append(kwargs)
         return ""
 
-    monkeypatch.setattr("deeptutor.reading.vocabulary.complete", complete)
+    monkeypatch.setattr("wenjin.reading.vocabulary.complete", complete)
     with pytest.raises(ValueError, match="invalid JSON"):
         await VocabularyExtension().run_action("explain", _context())
 
@@ -121,7 +121,7 @@ async def test_vocabulary_bounds_long_context(monkeypatch):
             }
         )
 
-    monkeypatch.setattr("deeptutor.reading.vocabulary.complete", complete)
+    monkeypatch.setattr("wenjin.reading.vocabulary.complete", complete)
     await VocabularyExtension().run_action(
         "explain",
         ReadingContext(
@@ -142,7 +142,7 @@ async def test_missing_selection_fails_before_an_llm_call(monkeypatch):
     async def complete(**_kwargs):
         pytest.fail("missing selection must not invoke the model")
 
-    monkeypatch.setattr("deeptutor.reading.vocabulary.complete", complete)
+    monkeypatch.setattr("wenjin.reading.vocabulary.complete", complete)
     with pytest.raises(ValueError, match="requires selected text"):
         await VocabularyExtension().run_action("explain", _context(""))
 
@@ -197,15 +197,15 @@ async def test_invalid_or_ungrounded_model_output_is_rejected(monkeypatch, respo
     async def complete(**_kwargs):
         return response
 
-    monkeypatch.setattr("deeptutor.reading.vocabulary.complete", complete)
+    monkeypatch.setattr("wenjin.reading.vocabulary.complete", complete)
     with pytest.raises(ValueError):
         await VocabularyExtension().run_action("explain", _context())
 
 
 def test_vocabulary_is_registered_as_a_packaged_extension():
-    group = manifests()["reading"]["entry_points"]["deeptutor.reading_extensions"]
+    group = manifests()["reading"]["entry_points"]["wenjin.reading_extensions"]
 
-    assert group["vocabulary"] == "deeptutor.reading.vocabulary:VocabularyExtension"
+    assert group["vocabulary"] == "wenjin.reading.vocabulary:VocabularyExtension"
 
 
 def _client(monkeypatch) -> TestClient:
@@ -221,7 +221,7 @@ def _client(monkeypatch) -> TestClient:
 
 
 def test_vocabulary_crosses_the_api_boundary_with_verified_text(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Stored passage with a verified phrase.", encoding="utf-8")
@@ -232,7 +232,7 @@ def test_vocabulary_crosses_the_api_boundary_with_verified_text(monkeypatch, tmp
         captured.update(kwargs)
         return _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.vocabulary.complete", complete)
+    monkeypatch.setattr("wenjin.reading.vocabulary.complete", complete)
     client = _client(monkeypatch)
     try:
         response = client.post(

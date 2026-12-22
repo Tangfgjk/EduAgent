@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.knowledge.naming import validate_knowledge_base_name
+from wenjin.knowledge.naming import validate_knowledge_base_name
 
 
 def test_validate_knowledge_base_name_allows_unicode_and_spaces() -> None:
@@ -37,7 +37,7 @@ def test_every_register_path_rejects_a_url_separator(tmp_path, register) -> None
     cannot span a separator, so every per-KB route 404s and the KB can be
     listed but never deleted.
     """
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     with pytest.raises(ValueError, match="reserved characters"):

@@ -8,8 +8,8 @@ import sqlite3
 
 import pytest
 
-from deeptutor.services.cron.repository import SQLiteCronRepository
-from deeptutor.services.web_source.repository import SQLiteWebSourceSyncRepository
+from wenjin.services.cron.repository import SQLiteCronRepository
+from wenjin.services.web_source.repository import SQLiteWebSourceSyncRepository
 
 
 @pytest.fixture(params=[SQLiteCronRepository, SQLiteWebSourceSyncRepository])

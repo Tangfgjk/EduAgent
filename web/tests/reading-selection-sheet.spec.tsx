@@ -65,7 +65,7 @@ describe("selection panel as a bottom card below 768px", () => {
     const { container } = renderPopover({ aiActions });
 
     const sheet = screen.getByRole("dialog", { name: "Annotate selection" });
-    expect(sheet.className).toContain("dt-reader-sheet");
+    expect(sheet.className).toContain("wj-reader-sheet");
     expect(sheet.className).toContain("bottom-0");
     expect(sheet.className).toContain("inset-x-0");
     // The home-indicator strip stays clear of the card's buttons.
@@ -138,8 +138,8 @@ describe("selection panel above 768px (desktop regression)", () => {
     const { container } = renderPopover({ aiActions });
 
     const popover = screen.getByRole("dialog", { name: "Annotate selection" });
-    expect(popover.className).toContain("dt-reader-popover");
-    expect(popover.className).not.toContain("dt-reader-sheet");
+    expect(popover.className).toContain("wj-reader-popover");
+    expect(popover.className).not.toContain("wj-reader-sheet");
     expect(popover.className).not.toContain("bottom-0");
     // No sheet furniture on the desktop frame: no handle, no scroll region.
     expect(container.querySelector('[data-scroll]')).toBeNull();

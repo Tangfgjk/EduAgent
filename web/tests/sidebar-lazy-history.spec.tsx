@@ -108,7 +108,7 @@ it("loads conversation history while navigation remains usable, then preserves s
 
 it("keeps Home pinned even when a previous layout folded it into More", () => {
   localStorage.setItem(
-    "deeptutor.sidebar.navLayout",
+    "wenjin.sidebar.navLayout",
     JSON.stringify({
       order: ["/partners", "/chat", "/space"],
       collapsed: ["/chat"],
@@ -119,7 +119,7 @@ it("keeps Home pinned even when a previous layout folded it into More", () => {
   expect(screen.queryByRole("button", { name: "Arrange Home" })).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: "navigation.newChat" }));
   // The new chat stays in the tab's workspace (General here).
-  expect(fixture.push).toHaveBeenCalledWith("/chat?dt_workspace=");
+  expect(fixture.push).toHaveBeenCalledWith("/chat?wj_workspace=");
 });
 
 it("resizes with the keyboard, persists across mounts, and resets on double click", () => {

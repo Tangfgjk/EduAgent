@@ -206,7 +206,7 @@ export default function StarterSuggestions({
   let advice: ReactNode = null;
   if (view.kind === "working") {
     advice = (
-      <span className="dt-starter-advice-status">
+      <span className="wj-starter-advice-status">
         <Loader2 size={12} strokeWidth={1.8} className="animate-spin" />
         {t("Finding what to explore next...")}
       </span>
@@ -215,17 +215,17 @@ export default function StarterSuggestions({
     advice = (
       // One strip, one hover: the label, the suggestion and another-please
       // read as a single offer rather than three things side by side.
-      <div className="dt-starter-advice-chip">
+      <div className="wj-starter-advice-chip">
         <Tooltip label={suggestion.prompt} delay={500} className="min-w-0">
           <button
             type="button"
             disabled={disabled}
             onClick={() => onPick(suggestion.prompt)}
-            className="dt-starter-advice-main"
+            className="wj-starter-advice-main"
           >
             <ExploreNextMark className="shrink-0" />
-            <span className="dt-starter-advice-label">{t("navigation.ideasForYou")}</span>
-            <span className="dt-starter-advice-text">{suggestion.label}</span>
+            <span className="wj-starter-advice-label">{t("navigation.ideasForYou")}</span>
+            <span className="wj-starter-advice-text">{suggestion.label}</span>
           </button>
         </Tooltip>
         <Tooltip label={t("Suggest something else")}>
@@ -234,7 +234,7 @@ export default function StarterSuggestions({
             aria-label={t("Suggest something else")}
             disabled={disabled}
             onClick={() => void generate()}
-            className="dt-starter-advice-more"
+            className="wj-starter-advice-more"
           >
             <RefreshCw size={14} strokeWidth={1.2} absoluteStrokeWidth />
           </button>
@@ -247,7 +247,7 @@ export default function StarterSuggestions({
     advice = (
       <>
         {view.asked && (
-          <span role="status" className="dt-starter-advice-status">
+          <span role="status" className="wj-starter-advice-status">
             {t(
               view.note === "no-material"
                 ? "Not enough history yet — have a conversation first."
@@ -260,7 +260,7 @@ export default function StarterSuggestions({
             type="button"
             onClick={() => void generate()}
             disabled={disabled}
-            className="dt-starter-advice-action"
+            className="wj-starter-advice-action"
           >
             <ExploreNextMark />
             {t("Suggest what to explore next")}
@@ -275,7 +275,7 @@ export default function StarterSuggestions({
   return (
     // max-w-[768px] + px-6 mirrors ChatComposer's own empty-state container.
     <div
-      className="dt-starters mx-auto w-full max-w-[768px] px-6 pb-6 animate-fade-in"
+      className="wj-starters mx-auto w-full max-w-[768px] px-6 pb-6 animate-fade-in"
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           event.stopPropagation();
@@ -285,8 +285,8 @@ export default function StarterSuggestions({
     >
       {/* The card floats over what follows instead of pushing it, so opening
           one never moves the composer the page is centred on. */}
-      <div ref={menuRef} className="dt-starter-menu">
-        <div className="dt-starter-tabs">
+      <div ref={menuRef} className="wj-starter-menu">
+        <div className="wj-starter-tabs">
           {guides.map((entry) => (
             <button
               key={entry.id}
@@ -294,13 +294,13 @@ export default function StarterSuggestions({
               aria-expanded={open === entry.id}
               aria-controls={open === entry.id ? panelId : undefined}
               onClick={() => setOpen(open === entry.id ? null : entry.id)}
-              className="dt-starter-tab"
+              className="wj-starter-tab"
             >
               {/* One highlight that glides to the chosen way, not one per chip. */}
               {open === entry.id && (
                 <m.span
                   layoutId={`starter-pill-${panelId}`}
-                  className="dt-starter-pill"
+                  className="wj-starter-pill"
                   transition={{ duration: reduced ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
                 />
               )}
@@ -310,14 +310,14 @@ export default function StarterSuggestions({
           ))}
         </div>
         {guide && (
-          <div id={panelId} role="group" aria-label={t(`starters.${guide.id}`)} className="dt-starter-card">
+          <div id={panelId} role="group" aria-label={t(`starters.${guide.id}`)} className="wj-starter-card">
             {/* Keyed so switching ways swaps the rows in place: the card stays,
                 only its content changes. */}
-            <div key={guide.id} className="dt-starter-card-body">
+            <div key={guide.id} className="wj-starter-card-body">
               {starterPrompts(chat, guide.id, t).map(({ label, prompt }, n) => {
                 return (
                   // The whole request shows on hover: what the box will hold.
-                  <Tooltip key={n} label={prompt} side="top" as="div" className="dt-starter-item" delay={500}>
+                  <Tooltip key={n} label={prompt} side="top" as="div" className="wj-starter-item" delay={500}>
                     <button
                       type="button"
                       disabled={disabled}
@@ -325,10 +325,10 @@ export default function StarterSuggestions({
                         onPick(prompt);
                         setOpen(null);
                       }}
-                      className="dt-starter-row"
+                      className="wj-starter-row"
                     >
                       <span className="min-w-0 flex-1 truncate">{label}</span>
-                      <CornerDownLeft size={14} strokeWidth={1.8} aria-hidden className="dt-starter-enter" />
+                      <CornerDownLeft size={14} strokeWidth={1.8} aria-hidden className="wj-starter-enter" />
                     </button>
                   </Tooltip>
                 );
@@ -338,7 +338,7 @@ export default function StarterSuggestions({
         )}
       </div>
       {/* Always laid out, so the page does not shift when advice arrives. */}
-      <div className="dt-starter-advice">{advice}</div>
+      <div className="wj-starter-advice">{advice}</div>
     </div>
   );
 }

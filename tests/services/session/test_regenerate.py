@@ -17,9 +17,9 @@ from unittest.mock import patch
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import (
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import (
     TurnRuntimeManager,
     _extract_regenerate_flag,
 )
@@ -263,7 +263,7 @@ class TestRegenerateLastTurn:
                 )
             )
 
-        from deeptutor.core.turn_request import TurnRequest
+        from wenjin.core.turn_request import TurnRequest
 
         payload = recorder.calls[0]
         # The payload must validate against the wire contract...
@@ -474,12 +474,12 @@ class TestRegenerateLastTurn:
 
         if rejected_at == "capability":
             monkeypatch.setattr(
-                "deeptutor.multi_user.learning_access.apply_learning_policy", reject
+                "wenjin.multi_user.learning_access.apply_learning_policy", reject
             )
         elif rejected_at == "workspace":
             asyncio.run(store.update_session_preferences(sid, {"workspace_id": "revoked"}))
             monkeypatch.setattr(
-                "deeptutor.services.workspace.get_content_workspace_service", reject
+                "wenjin.services.workspace.get_content_workspace_service", reject
             )
         else:
             overrides["llm_selection"] = {
@@ -487,7 +487,7 @@ class TestRegenerateLastTurn:
                 "model_id": "revoked-model",
             }
             monkeypatch.setattr(
-                "deeptutor.multi_user.model_access.apply_allowed_llm_selection", reject
+                "wenjin.multi_user.model_access.apply_allowed_llm_selection", reject
             )
 
         with pytest.raises((RuntimeError, PermissionError), match="access revoked"):
@@ -676,15 +676,15 @@ class TestRegenerateLastTurn:
             refresh_calls.append(event)
 
         monkeypatch.setattr(
-            "deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace()
+            "wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace()
         )
         monkeypatch.setattr(
-            "deeptutor.services.session.context_builder.ContextBuilder",
+            "wenjin.services.session.context_builder.ContextBuilder",
             FakeContextBuilder,
         )
-        monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+        monkeypatch.setattr("wenjin.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
         monkeypatch.setattr(
-            "deeptutor.services.memory.get_memory_store",
+            "wenjin.services.memory.get_memory_store",
             lambda: SimpleNamespace(
                 read_l3_concat=lambda: "",
                 emit=tracking_emit,
@@ -784,19 +784,19 @@ class TestRegenerateLastTurn:
                 yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
         monkeypatch.setattr(
-            "deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace()
+            "wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace()
         )
         monkeypatch.setattr(
-            "deeptutor.services.session.context_builder.ContextBuilder",
+            "wenjin.services.session.context_builder.ContextBuilder",
             FakeContextBuilder,
         )
-        monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+        monkeypatch.setattr("wenjin.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
         monkeypatch.setattr(
-            "deeptutor.services.model_selection.apply_llm_selection_to_catalog",
+            "wenjin.services.model_selection.apply_llm_selection_to_catalog",
             lambda catalog, selection: catalog,
         )
         monkeypatch.setattr(
-            "deeptutor.services.config.provider_runtime.apply_llm_selection_to_catalog",
+            "wenjin.services.config.provider_runtime.apply_llm_selection_to_catalog",
             lambda loaded, selection: loaded,
         )
 

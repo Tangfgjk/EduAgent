@@ -2,8 +2,8 @@
 
 These pin the *current* behaviour of the three layers that turn entry-point
 registrations into registered capabilities — the shared plumbing in
-``deeptutor.plugins.entry_points``, the neutral discovery in
-``deeptutor.plugins.loader``, and ``CapabilityRegistry.load_plugins`` — so the
+``wenjin.plugins.entry_points``, the neutral discovery in
+``wenjin.plugins.loader``, and ``CapabilityRegistry.load_plugins`` — so the
 managed-plugin slices (upstream #961 / #1307) extend a documented contract
 instead of an accident.
 
@@ -24,22 +24,22 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-from deeptutor.core.context import UnifiedContext
-import deeptutor.plugins.entry_points as ep_module
-from deeptutor.plugins.loader import (
+from wenjin.core.capability_protocol import CapabilityManifest, TurnCapability
+from wenjin.core.context import UnifiedContext
+import wenjin.plugins.entry_points as ep_module
+from wenjin.plugins.loader import (
     PluginManifest,
     discover_plugins,
     load_plugin_capability,
 )
-from deeptutor.runtime.registry.capability_registry import CapabilityRegistry
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.runtime.registry.capability_registry import CapabilityRegistry
+from wenjin.runtime.stream_bus import StreamBus
 
-PLUGINS_GROUP = "deeptutor.plugins"
-EXTENSIONS_GROUP = "deeptutor.extensions"
-PLUGINS_LOGGER = "deeptutor.plugins.loader"
-PLUMBING_LOGGER = "deeptutor.plugins.entry_points"
-REGISTRY_LOGGER = "deeptutor.runtime.registry.capability_registry"
+PLUGINS_GROUP = "wenjin.plugins"
+EXTENSIONS_GROUP = "wenjin.extensions"
+PLUGINS_LOGGER = "wenjin.plugins.loader"
+PLUMBING_LOGGER = "wenjin.plugins.entry_points"
+REGISTRY_LOGGER = "wenjin.runtime.registry.capability_registry"
 
 
 class _PluginCap(TurnCapability):

@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.app.container import ApplicationContainer, RuntimeRegistry
-from deeptutor.services.session.turns.lifecycle import TurnLifecycle
+from wenjin.app.container import ApplicationContainer, RuntimeRegistry
+from wenjin.services.session.turns.lifecycle import TurnLifecycle
 
 
 @pytest.mark.asyncio
@@ -44,8 +44,8 @@ async def test_container_cancels_turn_and_waits_for_cleanup(monkeypatch):
     container._started = True
     container.runtime_registry = registry
     container.coordinator = SimpleNamespace(close=AsyncMock())
-    monkeypatch.setattr("deeptutor.runtime.memory_reclaim.cancel_idle_reclaim", lambda: None)
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.close_engine_clients", AsyncMock())
+    monkeypatch.setattr("wenjin.runtime.memory_reclaim.cancel_idle_reclaim", lambda: None)
+    monkeypatch.setattr("wenjin.runtime.ts_engine.close_engine_clients", AsyncMock())
 
     await ready.wait()
     await asyncio.wait_for(container.close(), timeout=0.5)

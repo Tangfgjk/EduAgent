@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.calendar.ics import ics_filename, render_calendar
-from deeptutor.services.calendar.models import (
+from wenjin.services.calendar.ics import ics_filename, render_calendar
+from wenjin.services.calendar.models import (
     CreateCalendar,
     EventInput,
     EventPatch,
     EventPatchRequest,
     UpdateCalendar,
 )
-from deeptutor.services.calendar.store import CalendarStore
+from wenjin.services.calendar.store import CalendarStore
 
 
 @pytest.fixture
@@ -45,8 +45,8 @@ def vevents(text: str) -> list[dict[str, list[str]]]:
 
 def ics(store: CalendarStore, calendar_id: str | None = None) -> str:
     calendars, events = store.export(calendar_id)
-    name = calendars[0].name.strip() if len(calendars) == 1 else "DeepTutor"
-    return render_calendar(calendars, events, calendar_name=name or "DeepTutor")
+    name = calendars[0].name.strip() if len(calendars) == 1 else "Wenjin"
+    return render_calendar(calendars, events, calendar_name=name or "Wenjin")
 
 
 def create(store: CalendarStore, **changes):
@@ -70,9 +70,9 @@ def test_empty_calendar_is_valid_vcalendar(store):
     assert "\n" not in text.replace("\r\n", "")
     lines = unfold(text)
     assert "VERSION:2.0" in lines
-    assert "PRODID:-//HKUDS//DeepTutor//EN" in lines
+    assert "PRODID:-//Wenjin//Wenjin//EN" in lines
     assert "CALSCALE:GREGORIAN" in lines
-    assert "X-WR-CALNAME:DeepTutor" in lines
+    assert "X-WR-CALNAME:Wenjin" in lines
     assert not vevents(text)
 
 
@@ -82,7 +82,7 @@ def test_timed_event_uses_tzid_wall_time_and_vtimezone(store):
     assert "BEGIN:VTIMEZONE" in text
     assert "TZID:Europe/Berlin" in text
     block = vevents(text)[0]
-    assert block["UID"] == [f"{event.id}@deeptutor"]
+    assert block["UID"] == [f"{event.id}@wenjin"]
     assert block["SUMMARY"] == ["Berlin study"]
     assert "DTSTART;TZID=Europe/Berlin" in block
     assert block["DTSTART;TZID=Europe/Berlin"] == ["20260322T090000"]
@@ -107,8 +107,8 @@ def test_weekly_rrule_count_and_until(store):
         rrule="FREQ=WEEKLY;UNTIL=20260420T080000Z",
     )
     blocks = {event["UID"][0]: event for event in vevents(ics(store))}
-    assert blocks[f"{counted.id}@deeptutor"]["RRULE"] == ["FREQ=WEEKLY;COUNT=3"]
-    rule = blocks[f"{until.id}@deeptutor"]["RRULE"][0]
+    assert blocks[f"{counted.id}@wenjin"]["RRULE"] == ["FREQ=WEEKLY;COUNT=3"]
+    rule = blocks[f"{until.id}@wenjin"]["RRULE"][0]
     assert rule.startswith("FREQ=WEEKLY;UNTIL=")
     assert "COUNT=" not in rule
     assert rule.endswith("Z") or "UNTIL=20260420" in rule
@@ -241,7 +241,7 @@ def test_exported_timezone_roundtrips_both_dst_boundaries(store):
 
 
 def test_count_recurrence_timezone_covers_last_year(store):
-    from deeptutor.services.calendar.ics import _tz_window
+    from wenjin.services.calendar.ics import _tz_window
 
     create(store, tzid="America/New_York", rrule="FREQ=YEARLY;COUNT=10")
     _, events = store.export(None)

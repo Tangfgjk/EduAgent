@@ -9,16 +9,16 @@ import sys
 
 import pytest
 
-from deeptutor.services.sandbox.backends import (
+from wenjin.services.sandbox.backends import (
     BwrapBackend,
     RestrictedSubprocessBackend,
     RunnerSidecarBackend,
     _decode_process_output,
 )
-from deeptutor.services.sandbox.config import SandboxSettings, build_backend
-from deeptutor.services.sandbox.quota import QuotaExceeded, UserExecQuota
-from deeptutor.services.sandbox.service import SandboxService
-from deeptutor.services.sandbox.spec import (
+from wenjin.services.sandbox.config import SandboxSettings, build_backend
+from wenjin.services.sandbox.quota import QuotaExceeded, UserExecQuota
+from wenjin.services.sandbox.service import SandboxService
+from wenjin.services.sandbox.spec import (
     ExecRequest,
     ExecResult,
     IsolationLevel,
@@ -28,7 +28,7 @@ from deeptutor.services.sandbox.spec import (
 
 
 def test_backend_selection_runner_url() -> None:
-    from deeptutor.services.sandbox.backends import RunnerSidecarBackend
+    from wenjin.services.sandbox.backends import RunnerSidecarBackend
 
     settings = SandboxSettings(runner_url="http://sandbox-runner:8900")
     backend = build_backend(settings)
@@ -42,7 +42,7 @@ def test_backend_selection_none_without_optin() -> None:
     backend = build_backend(settings)
     # On a Linux host with bwrap installed this could be BwrapBackend; the
     # invariant we assert is that subprocess fallback is NOT silently used.
-    from deeptutor.services.sandbox.backends import RestrictedSubprocessBackend
+    from wenjin.services.sandbox.backends import RestrictedSubprocessBackend
 
     assert not isinstance(backend, RestrictedSubprocessBackend)
 
@@ -183,13 +183,13 @@ async def test_restricted_subprocess_runs() -> None:
 def test_restricted_subprocess_prefers_configured_virtualenv(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Bare ``python``/``pip`` must resolve inside DeepTutor's own env.
+    """Bare ``python``/``pip`` must resolve inside Wenjin's own env.
 
     A Windows desktop install can inherit MSYS Python before the interpreter
-    that launched DeepTutor.  That split makes ``pip install`` and the next
+    that launched Wenjin.  That split makes ``pip install`` and the next
     ``python -c`` target different environments.
     """
-    venv = tmp_path / "deeptutor-venv"
+    venv = tmp_path / "wenjin-venv"
     bin_dir = venv / ("Scripts" if os.name == "nt" else "bin")
     bin_dir.mkdir(parents=True)
     monkeypatch.setenv("PATH", os.pathsep.join(["foreign-python", "system-tools"]))
@@ -205,7 +205,7 @@ def test_restricted_subprocess_prefers_configured_virtualenv(
 def test_restricted_subprocess_request_path_keeps_virtualenv_first(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    venv = tmp_path / "deeptutor-venv"
+    venv = tmp_path / "wenjin-venv"
     bin_dir = venv / ("Scripts" if os.name == "nt" else "bin")
     bin_dir.mkdir(parents=True)
     monkeypatch.setenv("PATH", "host-tools")
@@ -216,11 +216,11 @@ def test_restricted_subprocess_request_path_keeps_virtualenv_first(
     assert env["PATH"].split(os.pathsep) == [str(bin_dir.resolve()), "turn-tools"]
 
 
-def test_backends_inherit_the_conda_environment_that_launched_deeptutor(
+def test_backends_inherit_the_conda_environment_that_launched_wenjin(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A base Conda env has prefix == base_prefix but is still authoritative."""
-    conda_env = tmp_path / "miniconda" / "envs" / "deeptutor"
+    conda_env = tmp_path / "miniconda" / "envs" / "wenjin"
     bin_dir = conda_env / ("Scripts" if sys.platform == "win32" else "bin")
     bin_dir.mkdir(parents=True)
     executable = bin_dir / ("python.exe" if sys.platform == "win32" else "python")
@@ -253,9 +253,9 @@ def test_windows_process_output_falls_back_to_the_console_encoding(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     message = "不是内部或外部命令"
-    monkeypatch.setattr("deeptutor.services.sandbox.backends.sys.platform", "win32")
+    monkeypatch.setattr("wenjin.services.sandbox.backends.sys.platform", "win32")
     monkeypatch.setattr(
-        "deeptutor.services.sandbox.backends.locale.getpreferredencoding",
+        "wenjin.services.sandbox.backends.locale.getpreferredencoding",
         lambda _do_setlocale=False: "gbk",
     )
 
@@ -338,7 +338,7 @@ async def test_bwrap_health_treats_loopback_denial_as_unhealthy(
     """A bwrap probe that exits 1 with empty ``error`` is not healthy (#1516)."""
     backend = BwrapBackend()
     monkeypatch.setattr(
-        "deeptutor.services.sandbox.backends.shutil.which",
+        "wenjin.services.sandbox.backends.shutil.which",
         lambda _name: "/usr/bin/bwrap",
     )
 
@@ -440,7 +440,7 @@ def test_exec_result_render_error() -> None:
 
 
 def test_runner_server_validates_request_shape() -> None:
-    from deeptutor.services.sandbox.runner import server
+    from wenjin.services.sandbox.runner import server
 
     assert "command" in server.execute({})["error"]
     assert "workdir" in server.execute({"command": "true", "workdir": 123})["error"]
@@ -450,7 +450,7 @@ def test_runner_server_validates_request_shape() -> None:
 
 
 def test_runner_server_executes_and_truncates_output() -> None:
-    from deeptutor.services.sandbox.runner import server
+    from wenjin.services.sandbox.runner import server
 
     result = server.execute(
         {
@@ -468,7 +468,7 @@ def test_runner_server_executes_and_truncates_output() -> None:
 def test_runner_server_rejects_workdir_outside_allowed_roots(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.sandbox.runner import server
+    from wenjin.services.sandbox.runner import server
 
     allowed = tmp_path / "workspace"
     allowed.mkdir()

@@ -12,8 +12,8 @@ import random
 
 import pytest
 
-from deeptutor.reading.extract import extract_material
-from deeptutor.utils.document_images import find_markers
+from wenjin.reading.extract import extract_material
+from wenjin.utils.document_images import find_markers
 
 
 def _png_bytes(size: tuple[int, int], seed: int) -> bytes:

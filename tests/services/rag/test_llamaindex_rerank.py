@@ -7,9 +7,9 @@ from pathlib import Path
 from llama_index.core.schema import NodeWithScore, TextNode
 import pytest
 
-from deeptutor.services.rag.pipelines.llamaindex import rerank as rerank_module
-from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
-from deeptutor.services.rag.pipelines.llamaindex.config import RetrievalConfig
+from wenjin.services.rag.pipelines.llamaindex import rerank as rerank_module
+from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
+from wenjin.services.rag.pipelines.llamaindex.config import RetrievalConfig
 
 
 @pytest.fixture(autouse=True)

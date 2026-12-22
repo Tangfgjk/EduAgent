@@ -34,7 +34,7 @@ export default function NoteReview() {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'deeptutor-flashcards.txt'
+      link.download = 'wenjin-flashcards.txt'
       link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {
@@ -59,7 +59,7 @@ export default function NoteReview() {
   return (
     <>
       <button
-        className="dt-notes-review-trigger"
+        className="wj-notes-review-trigger"
         onClick={() => {
           setRevealed(false)
           setOpen(true)
@@ -67,16 +67,16 @@ export default function NoteReview() {
       >
         <Layers size={14} strokeWidth={1.7} />
         {t('Review flashcards')}
-        <span className="dt-notes-review-count">{cards.length}</span>
+        <span className="wj-notes-review-count">{cards.length}</span>
       </button>
       <PickerShell open={open} onClose={() => setOpen(false)} ariaLabel={t('Review flashcards')}>
-        <div className="dt-notes-review">
+        <div className="wj-notes-review">
           <header>
-            <span className="dt-notes-review-heading">
+            <span className="wj-notes-review-heading">
               {t('Review flashcards')}
               <button
                 type="button"
-                className="dt-notes-review-export"
+                className="wj-notes-review-export"
                 disabled={busy}
                 onClick={() => void exportAll()}
               >
@@ -85,20 +85,20 @@ export default function NoteReview() {
               </button>
             </span>
             {card && <span>{t('{{count}} left', { count: cards.length })}</span>}
-            <button className="dt-note-icon-button" aria-label={t('Close')} onClick={() => setOpen(false)}>
+            <button className="wj-note-icon-button" aria-label={t('Close')} onClick={() => setOpen(false)}>
               <X size={15} />
             </button>
           </header>
           {card ? (
             <>
-              <div className="dt-notes-review-card">
+              <div className="wj-notes-review-card">
                 <p className="is-front">{card.front}</p>
                 {revealed && <p className="is-back">{card.back}</p>}
               </div>
-              <Link href={`/co-writer/${card.page_id}#${card.block_id}`} className="dt-notes-review-source">
+              <Link href={`/co-writer/${card.page_id}#${card.block_id}`} className="wj-notes-review-source">
                 {t('From “{{page}}”', { page: card.page_title || t('Untitled') })} ↗
               </Link>
-              <div className="dt-notes-review-actions">
+              <div className="wj-notes-review-actions">
                 {revealed ? (
                   <>
                     <button disabled={busy} onClick={() => void grade(false)}>
@@ -116,13 +116,13 @@ export default function NoteReview() {
               </div>
             </>
           ) : (
-            <div className="dt-notes-review-done">
+            <div className="wj-notes-review-done">
               <span aria-hidden>🎉</span>
               <p>{t('All caught up')}</p>
             </div>
           )}
           {error && (
-            <p role="alert" className="dt-notes-review-error">
+            <p role="alert" className="wj-notes-review-error">
               {error}
             </p>
           )}

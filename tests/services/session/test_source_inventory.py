@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.reading.references import ResolvedReadingSource
-from deeptutor.services.session.source_inventory import (
+from wenjin.reading.references import ResolvedReadingSource
+from wenjin.services.session.source_inventory import (
     SourceEntry,
     SourceInventory,
     build_inventory,
@@ -209,7 +209,7 @@ async def test_build_inventory_fresh_attachments_only() -> None:
 
 @pytest.mark.asyncio
 async def test_partner_group_reference_is_a_structured_bounded_source(monkeypatch) -> None:
-    from deeptutor.services import partner_groups as partner_groups_service
+    from wenjin.services import partner_groups as partner_groups_service
 
     calls: list[tuple[str, str, str]] = []
 
@@ -253,7 +253,7 @@ async def test_partner_group_reference_is_a_structured_bounded_source(monkeypatc
 
 
 def test_partner_group_reference_request_contract_is_normalized_and_snapshotted() -> None:
-    from deeptutor.services.session.turn_runtime import (
+    from wenjin.services.session.turn_runtime import (
         _partner_group_references,
         _request_snapshot_metadata,
     )
@@ -452,7 +452,7 @@ async def test_build_inventory_fresh_shadows_historical_on_same_sid() -> None:
 async def test_build_inventory_adds_server_resolved_reading_units(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.reading import references
+    from wenjin.reading import references
 
     seen: list[dict[str, Any]] = []
 
@@ -493,7 +493,7 @@ async def test_build_inventory_adds_server_resolved_reading_units(
 async def test_historical_reading_units_are_re_resolved_from_snapshot(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.reading import references
+    from wenjin.reading import references
 
     monkeypatch.setattr(
         references,
@@ -654,8 +654,8 @@ class _FakePartnerManager:
 
 
 def _patch_partner(monkeypatch, manager, *, is_admin=True):
-    import deeptutor.multi_user.context as ctx
-    import deeptutor.services.partners as partners_pkg
+    import wenjin.multi_user.context as ctx
+    import wenjin.services.partners as partners_pkg
 
     monkeypatch.setattr(partners_pkg, "get_partner_manager", lambda: manager)
     user = type("U", (), {"is_admin": is_admin})()
@@ -664,12 +664,12 @@ def _patch_partner(monkeypatch, manager, *, is_admin=True):
 
 @pytest.mark.asyncio
 async def test_load_history_session_resolves_partner_reference(monkeypatch) -> None:
-    from deeptutor.services.session.source_inventory import _load_history_session
+    from wenjin.services.session.source_inventory import _load_history_session
 
     manager = _FakePartnerManager(
         messages=[
             {"role": "user", "content": "我最近做了什么"},
-            {"role": "assistant", "content": "你最近在配置 DeepTutor。"},
+            {"role": "assistant", "content": "你最近在配置 Wenjin。"},
         ]
     )
     _patch_partner(monkeypatch, manager, is_admin=True)
@@ -685,23 +685,23 @@ async def test_load_history_session_resolves_partner_reference(monkeypatch) -> N
 
 @pytest.mark.asyncio
 async def test_load_history_session_partner_blocked_for_non_admin(monkeypatch) -> None:
-    from deeptutor.services.session.source_inventory import _load_history_session
+    from wenjin.services.session.source_inventory import _load_history_session
 
     manager = _FakePartnerManager(messages=[{"role": "user", "content": "secret"}])
     _patch_partner(monkeypatch, manager, is_admin=False)
 
-    text, title = await _load_history_session(FakeStore(), "partner:paul:dt-1", language="en")
+    text, title = await _load_history_session(FakeStore(), "partner:paul:wj-1", language="en")
     assert text == "" and title == ""  # partner data is admin-scoped
 
 
 @pytest.mark.asyncio
 async def test_load_history_session_partner_missing_returns_empty(monkeypatch) -> None:
-    from deeptutor.services.session.source_inventory import _load_history_session
+    from wenjin.services.session.source_inventory import _load_history_session
 
     manager = _FakePartnerManager(exists=False)
     _patch_partner(monkeypatch, manager, is_admin=True)
 
-    text, _ = await _load_history_session(FakeStore(), "partner:ghost:dt-1")
+    text, _ = await _load_history_session(FakeStore(), "partner:ghost:wj-1")
     assert text == ""
 
 
@@ -996,7 +996,7 @@ async def test_prior_image_reinjection_is_bounded_by_system_settings(monkeypatch
     """
     store = FakeStore(messages=_image_messages(6))
     monkeypatch.setattr(
-        "deeptutor.services.config.get_prior_image_reinject_limit",
+        "wenjin.services.config.get_prior_image_reinject_limit",
         lambda: 2,
     )
 
@@ -1010,7 +1010,7 @@ async def test_a_zero_limit_turns_prior_image_reinjection_off(monkeypatch) -> No
     """0 is a real setting: no re-injection, and no lineage read to do it."""
     store = FakeStore(messages=_image_messages(3))
     monkeypatch.setattr(
-        "deeptutor.services.config.get_prior_image_reinject_limit",
+        "wenjin.services.config.get_prior_image_reinject_limit",
         lambda: 0,
     )
 
@@ -1026,7 +1026,7 @@ async def test_a_system_json_written_before_this_knob_existed_still_reinjects(
     Reading the knob by subscript turned a missing key into a KeyError raised
     from inside turn setup, which surfaced as unrelated session tests failing.
     """
-    from deeptutor.services.config import runtime_settings
+    from wenjin.services.config import runtime_settings
 
     monkeypatch.setattr(
         runtime_settings,
@@ -1041,7 +1041,7 @@ async def test_a_system_json_written_before_this_knob_existed_still_reinjects(
 
 
 def test_the_reinject_cap_is_clamped_into_a_sane_range() -> None:
-    from deeptutor.services.config.runtime_settings import (
+    from wenjin.services.config.runtime_settings import (
         CHAT_PRIOR_IMAGE_REINJECT_RANGE,
         DEFAULT_SYSTEM_SETTINGS,
     )

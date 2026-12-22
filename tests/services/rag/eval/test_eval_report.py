@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from deeptutor.services.rag.eval import (
+from wenjin.services.rag.eval import (
     EvalReport,
     MatchPolicy,
     QueryEvaluation,

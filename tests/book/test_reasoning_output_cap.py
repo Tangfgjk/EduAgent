@@ -7,13 +7,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.base_agent import BaseAgent
-from deeptutor.book.agents.ideation_agent import IdeationAgent
-from deeptutor.book.agents.source_explorer import SourceExplorer
-from deeptutor.book.agents.spine_synthesizer import SpineSynthesizer
-from deeptutor.book.blocks import _llm_writer
-from deeptutor.book.inputs import IdeationContext
-from deeptutor.book.models import BookInputs, BookProposal
+from wenjin.agents.base_agent import BaseAgent
+from wenjin.book.agents.ideation_agent import IdeationAgent
+from wenjin.book.agents.source_explorer import SourceExplorer
+from wenjin.book.agents.spine_synthesizer import SpineSynthesizer
+from wenjin.book.blocks import _llm_writer
+from wenjin.book.inputs import IdeationContext
+from wenjin.book.models import BookInputs, BookProposal
 
 
 @pytest.mark.asyncio
@@ -192,7 +192,7 @@ async def test_book_block_json_uses_stream_terminal_status(
     monkeypatch.setattr(_llm_writer, "llm_complete", unexpected_complete)
     monkeypatch.setattr(_llm_writer, "llm_stream", fake_stream, raising=False)
 
-    from deeptutor.services.llm.types import StreamOutcome
+    from wenjin.services.llm.types import StreamOutcome
 
     outcome = StreamOutcome()
     text = await _llm_writer.llm_text(

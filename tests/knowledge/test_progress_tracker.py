@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
+from wenjin.knowledge.manager import KnowledgeBaseManager
+from wenjin.knowledge.progress_tracker import ProgressStage, ProgressTracker
 
 
 def test_progress_tracker_persists_snapshot_and_config(tmp_path) -> None:
@@ -88,7 +88,7 @@ def test_update_carries_a_translatable_template(tmp_path) -> None:
     stays populated for every consumer that has no i18n of its own, rendered
     from that same template rather than duplicated at the call site.
     """
-    from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
+    from wenjin.knowledge.progress_tracker import ProgressStage, ProgressTracker
 
     seen: list[dict] = []
     tracker = ProgressTracker("kb", tmp_path)
@@ -109,7 +109,7 @@ def test_update_carries_a_translatable_template(tmp_path) -> None:
 
 
 def test_update_keeps_an_explicit_message_verbatim(tmp_path) -> None:
-    from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
+    from wenjin.knowledge.progress_tracker import ProgressStage, ProgressTracker
 
     seen: list[dict] = []
     tracker = ProgressTracker("kb", tmp_path)

@@ -37,7 +37,7 @@ function Crumb({
   return (
     <Link
       href={`/co-writer/${page.id}`}
-      className="dt-note-crumb"
+      className="wj-note-crumb"
       onClick={event => onNavigate(event, page.id)}
     >
       {page.icon && <span aria-hidden>{page.icon}</span>}
@@ -114,10 +114,10 @@ export default function NoteTopBar({
     onMetadata({ parent_id })
   }
   return (
-    <header className="dt-note-topbar">
+    <header className="wj-note-topbar">
       <Tooltip label={t(treeOpen ? 'Hide pages' : 'Show pages')} side="bottom">
         <button
-          className="dt-note-icon-button"
+          className="wj-note-icon-button"
           aria-label={t('Page tree')}
           aria-expanded={treeOpen}
           aria-controls="note-page-tree"
@@ -128,28 +128,28 @@ export default function NoteTopBar({
       </Tooltip>
       {/* 「笔记本 / … / this page」: the feature opens onto the home shelf,
           the page onto every other page of the notebook. */}
-      <nav className="dt-note-breadcrumb" aria-label={t('Breadcrumb')}>
+      <nav className="wj-note-breadcrumb" aria-label={t('Breadcrumb')}>
         {!embedded && feature && (
-          <span className="dt-note-feature">
+          <span className="wj-note-feature">
             <FeatureCrumb section={feature.section} page={feature.page} />
           </span>
         )}
         {shown.map((ancestor, i) => (
           <span key={ancestor?.id ?? `gap-${i}`} className="contents">
             {(i > 0 || (!embedded && feature)) && (
-              <span aria-hidden className="dt-crumb-sep">
+              <span aria-hidden className="wj-crumb-sep">
                 /
               </span>
             )}
             {ancestor ? (
               <Crumb page={ancestor} onNavigate={onNavigate} />
             ) : (
-              <span className="dt-note-crumb is-gap">…</span>
+              <span className="wj-note-crumb is-gap">…</span>
             )}
           </span>
         ))}
         {page && (
-          <span className="dt-note-current" aria-current="page">
+          <span className="wj-note-current" aria-current="page">
             <InstanceCrumb
               label={
                 <>
@@ -178,13 +178,13 @@ export default function NoteTopBar({
         )}
       </nav>
       <span
-        className={`dt-note-status ${status === 'Save failed' ? 'is-error' : ''} ${status === 'Saved' ? 'is-idle' : ''}`}
+        className={`wj-note-status ${status === 'Save failed' ? 'is-error' : ''} ${status === 'Saved' ? 'is-idle' : ''}`}
         role="status"
       >
         {t(status)}
       </span>
       <button
-        className={`dt-note-ask ${companionOpen ? 'is-active' : ''}`}
+        className={`wj-note-ask ${companionOpen ? 'is-active' : ''}`}
         aria-pressed={companionOpen}
         onClick={onToggleCompanion}
       >
@@ -194,7 +194,7 @@ export default function NoteTopBar({
       <div ref={menu} className="relative">
         <Tooltip label={t('More')} side="bottom" suppressed={open}>
           <button
-            className="dt-note-icon-button"
+            className="wj-note-icon-button"
             aria-label={t('More page actions')}
             aria-haspopup="menu"
             aria-expanded={open}
@@ -205,26 +205,26 @@ export default function NoteTopBar({
           </button>
         </Tooltip>
         {open && page && (
-          <div className="dt-popover dt-note-page-menu" role="menu">
+          <div className="wj-popover wj-note-page-menu" role="menu">
             {moving ? (
               <>
-                <button role="menuitem" className="dt-menu-item is-quiet" onClick={() => setMoving(false)}>
+                <button role="menuitem" className="wj-menu-item is-quiet" onClick={() => setMoving(false)}>
                   <ArrowLeft size={14} />
                   {t('Move to')}
                 </button>
                 <input
-                  className="dt-note-menu-search"
+                  className="wj-note-menu-search"
                   aria-label={t('Search pages')}
                   placeholder={t('Search pages…')}
                   value={query}
                   autoFocus
                   onChange={e => setQuery(e.target.value)}
                 />
-                <div className="dt-note-move-list">
+                <div className="wj-note-move-list">
                   {!query.trim() && (
                     <button
                       role="menuitem"
-                      className="dt-menu-item"
+                      className="wj-menu-item"
                       disabled={busy}
                       onClick={() => move(null)}
                     >
@@ -237,11 +237,11 @@ export default function NoteTopBar({
                     <button
                       key={target.id}
                       role="menuitem"
-                      className="dt-menu-item"
+                      className="wj-menu-item"
                       disabled={busy}
                       onClick={() => move(target.id)}
                     >
-                      <span className="dt-note-menu-glyph" aria-hidden>
+                      <span className="wj-note-menu-glyph" aria-hidden>
                         {target.icon || <FileText size={14} />}
                       </span>
                       <span className="flex-1 truncate">{target.title || t('Untitled')}</span>
@@ -249,7 +249,7 @@ export default function NoteTopBar({
                     </button>
                   ))}
                   {!targets.length && query.trim() && (
-                    <p className="dt-note-menu-empty">{t('No matching pages')}</p>
+                    <p className="wj-note-menu-empty">{t('No matching pages')}</p>
                   )}
                 </div>
               </>
@@ -257,7 +257,7 @@ export default function NoteTopBar({
               <>
                 <button
                   role="menuitem"
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                   disabled={busy}
                   onClick={() => {
                     setOpen(false)
@@ -269,7 +269,7 @@ export default function NoteTopBar({
                 </button>
                 <button
                   role="menuitem"
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                   disabled={busy}
                   onClick={() => setMoving(true)}
                 >
@@ -279,7 +279,7 @@ export default function NoteTopBar({
                 </button>
                 <button
                   role="menuitem"
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                   onClick={() => {
                     setOpen(false)
                     onInsertFavorite()
@@ -288,10 +288,10 @@ export default function NoteTopBar({
                   <Bookmark size={14} />
                   {t('Insert favorite')}
                 </button>
-                <div className="dt-menu-divider" />
+                <div className="wj-menu-divider" />
                 <button
                   role="menuitem"
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                   onClick={() => {
                     setOpen(false)
                     onExport('md')
@@ -302,7 +302,7 @@ export default function NoteTopBar({
                 </button>
                 <button
                   role="menuitem"
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                   onClick={() => {
                     setOpen(false)
                     onExport('docx')
@@ -314,7 +314,7 @@ export default function NoteTopBar({
                 {pageHasFlashcards(page.blocks) && (
                   <button
                     role="menuitem"
-                    className="dt-menu-item"
+                    className="wj-menu-item"
                     onClick={() => {
                       setOpen(false)
                       onExport('anki')
@@ -324,7 +324,7 @@ export default function NoteTopBar({
                     {t('Export flashcards (Anki)')}
                   </button>
                 )}
-                <p className="dt-note-menu-note">
+                <p className="wj-note-menu-note">
                   {t('Word export keeps text and source links; interactive blocks become static.')}
                 </p>
               </>

@@ -5,14 +5,14 @@ from typing import Any
 
 import pytest
 
-from deeptutor.api.routers import sessions as sessions_router
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.ingestion import url_material_id
-from deeptutor.reading.store import ReadingStore
-from deeptutor.services.notebook.service import NotebookManager
-from deeptutor.video_learning import notes as video_notes
-from deeptutor.video_learning.reading_migration import WatchingToReadingMigration
-from deeptutor.video_learning.service import TimedMediaStore, material_id_for
+from wenjin.api.routers import sessions as sessions_router
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.reading.ingestion import url_material_id
+from wenjin.reading.store import ReadingStore
+from wenjin.services.notebook.service import NotebookManager
+from wenjin.video_learning import notes as video_notes
+from wenjin.video_learning.reading_migration import WatchingToReadingMigration
+from wenjin.video_learning.service import TimedMediaStore, material_id_for
 
 
 class SessionStore:
@@ -94,7 +94,7 @@ def _install_migration(
         notebook_manager=notebook,
     )
     monkeypatch.setattr(
-        "deeptutor.video_learning.reading_migration.WatchingToReadingMigration",
+        "wenjin.video_learning.reading_migration.WatchingToReadingMigration",
         lambda: migration,
     )
 
@@ -135,7 +135,7 @@ async def test_failed_legacy_migration_leaves_session_response_intact(
             raise RuntimeError("legacy media unavailable")
 
     monkeypatch.setattr(
-        "deeptutor.video_learning.reading_migration.WatchingToReadingMigration",
+        "wenjin.video_learning.reading_migration.WatchingToReadingMigration",
         FailedMigration,
     )
 
@@ -158,7 +158,7 @@ async def test_listing_legacy_sessions_does_not_create_materials_or_change_prefe
 
 @pytest.mark.asyncio
 async def test_missing_legacy_video_preserves_conversation_in_chat(monkeypatch):
-    from deeptutor.video_learning.service import TimedMediaNotFound
+    from wenjin.video_learning.service import TimedMediaNotFound
 
     session = _legacy_session("0123456789abcdef")
     store = SessionStore(session)
@@ -169,7 +169,7 @@ async def test_missing_legacy_video_preserves_conversation_in_chat(monkeypatch):
             raise TimedMediaNotFound("gone")
 
     monkeypatch.setattr(
-        "deeptutor.video_learning.reading_migration.WatchingToReadingMigration", Missing
+        "wenjin.video_learning.reading_migration.WatchingToReadingMigration", Missing
     )
     result = await sessions_router.migrate_watching_session("legacy-session")
     assert result["id"] == "legacy-session"

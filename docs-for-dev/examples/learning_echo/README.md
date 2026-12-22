@@ -9,7 +9,7 @@ has no Python dependencies.
 
 ## Package layout
 
-- [Manifest](learning_echo/deeptutor.plugin.json): plugin identity, permissions
+- [Manifest](learning_echo/wenjin.plugin.json): plugin identity, permissions
   and the four extension declarations.
 - [Worker](learning_echo/worker.py): descriptions, tool execution, capability
   streaming and JSON HTTP responses.
@@ -23,25 +23,25 @@ has no Python dependencies.
 From the repository root, build a local wheel:
 
 ```bash
-python -m pip wheel --no-deps -w /tmp/deeptutor-plugins docs-for-dev/examples/learning_echo
+python -m pip wheel --no-deps -w /tmp/wenjin-plugins docs-for-dev/examples/learning_echo
 ```
 
-Use a disposable `DEEPTUTOR_HOME`, then run `deeptutor plugin install` with
+Use a disposable `WENJIN_HOME`, then run `wenjin plugin install` with
 the generated wheel path and inspect it with:
 
 ```bash
-deeptutor plugin show org.deeptutor.learning_echo
-deeptutor plugin state
+wenjin plugin show org.wenjin.learning_echo
+wenjin plugin state
 ```
 
 Review the manifest and artifact before calling
-`deeptutor plugin approve org.deeptutor.learning_echo`; explicitly enable it
+`wenjin plugin approve org.wenjin.learning_echo`; explicitly enable it
 if it is disabled. Installed and approved are distinct states. The install
-step reads `deeptutor.plugin.json` before importing plugin code and creates a
+step reads `wenjin.plugin.json` before importing plugin code and creates a
 plugin-private virtual environment.
 
 After approval and enablement, the page is available at
-`/api/plugins/org.deeptutor.learning_echo/pages/learning_echo_page/`. Its entry
+`/api/plugins/org.wenjin.learning_echo/pages/learning_echo_page/`. Its entry
 and asset closure are declared in `learning_echo/frontend/page.json`.
 
 With host authentication enabled, opening the page or its `public` HTTP route

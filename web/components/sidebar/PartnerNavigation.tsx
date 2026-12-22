@@ -15,26 +15,26 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
   const search = useSearchParams()
   const pathname = usePathname()
   const { data, loading, error, retry } = usePartnerNavigation(active)
-  const view = useRecordView('deeptutor.navigation.partners.sort')
+  const view = useRecordView('wenjin.navigation.partners.sort')
   const { partners, groups, sessions } = data
   const partnersById = new Map(partners.map(partner => [partner.partner_id, partner]))
   const sessionRows = sessions.filter(row =>
     matches(`${row.title} ${row.owner_name}`, view.query)
   )
   return (
-    <div className="dt-partner-navigation">
-      <section className="dt-partner-preview" aria-labelledby="partner-preview-title">
-        <div className="dt-navigation-heading">
+    <div className="wj-partner-navigation">
+      <section className="wj-partner-preview" aria-labelledby="partner-preview-title">
+        <div className="wj-navigation-heading">
           <h2 id="partner-preview-title">
             {t('navigation.partners')}{' '}
-            <span className="dt-navigation-count">{partners.length}</span>
+            <span className="wj-navigation-count">{partners.length}</span>
           </h2>
-          <div className="dt-navigation-actions">
+          <div className="wj-navigation-actions">
             <Link
               prefetch={false}
               href="/partners#partners"
               aria-label={t('navigation.allPartners')}
-              className="dt-navigation-view-all"
+              className="wj-navigation-view-all"
             >
               {t('navigation.viewAll')}
               <ChevronRight size={12} />
@@ -43,7 +43,7 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
               prefetch={false}
               href="/partners/new"
               aria-label={t('New partner')}
-              className="dt-nav-icon"
+              className="wj-nav-icon"
             >
               <Plus size={15} strokeWidth={1.7} />
             </Link>
@@ -51,22 +51,22 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
         </div>
         <PartnerRoster partners={partners} activeHref={pathname} />
         {!loading && !partners.length && (
-          <p className="dt-navigation-empty">
+          <p className="wj-navigation-empty">
             {t('No partners yet')}
           </p>
         )}
       </section>
-      <section className="dt-partner-preview" aria-labelledby="group-preview-title">
-        <div className="dt-navigation-heading">
+      <section className="wj-partner-preview" aria-labelledby="group-preview-title">
+        <div className="wj-navigation-heading">
           <h2 id="group-preview-title">
-            {t('Groups')} <span className="dt-navigation-count">{groups.length}</span>
+            {t('Groups')} <span className="wj-navigation-count">{groups.length}</span>
           </h2>
-          <div className="dt-navigation-actions">
+          <div className="wj-navigation-actions">
             <Link
               prefetch={false}
               href="/partners#groups"
               aria-label={t('navigation.allGroups')}
-              className="dt-navigation-view-all"
+              className="wj-navigation-view-all"
             >
               {t('navigation.viewAll')}
               <ChevronRight size={12} />
@@ -74,7 +74,7 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
             {data.partners.length >= 2 && (
               <Link
                 prefetch={false}
-                className="dt-nav-icon"
+                className="wj-nav-icon"
                 href="/partners/groups/new"
                 aria-label={t('New group')}
               >
@@ -92,12 +92,12 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
           />
         ))}
         {!loading && !groups.length && (
-          <p className="dt-navigation-empty">
+          <p className="wj-navigation-empty">
             {t('navigation.noGroups')}
           </p>
         )}
       </section>
-      <section className="dt-partner-sessions" aria-label={t('navigation.partnerSessions')}>
+      <section className="wj-partner-sessions" aria-label={t('navigation.partnerSessions')}>
         <RecordHeader
           title={t('navigation.partnerSessions')}
           count={sessionRows.length}
@@ -107,7 +107,7 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
           sorts={['updatedAt']}
         />
         <div
-          className="dt-partner-session-list"
+          className="wj-partner-session-list"
           tabIndex={0}
           role="region"
           aria-label={t('navigation.partnerSessions')}
@@ -147,7 +147,7 @@ export function PartnerNavigation({ active = true }: { active?: boolean }) {
             empty={
               !loading &&
               !error && (
-                <p className="dt-navigation-empty">
+                <p className="wj-navigation-empty">
                   {t(view.query ? 'navigation.noResults' : 'navigation.noSessions')}
                 </p>
               )

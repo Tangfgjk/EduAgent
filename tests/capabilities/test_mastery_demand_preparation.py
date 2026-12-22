@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning import lesson_evidence, policy, project_continuity, storage
+from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+from wenjin.core.context import UnifiedContext
+from wenjin.learning import lesson_evidence, policy, project_continuity, storage
 
 
 def lesson_messages(messages):
@@ -199,8 +199,8 @@ async def test_outline_mode_does_not_load_or_prepare_lesson(preparation):
 
 @pytest.mark.asyncio
 async def test_prepare_tool_passes_focused_task_and_runtime_request(monkeypatch):
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.services.llm import config
+    from wenjin.capabilities.mastery import tools
+    from wenjin.services.llm import config
 
     evidence = {"id": "packet", "coverage": {"complete": False, "missing": "One detail"}}
     prepare = AsyncMock(return_value=evidence)
@@ -250,7 +250,7 @@ async def test_partial_packet_is_delivered_without_automatic_retry(preparation, 
 async def test_explicit_focus_is_runtime_bound_and_expires_when_policy_advances(
     preparation, monkeypatch
 ):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
 
     context = UnifiedContext(
         user_message="Explain the earlier objective",

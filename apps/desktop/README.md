@@ -1,11 +1,11 @@
-# Open DeepTutor for MacOS and Windows
+# Wenjin Desktop for MacOS and Windows
 
-A double-clickable desktop app for DeepTutor. On first launch it installs its
+A double-clickable desktop app for Wenjin. On first launch it installs its
 bundled runtime, starts the Python and Node services on loopback, and opens
-the complete DeepTutor web UI in its window. Users need no terminal, Python,
+the complete Wenjin web UI in its window. Users need no terminal, Python,
 Node, npm, Git or source checkout.
 
-This is a preview. Models and providers are configured in DeepTutor's normal
+This is a preview. Models and providers are configured in Wenjin's normal
 Settings; no credentials or user data ship with the app. Optional external
 tools (Manim/LaTeX, partner CLIs, remote services) keep their usual
 requirements.
@@ -14,19 +14,19 @@ requirements.
 
 | Target        | Name                                          | Short                   | Downloads                                                  |
 | ------------- | --------------------------------------------- | ----------------------- | ---------------------------------------------------------- |
-| `macos-arm64` | Open DeepTutor for MacOS with Apple Silicon   | MacOS (Apple Silicon)   | `Open-DeepTutor-MacOS-Apple-Silicon-v<version>.dmg`        |
-| `macos-x64`   | Open DeepTutor for MacOS with Intel Silicon   | MacOS (Intel)           | `Open-DeepTutor-MacOS-Intel-v<version>.dmg`                |
-| `windows-x64` | Open DeepTutor for Windows                    | Windows                 | `Open-DeepTutor-Windows-v<version>-Setup.exe`, `…-Portable.zip` |
+| `macos-arm64` | Wenjin Desktop for MacOS with Apple Silicon   | MacOS (Apple Silicon)   | `Open-Wenjin-MacOS-Apple-Silicon-v<version>.dmg`        |
+| `macos-x64`   | Wenjin Desktop for MacOS with Intel Silicon   | MacOS (Intel)           | `Open-Wenjin-MacOS-Intel-v<version>.dmg`                |
+| `windows-x64` | Wenjin Desktop for Windows                    | Windows                 | `Open-Wenjin-Windows-v<version>-Setup.exe`, `…-Portable.zip` |
 
-- The app version is the DeepTutor version it bundles, read from
-  `deeptutor/__version__.py` via the sealed runtime, so `package.json` stays at
+- The app version is the Wenjin version it bundles, read from
+  `wenjin/__version__.py` via the sealed runtime, so `package.json` stays at
   `0.0.0`. The start screen and About show the full name with the version;
   the web UI's sidebar uses the short name, and Settings → About shows both.
-  The web UI recognises the app by the `OpenDeepTutor/<version> (macOS; arm64)`
+  The web UI recognises the app by the `WenjinDesktop/<version> (macOS; arm64)`
   user-agent marker (`(macOS; x64)`, `(Windows; x64)`); names live in
   `src/platform.mjs` and `web/lib/version.ts`.
 - The shell (start screen, menus, dialogs) starts in English and then follows
-  the interface language and theme chosen in DeepTutor's Settings
+  the interface language and theme chosen in Wenjin's Settings
   (`data/user/settings/interface.json`), including live changes. Copy lives in
   `src/i18n.mjs` for every language the web UI ships.
 
@@ -56,14 +56,14 @@ Every build file of a target goes to `.local/<target>/`; downloads go to `out/`.
 
 |          | MacOS                                                  | Windows                                   |
 | -------- | ------------------------------------------------------ | ----------------------------------------- |
-| Data     | `~/Library/Application Support/Open DeepTutor/workspace/data` | `%LOCALAPPDATA%\Open DeepTutor\workspace\data` |
-| Runtimes | `…/Open DeepTutor/runtimes/<runtime-id>`               | same, under `%LOCALAPPDATA%`              |
-| Logs     | `…/Open DeepTutor/logs/runtime.log`                    | same, under `%LOCALAPPDATA%`              |
+| Data     | `~/Library/Application Support/Wenjin Desktop/workspace/data` | `%LOCALAPPDATA%\Wenjin Desktop\workspace\data` |
+| Runtimes | `…/Wenjin Desktop/runtimes/<runtime-id>`               | same, under `%LOCALAPPDATA%`              |
+| Logs     | `…/Wenjin Desktop/logs/runtime.log`                    | same, under `%LOCALAPPDATA%`              |
 | Window   | the shell's own title bar under the traffic lights     | native title bar and menu bar             |
 | Shutdown | SIGTERM to each service's process group, then SIGKILL  | `taskkill /T /F` on each service's tree   |
 
 Quitting stops the services this app started. It does not stop a separately
-running `deeptutor start`. Web content has no preload, Node integration or
+running `wenjin start`. Web content has no preload, Node integration or
 desktop IPC privileges; only the private shell page owns the native bridge.
 
 ## Build
@@ -78,13 +78,13 @@ npm ci
 npm run check && npm test
 npm run build:runtime -- --target macos-arm64   # snapshots this checkout's committed HEAD
 npm run smoke -- --target macos-arm64           # boots the bundled core with no developer tools on PATH
-npm run package -- --target macos-arm64         # out/Open-DeepTutor-MacOS-Apple-Silicon-v<version>.dmg
+npm run package -- --target macos-arm64         # out/Open-Wenjin-MacOS-Apple-Silicon-v<version>.dmg
 ```
 
 `--target` defaults to the computer you build on. Every build step (npm, Next)
 runs on the target's own Node, so native packages match the target
 architecture. `build:runtime` uses `git archive HEAD`, so commit first;
-uncommitted changes are not bundled. Set `DEEPTUTOR_SOURCE` to build another
+uncommitted changes are not bundled. Set `WENJIN_SOURCE` to build another
 checkout. `npm start` runs the shell against this computer's bundled core.
 `npm run icon` regenerates `assets/icon.icns` and `assets/icon.ico` from
 `assets/mark.png` (MacOS only).
@@ -94,7 +94,7 @@ checkout. `npm start` runs the shell against this computer's bundled core.
 - **Core bundles** are signed with one Ed25519 key for every platform; the
   manifest binds platform and architecture, so a bundle only installs on the
   edition it was built for. The private key is `.local/signing-private.pem`
-  (ignored) or the `OPEN_DEEPTUTOR_SIGNING_KEY` environment variable; only
+  (ignored) or the `WENJIN_DESKTOP_SIGNING_KEY` environment variable; only
   `assets/runtime-public.pem` ships. Sealing refuses a key that does not match
   the public key. Keep a secure backup: losing it means shipped apps can no
   longer accept core updates. `--new-key` deliberately starts a new identity.
@@ -110,9 +110,9 @@ checkout. `npm start` runs the shell against this computer's bundled core.
 
 ## Releases
 
-`.github/workflows/desktop-release.yml` runs when a DeepTutor GitHub Release is
+`.github/workflows/desktop-release.yml` runs when a Wenjin GitHub Release is
 published. For each target it verifies the tag matches
-`deeptutor/__version__.py`, builds and smoke-tests the runtime, packages the
+`wenjin/__version__.py`, builds and smoke-tests the runtime, packages the
 app and attaches the downloads to the release. It needs the
 `DESKTOP_RUNTIME_SIGNING_KEY` secret; Developer ID signing and notarization run
 when the Apple secrets listed in the workflow are present. Pull requests that
@@ -151,4 +151,4 @@ test optional external renderers. Windows CI also runs
 opens the actual Electron window with a fresh data path containing spaces and
 Chinese characters, checks UI/API readiness and service shutdown on window
 close, then verifies uninstall preserves learning data and unrelated files.
-`OPEN_DEEPTUTOR_TEST_HOME` selects a disposable desktop home for UI checks.
+`WENJIN_DESKTOP_TEST_HOME` selects a disposable desktop home for UI checks.

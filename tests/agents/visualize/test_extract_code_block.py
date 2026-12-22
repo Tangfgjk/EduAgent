@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.agents.visualize.utils import extract_code_block
+from wenjin.agents.visualize.utils import extract_code_block
 
 
 def test_extract_code_block_closing_fence_without_leading_newline() -> None:

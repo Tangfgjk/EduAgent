@@ -138,7 +138,7 @@ export default function CalendarPage() {
     const timer = setInterval(() => setNow(new Date()), 30_000)
     setPermission(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission)
     try {
-      const prefs = JSON.parse(browserStorage.readRaw('local', 'deeptutor.calendar.preferences') ?? 'null')
+      const prefs = JSON.parse(browserStorage.readRaw('local', 'wenjin.calendar.preferences') ?? 'null')
       if (prefs) {
         if (['day', 'week', 'month', 'agenda'].includes(prefs.view)) setView(prefs.view)
         if (prefs.layers) setToggles({ ...DEFAULT_LAYERS, ...prefs.layers })
@@ -148,7 +148,7 @@ export default function CalendarPage() {
   }, [])
   useEffect(() => {
     browserStorage.writeRaw('local',
-      'deeptutor.calendar.preferences',
+      'wenjin.calendar.preferences',
       JSON.stringify({ view, layers: toggles })
     )
   }, [view, toggles])
@@ -355,7 +355,7 @@ export default function CalendarPage() {
         onClick={() => setRail(!rail)}
       />
       <button
-        className="dt-cal-today"
+        className="wj-cal-today"
         onClick={() => {
           setCursor(new Date())
           setQuery('')
@@ -363,7 +363,7 @@ export default function CalendarPage() {
       >
         {t('Today')}
       </button>
-      <div className="dt-cal-step">
+      <div className="wj-cal-step">
         <HeaderActionButton icon={ChevronLeft} label={t('Previous')} onClick={() => navigate(-1)} />
         <HeaderActionButton icon={ChevronRight} label={t('Next')} onClick={() => navigate(1)} />
       </div>
@@ -372,7 +372,7 @@ export default function CalendarPage() {
   )
   const tools = (
     <>
-      <div className={`dt-cal-search ${searchOpen || query ? 'is-open' : ''}`}>
+      <div className={`wj-cal-search ${searchOpen || query ? 'is-open' : ''}`}>
         {searchOpen || query ? (
           <>
             <Search size={14} aria-hidden />
@@ -414,7 +414,7 @@ export default function CalendarPage() {
           />
         )}
       </div>
-      <div className="dt-cal-views" role="tablist" aria-label={t('Calendar view')}>
+      <div className="wj-cal-views" role="tablist" aria-label={t('Calendar view')}>
         {(['day', 'week', 'month', 'agenda'] as const).map(v => (
           <button
             key={v}
@@ -430,7 +430,7 @@ export default function CalendarPage() {
         ))}
       </div>
       <button
-        className="dt-cal-primary dt-cal-new"
+        className="wj-cal-primary wj-cal-new"
         disabled={!calendars}
         onClick={event => newEvent(anchorOf(event.currentTarget) ?? undefined)}
       >
@@ -441,30 +441,30 @@ export default function CalendarPage() {
   )
   return (
     <section
-      className={`dt-calendar ${inBar ? 'has-bar-toolbar' : ''}`}
+      className={`wj-calendar ${inBar ? 'has-bar-toolbar' : ''}`}
       aria-label={t('Calendar')}
       aria-busy={busy}
     >
-      <div className="dt-cal-page-title">
+      <div className="wj-cal-page-title">
         <PageHeader title={t('Calendar')} icon={CalendarDays} />
       </div>
       {inBar ? (
         <>
           <PageBarSlot name="instance">
-            <div className="dt-cal-toolbar is-in-bar">{lead}</div>
+            <div className="wj-cal-toolbar is-in-bar">{lead}</div>
           </PageBarSlot>
           <PageBarSlot name="actions">
-            <div className="dt-cal-toolbar is-in-bar is-tools">{tools}</div>
+            <div className="wj-cal-toolbar is-in-bar is-tools">{tools}</div>
           </PageBarSlot>
         </>
       ) : (
-        <div className="dt-cal-toolbar">
+        <div className="wj-cal-toolbar">
           {lead}
           {tools}
         </div>
       )}
       {(calendarError || occurrences.error || layers.error) && (
-        <div role="alert" className="dt-cal-alert is-error">
+        <div role="alert" className="wj-cal-alert is-error">
           <span>{t('Could not load calendar.')}</span>
           <button
             onClick={() => {
@@ -478,12 +478,12 @@ export default function CalendarPage() {
         </div>
       )}
       {error && !editing && (
-        <div role="alert" className="dt-cal-alert is-error">
+        <div role="alert" className="wj-cal-alert is-error">
           <span>{error}</span>
         </div>
       )}
       {undo && (
-        <div role="status" className="dt-cal-alert">
+        <div role="status" className="wj-cal-alert">
           <span>{t('Event deleted')}</span>
           <button
             disabled={busy}
@@ -499,7 +499,7 @@ export default function CalendarPage() {
           <button onClick={() => setUndo(null)}>{t('Dismiss')}</button>
         </div>
       )}
-      <div className="dt-cal-workspace">
+      <div className="wj-cal-workspace">
         {rail && (
           <CalendarRail
             cursor={cursor}
@@ -525,7 +525,7 @@ export default function CalendarPage() {
             }}
           />
         )}
-        <main className="dt-cal-main">
+        <main className="wj-cal-main">
           {query.trim() ? (
             <SearchResults
               query={query}
@@ -701,7 +701,7 @@ export default function CalendarPage() {
               )}
             </>
           ) : (
-            <div className="dt-cal-editor">
+            <div className="wj-cal-editor">
               <strong>
                 {t(
                   panel.kind === 'move'
@@ -714,12 +714,12 @@ export default function CalendarPage() {
               {panel.kind !== 'calendar-delete' && panel.item.occurrence.recurring && (
                 <ScopeSelect scope={scope} onChange={setScope} />
               )}
-              <div className="dt-cal-editor-footer">
+              <div className="wj-cal-editor-footer">
                 <button disabled={busy} onClick={close}>
                   {t('Cancel')}
                 </button>
                 <button
-                  className="dt-cal-primary"
+                  className="wj-cal-primary"
                   disabled={busy}
                   onClick={() =>
                     void act(

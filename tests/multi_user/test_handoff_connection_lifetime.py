@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from deeptutor.multi_user import session_handoff
+from wenjin.multi_user import session_handoff
 
 
 @pytest.mark.parametrize("operation", ["create", "exchange", "consume", "reject"])

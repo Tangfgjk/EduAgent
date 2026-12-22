@@ -2,15 +2,15 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.multi_user.paths import get_account_path_service, user_context
-from deeptutor.services.workspace import ContentWorkspaceService, WorkspaceError
-from deeptutor.services.workspace.models import MAX_WORKSPACE_INSTRUCTIONS_CHARS
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.multi_user.paths import get_account_path_service, user_context
+from wenjin.services.workspace import ContentWorkspaceService, WorkspaceError
+from wenjin.services.workspace.models import MAX_WORKSPACE_INSTRUCTIONS_CHARS
 
 
 @pytest.fixture
 def service(tmp_path, monkeypatch):
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ROOT", raising=False)
     owner = CurrentUser("instructions-test", "test", "admin", UserScope("admin", "test", tmp_path))
     with user_context(owner):
         get_account_path_service().ensure_all_directories()

@@ -9,11 +9,11 @@ import pytest
 
 @pytest.fixture
 def preset_client(mu_isolated_root, monkeypatch, as_user):
-    from deeptutor.api.routers import multi_user as multi_user_router
-    import deeptutor.api.routers.auth as auth_router
-    from deeptutor.api.routers.auth import require_admin
-    from deeptutor.multi_user.identity import save_user
-    from deeptutor.services.auth import TokenPayload
+    from wenjin.api.routers import multi_user as multi_user_router
+    import wenjin.api.routers.auth as auth_router
+    from wenjin.api.routers.auth import require_admin
+    from wenjin.multi_user.identity import save_user
+    from wenjin.services.auth import TokenPayload
 
     admin = save_user("admin", "$2b$12$placeholder", role="admin")
     tokens = {"admin-token": TokenPayload(username="admin", role="admin", user_id=admin["id"])}
@@ -33,7 +33,7 @@ def test_legacy_and_new_standard_users_default_to_standard(seed_user):
 
 
 def test_learning_surface_routing_matches_complete_path_segments():
-    from deeptutor.api.routers.auth import _learning_surface_for_path
+    from wenjin.api.routers.auth import _learning_surface_for_path
 
     assert _learning_surface_for_path("/api/reading/materials") == "reading"
     assert _learning_surface_for_path("/api/courses/course/state") == "reading"
@@ -59,13 +59,13 @@ def test_non_learner_presets_do_not_install_a_learning_grant(preset_client, pres
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["preset"] == preset
-    from deeptutor.multi_user.grants import load_grant
+    from wenjin.multi_user.grants import load_grant
 
     assert load_grant(body["user_id"])["learning_policy"] is None
 
 
 def test_learner_preset_expands_to_a_conservative_grant(preset_client):
-    from deeptutor.multi_user.grants import load_grant
+    from wenjin.multi_user.grants import load_grant
 
     client, _admin, _tokens = preset_client
 
@@ -104,8 +104,8 @@ def test_learner_preset_expands_to_a_conservative_grant(preset_client):
 
 
 def test_learner_creation_rolls_back_when_grant_initialization_fails(preset_client, monkeypatch):
-    from deeptutor.multi_user import grants
-    from deeptutor.multi_user.identity import get_user
+    from wenjin.multi_user import grants
+    from wenjin.multi_user.identity import get_user
 
     client, _admin, _tokens = preset_client
 
@@ -152,7 +152,7 @@ def test_learner_accounts_cannot_disable_the_learning_policy(preset_client):
 
 @pytest.mark.parametrize("preset", ["learner", "custom"])
 def test_pocketbase_rejects_presets_it_cannot_enforce(preset_client, monkeypatch, preset):
-    import deeptutor.api.routers.auth as auth_router
+    import wenjin.api.routers.auth as auth_router
 
     client, _admin, _tokens = preset_client
     monkeypatch.setattr(auth_router, "POCKETBASE_ENABLED", True)
@@ -181,7 +181,7 @@ def test_auth_status_returns_the_effective_learning_policy(preset_client):
             "preset": "learner",
         },
     ).json()
-    from deeptutor.services.auth import TokenPayload
+    from wenjin.services.auth import TokenPayload
 
     tokens["learner-token"] = TokenPayload(
         username="student", role="user", user_id=created["user_id"]
@@ -198,7 +198,7 @@ def test_auth_status_returns_the_effective_learning_policy(preset_client):
 
 @pytest.mark.parametrize("preset", ["standard", "custom"])
 def test_auth_status_derives_learner_from_an_active_policy(preset_client, preset):
-    from deeptutor.services.auth import TokenPayload
+    from wenjin.services.auth import TokenPayload
 
     client, _admin, tokens = preset_client
     username = f"policy-{preset}"
@@ -253,8 +253,8 @@ def test_auth_status_derives_learner_from_an_active_policy(preset_client, preset
 def test_assigning_a_material_copies_the_admin_material_once(
     preset_client, as_user, seed_user, tmp_path
 ):
-    from deeptutor.multi_user.paths import get_path_service_for_scope, scope_for_user
-    from deeptutor.reading import ReadingStore
+    from wenjin.multi_user.paths import get_path_service_for_scope, scope_for_user
+    from wenjin.reading import ReadingStore
 
     client, admin, _tokens = preset_client
     learner = seed_user("student")

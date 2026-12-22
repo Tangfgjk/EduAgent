@@ -91,7 +91,7 @@ export function AnchoredPopover({
       role="dialog"
       aria-label={label}
       data-calendar-popover
-      className="dt-cal-popover"
+      className="wj-cal-popover"
       style={{
         width,
         top: anchor.top,

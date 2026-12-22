@@ -1,4 +1,4 @@
-"""Contract tests for the Co-Writer router (`deeptutor/api/routers/co_writer.py`).
+"""Contract tests for the Co-Writer router (`wenjin/api/routers/co_writer.py`).
 
 Locks the HTTP contract of the collaborative-writing surface: document CRUD
 request/response shapes, illegal-payload 4xx handling, and the export/import
@@ -15,7 +15,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-import deeptutor.services.config as _dt_config
+import wenjin.services.config as _dt_config
 
 _dt_config.load_config_with_main = lambda *_a, **_k: {
     "paths": {},
@@ -23,10 +23,10 @@ _dt_config.load_config_with_main = lambda *_a, **_k: {
     "system": {"language": "en"},
 }
 
-from deeptutor.api.routers import co_writer as co_writer_router
-from deeptutor.co_writer import edit_agent
-from deeptutor.co_writer.docx_converter import DocxConversionError
-from deeptutor.co_writer.storage import CoWriterStorage
+from wenjin.api.routers import co_writer as co_writer_router
+from wenjin.co_writer import edit_agent
+from wenjin.co_writer.docx_converter import DocxConversionError
+from wenjin.co_writer.storage import CoWriterStorage
 
 MAX_DOC_CHARS = co_writer_router._MAX_DOC_CHARS
 MAX_SELECTION_CHARS = co_writer_router._MAX_SELECTION_CHARS
@@ -588,7 +588,7 @@ def test_react_edit_skips_rag_tool_without_kb_name_and_deduplicates(client, agen
 
 
 def test_react_edit_forwards_kb_name_to_rag_gather(client, agent, monkeypatch):
-    import deeptutor.services.rag.pipelines.pageindex as pageindex
+    import wenjin.services.rag.pipelines.pageindex as pageindex
 
     monkeypatch.setattr(pageindex, "is_pageindex_kb", lambda kb_name: False)
     response = client.post(

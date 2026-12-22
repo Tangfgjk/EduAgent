@@ -32,9 +32,9 @@ import time
 
 import pytest
 
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.session.pocketbase_store import (
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.session.pocketbase_store import (
     PocketBaseSessionStore,
     _json_loads,
     _to_float,
@@ -201,7 +201,7 @@ class _FlakyClient(_FakeClient):
 def _install_client(monkeypatch, failures: dict[str, Exception] | None = None) -> _FlakyClient:
     client = _FlakyClient(failures)
     monkeypatch.setattr(
-        "deeptutor.services.pocketbase_client.get_pb_client", lambda: client, raising=True
+        "wenjin.services.pocketbase_client.get_pb_client", lambda: client, raising=True
     )
     return client
 
@@ -673,7 +673,7 @@ async def _run_in_two_event_loops(first, second) -> None:
 
 
 async def test_cross_loop_detach_wins_over_a_backfill(fake_pb) -> None:
-    from deeptutor.services.session.thread_attribution import (
+    from wenjin.services.session.thread_attribution import (
         BACKFILL_ATTEMPTED_KEY,
         TUTOR_SOURCE_KEY,
     )
@@ -715,7 +715,7 @@ async def test_cross_loop_detach_wins_over_a_backfill(fake_pb) -> None:
 
 
 async def test_cross_loop_move_wins_over_a_backfill(fake_pb) -> None:
-    from deeptutor.services.session.thread_attribution import (
+    from wenjin.services.session.thread_attribution import (
         BACKFILL_ATTEMPTED_KEY,
         TUTOR_SOURCE_KEY,
     )

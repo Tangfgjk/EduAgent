@@ -10,21 +10,21 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from deeptutor.api.routers import settings
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.multi_user.paths import user_context
-from deeptutor.services import github_copilot_auth as auth
-from deeptutor.services.github_copilot_storage import GitHubToken
-from deeptutor.services.llm import cloud_provider, local_provider
-from deeptutor.services.partners.scope import PARTNER_USER_PREFIX
+from wenjin.api.routers import settings
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.multi_user.paths import user_context
+from wenjin.services import github_copilot_auth as auth
+from wenjin.services.github_copilot_storage import GitHubToken
+from wenjin.services.llm import cloud_provider, local_provider
+from wenjin.services.partners.scope import PARTNER_USER_PREFIX
 
 ENDPOINT = "/api/settings/fetch-models"
-LOGIN_COMMAND = "deeptutor provider login github-copilot"
+LOGIN_COMMAND = "wenjin provider login github-copilot"
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path / "home"))
     app = FastAPI()
     app.include_router(settings.router, prefix="/api/settings")
     with TestClient(app) as test_client:
@@ -71,7 +71,7 @@ def copilot_http(monkeypatch):
         "AsyncClient",
         lambda **kwargs: real_client(transport=httpx.MockTransport(handle), **kwargs),
     )
-    monkeypatch.delenv("DEEPTUTOR_COPILOT_TOKEN_URL", raising=False)
+    monkeypatch.delenv("WENJIN_COPILOT_TOKEN_URL", raising=False)
     monkeypatch.setattr(
         cloud_provider, "fetch_models", AsyncMock(side_effect=AssertionError("generic cloud path"))
     )
@@ -198,7 +198,7 @@ def test_owner_and_home_scope_are_preserved(client, copilot_http, tmp_path, monk
     assert client.post(ENDPOINT, json={"binding": "github_copilot"}).status_code == 200
     assert copilot_http.calls[0].headers["Authorization"] == "token fixture-github"
 
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "different-home"))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path / "different-home"))
     copilot_http.calls.clear()
     assert client.post(ENDPOINT, json={"binding": "github_copilot"}).status_code == 502
     assert copilot_http.calls == []
@@ -239,8 +239,8 @@ def test_standard_provider_keeps_key_endpoint_format_and_contract(client, monkey
 
 
 def test_copilot_registry_and_probe_accept_empty_api_key():
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.provider_registry import find_by_name
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.provider_registry import find_by_name
 
     spec = find_by_name("github_copilot")
     assert spec.is_oauth

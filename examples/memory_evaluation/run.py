@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 import tiktoken
 
-from deeptutor.services.memory.evaluation import ReaderResult, evaluate, load_cases
+from wenjin.services.memory.evaluation import ReaderResult, evaluate, load_cases
 
 READER_PROMPT = (
     "Answer the question using only the supplied evidence. Prefer the latest explicit correction. "

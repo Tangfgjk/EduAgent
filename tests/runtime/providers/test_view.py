@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-from deeptutor.runtime.providers.scope import ToolScope
-from deeptutor.runtime.providers.view import build_tool_view
-from deeptutor.runtime.registry.scoped_registry import ScopedToolRegistry
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
+from wenjin.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+from wenjin.runtime.providers.scope import ToolScope
+from wenjin.runtime.providers.view import build_tool_view
+from wenjin.runtime.registry.scoped_registry import ScopedToolRegistry
+from wenjin.runtime.registry.tool_registry import ToolRegistry
 
 PAGEINDEX = "pageindex"
 
@@ -63,14 +63,14 @@ def registry() -> ToolRegistry:
 @pytest.fixture(autouse=True)
 def _stub_providers(monkeypatch) -> _FakeManager:
     manager = _FakeManager()
-    monkeypatch.setattr("deeptutor.services.mcp.get_mcp_manager", lambda: manager)
-    monkeypatch.setattr("deeptutor.services.mcp.load_loaded_tools", lambda session_id: set())
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_mcp_tools", lambda: None)
+    monkeypatch.setattr("wenjin.services.mcp.get_mcp_manager", lambda: manager)
+    monkeypatch.setattr("wenjin.services.mcp.load_loaded_tools", lambda session_id: set())
+    monkeypatch.setattr("wenjin.multi_user.tool_access.allowed_mcp_tools", lambda: None)
     return manager
 
 
 def _grant(monkeypatch, value: set[str] | None) -> None:
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_mcp_tools", lambda: value)
+    monkeypatch.setattr("wenjin.multi_user.tool_access.allowed_mcp_tools", lambda: value)
 
 
 @pytest.mark.asyncio
@@ -152,7 +152,7 @@ async def test_a_failing_provider_degrades_instead_of_killing_the_turn(
     def _boom() -> Any:
         raise RuntimeError("mcp is down")
 
-    monkeypatch.setattr("deeptutor.services.mcp.get_mcp_manager", _boom)
+    monkeypatch.setattr("wenjin.services.mcp.get_mcp_manager", _boom)
     view = await build_tool_view(base_registry=registry, scope=ToolScope(session_id="s"))
     assert view.loader is None
     assert view.pool == ()
@@ -164,7 +164,7 @@ async def test_a_failing_provider_degrades_instead_of_killing_the_turn(
 async def test_attach_adds_loaded_schemas_and_binds_the_live_list(registry, monkeypatch) -> None:
     _grant(monkeypatch, None)
     monkeypatch.setattr(
-        "deeptutor.services.mcp.load_loaded_tools", lambda session_id: {"mcp_gh_search"}
+        "wenjin.services.mcp.load_loaded_tools", lambda session_id: {"mcp_gh_search"}
     )
     view = await build_tool_view(base_registry=registry, scope=ToolScope(session_id="s"))
     live: list[dict[str, Any]] = []
@@ -266,10 +266,10 @@ async def test_a_slow_personal_server_costs_only_its_own_tools(
 ) -> None:
     """This runs before the turn's first stream event.
 
-    A third-party host that hangs must not present to the user as DeepTutor
+    A third-party host that hangs must not present to the user as Wenjin
     hanging, so the scope connect is bounded and the turn proceeds without it.
     """
-    from deeptutor.runtime.providers import view as view_module
+    from wenjin.runtime.providers import view as view_module
 
     monkeypatch.setattr(view_module, "_OWNER_SCOPE_TIMEOUT_S", 0.01)
     _grant(monkeypatch, None)
@@ -289,7 +289,7 @@ async def test_a_slow_personal_server_costs_only_its_own_tools(
 @pytest.mark.asyncio
 async def test_workspace_selection_blocks_cached_loading_and_execution(registry, monkeypatch):
     monkeypatch.setattr(
-        "deeptutor.services.mcp.load_loaded_tools",
+        "wenjin.services.mcp.load_loaded_tools",
         lambda _: {"mcp_gh_search", "mcp_pageindex_search"},
     )
     view = await build_tool_view(

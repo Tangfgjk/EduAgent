@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {join} from "node:path";
 import {test} from "node:test";
-import {evaluateJavaScript} from "../../../deeptutor/services/sandbox/javascript.mjs";
-const require = createRequire(join(process.env.DEEPTUTOR_REMOTION_RUNTIME, "package.json"));
+import {evaluateJavaScript} from "../../../wenjin/services/sandbox/javascript.mjs";
+const require = createRequire(join(process.env.WENJIN_REMOTION_RUNTIME, "package.json"));
 const {getQuickJS} = require("quickjs-emscripten");
 const vm = await getQuickJS();
 const run = (source, options) => evaluateJavaScript(vm, source, options);
@@ -16,7 +16,7 @@ test("returns only strings, including async results", async () => {
 });
 
 test("no environment, filesystem, networking, workers or process APIs", async () => {
-  process.env.DT_SANDBOX_TEST_SECRET = "dummy-host-secret";
+  process.env.WJ_SANDBOX_TEST_SECRET = "dummy-host-secret";
   try {
     for (const name of ["process", "require", "fetch", "WebSocket", "XMLHttpRequest", "Worker", "Deno", "Bun", "std", "os", "WebAssembly"]) {
       assert.equal(await run(`typeof globalThis[${JSON.stringify(name)}]`), "undefined", name);
@@ -25,7 +25,7 @@ test("no environment, filesystem, networking, workers or process APIs", async ()
     assert.equal(await run('({}).constructor.constructor("return typeof process")()'), "undefined");
     assert.equal(await run('eval("typeof process")'), "undefined");
     await assert.rejects(run('import("node:fs")'), /module|load/i);
-  } finally { delete process.env.DT_SANDBOX_TEST_SECRET; }
+  } finally { delete process.env.WJ_SANDBOX_TEST_SECRET; }
 });
 
 test("guest prototype changes never reach the host or the next evaluation", async () => {

@@ -11,8 +11,8 @@ from llama_index.core.schema import TextNode
 import pymupdf
 import pytest
 
-from deeptutor.learning import lesson_evidence as lessons
-from deeptutor.learning.models import (
+from wenjin.learning import lesson_evidence as lessons
+from wenjin.learning.models import (
     KnowledgePoint,
     LearnerProfile,
     LearningModule,
@@ -22,9 +22,9 @@ from deeptutor.learning.models import (
     TopicSource,
     TopicSourceKind,
 )
-from deeptutor.learning.service import LearningService, MasteryInteractionError
-from deeptutor.learning.storage import LearningStore
-from deeptutor.services.rag.source_pages import (
+from wenjin.learning.service import LearningService, MasteryInteractionError
+from wenjin.learning.storage import LearningStore
+from wenjin.services.rag.source_pages import (
     SourcePageError,
     SourceRef,
     build_pdf_documents,
@@ -38,20 +38,20 @@ from deeptutor.services.rag.source_pages import (
 async def test_successful_explicit_preparation_supersedes_same_turn_failure(material, monkeypatch):
     from unittest.mock import AsyncMock
 
-    from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-    from deeptutor.capabilities.mastery.tools import MasteryPrepareLessonTool
-    from deeptutor.core.context import UnifiedContext
-    from deeptutor.runtime.stream_bus import StreamBus
+    from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+    from wenjin.capabilities.mastery.tools import MasteryPrepareLessonTool
+    from wenjin.core.context import UnifiedContext
+    from wenjin.runtime.stream_bus import StreamBus
 
     _install_preparation(material, monkeypatch)
     actual_prepare = lessons.prepare_lesson
     automatic = AsyncMock(side_effect=lessons.LessonUnavailable("Initial coverage incomplete"))
     monkeypatch.setattr(lessons, "prepare_lesson", automatic)
-    monkeypatch.setattr("deeptutor.learning.storage.LearningStore", lambda: material.store)
+    monkeypatch.setattr("wenjin.learning.storage.LearningStore", lambda: material.store)
     monkeypatch.setattr(
-        "deeptutor.capabilities.mastery.tools._new_service", lambda: LearningService(material.store)
+        "wenjin.capabilities.mastery.tools._new_service", lambda: LearningService(material.store)
     )
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: material.config)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: material.config)
     pipeline = MasteryLoopPipeline(language="en")
     pipeline.llm_config = material.config
     context = UnifiedContext(user_message="Continue teaching", metadata={"mastery_path_id": "path"})
@@ -92,14 +92,14 @@ async def test_successful_explicit_preparation_supersedes_same_turn_failure(mate
 async def test_explicit_preparation_reports_localized_stages_on_the_owned_stream(
     material, monkeypatch, language, expected
 ):
-    from deeptutor.capabilities.mastery.tools import MasteryPrepareLessonTool
-    from deeptutor.runtime.stream_bus import StreamBus, register_bus, unregister_bus
+    from wenjin.capabilities.mastery.tools import MasteryPrepareLessonTool
+    from wenjin.runtime.stream_bus import StreamBus, register_bus, unregister_bus
 
     _install_preparation(material, monkeypatch)
     monkeypatch.setattr(
-        "deeptutor.capabilities.mastery.tools._new_service", lambda: LearningService(material.store)
+        "wenjin.capabilities.mastery.tools._new_service", lambda: LearningService(material.store)
     )
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: material.config)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: material.config)
     stream = StreamBus()
     register_bus("preparing", stream)
     try:
@@ -154,21 +154,21 @@ def material(tmp_path, monkeypatch):
             else None
         )
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_kb_document_path", resolve)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_kb_document_path", resolve)
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_for_rag",
+        "wenjin.multi_user.knowledge_access.resolve_for_rag",
         lambda kb: (
             SimpleNamespace(base_dir=raw.parent.parent, name="kb") if kb == "selected" else None
         ),
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.embedding_signature.signature_from_embedding_config", lambda: None
+        "wenjin.services.rag.embedding_signature.signature_from_embedding_config", lambda: None
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.index_versioning.resolve_storage_dir_for_read",
+        "wenjin.services.rag.index_versioning.resolve_storage_dir_for_read",
         lambda *args: storage,
     )
-    monkeypatch.setattr("deeptutor.services.llm.capabilities.supports_vision", lambda *args: True)
+    monkeypatch.setattr("wenjin.services.llm.capabilities.supports_vision", lambda *args: True)
     store = LearningStore(tmp_path / "learning")
     progress = LearningProgress(
         book_id="path",
@@ -220,7 +220,7 @@ def material(tmp_path, monkeypatch):
 
 
 def test_source_guard_rejects_recording_unprepared_teaching(material, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: LearningService(material.store))
     before = material.store.load("path").model_dump()
@@ -234,12 +234,12 @@ def test_source_guard_rejects_recording_unprepared_teaching(material, monkeypatc
 
 
 def test_source_guard_records_only_partial_coverage_and_rechecks_access(material, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     _install_preparation(material, monkeypatch, rankings=[_partial_selection()])
     asyncio.run(lessons.prepare_lesson(material.store, "path", "kp", material.config))
     monkeypatch.setattr(tools, "_new_service", lambda: LearningService(material.store))
-    from deeptutor.runtime.stream_bus import StreamBus
+    from wenjin.runtime.stream_bus import StreamBus
 
     explanation = "The membrane's bilayer forms the supported boundary around the cell."
     bus = StreamBus(assign_seq=True)
@@ -272,7 +272,7 @@ def test_source_guard_records_only_partial_coverage_and_rechecks_access(material
         and not progress.learning_evidence
     )
     before = progress.model_dump()
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_for_rag", lambda _: None)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_for_rag", lambda _: None)
     denied = asyncio.run(
         tools.MasteryNoteExplainedTool().execute(
             _mastery_path_id="path",
@@ -363,11 +363,11 @@ def test_rotated_page_and_safe_path_and_changed_source(material):
 
 @pytest.mark.parametrize("faiss", [False, True])
 def test_hybrid_search_is_pre_scoped_without_reembedding(faiss, monkeypatch):
-    from deeptutor.services.rag.pipelines.llamaindex.retrievers import (
+    from wenjin.services.rag.pipelines.llamaindex.retrievers import (
         _scoped_index,
         retrieve_scoped_nodes,
     )
-    from deeptutor.services.rag.pipelines.llamaindex.vector_store import (
+    from wenjin.services.rag.pipelines.llamaindex.vector_store import (
         faiss_available,
         storage_context_for_nodes,
     )
@@ -461,7 +461,7 @@ def _install_preparation(
         }
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
+        "wenjin.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
     )
     monkeypatch.setattr(lessons, "_ask", ask)
     return calls
@@ -486,7 +486,7 @@ def test_auto_lesson_cache_and_server_side_question_snapshot(material, monkeypat
         ),
     )
     assert interaction.question.source_evidence["id"] == evidence["id"]
-    from deeptutor.learning.pending import public_pending_question
+    from wenjin.learning.pending import public_pending_question
 
     card = json.dumps(public_pending_question(interaction.question).to_dict())
     assert "source_evidence" not in card and "expected_answer" not in card
@@ -496,7 +496,7 @@ def test_auto_lesson_cache_and_server_side_question_snapshot(material, monkeypat
 
 
 def test_selector_uses_the_actual_module_learning_purpose(material, monkeypatch):
-    from deeptutor.learning.models import LearnerProfile
+    from wenjin.learning.models import LearnerProfile
 
     calls = _install_preparation(material, monkeypatch)
     progress = material.store.load("path")
@@ -582,15 +582,15 @@ def test_course_intent_change_during_preparation_cannot_publish_stale_packet(
 async def test_cached_lesson_reports_revoked_access_without_repeating_preparation(
     material, monkeypatch
 ):
-    from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-    from deeptutor.core.context import UnifiedContext
-    from deeptutor.runtime.stream_bus import StreamBus
+    from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+    from wenjin.core.context import UnifiedContext
+    from wenjin.runtime.stream_bus import StreamBus
 
     calls = _install_preparation(material, monkeypatch)
     await lessons.prepare_lesson(material.store, "path", "kp", material.config)
-    monkeypatch.setattr("deeptutor.learning.storage.LearningStore", lambda: material.store)
+    monkeypatch.setattr("wenjin.learning.storage.LearningStore", lambda: material.store)
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_document_path", lambda *_args: None
+        "wenjin.multi_user.knowledge_access.resolve_kb_document_path", lambda *_args: None
     )
     pipeline = MasteryLoopPipeline(language="en")
     pipeline.llm_config = material.config
@@ -637,7 +637,7 @@ def test_broad_objective_can_use_more_pages_but_remains_bounded(material, monkey
         return {"usable": True, "observations": "Verified page", "limitations": ""}
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
+        "wenjin.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
     )
     monkeypatch.setattr(lessons, "_ask", ask)
     if count > lessons.MAX_LESSON_PAGES:
@@ -901,7 +901,7 @@ def test_unusable_first_batch_does_not_hide_later_readable_page(material, monkey
         }
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
+        "wenjin.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
     )
     evidence = asyncio.run(lessons.prepare_lesson(material.store, "path", "kp", material.config))
     assert not evidence["coverage"]["complete"]
@@ -925,7 +925,7 @@ def test_empty_repair_retains_evidence_but_index_error_still_fails(
         return {"sources": [{**doc.metadata, "chunk_id": "n70", "evidence_text": doc.text}]}
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
+        "wenjin.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
     )
     if repair_result.get("error_type"):
         with pytest.raises(lessons.LessonUnavailable, match="index"):
@@ -985,7 +985,7 @@ def test_focus_preparation_does_not_invalidate_objective_assessment_packet(mater
 def test_mastery_assess_succeeds_after_focus_replaces_the_teaching_packet(material, monkeypatch):
     """The exact #2070 loop: an objective-scoped packet survives a focus prep,
     so ``mastery_assess`` (``assess_qualitative_semantic``) still grades it."""
-    from deeptutor.learning import semantic_assessment as semantic
+    from wenjin.learning import semantic_assessment as semantic
 
     progress = material.store.load("path")
     progress.modules[0].knowledge_points[0].type = "concept"
@@ -1111,7 +1111,7 @@ def test_lesson_selection_keeps_evidence_from_every_generated_query(material, mo
         return {"usable": True, "observations": "Synthetic evidence", "limitations": ""}
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
+        "wenjin.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
     )
     monkeypatch.setattr(lessons, "_ask", ask)
     evidence = asyncio.run(lessons.prepare_lesson(material.store, "path", "kp", material.config))
@@ -1129,7 +1129,7 @@ def test_lesson_selector_reads_page_context_beyond_the_retrieved_chunk(material,
         }
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
+        "wenjin.services.rag.pipelines.llamaindex.pipeline.LlamaIndexPipeline.search", search
     )
     evidence = asyncio.run(lessons.prepare_lesson(material.store, "path", "kp", material.config))
     assert evidence["sources"][0]["quote"] == "lipids form a bilayer"
@@ -1371,12 +1371,12 @@ def test_missing_page_catalog_requires_explicit_reindex(material):
 def test_legacy_sidecar_needs_no_ocr_no_embeddings_and_preserves_vector_index(
     material, monkeypatch, without_stemming_adapter
 ):
-    from deeptutor.services.rag.pipelines.llamaindex.retrievers import retrieve_legacy_pages
-    from deeptutor.services.rag.source_pages import legacy_page_index
+    from wenjin.services.rag.pipelines.llamaindex.retrievers import retrieve_legacy_pages
+    from wenjin.services.rag.source_pages import legacy_page_index
 
     if without_stemming_adapter:
         monkeypatch.setattr(
-            "deeptutor.services.rag.pipelines.llamaindex.retrievers._import_bm25_retriever",
+            "wenjin.services.rag.pipelines.llamaindex.retrievers._import_bm25_retriever",
             lambda: None,
         )
     (material.storage / "docstore.json").write_text("unchanged legacy vectors")
@@ -1393,7 +1393,7 @@ def test_preparation_instructions_travel_in_actual_messages(material, monkeypatc
         assert kwargs["allow_image_fallback"] is False
         return '{"queries":["membrane"]}'
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", complete)
     assert asyncio.run(
         lessons._ask(material.config, "Return only JSON", {"objective": "membrane"})
     ) == {"queries": ["membrane"]}

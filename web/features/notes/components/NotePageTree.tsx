@@ -31,7 +31,7 @@ export default function NotePageTree({
       .sort((a, b) => Number(b.pinned) - Number(a.pinned))
     if (!children.length) return null
     return (
-      <ul className={parent ? 'dt-note-tree-children' : 'dt-note-tree-roots'}>
+      <ul className={parent ? 'wj-note-tree-children' : 'wj-note-tree-roots'}>
         {children.map(page => {
           const title = page.title || t('Untitled')
           const hasChildren = pages.some(p => p.parent_id === page.id)
@@ -39,12 +39,12 @@ export default function NotePageTree({
           return (
             <li key={page.id}>
               <div
-                className={`dt-note-tree-row ${page.id === currentId ? 'is-current' : ''}`}
+                className={`wj-note-tree-row ${page.id === currentId ? 'is-current' : ''}`}
                 style={{ paddingLeft: depth * 14 }}
               >
                 {hasChildren ? (
                   <button
-                    className="dt-note-tree-toggle"
+                    className="wj-note-tree-toggle"
                     aria-label={t(expanded ? 'Collapse {{page}}' : 'Expand {{page}}', { page: title })}
                     aria-expanded={expanded}
                     onClick={() =>
@@ -59,21 +59,21 @@ export default function NotePageTree({
                     <ChevronRight size={13} className={expanded ? 'rotate-90' : ''} />
                   </button>
                 ) : (
-                  <span className="dt-note-tree-toggle" />
+                  <span className="wj-note-tree-toggle" />
                 )}
                 <Link
                   href={`/co-writer/${page.id}`}
                   onClick={event => onNavigate(event, page.id)}
                   aria-current={page.id === currentId ? 'page' : undefined}
                 >
-                  <span className="dt-note-tree-icon" aria-hidden>
+                  <span className="wj-note-tree-icon" aria-hidden>
                     {page.icon || <FileText size={15} strokeWidth={1.6} />}
                   </span>
                   <span className="truncate">{title}</span>
                 </Link>
                 <Tooltip label={t('Add a page inside')}>
                   <button
-                    className="dt-note-tree-add"
+                    className="wj-note-tree-add"
                     aria-label={t('Add a page inside {{page}}', { page: title })}
                     disabled={busy}
                     onClick={() => onCreate(page.id)}
@@ -90,8 +90,8 @@ export default function NotePageTree({
     )
   }
   return (
-    <nav id="note-page-tree" className="dt-note-page-tree" aria-label={t('Page tree')}>
-      <div className="dt-note-tree-heading">
+    <nav id="note-page-tree" className="wj-note-page-tree" aria-label={t('Page tree')}>
+      <div className="wj-note-tree-heading">
         {embedded ? (
           <span>{t('Learning notebook')}</span>
         ) : (
@@ -99,7 +99,7 @@ export default function NotePageTree({
         )}
         <Tooltip label={t('New page')}>
           <button
-            className="dt-note-icon-button"
+            className="wj-note-icon-button"
             aria-label={t('New page')}
             disabled={busy}
             onClick={() => onCreate(null)}
@@ -108,7 +108,7 @@ export default function NotePageTree({
           </button>
         </Tooltip>
       </div>
-      <div className="dt-note-tree-scroll">{rows(null, 0)}</div>
+      <div className="wj-note-tree-scroll">{rows(null, 0)}</div>
     </nav>
   )
 }

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.storage.file_library import FileLibraryStore
+from wenjin.services.storage.file_library import FileLibraryStore
 
 
 @pytest.mark.parametrize(

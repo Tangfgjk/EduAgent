@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from deeptutor.services import suggestions
-from deeptutor.services.memory.recall import RecallHit
+from wenjin.services import suggestions
+from wenjin.services.memory.recall import RecallHit
 
 # The autouse fixture stubs _render_l3 so trace tests speak only about traces.
 # The L3 tests below restore this.
@@ -35,7 +35,7 @@ def isolated_scope(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     L3 is stubbed empty by default so material tests speak only about traces;
     the tests that care about L3 override it.
     """
-    import deeptutor.services.path_service as path_service
+    import wenjin.services.path_service as path_service
 
     monkeypatch.setattr(path_service, "get_path_service", lambda: _FakePathService(tmp_path))
     monkeypatch.setattr(suggestions, "_output_language", lambda: "en")
@@ -49,7 +49,7 @@ def isolated_scope(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 @pytest.fixture
 def no_material(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.memory import recall
+    from wenjin.services.memory import recall
 
     monkeypatch.setattr(recall, "recent", lambda **_: [])
     monkeypatch.setattr(recall, "recent_queries", lambda **_: [])
@@ -66,7 +66,7 @@ def _hit(surface: str, label: str, age: int = 1, ts: str = "") -> RecallHit:
 
 
 def _stub_material(monkeypatch: pytest.MonkeyPatch, hits: list[RecallHit]) -> None:
-    from deeptutor.services.memory import recall
+    from wenjin.services.memory import recall
 
     monkeypatch.setattr(recall, "recent", lambda **_: list(hits))
     monkeypatch.setattr(recall, "recent_queries", lambda **_: [])
@@ -74,7 +74,7 @@ def _stub_material(monkeypatch: pytest.MonkeyPatch, hits: list[RecallHit]) -> No
 
 def _stub_llm(monkeypatch: pytest.MonkeyPatch, reply: str) -> list[str]:
     """Replace the LLM with a canned reply; returns the list of prompts seen."""
-    import deeptutor.services.llm as llm
+    import wenjin.services.llm as llm
 
     seen: list[str] = []
 
@@ -242,7 +242,7 @@ def test_trace_count_bounds_the_list(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_traces_merge_kb_queries(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.memory import recall
+    from wenjin.services.memory import recall
 
     monkeypatch.setattr(recall, "recent", lambda **_: [_hit("chat", "Chain rule", age=2)])
     monkeypatch.setattr(
@@ -284,7 +284,7 @@ def test_traces_dedupe_by_label(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_traces_survive_a_broken_recall(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.memory import recall
+    from wenjin.services.memory import recall
 
     def _boom(**_):
         raise RuntimeError("memory unreadable")
@@ -307,7 +307,7 @@ class _FakeDoc:
 
 
 def test_l3_renders_sections_and_bullets(monkeypatch: pytest.MonkeyPatch) -> None:
-    import deeptutor.services.memory as memory
+    import wenjin.services.memory as memory
 
     docs = {
         "scope": _FakeDoc("Knowledge scope", [("Unsure", ["Reranking trade-offs"])]),
@@ -333,7 +333,7 @@ def test_l3_renders_sections_and_bullets(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_l3_is_bounded_and_carries_unspent_budget(monkeypatch: pytest.MonkeyPatch) -> None:
     """A tiny preferences doc must not cost scope its share."""
-    import deeptutor.services.memory as memory
+    import wenjin.services.memory as memory
 
     docs = {
         "preferences": _FakeDoc("Preferences", [("P", ["Terse"])]),
@@ -358,7 +358,7 @@ def test_l3_is_bounded_and_carries_unspent_budget(monkeypatch: pytest.MonkeyPatc
 
 
 def test_l3_failure_is_not_fatal(monkeypatch: pytest.MonkeyPatch) -> None:
-    import deeptutor.services.memory as memory
+    import wenjin.services.memory as memory
 
     def _boom():
         raise RuntimeError("memory offline")
@@ -598,7 +598,7 @@ async def test_output_language_comes_from_the_setting(
 async def test_a_failing_model_leaves_an_empty_set_not_an_exception(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import deeptutor.services.llm as llm
+    import wenjin.services.llm as llm
 
     _stub_material(monkeypatch, [_hit("chat", "Chain rule")])
 
@@ -622,7 +622,7 @@ async def test_a_failed_generation_is_not_cached_over_the_material(
     background pass would then see "fresh, unchanged" and never retry — the
     learner gets an empty slot for six hours because one call timed out.
     """
-    import deeptutor.services.llm as llm
+    import wenjin.services.llm as llm
 
     _stub_material(monkeypatch, [_hit("chat", "Chain rule")])
 
@@ -697,7 +697,7 @@ async def test_two_users_never_see_each_others_suggestions(
 ) -> None:
     """The cache is addressed through the multi-user path service, so one
     user's lines must not leak into another's response."""
-    import deeptutor.services.path_service as path_service
+    import wenjin.services.path_service as path_service
 
     alice, bob = tmp_path / "alice", tmp_path / "bob"
     current = {"root": alice}
@@ -747,7 +747,7 @@ async def test_manual_refresh_joins_background_generation_and_reports_failure(mo
     entered = asyncio.Event()
     release = asyncio.Event()
     calls = []
-    import deeptutor.services.llm as llm
+    import wenjin.services.llm as llm
 
     async def complete(**kwargs):
         calls.append(1)
@@ -785,7 +785,7 @@ async def test_total_generation_deadline_includes_material_collection(monkeypatc
 @pytest.mark.asyncio
 async def test_short_starters_request_does_not_spend_its_budget_on_hidden_reasoning(monkeypatch):
     _stub_material(monkeypatch, [_hit("chat", "Chain rule")])
-    import deeptutor.services.llm as llm
+    import wenjin.services.llm as llm
 
     seen = []
 
@@ -812,7 +812,7 @@ async def test_each_refresh_steers_clear_of_what_was_just_offered(monkeypatch) -
         ]
     )
     prompts: list[str] = []
-    import deeptutor.services.llm as llm
+    import wenjin.services.llm as llm
 
     async def complete(prompt: str, **_) -> str:
         prompts.append(prompt)

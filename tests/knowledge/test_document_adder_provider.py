@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.knowledge.add_documents import (
+from wenjin.knowledge.add_documents import (
     DocumentAdder,
     RawDocumentRemoval,
     add_documents,
@@ -84,9 +84,9 @@ def test_document_adder_preserves_explicit_bound_provider(tmp_path: Path) -> Non
 
 @pytest.mark.parametrize("provider", ["llamaindex", "lightrag"])
 def test_document_adder_allows_empty_kb_to_bootstrap(monkeypatch, tmp_path: Path, provider) -> None:
-    from deeptutor.services import config
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.rag.pipelines.lightrag import roles
+    from wenjin.services import config
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.rag.pipelines.lightrag import roles
 
     monkeypatch.setattr(
         config,
@@ -103,10 +103,10 @@ def test_document_adder_allows_empty_kb_to_bootstrap(monkeypatch, tmp_path: Path
             model="fixture", binding="openai", api_key="offline-fixture"
         ),
     )
-    from deeptutor.services.embedding.config import EmbeddingConfig
+    from wenjin.services.embedding.config import EmbeddingConfig
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.get_embedding_config",
+        "wenjin.services.embedding.get_embedding_config",
         lambda: EmbeddingConfig(
             model="embed-fixture", api_key="fake", dim=3, base_url="https://embed.test"
         ),
@@ -167,7 +167,7 @@ def test_document_adder_allows_empty_llamaindex_kb_to_bootstrap(tmp_path: Path) 
 def test_empty_provider_kb_bootstraps_on_first_upload(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, provider: str
 ) -> None:
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     kb_dir = tmp_path / "empty"
     (kb_dir / "raw").mkdir(parents=True)
@@ -200,7 +200,7 @@ def test_empty_provider_kb_bootstraps_on_first_upload(
         def _resolve_provider(self, _kb_name: str) -> str:
             return provider
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", FakeRagService)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", FakeRagService)
 
     assert asyncio.run(add_documents("empty", [str(doc)], base_dir=str(tmp_path))) == 1
     assert initialized == [("empty", [str(doc)])]
@@ -230,7 +230,7 @@ def test_document_adder_unwritable_kb_is_not_reported_as_uninitialized(
     kb_dir = tmp_path / "Medicine"
     kb_dir.mkdir()
     monkeypatch.setattr(
-        "deeptutor.knowledge.add_documents.ensure_data_volume_writable",
+        "wenjin.knowledge.add_documents.ensure_data_volume_writable",
         lambda _path: (_ for _ in ()).throw(
             PermissionError(
                 "Data directory is not writable by the running process "
@@ -249,7 +249,7 @@ def test_document_adder_unwritable_kb_is_not_reported_as_uninitialized(
 def test_empty_kb_bootstrap_hashes_only_files_confirmed_by_index(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from deeptutor.knowledge import add_documents as add_module
+    from wenjin.knowledge import add_documents as add_module
 
     raw_dir = tmp_path / "kb" / "raw"
     raw_dir.mkdir(parents=True)
@@ -306,7 +306,7 @@ def test_process_new_documents_returns_failures_without_marking_processed(
             raise RuntimeError("provider exploded")
 
     monkeypatch.setattr(
-        "deeptutor.knowledge.add_documents.RAGService",
+        "wenjin.knowledge.add_documents.RAGService",
         _FailingRagService,
     )
 
@@ -336,7 +336,7 @@ def test_lightrag_hash_bookkeeping_failure_does_not_deny_published_success(
         async def add_documents(self, *_args, **_kwargs) -> bool:
             return True
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", _SuccessfulRagService)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", _SuccessfulRagService)
     adder = DocumentAdder(
         kb_name="kb",
         base_dir=str(tmp_path),
@@ -449,7 +449,7 @@ def test_llamaindex_indexes_a_folder_batch_in_one_publish(monkeypatch, tmp_path:
             kwargs["indexed_file_callback"](file_paths)
             return True
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", _BatchService)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", _BatchService)
 
     result = asyncio.run(adder.process_new_documents(files))
 
@@ -470,7 +470,7 @@ def test_llamaindex_batch_reports_files_the_provider_skipped(monkeypatch, tmp_pa
             kwargs["indexed_file_callback"](file_paths[:1])
             return True
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", _PartialService)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", _PartialService)
 
     result = asyncio.run(adder.process_new_documents(files))
 
@@ -494,7 +494,7 @@ def test_llamaindex_batch_failure_retries_one_file_at_a_time(monkeypatch, tmp_pa
                 raise RuntimeError("batch exploded")
             return True
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", _FallbackService)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", _FallbackService)
 
     result = asyncio.run(adder.process_new_documents(files))
 
@@ -504,7 +504,7 @@ def test_llamaindex_batch_failure_retries_one_file_at_a_time(monkeypatch, tmp_pa
 
 
 def test_llamaindex_batch_permission_error_is_not_retried(monkeypatch, tmp_path: Path) -> None:
-    from deeptutor.services.setup.data_volume import DataVolumePermissionError
+    from wenjin.services.setup.data_volume import DataVolumePermissionError
 
     adder, files = _llamaindex_adder(tmp_path, ["a.txt", "b.txt"])
     calls: list[int] = []
@@ -517,7 +517,7 @@ def test_llamaindex_batch_permission_error_is_not_retried(monkeypatch, tmp_path:
             calls.append(1)
             raise PermissionError("denied")
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", _DeniedService)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", _DeniedService)
 
     with pytest.raises(DataVolumePermissionError):
         asyncio.run(adder.process_new_documents(files))
@@ -546,7 +546,7 @@ def test_non_llamaindex_provider_still_indexes_one_file_per_call(
             calls.append(list(file_paths))
             return True
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", _PerFileService)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", _PerFileService)
     adder = DocumentAdder(kb_name="kb", base_dir=str(tmp_path), rag_provider="pageindex")
 
     result = asyncio.run(adder.process_new_documents(files))

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from wenjin.knowledge.manager import KnowledgeBaseManager
 
 
 def test_successful_update_persists_status(tmp_path: Path) -> None:
@@ -39,7 +39,7 @@ def test_persist_failure_is_logged_and_raised(
 
     monkeypatch.setattr(manager, "_save_config", _fail_save)
 
-    with caplog.at_level(logging.ERROR, logger="deeptutor.knowledge.manager"):
+    with caplog.at_level(logging.ERROR, logger="wenjin.knowledge.manager"):
         with pytest.raises(OSError, match="disk full"):
             manager.update_kb_status(name="kb1", status="error")
 
@@ -51,7 +51,7 @@ def test_persist_failure_is_logged_and_raised(
 def test_ready_metadata_failure_is_logged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    from deeptutor.knowledge import manager as manager_module
+    from wenjin.knowledge import manager as manager_module
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     (tmp_path / "kb1").mkdir()
@@ -62,7 +62,7 @@ def test_ready_metadata_failure_is_logged(
 
     monkeypatch.setattr(manager_module, "inspect_kb_versions", _boom)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.knowledge.manager"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.knowledge.manager"):
         manager.update_kb_status(name="kb1", status="ready")
 
     # The metadata refresh is best-effort: the status write itself still lands.

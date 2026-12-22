@@ -21,7 +21,7 @@
 
 ## 2026-12-13 验证
 
-- 后端 tests/capabilities、tests/multi_user、deeptutor/learning/tests 回归 2267 通过、1 跳过。跳过的 MP3 封装测试因 PATH 缺少 ffmpeg，单独使用项目 imageio_ffmpeg 提供的可执行文件复测通过。未改系统 PATH。
+- 后端 tests/capabilities、tests/multi_user、wenjin/learning/tests 回归 2267 通过、1 跳过。跳过的 MP3 封装测试因 PATH 缺少 ffmpeg，单独使用项目 imageio_ffmpeg 提供的可执行文件复测通过。未改系统 PATH。
 - 增补与调整后的诊断、题库、模型请求和 PostgreSQL 训练专项 36 项通过。覆盖关闭外发、两账号私有模型、HTTP 请求体检查、过时响应、模型保持原计划、先修保护、非法字段及超时、RSI 同意状态、辅助与独立证据隔离、未测量历史、撤销。各轮有重叠，不累加。
 - 前端 Vitest 245 文件、1270 项通过。界面微调后专项 7 项通过，TypeScript 和修改范围 Ruff 检查通过。Edge 390、1440 像素组件测试验证提交、关闭弹窗、查看字段和关闭外发。
 - FastAPI 路由、真实 PostgreSQL 题库与本地 CPU AKT 联测使用临时项目和模拟模型，5 次作答覆盖课堂、我教 AI、陪学，检查重复提交、调序和撤销、隔离及审计。事务回滚后测试作答残留 0。独立 HTTP 层测试使用临时账号配置截获 SDK 请求。新增两名临时学生通过登录接口获取各自 Cookie 的测试，验证未登录请求被拒绝，项目标识相同时外发设置与决策记录仍按账号隔离。10 个试点账号均未配置个人模型，没有向真实外部服务发送学生数据。真实提供方的响应质量、浏览器从登录到完整学习流程以及长期学习效果仍待验证。

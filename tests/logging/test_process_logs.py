@@ -3,7 +3,7 @@ import logging
 import threading
 import warnings
 
-from deeptutor.logging import (
+from wenjin.logging import (
     PROCESS_LOG_PRIVATE_ATTR,
     ProcessLogEvent,
     bind_log_context,
@@ -13,7 +13,7 @@ from deeptutor.logging import (
 
 def test_capture_process_logs_emits_structured_event_for_matching_task():
     events: list[ProcessLogEvent] = []
-    logger = logging.getLogger("deeptutor.tests.process")
+    logger = logging.getLogger("wenjin.tests.process")
     original_level = logger.level
     logger.setLevel(logging.INFO)
 
@@ -29,7 +29,7 @@ def test_capture_process_logs_emits_structured_event_for_matching_task():
     assert event["type"] == "process_log"
     assert event["level"] == "INFO"
     assert event["message"] == "Embedding batches: 2/8"
-    assert event["logger"] == "deeptutor.tests.process"
+    assert event["logger"] == "wenjin.tests.process"
     assert event["context"] == {
         "task_id": "task-1",
         "capability": "knowledge",
@@ -39,7 +39,7 @@ def test_capture_process_logs_emits_structured_event_for_matching_task():
 
 def test_capture_process_logs_filters_other_tasks():
     events: list[ProcessLogEvent] = []
-    logger = logging.getLogger("deeptutor.tests.process")
+    logger = logging.getLogger("wenjin.tests.process")
 
     with capture_process_logs(events.append, task_id="task-1"):
         with bind_log_context(task_id="task-2"):
@@ -50,7 +50,7 @@ def test_capture_process_logs_filters_other_tasks():
 
 def test_capture_process_logs_excludes_server_only_diagnostics():
     events: list[ProcessLogEvent] = []
-    logger = logging.getLogger("deeptutor.tests.process")
+    logger = logging.getLogger("wenjin.tests.process")
 
     with bind_log_context(task_id="task-1", capability="knowledge"):
         with capture_process_logs(events.append, task_id="task-1"):
@@ -77,7 +77,7 @@ def test_async_emit_from_a_worker_thread_still_reaches_the_stream():
         async def emit(event: ProcessLogEvent) -> None:
             seen.append(event.message)
 
-        logger = logging.getLogger("deeptutor.tests.process")
+        logger = logging.getLogger("wenjin.tests.process")
         original_level = logger.level
         logger.setLevel(logging.INFO)
         try:

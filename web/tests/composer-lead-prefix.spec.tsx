@@ -17,8 +17,8 @@ it("renders a token's prefix in its own span, ahead of the label", () => {
   render(<ComposerLead tokens={[token]} armed={false} hidden={false} onWidth={() => {}} />)
   const prefix = screen.getByText("create")
   const label = screen.getByText("skill")
-  expect(prefix).toHaveClass("dt-lead-prefix")
-  expect(label).toHaveClass("dt-lead-label")
+  expect(prefix).toHaveClass("wj-lead-prefix")
+  expect(label).toHaveClass("wj-lead-label")
   // Document order: the prefix reads before the kind's own label.
   expect(prefix.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
@@ -33,5 +33,5 @@ it("omits the prefix span entirely for a token without one", () => {
   }
   render(<ComposerLead tokens={[token]} armed={false} hidden={false} onWidth={() => {}} />)
   expect(screen.queryByText("create")).not.toBeInTheDocument()
-  expect(document.querySelector(".dt-lead-prefix")).not.toBeInTheDocument()
+  expect(document.querySelector(".wj-lead-prefix")).not.toBeInTheDocument()
 })

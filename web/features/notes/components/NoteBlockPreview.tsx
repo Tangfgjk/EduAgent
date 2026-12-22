@@ -31,29 +31,29 @@ export default function NoteBlockPreview({
 }) {
   const { t } = useTranslation()
   const heading = (level: number, toggle = false) => (
-    <div className="dt-note-preview-section">
-      <div className={`dt-note-preview-heading level-${level}`}>
+    <div className="wj-note-preview-section">
+      <div className={`wj-note-preview-heading level-${level}`}>
         {toggle && <ChevronDown size={15} />}
         {t(`Heading ${level}`)}
       </div>
-      <p className={toggle ? 'dt-note-preview-toggle-body' : ''}>
+      <p className={toggle ? 'wj-note-preview-toggle-body' : ''}>
         {t('Give this section a clear place in your notes.')}
       </p>
     </div>
   )
   const tasks = [t('Review the concept'), t('Try an example')]
   const checklist = (
-    <div className="dt-note-preview-checks">
+    <div className="wj-note-preview-checks">
       {tasks.map((task, i) => (
         <div key={task} className={i === 0 ? 'done' : ''}>
-          <span className="dt-note-preview-checkbox">{i === 0 && <Check size={10} />}</span>
+          <span className="wj-note-preview-checkbox">{i === 0 && <Check size={10} />}</span>
           <span>{task}</span>
         </div>
       ))}
     </div>
   )
   const diagram = (
-    <div className="dt-note-preview-diagram">
+    <div className="wj-note-preview-diagram">
       <span>{t('Question')}</span>
       <ArrowDown size={16} />
       <span>{t('Explore the details')}</span>
@@ -62,7 +62,7 @@ export default function NoteBlockPreview({
     </div>
   )
   const audio = (
-    <div className="dt-note-preview-player">
+    <div className="wj-note-preview-player">
       <Play size={15} />
       <span>0:00 / 3:24</span>
       <i />
@@ -70,7 +70,7 @@ export default function NoteBlockPreview({
     </div>
   )
   const image = (
-    <div className="dt-note-preview-image">
+    <div className="wj-note-preview-image">
       <Image src="/brand/wenjin-full.svg" alt="" width={1600} height={313} unoptimized />
       <small>{t('Image caption')}</small>
     </div>
@@ -78,7 +78,7 @@ export default function NoteBlockPreview({
   switch (kind) {
     case 'paragraph':
       return (
-        <p className="dt-note-preview-paragraph">
+        <p className="wj-note-preview-paragraph">
           {t('Write a thought, connect it to what you know, and let the next idea follow.')}
         </p>
       )
@@ -112,11 +112,11 @@ export default function NoteBlockPreview({
     case 'toggle_list':
       return (
         <>
-          <p className="dt-note-preview-row">
+          <p className="wj-note-preview-row">
             <ChevronDown size={14} />
             {t('Explore the details')}
           </p>
-          <div className="dt-note-preview-toggle-body">
+          <div className="wj-note-preview-toggle-body">
             {t('Hide supporting notes until you need them.')}
           </div>
         </>
@@ -149,12 +149,12 @@ export default function NoteBlockPreview({
         <>
           <p>{t('Key idea')}</p>
           <hr />
-          <p className="dt-note-preview-muted">{t('Try an example')}</p>
+          <p className="wj-note-preview-muted">{t('Try an example')}</p>
         </>
       )
     case 'code_block':
       return (
-        <div className="dt-note-preview-code">
+        <div className="wj-note-preview-code">
           <small>{'Python'}</small>
           <pre>
             <code>{'def learn(topic):\n    return explore(topic)'}</code>
@@ -163,7 +163,7 @@ export default function NoteBlockPreview({
       )
     case 'callout':
       return (
-        <div className="dt-note-callout" data-tone="tip">
+        <div className="wj-note-callout" data-tone="tip">
           <Lightbulb size={19} />
           <p>{t('Keep the key idea in sight.')}</p>
         </div>
@@ -171,12 +171,12 @@ export default function NoteBlockPreview({
     case 'pageLink':
       return (
         <>
-          <div className="dt-note-preview-page-link">
+          <div className="wj-note-preview-page-link">
             <FileText size={17} />
             <span>{title || t('Fourier transform')}</span>
             <ArrowUpRight size={13} />
           </div>
-          <small className="dt-note-preview-muted">{t('Open linked page')}</small>
+          <small className="wj-note-preview-muted">{t('Open linked page')}</small>
         </>
       )
     case 'image':
@@ -184,11 +184,11 @@ export default function NoteBlockPreview({
     case 'video':
       return (
         <>
-          <div className="dt-note-preview-video">
+          <div className="wj-note-preview-video">
             <Play size={25} />
             <span>{t('Learning video')}</span>
           </div>
-          <div className="dt-note-preview-player">
+          <div className="wj-note-preview-player">
             <Play size={12} />
             <i />
             <span>0:00</span>
@@ -204,7 +204,7 @@ export default function NoteBlockPreview({
       )
     case 'file':
       return (
-        <div className="dt-note-preview-file">
+        <div className="wj-note-preview-file">
           <FileText size={26} />
           <div>
             <strong>
@@ -218,7 +218,7 @@ export default function NoteBlockPreview({
       )
     case 'bookmark':
       return (
-        <div className="dt-note-preview-bookmark">
+        <div className="wj-note-preview-bookmark">
           <strong>{t('Fourier transform')}</strong>
           <p>{t('From signals to frequencies.')}</p>
           <small>
@@ -230,7 +230,7 @@ export default function NoteBlockPreview({
       )
     case 'embed':
       return (
-        <div className="dt-note-preview-window">
+        <div className="wj-note-preview-window">
           <small>
             <Globe size={12} />
             {t('Embedded page')}
@@ -240,7 +240,7 @@ export default function NoteBlockPreview({
       )
     case 'htmlEmbed':
       return (
-        <div className="dt-note-preview-window">
+        <div className="wj-note-preview-window">
           <small>
             {'HTML · '}
             {t('Preview')}
@@ -248,7 +248,7 @@ export default function NoteBlockPreview({
           <div>
             <h3>{t('Key idea')}</h3>
             <p>{t('From signals to frequencies.')}</p>
-            <span className="dt-note-preview-tag">{'f(x) → F(ω)'}</span>
+            <span className="wj-note-preview-tag">{'f(x) → F(ω)'}</span>
           </div>
         </div>
       )
@@ -266,7 +266,7 @@ export default function NoteBlockPreview({
               <tr key={task}>
                 <td>{task}</td>
                 <td>
-                  <span className="dt-note-preview-tag">{t(i ? 'To do' : 'Done')}</span>
+                  <span className="wj-note-preview-tag">{t(i ? 'To do' : 'Done')}</span>
                 </td>
               </tr>
             ))}
@@ -275,7 +275,7 @@ export default function NoteBlockPreview({
       )
     case 'task_board':
       return (
-        <div className="dt-note-preview-board">
+        <div className="wj-note-preview-board">
           {tasks.map((task, i) => (
             <div key={task}>
               <small>{t(i ? 'Done' : 'To do')} · 1</small>
@@ -286,14 +286,14 @@ export default function NoteBlockPreview({
       )
     case 'task_list':
       return (
-        <div className="dt-note-preview-task-list">
+        <div className="wj-note-preview-task-list">
           {checklist}
           <small>{t('Add task')}</small>
         </div>
       )
     case 'toc':
       return (
-        <div className="dt-note-preview-toc">
+        <div className="wj-note-preview-toc">
           <strong>{t('Table of contents')}</strong>
           <span>{t('Fourier transform')}</span>
           <span>{t('Key idea')}</span>
@@ -314,7 +314,7 @@ export default function NoteBlockPreview({
     case 'columns_5':
       return (
         <div
-          className="dt-note-preview-columns"
+          className="wj-note-preview-columns"
           style={{ gridTemplateColumns: `repeat(${kind.slice(-1)}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: Number(kind.slice(-1)) }, (_, i) => (
@@ -329,7 +329,7 @@ export default function NoteBlockPreview({
       return (
         <p>
           {t('Review on')}{' '}
-          <span className="dt-note-preview-date">
+          <span className="wj-note-preview-date">
             <CalendarDays size={13} />
             2026-10-17
           </span>
@@ -339,7 +339,7 @@ export default function NoteBlockPreview({
       return diagram
     case 'quiz':
       return (
-        <div className="dt-note-preview-quiz">
+        <div className="wj-note-preview-quiz">
           <strong>{t('What does a derivative measure?')}</strong>
           <div>
             <span>A</span>
@@ -355,7 +355,7 @@ export default function NoteBlockPreview({
       )
     case 'flashcards':
       return (
-        <div className="dt-note-preview-flashcard">
+        <div className="wj-note-preview-flashcard">
           <small>1 / 8</small>
           <strong>{t('Fourier transform')}</strong>
           <span>{t('Tap to reveal the answer')}</span>
@@ -363,7 +363,7 @@ export default function NoteBlockPreview({
       )
     case 'timeline':
       return (
-        <div className="dt-note-preview-timeline">
+        <div className="wj-note-preview-timeline">
           {['1807', '1822', '1965'].map((year, i) => (
             <div key={year}>
               <b>{year}</b>
@@ -374,7 +374,7 @@ export default function NoteBlockPreview({
       )
     case 'research':
       return (
-        <div className="dt-note-preview-research">
+        <div className="wj-note-preview-research">
           <strong>{t('Fourier transform')}</strong>
           <p>
             {t('From signals to frequencies.')} <sup>[1]</sup>
@@ -386,12 +386,12 @@ export default function NoteBlockPreview({
     case 'task':
       return (
         <>
-          <div className="dt-note-preview-row">
+          <div className="wj-note-preview-row">
             <Check size={15} />
             <strong>{t('Study plan')}</strong>
           </div>
           {checklist}
-          <small className="dt-note-preview-muted">
+          <small className="wj-note-preview-muted">
             {t('To do')} · {t('Task')}
           </small>
         </>
@@ -399,11 +399,11 @@ export default function NoteBlockPreview({
     case 'animation':
       return (
         <>
-          <div className="dt-note-preview-animation">
+          <div className="wj-note-preview-animation">
             <NoteMath formula="y = \sin(x)" />
-            <div className="dt-note-preview-wave" />
+            <div className="wj-note-preview-wave" />
           </div>
-          <div className="dt-note-preview-player">
+          <div className="wj-note-preview-player">
             <Pause size={13} />
             <i />
             <span>0:06 / 0:30</span>
@@ -412,7 +412,7 @@ export default function NoteBlockPreview({
       )
     case 'concept_map':
       return (
-        <div className="dt-note-preview-concepts">
+        <div className="wj-note-preview-concepts">
           <strong>{t('Fourier transform')}</strong>
           <div>
             <span>{t('Frequency')}</span>
@@ -422,7 +422,7 @@ export default function NoteBlockPreview({
       )
     case 'geogebra':
       return (
-        <div className="dt-note-preview-geometry">
+        <div className="wj-note-preview-geometry">
           <svg viewBox="0 0 180 110" aria-hidden="true">
             <path d="M15 90H170M35 105V5" stroke="currentColor" opacity=".35" />
             <path d="M45 90L145 90L95 3.4Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -443,7 +443,7 @@ export default function NoteBlockPreview({
       return (
         <>
           {image}
-          <small className="dt-note-preview-row">
+          <small className="wj-note-preview-row">
             <Sparkles size={12} />
             {t('Generate image')}
           </small>
@@ -453,19 +453,19 @@ export default function NoteBlockPreview({
       return (
         <>
           <strong>{t('Fourier transform')}</strong>
-          <small className="dt-note-preview-muted">{t('Podcast')} · 3:24</small>
+          <small className="wj-note-preview-muted">{t('Podcast')} · 3:24</small>
           {audio}
-          <p className="dt-note-preview-transcript">{t('From signals to frequencies.')}</p>
+          <p className="wj-note-preview-transcript">{t('From signals to frequencies.')}</p>
         </>
       )
     case 'ai':
       return (
-        <div className="dt-note-preview-ai">
+        <div className="wj-note-preview-ai">
           <p>{t('Photosynthesis turns light into chemical energy.')}</p>
           <p className="is-suggested">
             {t('Plants capture light in chlorophyll, then use it to build sugar from water and carbon dioxide.')}
           </p>
-          <small className="dt-note-preview-row">
+          <small className="wj-note-preview-row">
             <Sparkles size={12} />
             {t('Dito suggests · you accept or dismiss')}
           </small>
@@ -475,7 +475,7 @@ export default function NoteBlockPreview({
       return (
         <>
           <blockquote>{t('A useful passage, kept in context.')}</blockquote>
-          <small className="dt-note-preview-row">
+          <small className="wj-note-preview-row">
             <BookOpen size={13} />
             {t('Source')} · {t('Page')} 12
           </small>
@@ -483,11 +483,11 @@ export default function NoteBlockPreview({
       )
     case 'favorite':
       return (
-        <div className="dt-note-preview-research">
+        <div className="wj-note-preview-research">
           <small>
             {t('Chat')} · {t('Saved original')}
           </small>
-          <div className="dt-note-preview-row">
+          <div className="wj-note-preview-row">
             <ChevronRight size={14} />
             <strong>{t('Saved answer')}</strong>
           </div>

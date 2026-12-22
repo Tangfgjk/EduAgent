@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.reading.extensions import (
+from wenjin.reading.extensions import (
     ReadingAction,
     ReadingExtensionManifest,
     ReadingExtensionRegistry,
@@ -28,7 +28,7 @@ def _extension(identifier: str = "sample"):
 
 def test_registry_is_empty_when_no_entry_points_are_installed(monkeypatch):
     monkeypatch.setattr(
-        "deeptutor.reading.extensions.load_entry_point_group",
+        "wenjin.reading.extensions.load_entry_point_group",
         lambda *_args, **_kwargs: [],
     )
     assert ReadingExtensionRegistry().all() == []

@@ -439,7 +439,7 @@ export default function MasteryTopicPage() {
         <div className="flex items-center justify-between gap-3">
           <Link
             href={scopedUrl(MASTERY_HOME)}
-            className="dt-section-back inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            className="wj-section-back inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t("Learning topics")}
@@ -449,13 +449,13 @@ export default function MasteryTopicPage() {
             <button
               type="button"
               onClick={(event) => openEditor(event.currentTarget)}
-              className="dt-quiet-button"
+              className="wj-quiet-button"
             >
               <PencilRuler className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t("Edit modules")}</span>
             </button>
             <details className="relative">
-              <summary className="dt-quiet-button is-icon cursor-pointer list-none">
+              <summary className="wj-quiet-button is-icon cursor-pointer list-none">
                 <MoreHorizontal className="h-4 w-4" />
                 <span className="sr-only">{t("More actions")}</span>
               </summary>
@@ -483,7 +483,7 @@ export default function MasteryTopicPage() {
           </PageBarSlot>
         </div>
 
-        <header className="dt-page-header mt-2 mb-6 flex flex-col gap-4">
+        <header className="wj-page-header mt-2 mb-6 flex flex-col gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-3">
               <div className="min-w-0">
@@ -530,7 +530,7 @@ export default function MasteryTopicPage() {
           </div>
         </header>
 
-        <section className="dt-next-up fixed bottom-3 left-4 right-4 z-20 shadow-lg sm:static sm:mt-2 sm:shadow-none">
+        <section className="wj-next-up fixed bottom-3 left-4 right-4 z-20 shadow-lg sm:static sm:mt-2 sm:shadow-none">
           <div className="flex min-w-0 items-baseline gap-3">
             <span className="shrink-0 text-[12px] text-[var(--muted-foreground)]">
               {t("Next up")}
@@ -604,7 +604,7 @@ export default function MasteryTopicPage() {
             // tutor asks about the learner and designs one with them. Writing
             // modules by hand is still possible, but it is the fallback now,
             // not the instruction.
-            <section className="dt-panel min-h-72 items-center justify-center p-8 text-center">
+            <section className="wj-panel min-h-72 items-center justify-center p-8 text-center">
               <PencilRuler className="h-9 w-9 text-[var(--mastery-route)]" />
               <h2 className="mt-4 text-lg font-semibold">
                 {t("No outline yet")}
@@ -700,11 +700,11 @@ export default function MasteryTopicPage() {
                   onStartTutoring={startBoardTutoring}
                 />
               ) : boardError ? (
-                <p className="dt-panel p-6 text-center text-sm text-[var(--muted-foreground)]">
+                <p className="wj-panel p-6 text-center text-sm text-[var(--muted-foreground)]">
                   {t("The learning board could not be loaded")}
                 </p>
               ) : (
-                <div className="dt-panel min-h-40 items-center justify-center">
+                <div className="wj-panel min-h-40 items-center justify-center">
                   <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
                 </div>
               )}

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { LearningShell } from './LearningShell'
+import Tooltip from '@/shared/ui/Tooltip'
 import MarkdownRenderer from '@/components/common/MarkdownRenderer'
 import { apiUrl } from '@/shared/api/client'
 import {
@@ -1000,19 +1001,22 @@ export default function Roundtable() {
                   </button>
                 )}
                 {session.state !== 'concluded' && !isStale && (
-                  <button
-                    type="button"
-                    disabled={busy || !canFinish}
-                    title={
+                  <Tooltip
+                    label={
                       canFinish
                         ? '触发独立结题审校并生成结论卡'
                         : '请先完成至少一轮完整互辩与独立审校后再生成结论卡'
                     }
-                    className={btn}
-                    onClick={() => void handleControl('finish')}
                   >
-                    结束并生成结论卡
-                  </button>
+                    <button
+                      type="button"
+                      disabled={busy || !canFinish}
+                      className={btn}
+                      onClick={() => void handleControl('finish')}
+                    >
+                      结束并生成结论卡
+                    </button>
+                  </Tooltip>
                 )}
                 {(session.state === 'paused' || session.state === 'awaiting_student') &&
                   !isStale &&

@@ -486,7 +486,7 @@ it("retires a moved draft's bound source as well as its visible target copy", ()
   const id = storeFailedSubmission("draft:general", { content: "Bound draft", requestSnapshot: { content: "Bound draft" } })!;
   const setItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s1:")) throw new Error("target quota");
+    if (key.startsWith("wenjin.failedSubmissions.owner.single-user.record.s1:")) throw new Error("target quota");
     setItem(key, value);
   });
   expect(moveFailedSubmissions("draft:general", "s1", [id])).toEqual([id]);
@@ -504,7 +504,7 @@ it("does not erase a detectable same-ID retry advanced during retirement", () =>
   let advanced = false;
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
     setItem(key, value);
-    if (!advanced && key === "deeptutor.failedSubmissions.owner.single-user.cleared.s1:retry-id") {
+    if (!advanced && key === "wenjin.failedSubmissions.owner.single-user.cleared.s1:retry-id") {
       advanced = true;
       storeFailedSubmission("s1", { submissionId: id, content: "Pending copy",
         requestSnapshot: { content: "Pending copy" } });
@@ -1246,7 +1246,7 @@ it("falls back to localStorage text when sessionStorage is unavailable", () => {
   expect(record?.content).toBe("Keep this text");
   expect(record?.retryRequiresReview).toBe(true);
   expect(localStorage.getItem(
-    "deeptutor.failedSubmissions.owner.single-user.record.s1:" + record?.submissionId,
+    "wenjin.failedSubmissions.owner.single-user.record.s1:" + record?.submissionId,
   )).toContain("Keep this text");
 });
 
@@ -1255,15 +1255,15 @@ it("preserves unowned legacy fallback data without exposing it to the current ac
     submissionId: "old-map", content: "Stale map text", capability: "chat",
     requestSnapshot: { content: "Stale map text" }, savedAt: Date.now(),
   };
-  localStorage.setItem("deeptutor.failedSubmissions", JSON.stringify({ s1: [old] }));
-  sessionStorage.setItem("deeptutor.failedSubmissions.fallback.s1", "[]");
+  localStorage.setItem("wenjin.failedSubmissions", JSON.stringify({ s1: [old] }));
+  sessionStorage.setItem("wenjin.failedSubmissions.fallback.s1", "[]");
   expect(readFailedSubmissions("s1")).toEqual([]);
-  sessionStorage.setItem("deeptutor.failedSubmissions.fallback.s1", JSON.stringify([{
+  sessionStorage.setItem("wenjin.failedSubmissions.fallback.s1", JSON.stringify([{
     ...old, submissionId: "fallback", content: "Fallback text",
   }]));
   expect(readFailedSubmissions("s1")).toEqual([]);
-  expect(localStorage.getItem("deeptutor.failedSubmissions")).toContain("Stale map text");
-  expect(sessionStorage.getItem("deeptutor.failedSubmissions.fallback.s1")).toContain("Fallback text");
+  expect(localStorage.getItem("wenjin.failedSubmissions")).toContain("Stale map text");
+  expect(sessionStorage.getItem("wenjin.failedSubmissions.fallback.s1")).toContain("Fallback text");
 });
 
 it("saves to localStorage when the sessionStorage getter itself throws", () => {
@@ -1277,7 +1277,7 @@ it("saves to localStorage when the sessionStorage getter itself throws", () => {
 });
 
 it("prunes expired records across sessions before falling back on quota", () => {
-  const staleKey = "deeptutor.failedSubmissions.owner.single-user.record.old:stale";
+  const staleKey = "wenjin.failedSubmissions.owner.single-user.record.old:stale";
   localStorage.setItem(staleKey, JSON.stringify({
     submissionId: "stale", content: "Old attachment", capability: "chat",
     requestSnapshot: { content: "Old attachment", attachment: "A".repeat(10_000) },
@@ -1285,7 +1285,7 @@ it("prunes expired records across sessions before falling back on quota", () => 
   }));
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.") &&
+    if (key.startsWith("wenjin.failedSubmissions.owner.single-user.record.") &&
         localStorage.getItem(staleKey)) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
@@ -1336,17 +1336,17 @@ it("binds a failed draft to its server session when no destination copy fits", (
     submissionId: "draft-a", content: "Full draft", capability: "chat",
     requestSnapshot: { content: "Full draft", attachment: "A".repeat(10_000) },
   });
-  const sourceKey = "deeptutor.failedSubmissions.owner.single-user.record.draft%3Ageneral:draft-a";
+  const sourceKey = "wenjin.failedSubmissions.owner.single-user.record.draft%3Ageneral:draft-a";
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("wenjin.failedSubmissions.owner.single-user.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     localSetItem(key, value);
   });
   const sessionSetItem = sessionStorage.setItem.bind(sessionStorage);
   vi.spyOn(sessionStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("wenjin.failedSubmissions.owner.single-user.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     sessionSetItem(key, value);
@@ -1368,7 +1368,7 @@ it("keeps the durable draft source when its destination only fits in sessionStor
   });
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("wenjin.failedSubmissions.owner.single-user.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     localSetItem(key, value);
@@ -1388,7 +1388,7 @@ it("clears the bound draft source once the server accepts its submission", () =>
   });
   const localSetItem = localStorage.setItem.bind(localStorage);
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (key.startsWith("deeptutor.failedSubmissions.owner.single-user.record.s2:")) {
+    if (key.startsWith("wenjin.failedSubmissions.owner.single-user.record.s2:")) {
       throw new DOMException("Quota", "QuotaExceededError");
     }
     localSetItem(key, value);
@@ -1398,7 +1398,7 @@ it("clears the bound draft source once the server accepts its submission", () =>
   expect(readFailedSubmissions("s2")).toEqual([]);
   expect(readFailedSubmissions("draft:general")).toEqual([]);
   expect(localStorage.getItem(
-    "deeptutor.failedSubmissions.owner.single-user.record.draft%3Ageneral:draft-a",
+    "wenjin.failedSubmissions.owner.single-user.record.draft%3Ageneral:draft-a",
   )).toBeNull();
 });
 
@@ -1437,7 +1437,7 @@ it("unions one tab's session fallback with another tab's local record", () => {
     },
   });
   expect(sessionStorage.getItem(
-    "deeptutor.failedSubmissions.owner.single-user.record.s1:large-tab-a",
+    "wenjin.failedSubmissions.owner.single-user.record.s1:large-tab-a",
   )).toContain("Tab A attachment");
   storeFailedSubmission("s1", {
     submissionId: "small-tab-b", content: "Tab B text", capability: "chat",
@@ -1456,10 +1456,10 @@ it("preserves an interleaved write from another tab while storing and clearing",
   const localSetItem = localStorage.setItem.bind(localStorage);
   let interleaved = false;
   vi.spyOn(localStorage, "setItem").mockImplementation((key, value) => {
-    if (!interleaved && key === "deeptutor.failedSubmissions.owner.single-user.record.s1:tab-a") {
+    if (!interleaved && key === "wenjin.failedSubmissions.owner.single-user.record.s1:tab-a") {
       interleaved = true;
       // Tab B writes after A has prepared its value but before A commits.
-      localSetItem("deeptutor.failedSubmissions.owner.single-user.record.s2:tab-b", JSON.stringify({
+      localSetItem("wenjin.failedSubmissions.owner.single-user.record.s2:tab-b", JSON.stringify({
         submissionId: "tab-b", content: "Tab B pending", capability: "chat",
         requestSnapshot: { content: "Tab B pending", language: "en" },
         savedAt: Date.now(),
@@ -1477,9 +1477,9 @@ it("preserves an interleaved write from another tab while storing and clearing",
   const localRemoveItem = localStorage.removeItem.bind(localStorage);
   let interleavedClear = false;
   vi.spyOn(localStorage, "removeItem").mockImplementation((key) => {
-    if (!interleavedClear && key === "deeptutor.failedSubmissions.owner.single-user.record.s1:tab-a") {
+    if (!interleavedClear && key === "wenjin.failedSubmissions.owner.single-user.record.s1:tab-a") {
       interleavedClear = true;
-      localSetItem("deeptutor.failedSubmissions.owner.single-user.record.s2:tab-c", JSON.stringify({
+      localSetItem("wenjin.failedSubmissions.owner.single-user.record.s2:tab-c", JSON.stringify({
         submissionId: "tab-c", content: "Tab C pending", capability: "chat",
         requestSnapshot: { content: "Tab C pending", language: "en" },
         savedAt: Date.now(),
@@ -1611,7 +1611,7 @@ it("leaves unowned legacy drafts quarantined across session reloads", async () =
   const legacy = JSON.stringify({
     s1: { content: "legacy unsent", capability: "chat", requestSnapshot: {}, savedAt: Date.now() },
   });
-  localStorage.setItem("deeptutor.failedSubmissions", legacy);
+  localStorage.setItem("wenjin.failedSubmissions", legacy);
   fixture.session = completedServerSession();
   render(<ChatStateAdapterProvider><Harness /></ChatStateAdapterProvider>);
   await act(async () => { fireEvent.click(screen.getByText("Load")); });
@@ -1619,7 +1619,7 @@ it("leaves unowned legacy drafts quarantined across session reloads", async () =
   await act(async () => { fireEvent.click(screen.getByText("Load")); });
   expect(readFailedSubmissions("s1")).toEqual([]);
   expect(readMessages().map(message => message.content)).toEqual(["hi", "hello"]);
-  expect(localStorage.getItem("deeptutor.failedSubmissions")).toBe(legacy);
+  expect(localStorage.getItem("wenjin.failedSubmissions")).toBe(legacy);
 });
 
 it("preserves unsent messages on background refresh and clears only causally accepted records", async () => {

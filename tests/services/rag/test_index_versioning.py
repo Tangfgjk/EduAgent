@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from deeptutor.services.rag.index_versioning import (
+from wenjin.services.rag.index_versioning import (
     EmbeddingSignature,
     find_matching_version,
     list_kb_versions,
@@ -51,7 +51,7 @@ def test_legacy_role_naive_signature_hash_is_stable() -> None:
 def test_jina_role_semantics_changes_signature() -> None:
     from types import SimpleNamespace
 
-    from deeptutor.services.rag.embedding_signature import signature_from_config
+    from wenjin.services.rag.embedding_signature import signature_from_config
 
     config = SimpleNamespace(
         binding="jina",

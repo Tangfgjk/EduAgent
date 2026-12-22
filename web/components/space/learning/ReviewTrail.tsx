@@ -158,8 +158,8 @@ export function ReviewTrail({
   };
 
   return (
-    <section className="dt-panel min-h-0 flex-col lg:max-h-[min(34vh,300px)] lg:shrink-0">
-      <div className="dt-panel-head flex-wrap justify-between gap-3">
+    <section className="wj-panel min-h-0 flex-col lg:max-h-[min(34vh,300px)] lg:shrink-0">
+      <div className="wj-panel-head flex-wrap justify-between gap-3">
         <Tooltip label={t("Scheduled by your forgetting curve")} as="div" side="top">
           <h2 tabIndex={0} className="text-[13px] font-semibold text-[var(--foreground)]">
             {t("Review plan")}
@@ -367,11 +367,11 @@ export function ReviewTrail({
           )}
         </div>
       ) : (
-        <div className="dt-panel-body min-h-0 overflow-y-auto pt-1">
+        <div className="wj-panel-body min-h-0 overflow-y-auto pt-1">
           {visible.map((review) => (
             <div
               key={review.id}
-              className="group flex items-center gap-2 rounded-xl px-2.5 py-2 transition hover:bg-[rgb(var(--dt-ink,55_53_47)/0.045)]"
+              className="group flex items-center gap-2 rounded-xl px-2.5 py-2 transition hover:bg-[rgb(var(--wj-ink,55_53_47)/0.045)]"
             >
               <Clock3
                 className={`h-3.5 w-3.5 shrink-0 ${review.due ? "text-[var(--primary)]" : "text-[var(--muted-foreground)]"}`}

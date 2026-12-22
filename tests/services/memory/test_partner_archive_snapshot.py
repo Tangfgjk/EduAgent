@@ -7,15 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.memory.snapshot import adapters
-from deeptutor.services.memory.snapshot.diff import diff_snapshots
-from deeptutor.services.partners.sessions import PartnerSessionStore
+from wenjin.services.memory.snapshot import adapters
+from wenjin.services.memory.snapshot.diff import diff_snapshots
+from wenjin.services.partners.sessions import PartnerSessionStore
 
 
 @pytest.fixture
 def partner_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Route the adapter to disposable admin storage."""
-    import deeptutor.multi_user.paths as paths
+    import wenjin.multi_user.paths as paths
 
     service = SimpleNamespace(workspace_root=tmp_path)
     monkeypatch.setattr(adapters, "get_path_service", lambda: service)
@@ -128,9 +128,9 @@ def test_missing_sidecar_is_not_created(partner_root: Path) -> None:
 def test_regular_user_archive_flags_come_from_their_own_sessions(
     partner_root: Path, monkeypatch: pytest.MonkeyPatch, archived: bool
 ) -> None:
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    import deeptutor.multi_user.partner_access as access
-    from deeptutor.multi_user.paths import user_context
+    from wenjin.multi_user.models import CurrentUser, UserScope
+    import wenjin.multi_user.partner_access as access
+    from wenjin.multi_user.paths import user_context
 
     admin_store = _session(partner_root)
     admin_store.set_archived("web:study", not archived)

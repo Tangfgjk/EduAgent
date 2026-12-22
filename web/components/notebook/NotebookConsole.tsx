@@ -262,8 +262,8 @@ function NotebookList({
       />
       {banner}
       {notebooks.length > 0 && (
-        <div className="dt-fav-home-toolbar">
-          <label className="dt-fav-home-search">
+        <div className="wj-fav-home-toolbar">
+          <label className="wj-fav-home-search">
             <Search size={14} strokeWidth={1.7} aria-hidden />
             <input
               value={query}
@@ -272,7 +272,7 @@ function NotebookList({
               aria-label={t("Filter notebooks")}
             />
           </label>
-          <span className="dt-fav-home-count">
+          <span className="wj-fav-home-count">
             {t("{{folders}} folders · {{items}} items", {
               folders: notebooks.length,
               items: total,
@@ -281,7 +281,7 @@ function NotebookList({
         </div>
       )}
       <nav aria-label={t("Notebooks")}>
-        <ul className="dt-fav-grid">
+        <ul className="wj-fav-grid">
           {visible.map((notebook) => (
             <CollectionCard
               key={notebook.id}
@@ -295,7 +295,7 @@ function NotebookList({
             <li>
               <button
                 type="button"
-                className="dt-fav-card is-new"
+                className="wj-fav-card is-new"
                 onClick={() => setCreating(true)}
               >
                 <Plus size={18} strokeWidth={1.7} />
@@ -305,18 +305,18 @@ function NotebookList({
           )}
         </ul>
         {!visible.length && (
-          <div data-test="notebooks-empty" className="dt-fav-home-empty">
+          <div data-test="notebooks-empty" className="wj-fav-home-empty">
             {notebooks.length ? (
               <p>{t("No notebooks match your filter.")}</p>
             ) : (
               <>
                 <FolderGlyph tone="var(--folder-default)" files={0} size={64} />
-                <p className="dt-fav-home-empty-title">
+                <p className="wj-fav-home-empty-title">
                   {t("No notebooks yet.")}
                 </p>
                 <p>
                   {t(
-                    "Save a conversation, a research report or a question from anywhere in DeepTutor, and file it in a folder here.",
+                    "Save a conversation, a research report or a question from anywhere in Wenjin, and file it in a folder here.",
                   )}
                 </p>
                 <button
@@ -388,12 +388,12 @@ function CollectionCard({
   const tone = notebook.color || DEFAULT_COLOR;
   return (
     <li className="group/nb relative">
-      <button type="button" onClick={onOpen} className="dt-fav-card">
-        <span className="dt-fav-card-head">
+      <button type="button" onClick={onOpen} className="wj-fav-card">
+        <span className="wj-fav-card-head">
           <FolderGlyph tone={tone} files={count} size={40} />
           <span className="min-w-0 flex-1">
-            <span className="dt-fav-card-title">{notebook.name}</span>
-            <span className="dt-fav-card-sub">
+            <span className="wj-fav-card-title">{notebook.name}</span>
+            <span className="wj-fav-card-sub">
               {notebook.unreadable ? (
                 <span className="inline-flex items-center gap-1 text-[var(--destructive)]">
                   <AlertTriangle size={12} />
@@ -412,12 +412,12 @@ function CollectionCard({
           </span>
         </span>
         {notebook.description && (
-          <span className="dt-fav-card-desc">{notebook.description}</span>
+          <span className="wj-fav-card-desc">{notebook.description}</span>
         )}
         {newest.length ? (
-          <span className="dt-fav-card-files">
+          <span className="wj-fav-card-files">
             {newest.map((record) => (
-              <span key={record.id} className="dt-fav-card-file">
+              <span key={record.id} className="wj-fav-card-file">
                 <FavoriteKindIcon
                   kind={favoriteKind(record.type, record.metadata)}
                   size={12}
@@ -428,13 +428,13 @@ function CollectionCard({
               </span>
             ))}
             {count > newest.length && (
-              <span className="dt-fav-card-more">
+              <span className="wj-fav-card-more">
                 {t("+{{count}} more", { count: count - newest.length })}
               </span>
             )}
           </span>
         ) : (
-          <span className="dt-fav-card-files is-empty">
+          <span className="wj-fav-card-files is-empty">
             {count ? "" : t("Empty folder")}
           </span>
         )}
@@ -444,7 +444,7 @@ function CollectionCard({
           type="button"
           aria-label={t("Edit notebook")}
           onClick={onEdit}
-          className="dt-fav-card-edit"
+          className="wj-fav-card-edit"
         >
           <Pencil size={13} />
         </button>
@@ -707,8 +707,8 @@ function NotebookDetail({
           )}
 
           {(selected?.records.length ?? 0) > 0 && (
-            <div className="dt-fav-home-toolbar">
-              <label className="dt-fav-home-search">
+            <div className="wj-fav-home-toolbar">
+              <label className="wj-fav-home-search">
                 <Search size={14} strokeWidth={1.7} aria-hidden />
                 <input
                   value={recordQuery}
@@ -719,7 +719,7 @@ function NotebookDetail({
               </label>
               {kinds.length > 1 && (
                 <div
-                  className="dt-fav-chips"
+                  className="wj-fav-chips"
                   role="group"
                   aria-label={t("Type")}
                 >
@@ -752,7 +752,7 @@ function NotebookDetail({
               <Loader2 className="h-5 w-5 animate-spin text-[var(--muted-foreground)]" />
             </div>
           ) : visibleRecords.length ? (
-            <div className="dt-fav-record-list">
+            <div className="wj-fav-record-list">
               {visibleRecords.map((record) => (
                 <div
                   key={record.id}
@@ -853,7 +853,7 @@ function NotebookMetaDialog({
     <PickerShell open onClose={onCancel} ariaLabel={label}>
       <form
         aria-label={label}
-        className="dt-fav-dialog"
+        className="wj-fav-dialog"
         onSubmit={(event) => {
           event.preventDefault();
           if (!name.trim() || busy) return;
@@ -867,15 +867,15 @@ function NotebookMetaDialog({
           ).finally(() => setBusy(false));
         }}
       >
-        <div className="dt-fav-dialog-preview">
+        <div className="wj-fav-dialog-preview">
           <FolderGlyph
             tone={color}
             files={initial?.record_count ?? 0}
             size={72}
           />
         </div>
-        <h2 className="dt-fav-dialog-title">{label}</h2>
-        <label className="dt-fav-field">
+        <h2 className="wj-fav-dialog-title">{label}</h2>
+        <label className="wj-fav-field">
           <span>{t("Notebook name")}</span>
           <input
             autoFocus
@@ -885,7 +885,7 @@ function NotebookMetaDialog({
             placeholder={t("e.g. Thermodynamics, Exam review")}
           />
         </label>
-        <label className="dt-fav-field">
+        <label className="wj-fav-field">
           <span>{t("Description (optional)")}</span>
           <input
             aria-label={t("Description (optional)")}
@@ -894,10 +894,10 @@ function NotebookMetaDialog({
             placeholder={t("What goes in this folder")}
           />
         </label>
-        <div className="dt-fav-field">
+        <div className="wj-fav-field">
           <span>{t("Colour")}</span>
           <div
-            className="dt-fav-swatches"
+            className="wj-fav-swatches"
             role="radiogroup"
             aria-label={t("Colour")}
           >
@@ -914,13 +914,13 @@ function NotebookMetaDialog({
             ))}
           </div>
         </div>
-        <div className="dt-fav-dialog-actions">
-          <button type="button" className="dt-fav-button" onClick={onCancel}>
+        <div className="wj-fav-dialog-actions">
+          <button type="button" className="wj-fav-button" onClick={onCancel}>
             {t("Cancel")}
           </button>
           <button
             type="submit"
-            className="dt-fav-button is-primary"
+            className="wj-fav-button is-primary"
             disabled={!name.trim() || busy}
           >
             {submitLabel}

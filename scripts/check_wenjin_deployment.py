@@ -14,7 +14,7 @@ def main():
     parser.add_argument("--skip-build", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    os.environ.setdefault("DEEPTUTOR_HOME", str(root))
+    os.environ.setdefault("WENJIN_HOME", str(root))
     sys.path.insert(0, str(root))
     failures = []
 
@@ -53,7 +53,7 @@ def main():
                 )
             ),
         )
-    home = Path(os.environ["DEEPTUTOR_HOME"])
+    home = Path(os.environ["WENJIN_HOME"])
     check(
         "Migrated resource map",
         lambda: require(
@@ -62,7 +62,7 @@ def main():
     )
 
     def database():
-        from deeptutor.learning.personal_training import connection
+        from wenjin.learning.personal_training import connection
 
         with connection() as c:
             require(c.execute("SELECT 1").fetchone()[0] == 1)
@@ -75,17 +75,17 @@ def main():
     check("PostgreSQL application role", database)
 
     def formula():
-        from deeptutor.learning.slide_visuals import formula_png
+        from wenjin.learning.slide_visuals import formula_png
 
         require(bool(formula_png(r"\begin{cases}x+y=5\\2x-y=1\end{cases}")))
 
     check("Local formula renderer", formula)
 
     def media():
-        from deeptutor.learning.classroom_av import ffmpeg
+        from wenjin.learning.classroom_av import ffmpeg
 
         require(Path(ffmpeg()).is_file())
-        from deeptutor.learning.classroom_media import font_path
+        from wenjin.learning.classroom_media import font_path
 
         require(Path(font_path()).is_file())
 
@@ -93,7 +93,7 @@ def main():
 
     # Linux needs a configured TTS service. Inspect readiness without calling or billing it.
     def speech():
-        from deeptutor.services.config.provider_runtime import resolve_tts_runtime_config
+        from wenjin.services.config.provider_runtime import resolve_tts_runtime_config
 
         config = resolve_tts_runtime_config()
         require(bool(config.model))

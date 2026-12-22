@@ -133,20 +133,20 @@ test("backend forwarding replaces client identity headers with frontend host", (
   const headers = prepareBackendForwardHeaders(
     new Headers({
       connection: "keep-alive, x-remove-me",
-      cookie: "dt_token=session",
+      cookie: "wj_token=session",
       forwarded: "for=1.2.3.4;host=attacker.example",
       host: "app.example",
       "x-forwarded-for": "1.2.3.4",
       "x-forwarded-host": "attacker.example",
       "x-forwarded-proto": "https",
       "x-real-ip": "1.2.3.4",
-      "x-deeptutor-frontend-host": "attacker.example",
+      "x-wenjin-frontend-host": "attacker.example",
       "x-remove-me": "hop-by-hop",
     }),
   );
 
-  assert.equal(headers.get("x-deeptutor-frontend-host"), "app.example");
-  assert.equal(headers.get("cookie"), "dt_token=session");
+  assert.equal(headers.get("x-wenjin-frontend-host"), "app.example");
+  assert.equal(headers.get("cookie"), "wj_token=session");
   for (const name of [
     "connection",
     "forwarded",
@@ -163,9 +163,9 @@ test("backend forwarding replaces client identity headers with frontend host", (
 test("backend forwarding does not invent a frontend host from the Next URL", () => {
   const headers = prepareBackendForwardHeaders(new Headers({
     "x-forwarded-host": "app.example",
-    "x-deeptutor-frontend-host": "app.example",
+    "x-wenjin-frontend-host": "app.example",
   }));
-  assert.equal(headers.has("x-deeptutor-frontend-host"), false);
+  assert.equal(headers.has("x-wenjin-frontend-host"), false);
 });
 
 test("backend forwarding preserves only a valid WebSocket upgrade on /ws", () => {
@@ -183,7 +183,7 @@ test("backend forwarding preserves only a valid WebSocket upgrade on /ws", () =>
   assert.equal(websocket.get("connection"), "Upgrade");
   assert.equal(websocket.get("upgrade"), "websocket");
   assert.equal(websocket.get("sec-websocket-key"), "test-key");
-  assert.equal(websocket.get("x-deeptutor-frontend-host"), "app.example");
+  assert.equal(websocket.get("x-wenjin-frontend-host"), "app.example");
   assert.equal(websocket.has("x-forwarded-for"), false);
   assert.equal(websocket.has("x-remove-me"), false);
 

@@ -18,8 +18,8 @@ from typing import Any
 import pytest
 import yaml
 
-from deeptutor.services.config import loader as loader_module
-from deeptutor.services.config.loader import (
+from wenjin.services.config import loader as loader_module
+from wenjin.services.config.loader import (
     _STAGED_CAPABILITY_DEFAULTS,
     get_capability_params,
 )
@@ -74,7 +74,7 @@ def test_every_staged_capability_seeds_every_stage_it_defines() -> None:
     so a stage present in code but absent from the seed is exactly the #1316
     shape: a number that governs a run and lives nowhere the user can reach.
     """
-    from deeptutor.services.setup.init import DEFAULT_AGENTS_SETTINGS
+    from wenjin.services.setup.init import DEFAULT_AGENTS_SETTINGS
 
     seeded = DEFAULT_AGENTS_SETTINGS["capabilities"]
     for capability, stages in SHIPPED_BUDGETS.items():

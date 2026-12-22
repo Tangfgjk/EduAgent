@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import sqlite3
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 def run(coro):

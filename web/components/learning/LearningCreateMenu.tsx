@@ -17,7 +17,7 @@ export function LearningCreateMenu({ compact = false }: { compact?: boolean }) {
         href={scopedUrl('/learning/new', activeWorkspaceId())}
         aria-label={t('navigation.createLearning')}
         onClick={() => drawer?.close()}
-        className={compact ? 'dt-nav-icon' : pageActionClass()}
+        className={compact ? 'wj-nav-icon' : pageActionClass()}
       >
         <Plus size={compact ? 17 : 15} />
         {!compact && t('navigation.createLearning')}

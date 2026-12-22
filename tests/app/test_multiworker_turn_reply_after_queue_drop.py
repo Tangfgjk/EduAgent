@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.app.service import TurnApplicationService
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.app.service import TurnApplicationService
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.runtime.coordination import MemoryCoordinator
+from wenjin.services.path_service import PathService
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
 
 
 class _ContextBuilder:
@@ -53,15 +53,15 @@ def _workspace_root(tmp_path, monkeypatch: pytest.MonkeyPatch):
     """Keep the runtime workspace binding local to the test process."""
     paths = PathService(workspace_root=tmp_path / "data")
     paths.ensure_all_directories()
-    monkeypatch.setattr("deeptutor.multi_user.paths.get_account_path_service", lambda: paths)
-    monkeypatch.setattr("deeptutor.services.workspace.service.get_path_service", lambda: paths)
+    monkeypatch.setattr("wenjin.multi_user.paths.get_account_path_service", lambda: paths)
+    monkeypatch.setattr("wenjin.services.workspace.service.get_path_service", lambda: paths)
     monkeypatch.setattr(
-        "deeptutor.services.workspace.data_migration.get_account_path_service", lambda: paths
+        "wenjin.services.workspace.data_migration.get_account_path_service", lambda: paths
     )
     root = tmp_path / "workspace"
     root.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(root))
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(root))
+    monkeypatch.delenv("WENJIN_WORKSPACE_ALLOWED_ROOTS", raising=False)
 
 
 @pytest.mark.asyncio
@@ -86,9 +86,9 @@ async def test_reply_accepted_after_local_queue_dropped_is_never_delivered(
                 content=f"reply:{reply['text']}",
             )
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", _ContextBuilder
+        "wenjin.services.session.context_builder.ContextBuilder", _ContextBuilder
     )
     coordinator = MemoryCoordinator(lease_ttl_seconds=5)
     path = tmp_path / "shared.sqlite3"

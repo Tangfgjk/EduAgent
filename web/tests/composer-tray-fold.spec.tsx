@@ -13,13 +13,13 @@ vi.mock('next/link', () => ({
   ),
 }))
 
-const KEY = 'deeptutor.composer-tray'
+const KEY = 'wenjin.composer-tray'
 
 function renderTray(answer: { open?: boolean; onOpenChange?: (open: boolean) => void } = {}) {
   const view = render(<ComposerTray placement="down" answer={answer} />)
-  const tray = view.container.querySelector('.dt-composer-tray') as HTMLElement
+  const tray = view.container.querySelector('.wj-composer-tray') as HTMLElement
   // jsdom has no stylesheet; give the sheet the travel the stylesheet sets.
-  tray.style.setProperty('--dt-tray-travel', '23px')
+  tray.style.setProperty('--wj-tray-travel', '23px')
   return { ...view, tray }
 }
 
@@ -53,7 +53,7 @@ it('folds behind the composer from its grip, and opens again from the lip', () =
   expect(tray).toHaveAttribute('data-folded')
   expect(localStorage.getItem(KEY)).toBe('folded')
   // Out of reach while folded: the row cannot be tabbed into.
-  expect(tray.querySelector('.dt-tray-bar')).toHaveAttribute('inert')
+  expect(tray.querySelector('.wj-tray-bar')).toHaveAttribute('inert')
   expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute('aria-expanded', 'false')
 
   // Anywhere on the folded lip opens it.

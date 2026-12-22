@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.runtime.agentic import client as agentic_client
-from deeptutor.runtime.agentic.client import (
+from wenjin.runtime.agentic import client as agentic_client
+from wenjin.runtime.agentic.client import (
     _NATIVE_ADAPTER_BUILDERS,
     _NATIVE_TOOL_BACKENDS,
     LLMClientConfig,
@@ -15,12 +15,12 @@ from deeptutor.runtime.agentic.client import (
     build_openai_client,
     can_use_native_tool_calling,
 )
-from deeptutor.services.llm.exceptions import (
+from wenjin.services.llm.exceptions import (
     LLMProviderError,
     LLMProviderTransportError,
 )
-from deeptutor.services.llm.provider_core.base import LLMResponse, ToolCallRequest
-from deeptutor.services.llm.request_compat import is_transient_transport_error
+from wenjin.services.llm.provider_core.base import LLMResponse, ToolCallRequest
+from wenjin.services.llm.request_compat import is_transient_transport_error
 
 
 def test_agentic_kwargs_leave_deepseek_flash_thinking_to_the_provider() -> None:
@@ -371,7 +371,7 @@ def test_build_openai_client_routes_anthropic_backend_through_adapter(monkeypatc
             captured.update(kwargs)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.AnthropicProvider",
+        "wenjin.services.llm.provider_core.AnthropicProvider",
         FakeProvider,
     )
 
@@ -400,7 +400,7 @@ def test_build_openai_client_routes_oauth_backend_through_adapter(monkeypatch) -
             captured.update(kwargs)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.OpenAICodexProvider",
+        "wenjin.services.llm.provider_core.OpenAICodexProvider",
         FakeProvider,
     )
 
@@ -470,7 +470,7 @@ def test_build_openai_client_routes_github_copilot_backend_through_adapter(monke
             captured.update(kwargs)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.GitHubCopilotProvider",
+        "wenjin.services.llm.provider_core.GitHubCopilotProvider",
         FakeProvider,
     )
 
@@ -495,7 +495,7 @@ def test_build_openai_client_routes_codebuddy_backend_through_adapter(monkeypatc
             captured.update(kwargs)
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.codebuddy_http_provider.CodeBuddyHTTPProvider",
+        "wenjin.services.llm.provider_core.codebuddy_http_provider.CodeBuddyHTTPProvider",
         FakeProvider,
     )
 
@@ -525,7 +525,7 @@ async def test_direct_openai_gpt5_agentic_tools_use_provider_adapter(monkeypatch
                 id="fc_123",
                 call_id="call_123",
                 name="web_search",
-                arguments='{"query":"DeepTutor"}',
+                arguments='{"query":"Wenjin"}',
             )
 
             async def events():
@@ -552,7 +552,7 @@ async def test_direct_openai_gpt5_agentic_tools_use_provider_adapter(monkeypatch
             pass
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
+        "wenjin.services.llm.provider_core.openai_compat_provider.AsyncOpenAI",
         FakeOpenAI,
     )
     await agentic_client.close_agentic_client_pool()

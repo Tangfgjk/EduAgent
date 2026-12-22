@@ -5,8 +5,8 @@ from __future__ import annotations
 from fastapi import FastAPI
 from starlette.testclient import TestClient
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import Book, BookProposal
+from wenjin.api.routers import book as book_router
+from wenjin.book.models import Book, BookProposal
 
 
 class _RecordingEngine:

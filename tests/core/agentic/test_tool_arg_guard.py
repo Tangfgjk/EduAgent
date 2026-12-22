@@ -20,22 +20,22 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.tool_protocol import (
+from wenjin.core.context import UnifiedContext
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.core.tool_protocol import (
     BaseTool,
     ToolDefinition,
     ToolParameter,
     ToolResult,
 )
-from deeptutor.runtime.agentic.tool_arg_guard import (
+from wenjin.runtime.agentic.tool_arg_guard import (
     missing_args_message,
     missing_required_args,
     required_args,
     unsatisfied_required_args,
 )
-from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.runtime.agentic.tool_dispatch import dispatch_tool_calls
+from wenjin.runtime.stream_bus import StreamBus
 
 
 def _write_note_definition() -> ToolDefinition:

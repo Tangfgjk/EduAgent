@@ -1,5 +1,5 @@
-from deeptutor.services.partner_groups import consultation
-from deeptutor.services.partner_groups.consultation import ConsultationWindow
+from wenjin.services.partner_groups import consultation
+from wenjin.services.partner_groups.consultation import ConsultationWindow
 
 
 def test_idle_boundary_tracks_activity_drafts_and_all_operations(monkeypatch):

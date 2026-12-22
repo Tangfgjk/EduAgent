@@ -1,4 +1,4 @@
-// Renders assets/icon.icns: the black DeepTutor mark on a white macOS tile.
+// Renders assets/icon.icns: the black Wenjin mark on a white macOS tile.
 // Usage: swift scripts/make-icon.swift <mark.png> <output.icns>
 import AppKit
 
@@ -55,7 +55,7 @@ func render(_ size: Int) -> Data {
   return rep.representation(using: .png, properties: [:])!
 }
 
-let iconset = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("DeepTutor-\(getpid()).iconset")
+let iconset = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Wenjin-\(getpid()).iconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 for base in [16, 32, 128, 256, 512] {
   try render(base).write(to: iconset.appendingPathComponent("icon_\(base)x\(base).png"))

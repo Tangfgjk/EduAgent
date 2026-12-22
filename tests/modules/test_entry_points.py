@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.modules import catalog
-from deeptutor.plugins import entry_points
-from deeptutor.reading.extensions import ReadingExtensionRegistry
-from deeptutor.reading.read_aloud import ReadAloudExtension
+from wenjin.modules import catalog
+from wenjin.plugins import entry_points
+from wenjin.reading.extensions import ReadingExtensionRegistry
+from wenjin.reading.read_aloud import ReadAloudExtension
 
 
 @pytest.fixture(autouse=True)
@@ -37,7 +37,7 @@ def test_disabled_module_never_imports_its_packaged_extension(monkeypatch):
     monkeypatch.setattr(catalog, "selection", lambda: {"reading": False})
     ep = SimpleNamespace(
         name="read_aloud",
-        value="deeptutor.reading.read_aloud:ReadAloudExtension",
+        value="wenjin.reading.read_aloud:ReadAloudExtension",
         load=lambda: pytest.fail("Disabled module extension was imported"),
     )
     monkeypatch.setattr(entry_points, "entry_points", lambda **_kwargs: [ep])
@@ -53,7 +53,7 @@ def test_source_and_wheel_metadata_load_each_extension_once(monkeypatch):
 
     ep = SimpleNamespace(
         name="read_aloud",
-        value="deeptutor.reading.read_aloud:ReadAloudExtension",
+        value="wenjin.reading.read_aloud:ReadAloudExtension",
         load=load,
     )
     monkeypatch.setattr(entry_points, "entry_points", lambda **_kwargs: [ep])

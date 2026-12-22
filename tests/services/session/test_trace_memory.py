@@ -5,13 +5,13 @@ import json
 import sqlite3
 from types import SimpleNamespace
 
-from deeptutor.services.session.event_preview import (
+from wenjin.services.session.event_preview import (
     MAX_LEGACY_EVENT_PAYLOAD_CHARS,
     MAX_TRACE_PREVIEW_EVENTS,
     compact_trace_preview,
 )
-from deeptutor.services.session.pocketbase_store import PocketBaseSessionStore
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.pocketbase_store import PocketBaseSessionStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 def test_preview_keeps_semantic_events_and_bounds_legacy_payloads() -> None:
@@ -303,10 +303,10 @@ def test_pocketbase_trace_uses_server_side_pagination(monkeypatch) -> None:
             return Collection(name)
 
     monkeypatch.setattr(
-        "deeptutor.services.session.pocketbase_store._current_user_id",
+        "wenjin.services.session.pocketbase_store._current_user_id",
         lambda: "u_ada",
     )
-    monkeypatch.setattr("deeptutor.services.session.pocketbase_store._pb", lambda: Client())
+    monkeypatch.setattr("wenjin.services.session.pocketbase_store._pb", lambda: Client())
     store = PocketBaseSessionStore()
 
     page = asyncio.run(store.get_message_trace("session-1", "message-1", after_seq=100, limit=50))

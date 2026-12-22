@@ -89,7 +89,7 @@ test("every detail code the backend can emit has copy or is a running state", ()
     "coordination_ready",
   ]);
   const source = fs.readFileSync(
-    path.join(WEB, "..", "deeptutor/services/config/readiness.py"),
+    path.join(WEB, "..", "wenjin/services/config/readiness.py"),
     "utf8",
   );
   const declared = source.slice(
@@ -126,7 +126,7 @@ test("every row label the backend writes itself has copy in both locales", () =>
   const en = locale("en");
   const zh = locale("zh");
   const source = fs.readFileSync(
-    path.join(WEB, "..", "deeptutor/services/config/readiness.py"),
+    path.join(WEB, "..", "wenjin/services/config/readiness.py"),
     "utf8",
   );
   const declared = source.slice(

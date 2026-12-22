@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.knowledge.add_documents import DocumentAdder
-from deeptutor.knowledge.initializer import KnowledgeBaseInitializer
+from wenjin.knowledge.add_documents import DocumentAdder
+from wenjin.knowledge.initializer import KnowledgeBaseInitializer
 
 
 def test_initializer_creates_raw_only_source_layout(tmp_path: Path) -> None:
@@ -44,7 +44,7 @@ def test_document_adder_does_not_create_compatibility_dirs(tmp_path: Path) -> No
 
 def test_initializer_unwritable_base_dir_fail_fasts(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.knowledge.initializer.ensure_data_volume_writable",
+        "wenjin.knowledge.initializer.ensure_data_volume_writable",
         lambda _path: (_ for _ in ()).throw(
             PermissionError(
                 "Data directory is not writable by the running process (euid=1000, egid=1000)"

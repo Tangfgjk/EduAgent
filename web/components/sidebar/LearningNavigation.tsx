@@ -15,7 +15,7 @@ import { browserStorage } from '@/shared/storage'
 import { displaySessionTitle } from '@/lib/session-title'
 import type { SessionSummary } from '@/lib/session-api'
 
-const OPEN_KEY = 'deeptutor.navigation.learning.open'
+const OPEN_KEY = 'wenjin.navigation.learning.open'
 
 /** The learning conversations of this workspace, and how to draw a few of them. */
 export interface LearningSessions {
@@ -51,7 +51,7 @@ export function LearningNavigation({
 }) {
   const { t } = useTranslation()
   const { sources, loading, failed, retry } = useLearningIndex(active)
-  const view = useRecordView('deeptutor.navigation.learning.sort')
+  const view = useRecordView('wenjin.navigation.learning.sort')
   const [open, setOpen] = useState<Record<string, boolean>>({})
   useLayoutEffect(() => {
     // Restore which records were left open before paint, without a mismatch.
@@ -87,7 +87,7 @@ export function LearningNavigation({
       return value
     })
   return (
-    <div className="dt-learning-navigation">
+    <div className="wj-learning-navigation">
       <OverviewRow href="/learning/new" label={t('新建项目')} icon={Plus} />
       <OverviewRow
         href="/learning"
@@ -101,7 +101,7 @@ export function LearningNavigation({
         searchLabel={t('navigation.searchLearning')}
       />
       <div
-        className="dt-learning-record-list"
+        className="wj-learning-record-list"
         role="region"
         aria-label={t('项目')}
         tabIndex={0}
@@ -113,7 +113,7 @@ export function LearningNavigation({
           time={row => row.time}
           renderRow={row =>
             row.kind === 'session' ? (
-              <div key={row.key} className="dt-record-loose">{sessions?.render([row.session])}</div>
+              <div key={row.key} className="wj-record-loose">{sessions?.render([row.session])}</div>
             ) : (
               <RecordNode
                 key={row.key}
@@ -132,7 +132,7 @@ export function LearningNavigation({
           empty={
             !loading &&
             !failed.length && (
-              <p className="dt-navigation-empty">
+              <p className="wj-navigation-empty">
                 {t(view.query ? 'navigation.noResults' : 'navigation.noLearning')}
               </p>
             )
@@ -170,24 +170,24 @@ function RecordNode({
   const expandable = true
   const expanded = open
   return (
-    <div className="dt-record-node">
-      <div className={`dt-record-node-row ${selected ? 'is-active' : ''} ${expanded ? 'is-open' : ''}`}>
+    <div className="wj-record-node">
+      <div className={`wj-record-node-row ${selected ? 'is-active' : ''} ${expanded ? 'is-open' : ''}`}>
         {expandable ? (
           <button
             type="button"
-            className="dt-record-toggle"
+            className="wj-record-toggle"
             aria-expanded={expanded}
             aria-label={t(expanded ? 'navigation.hideRecordChats' : 'navigation.showRecordChats', {
               count: sessions.length,
             })}
             onClick={() => onToggle(!expanded)}
           >
-            <Icon size={16} strokeWidth={1.6} className="dt-record-glyph" />
-            <ChevronRight size={14} strokeWidth={2} className="dt-record-caret" />
+            <Icon size={16} strokeWidth={1.6} className="wj-record-glyph" />
+            <ChevronRight size={14} strokeWidth={2} className="wj-record-caret" />
           </button>
         ) : (
-          <span className="dt-record-toggle is-static" aria-hidden>
-            <Icon size={16} strokeWidth={1.6} className="dt-record-glyph" />
+          <span className="wj-record-toggle is-static" aria-hidden>
+            <Icon size={16} strokeWidth={1.6} className="wj-record-glyph" />
           </span>
         )}
         <Link
@@ -197,11 +197,11 @@ function RecordNode({
           onClick={event => {
             if (!event.metaKey && !event.ctrlKey && !event.shiftKey) drawer?.close()
           }}
-          className="dt-record-node-link"
+          className="wj-record-node-link"
         >
           <span className="min-w-0 flex-1 truncate">{record.title}</span>
           {expandable && !expanded && (
-            <span className="dt-record-chat-count" title={t('navigation.recordChats', { count: sessions.length })}>
+            <span className="wj-record-chat-count" title={t('navigation.recordChats', { count: sessions.length })}>
               <MessageCircle size={11} strokeWidth={1.8} aria-hidden />
               {sessions.length}
             </span>
@@ -209,7 +209,7 @@ function RecordNode({
           <RecordTime seconds={time} />
         </Link>
       </div>
-      {expanded && <div className="dt-record-children">{sessions.length ? render?.(sessions) : <p className="px-3 py-2 text-xs text-muted-foreground">{t("项目中暂无对话，打开项目即可开始。")}</p>}</div>}
+      {expanded && <div className="wj-record-children">{sessions.length ? render?.(sessions) : <p className="px-3 py-2 text-xs text-muted-foreground">{t("项目中暂无对话，打开项目即可开始。")}</p>}</div>}
     </div>
   )
 }

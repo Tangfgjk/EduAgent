@@ -40,12 +40,12 @@
 
 ---
 
-## DeepTutor developer and agent handbook
+## Wenjin developer and agent handbook
 
-Start here to install, diagnose, or change DeepTutor. This handbook describes
+Start here to install, diagnose, or change Wenjin. This handbook describes
 the **1.7.0 source tree**; use the documentation from the same tag when working
 on another release. The version authority is
-[`deeptutor/__version__.py`](../deeptutor/__version__.py). Commands below run
+[`wenjin/__version__.py`](../wenjin/__version__.py). Commands below run
 from the repository root unless a page says otherwise.
 
 ## Choose a reading path

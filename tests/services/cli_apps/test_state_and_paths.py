@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.cli_apps.models import AppRuntime, InstallKind
-from deeptutor.services.cli_apps.paths import (
+from wenjin.services.cli_apps.models import AppRuntime, InstallKind
+from wenjin.services.cli_apps.paths import (
     abi_stamp,
     app_dir,
     cli_apps_root,
@@ -22,7 +22,7 @@ from deeptutor.services.cli_apps.paths import (
     executable_path,
     state_path,
 )
-from deeptutor.services.cli_apps.state import (
+from wenjin.services.cli_apps.state import (
     InstalledApp,
     disabled_apps,
     forget_install,

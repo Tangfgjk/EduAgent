@@ -22,7 +22,7 @@ vi.mock('react-i18next', () => ({
 let board: TaskBoard
 let source: { onmessage?: (event: { data: string }) => void; close: ReturnType<typeof vi.fn> }
 beforeEach(() => {
-  window.history.replaceState({}, '', '/chat/chat?dt_workspace=study')
+  window.history.replaceState({}, '', '/chat/chat?wj_workspace=study')
   board = {
     cards: [
       {

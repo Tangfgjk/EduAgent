@@ -8,9 +8,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.services.partners.manager import PartnerManager
+from wenjin.partners.bus.events import OutboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.services.partners.manager import PartnerManager
 
 
 class _FiniteBus:
@@ -45,7 +45,7 @@ class _QueueBus:
 async def test_live_router_dispatches_delta_end_and_final_once(monkeypatch) -> None:
     channel = SimpleNamespace(send=AsyncMock(), send_delta=AsyncMock())
     event_bus = SimpleNamespace(publish=AsyncMock())
-    monkeypatch.setattr("deeptutor.events.event_bus.get_event_bus", lambda: event_bus)
+    monkeypatch.setattr("wenjin.events.event_bus.get_event_bus", lambda: event_bus)
     instance = SimpleNamespace(
         channel_manager=SimpleNamespace(get_channel=lambda _: channel),
         channel_bindings={},
@@ -89,7 +89,7 @@ async def test_live_router_merges_a_backlog_of_deltas_before_delivering(monkeypa
     """One queued burst must reach the channel as one edit, in order."""
     channel = SimpleNamespace(send=AsyncMock(), send_delta=AsyncMock())
     event_bus = SimpleNamespace(publish=AsyncMock())
-    monkeypatch.setattr("deeptutor.events.event_bus.get_event_bus", lambda: event_bus)
+    monkeypatch.setattr("wenjin.events.event_bus.get_event_bus", lambda: event_bus)
     instance = SimpleNamespace(
         channel_manager=SimpleNamespace(get_channel=lambda _: channel),
         channel_bindings={},
@@ -154,14 +154,14 @@ async def test_live_router_retries_finals_but_never_stream_frames(monkeypatch) -
     """A failed stream frame self-heals; a final answer deserves retries."""
     channel = SimpleNamespace(send=AsyncMock(), send_delta=AsyncMock())
     monkeypatch.setattr(
-        "deeptutor.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
+        "wenjin.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
     )
     captured: list[tuple[str, int]] = []
 
     async def spy(_channel, msg, *, max_attempts=3, retry_delays=None):
         captured.append((msg.content, max_attempts))
 
-    monkeypatch.setattr("deeptutor.partners.channels.manager.send_with_retry", spy)
+    monkeypatch.setattr("wenjin.partners.channels.manager.send_with_retry", spy)
     instance = SimpleNamespace(
         channel_manager=SimpleNamespace(
             get_channel=lambda _: channel,
@@ -202,7 +202,7 @@ async def test_live_router_merges_queued_progress_messages(monkeypatch) -> None:
     """Buffered mode must not post one Feishu message per narration round."""
     channel = SimpleNamespace(send=AsyncMock(), send_delta=AsyncMock())
     monkeypatch.setattr(
-        "deeptutor.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
+        "wenjin.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
     )
     instance = SimpleNamespace(
         channel_manager=SimpleNamespace(get_channel=lambda _: channel),
@@ -249,7 +249,7 @@ async def test_live_router_survives_a_failing_message(monkeypatch) -> None:
     channel = SimpleNamespace(send=AsyncMock(), send_delta=AsyncMock())
     channel.send.side_effect = [RuntimeError("boom"), None]
     monkeypatch.setattr(
-        "deeptutor.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
+        "wenjin.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
     )
     instance = SimpleNamespace(
         channel_manager=SimpleNamespace(
@@ -283,7 +283,7 @@ async def test_live_router_follows_a_channel_reload(monkeypatch) -> None:
     reloaded = SimpleNamespace(send=AsyncMock(), send_delta=AsyncMock())
     channel = SimpleNamespace(send=AsyncMock(), send_delta=AsyncMock())
     monkeypatch.setattr(
-        "deeptutor.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
+        "wenjin.events.event_bus.get_event_bus", lambda: SimpleNamespace(publish=AsyncMock())
     )
     instance = SimpleNamespace(
         channel_manager=SimpleNamespace(get_channel=lambda _: channel),

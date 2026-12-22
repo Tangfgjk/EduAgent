@@ -13,11 +13,11 @@ import pytest
 
 EmbeddingFunc = pytest.importorskip("lightrag.utils").EmbeddingFunc
 
-from deeptutor.services import config
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.parsing.types import ParsedDocument
-from deeptutor.services.rag.index_versioning import list_kb_versions
-from deeptutor.services.rag.pipelines.lightrag import engine, ingress, roles, storage
+from wenjin.services import config
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.parsing.types import ParsedDocument
+from wenjin.services.rag.index_versioning import list_kb_versions
+from wenjin.services.rag.pipelines.lightrag import engine, ingress, roles, storage
 
 
 async def _fake_llm(_prompt, **_kwargs) -> str:
@@ -98,12 +98,12 @@ def test_real_stable_raw_bridge_reaches_processed(monkeypatch, tmp_path: Path) -
     working = tmp_path / "version-1"
     working.mkdir()
     source = tmp_path / "notes.md"
-    source.write_text("DeepTutor native LightRAG fixture.", encoding="utf-8")
+    source.write_text("Wenjin native LightRAG fixture.", encoding="utf-8")
     staged = ingress.freeze_document(
         working,
         source,
         ParsedDocument(
-            markdown="# Native fixture\n\nDeepTutor uses LightRAG.",
+            markdown="# Native fixture\n\nWenjin uses LightRAG.",
             engine="text_only",
             source_hash="fixture-source",
             parser_signature="fixture-parser",
@@ -118,7 +118,7 @@ def test_real_stable_raw_bridge_reaches_processed(monkeypatch, tmp_path: Path) -
     assert row.file_path == "notes.md"
     assert storage.has_output(working) is True
     monkeypatch.setattr(
-        "deeptutor.services.rag.embedding_signature.embedding_meta_fields",
+        "wenjin.services.rag.embedding_signature.embedding_meta_fields",
         lambda: {"embedding": "fixture"},
     )
     storage.write_meta(working)
@@ -150,7 +150,7 @@ def test_real_stable_sidecar_bridge_reaches_processed(monkeypatch, tmp_path: Pat
             markdown="# Structured fixture",
             blocks=[
                 {"type": "text", "text": "Structured fixture", "text_level": 1, "page_idx": 0},
-                {"type": "text", "text": "DeepTutor structured body.", "page_idx": 0},
+                {"type": "text", "text": "Wenjin structured body.", "page_idx": 0},
                 {
                     "type": "table",
                     "table_body": "<table><tr><td>value</td></tr></table>",

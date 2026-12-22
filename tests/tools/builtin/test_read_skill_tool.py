@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.skill.service import (
+from wenjin.services.skill.service import (
     SkillFileNotFoundError,
     SkillService,
 )
-from deeptutor.tools.builtin import ReadSkillTool
+from wenjin.tools.builtin import ReadSkillTool
 
 
 def _write_skill(root: Path, name: str) -> None:
@@ -19,13 +19,13 @@ def _write_skill(root: Path, name: str) -> None:
 
 
 def _use_service(monkeypatch: pytest.MonkeyPatch, service: SkillService) -> None:
-    monkeypatch.setattr("deeptutor.services.skill.get_skill_service", lambda: service)
+    monkeypatch.setattr("wenjin.services.skill.get_skill_service", lambda: service)
     monkeypatch.setattr(
-        "deeptutor.multi_user.context.get_current_user",
+        "wenjin.multi_user.context.get_current_user",
         lambda: SimpleNamespace(id="u_test", is_admin=False),
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.skill_access.assigned_skill_ids",
+        "wenjin.multi_user.skill_access.assigned_skill_ids",
         lambda _user_id: set(),
     )
 
@@ -83,7 +83,7 @@ async def test_a_large_skill_does_not_flood_the_turn_with_its_own_file_tree(
     A skill carrying a big references/ tree would otherwise spend the turn's
     context listing itself on every wrong path.
     """
-    from deeptutor.tools.builtin import _SKILL_FILE_LIST_LIMIT
+    from wenjin.tools.builtin import _SKILL_FILE_LIST_LIMIT
 
     root = tmp_path / "skills"
     _write_skill(root, "big-skill")

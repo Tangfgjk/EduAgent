@@ -58,8 +58,8 @@ test("extracts Markdown headings and skips fenced code", () => {
   );
 
   assert.deepEqual(headings, [
-    { id: "dt-reader-heading-3-1", title: "Title", level: 1 },
-    { id: "dt-reader-heading-3-2", title: "Section", level: 2 },
+    { id: "wj-reader-heading-3-1", title: "Title", level: 1 },
+    { id: "wj-reader-heading-3-2", title: "Section", level: 2 },
   ]);
 });
 
@@ -88,35 +88,35 @@ test("extracts every EPUB heading level and preserves explicit anchors", () => {
       sourceHref: "OPS/chapter.xhtml",
     },
     {
-      id: "dt-reader-heading-7-2",
+      id: "wj-reader-heading-7-2",
       title: "Section",
       level: 2,
       locator: 7,
       sourceHref: "OPS/chapter.xhtml",
     },
     {
-      id: "dt-reader-heading-7-3",
+      id: "wj-reader-heading-7-3",
       title: "Subsection",
       level: 3,
       locator: 7,
       sourceHref: "OPS/chapter.xhtml",
     },
     {
-      id: "dt-reader-heading-7-4",
+      id: "wj-reader-heading-7-4",
       title: "Detail",
       level: 4,
       locator: 7,
       sourceHref: "OPS/chapter.xhtml",
     },
     {
-      id: "dt-reader-heading-7-5",
+      id: "wj-reader-heading-7-5",
       title: "Fine detail",
       level: 5,
       locator: 7,
       sourceHref: "OPS/chapter.xhtml",
     },
     {
-      id: "dt-reader-heading-7-6",
+      id: "wj-reader-heading-7-6",
       title: "Notes",
       level: 6,
       locator: 7,
@@ -130,9 +130,9 @@ test("heading anchors preserve the exact source used by annotation selectors", (
   const headings = extractReaderHeadings([sourceText], 4);
   const lines = readerLinesWithHeadings(sourceText, headings);
 
-  assert.equal(lines[0].heading?.id, "dt-reader-heading-4-1");
+  assert.equal(lines[0].heading?.id, "wj-reader-heading-4-1");
   assert.equal(lines[3].heading, null);
-  assert.equal(lines[5].heading?.id, "dt-reader-heading-4-2");
+  assert.equal(lines[5].heading?.id, "wj-reader-heading-4-2");
   assert.equal(
     lines.map((line) => line.text).join("\n"),
     sourceText,
@@ -146,7 +146,7 @@ test("active heading follows the reading container", () => {
     heading.title === "One" ? -20 : heading.title === "Two" ? 12 : 80,
   );
 
-  assert.equal(active, "dt-reader-heading-1-2");
+  assert.equal(active, "wj-reader-heading-1-2");
 });
 
 test("page-heading filtering stays scoped to the current tab", () => {

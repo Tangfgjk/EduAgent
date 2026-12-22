@@ -20,10 +20,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.app.service import TurnApplicationService
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.services.session.protocol import ActiveTurnConflict
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.app.service import TurnApplicationService
+from wenjin.runtime.coordination import MemoryCoordinator
+from wenjin.services.session.protocol import ActiveTurnConflict
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 class _Runtime:

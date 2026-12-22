@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 import shutil
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from wenjin.knowledge.manager import KnowledgeBaseManager
 
 
 def _seed_kb(manager: KnowledgeBaseManager, name: str) -> Path:
@@ -101,7 +101,7 @@ def test_auto_register_legacy_storage_marks_needs_reindex(tmp_path: Path) -> Non
 
 def test_repeated_catalog_reads_reuse_probes_and_return_independent_results(tmp_path, monkeypatch):
     """A slow index is probed once per snapshot, not per list request (#1711)."""
-    from deeptutor.knowledge import manager as module
+    from wenjin.knowledge import manager as module
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     _seed_kb(manager, "book")
@@ -135,7 +135,7 @@ def test_repeated_catalog_reads_reuse_probes_and_return_independent_results(tmp_
 
 
 def test_catalog_rechecks_manual_index_changes_after_snapshot_expires(tmp_path, monkeypatch):
-    from deeptutor.knowledge import manager as module
+    from wenjin.knowledge import manager as module
 
     now = [100.0]
     monkeypatch.setattr(module.time, "monotonic", lambda: now[0])

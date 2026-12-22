@@ -12,9 +12,9 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.config.provider_runtime import EMBEDDING_PROVIDERS
-from deeptutor.services.embedding.client import EmbeddingClient
-from deeptutor.services.embedding.config import get_embedding_config
+from wenjin.services.config.provider_runtime import EMBEDDING_PROVIDERS
+from wenjin.services.embedding.client import EmbeddingClient
+from wenjin.services.embedding.config import get_embedding_config
 
 
 @pytest.mark.asyncio

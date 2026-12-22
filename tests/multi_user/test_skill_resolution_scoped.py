@@ -5,15 +5,15 @@ from __future__ import annotations
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.core.errors import AccessError
-from deeptutor.multi_user import grants as grants_mod
-from deeptutor.multi_user.skill_access import (
+from wenjin.core.errors import AccessError
+from wenjin.multi_user import grants as grants_mod
+from wenjin.multi_user.skill_access import (
     assert_skill_allowed,
     assigned_skill_detail,
     assigned_skill_ids,
     assigned_skill_infos,
 )
-from deeptutor.services.skill.service import SkillService
+from wenjin.services.skill.service import SkillService
 
 
 def _write_skill(workspace_dir, name: str, body: str) -> None:
@@ -72,10 +72,10 @@ def test_admin_skip_grant_check(mu_isolated_root, as_user):
 def test_assigned_skills_follow_admin_system_workspace_move(mu_isolated_root, as_user):
     from types import SimpleNamespace
 
-    from deeptutor.multi_user.context import user_from_token_payload
-    from deeptutor.multi_user.paths import user_context
-    from deeptutor.services.skill.service import get_admin_skill_service, get_skill_service
-    from deeptutor.services.workspace import ContentWorkspaceService
+    from wenjin.multi_user.context import user_from_token_payload
+    from wenjin.multi_user.paths import user_context
+    from wenjin.services.skill.service import get_admin_skill_service, get_skill_service
+    from wenjin.services.workspace import ContentWorkspaceService
 
     # Admin account tokens share the canonical admin scope and system root.
     admin = user_from_token_payload(

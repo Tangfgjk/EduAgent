@@ -247,22 +247,22 @@ export default function NotebookRecordRow({
 
   return (
     <div
-      className={`dt-fav-record${expanded ? " is-open" : ""}${busy ? " is-busy" : ""}`}
+      className={`wj-fav-record${expanded ? " is-open" : ""}${busy ? " is-busy" : ""}`}
     >
-      <div className="dt-fav-record-head">
+      <div className="wj-fav-record-head">
         <button
           type="button"
           onClick={onToggle}
-          className="dt-fav-record-toggle"
+          className="wj-fav-record-toggle"
           aria-expanded={expanded}
         >
           <FavoriteKindIcon kind={kind} />
           <span className="min-w-0 flex-1">
-            <span className="dt-fav-record-title">{record.title}</span>
+            <span className="wj-fav-record-title">{record.title}</span>
             {!expanded && record.summary && (
-              <span className="dt-fav-record-summary">{record.summary}</span>
+              <span className="wj-fav-record-summary">{record.summary}</span>
             )}
-            <span className="dt-fav-record-meta">
+            <span className="wj-fav-record-meta">
               <BadgeIcon size={11} aria-hidden />
               {badgeLabel}
               {messageCount > 0 && (
@@ -280,7 +280,7 @@ export default function NotebookRecordRow({
           </span>
         </button>
 
-        <div className="dt-fav-record-tools">
+        <div className="wj-fav-record-tools">
           <Tooltip label={t("Edit favorite details")} side="top">
             <button
               type="button"
@@ -290,7 +290,7 @@ export default function NotebookRecordRow({
                 if (!expanded) onToggle();
                 startEditing();
               }}
-              className="dt-fav-icon-button"
+              className="wj-fav-icon-button"
             >
               <Pencil size={14} />
             </button>
@@ -309,9 +309,9 @@ export default function NotebookRecordRow({
       </div>
 
       {expanded && (
-        <div className="dt-fav-record-body animate-pop-in">
+        <div className="wj-fav-record-body animate-pop-in">
           {failure && (
-            <p role="alert" className="dt-fav-record-error">
+            <p role="alert" className="wj-fav-record-error">
               {failure}
             </p>
           )}
@@ -333,25 +333,25 @@ export default function NotebookRecordRow({
             />
           ) : (
             <>
-              {record.summary && <p className="dt-fav-record-lead">{record.summary}</p>}
+              {record.summary && <p className="wj-fav-record-lead">{record.summary}</p>}
               {record.type !== "chat" && record.user_query && (
-                <p className="dt-fav-record-query">
+                <p className="wj-fav-record-query">
                   <span>{t("Query:")}</span> {record.user_query}
                 </p>
               )}
-              <div className="dt-fav-record-content">
+              <div className="wj-fav-record-content">
                 <FavoriteContent
                   type={record.type}
                   markdown={record.output || ""}
                   metadata={record.metadata}
                 />
               </div>
-              <div className="dt-fav-record-actions">
+              <div className="wj-fav-record-actions">
                 {canOpenSession && (
                   <button
                     type="button"
                     onClick={() => onOpenSession(sessionId)}
-                    className="dt-fav-button"
+                    className="wj-fav-button"
                   >
                     <ExternalLink size={13} />
                     {t("Open chat session")}
@@ -366,7 +366,7 @@ export default function NotebookRecordRow({
                     notebooks.find((notebook) => notebook.id === currentNotebookId),
                   )}
                   sourceUrl={favoriteRecordRoute(currentNotebookId, record.id)}
-                  className="dt-fav-add-to-note"
+                  className="wj-fav-add-to-note"
                 />
               </div>
             </>

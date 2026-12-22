@@ -1,14 +1,14 @@
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.learning.storage import LearningStore
 from tests.capabilities.test_learning_support import progress
 from tests.capabilities.test_longitudinal_learning import hc, saved, sc
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
 async def test_history_skill_library_and_cross_project_references_are_owner_private(as_user):
-    from deeptutor.api.routers.mastery_path import learning_history, strategy_library
+    from wenjin.api.routers.mastery_path import learning_history, strategy_library
 
     with as_user("owner"):
         st = LearningStore()

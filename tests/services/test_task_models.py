@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.model_selection.tasks import task_service_configured
+from wenjin.services.config.model_catalog import ModelCatalogService
+from wenjin.services.model_selection.tasks import task_service_configured
 
 
 def _catalog(service: ModelCatalogService, **task: Any) -> dict[str, Any]:
@@ -96,7 +96,7 @@ def test_a_profile_without_a_model_id_still_inherits(tmp_path: Path) -> None:
 
 
 def test_the_task_service_resolves_its_own_model(tmp_path: Path) -> None:
-    from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
+    from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
 
     service = ModelCatalogService(path=tmp_path / "model_catalog.json")
     catalog = service.save(
@@ -160,8 +160,8 @@ def _with_task_model(service: ModelCatalogService, **task: Any) -> dict[str, Any
 
 
 def test_a_task_without_an_override_follows_the_global_model(tmp_path: Path) -> None:
-    from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
-    from deeptutor.services.model_selection.tasks import TaskKind, catalog_for_task
+    from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
+    from wenjin.services.model_selection.tasks import TaskKind, catalog_for_task
 
     service = ModelCatalogService(path=tmp_path / "model_catalog.json")
     catalog = service.save(_with_task_model(service))
@@ -177,8 +177,8 @@ def test_a_task_without_an_override_follows_the_global_model(tmp_path: Path) -> 
 
 
 def test_a_task_can_pin_its_own_model(tmp_path: Path) -> None:
-    from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
-    from deeptutor.services.model_selection.tasks import TaskKind, catalog_for_task
+    from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
+    from wenjin.services.model_selection.tasks import TaskKind, catalog_for_task
 
     service = ModelCatalogService(path=tmp_path / "model_catalog.json")
     catalog = service.save(
@@ -208,7 +208,7 @@ def test_a_task_can_pin_its_own_model(tmp_path: Path) -> None:
 
 
 def test_a_task_can_follow_the_chat_model_while_the_rest_do_not(tmp_path: Path) -> None:
-    from deeptutor.services.model_selection.tasks import TaskKind, catalog_for_task
+    from wenjin.services.model_selection.tasks import TaskKind, catalog_for_task
 
     service = ModelCatalogService(path=tmp_path / "model_catalog.json")
     catalog = service.save(
@@ -224,8 +224,8 @@ def test_a_task_can_follow_the_chat_model_while_the_rest_do_not(tmp_path: Path) 
 
 
 def test_a_task_can_reference_a_chat_model(tmp_path: Path) -> None:
-    from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
-    from deeptutor.services.model_selection.tasks import TaskKind, catalog_for_task
+    from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
+    from wenjin.services.model_selection.tasks import TaskKind, catalog_for_task
 
     service = ModelCatalogService(path=tmp_path / "model_catalog.json")
     catalog = service.save(
@@ -250,7 +250,7 @@ def test_a_task_can_reference_a_chat_model(tmp_path: Path) -> None:
 
 def test_a_half_written_override_follows_the_global_model(tmp_path: Path) -> None:
     """Never fail a title over a malformed pin — the global choice is the answer."""
-    from deeptutor.services.model_selection.tasks import TaskKind, task_override
+    from wenjin.services.model_selection.tasks import TaskKind, task_override
 
     service = ModelCatalogService(path=tmp_path / "model_catalog.json")
     catalog = service.save(
@@ -285,7 +285,7 @@ def test_overrides_survive_a_catalog_round_trip(tmp_path: Path) -> None:
 
 def test_a_pin_for_a_retired_kind_is_dropped(tmp_path: Path) -> None:
     """Removing a TaskKind must not strand the model its old pin pointed at."""
-    from deeptutor.services.model_selection.tasks import TaskKind, catalog_for_task
+    from wenjin.services.model_selection.tasks import TaskKind, catalog_for_task
 
     path = tmp_path / "model_catalog.json"
     service = ModelCatalogService(path=path)
@@ -322,9 +322,9 @@ def test_every_task_model_call_site_names_a_kind() -> None:
     """
     import re
 
-    from deeptutor.services.model_selection.tasks import TaskKind
+    from wenjin.services.model_selection.tasks import TaskKind
 
-    root = Path(__file__).resolve().parents[2] / "deeptutor"
+    root = Path(__file__).resolve().parents[2] / "wenjin"
     calls = []
     for path in root.rglob("*.py"):
         if path.name == "tasks.py" and path.parent.name == "model_selection":

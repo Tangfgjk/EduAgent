@@ -2,16 +2,16 @@ import copy
 
 import pytest
 
-from deeptutor.learning.diagnosis import _digest, assessment_context
-from deeptutor.learning.diagnostic_datasets import catalogue, create_snapshot, snapshots
-from deeptutor.learning.models import (
+from wenjin.learning.diagnosis import _digest, assessment_context
+from wenjin.learning.diagnostic_datasets import catalogue, create_snapshot, snapshots
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningEvidence,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.storage import LearningStore
 
 
 def fixture(store, *, data_origin="learner"):
@@ -111,8 +111,8 @@ def test_snapshot_is_project_scoped(tmp_path):
 
 @pytest.mark.asyncio
 async def test_source_resolves_exact_turn_and_hides_nonpublic_messages(tmp_path, monkeypatch):
-    from deeptutor.api.routers import mastery_path, sessions
-    from deeptutor.services import session
+    from wenjin.api.routers import mastery_path, sessions
+    from wenjin.services import session
 
     st = LearningStore(tmp_path)
     fixture(st)
@@ -146,7 +146,7 @@ async def test_source_resolves_exact_turn_and_hides_nonpublic_messages(tmp_path,
 async def test_source_preserves_session_access_denial(tmp_path, monkeypatch):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import mastery_path, sessions
+    from wenjin.api.routers import mastery_path, sessions
 
     st = LearningStore(tmp_path)
     fixture(st)

@@ -7,20 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.settings.interface_settings import DEFAULT_UI_SETTINGS
+from wenjin.services.settings.interface_settings import DEFAULT_UI_SETTINGS
 
 
 def test_fresh_init_writes_the_interface_theme_default(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.path_service import PathService
-    from deeptutor.services.setup import init as setup_init
+    from wenjin.services.path_service import PathService
+    from wenjin.services.setup import init as setup_init
 
     service = PathService(workspace_root=tmp_path)
     monkeypatch.setattr(setup_init, "get_path_service", lambda: service)
     monkeypatch.setattr(setup_init, "_seed_default_personas", lambda: None)
     monkeypatch.setattr(
-        "deeptutor.services.config.ensure_runtime_settings_files",
+        "wenjin.services.config.ensure_runtime_settings_files",
         lambda: None,
     )
 

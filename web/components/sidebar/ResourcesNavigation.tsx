@@ -24,7 +24,7 @@ function Shelf({ groups, titled }: { groups: DashboardGroup[]; titled: boolean }
         {rows}
       </Section>
     ) : (
-      <div key={group.label.en} className="dt-navigation-section">
+      <div key={group.label.en} className="wj-navigation-section">
         {rows}
       </div>
     )

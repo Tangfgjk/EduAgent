@@ -10,8 +10,8 @@ if (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyCon
     throw "Port $Port already in use. Stop the previous frontend first."
 }
 New-Item -ItemType Directory -Force -Path $runtime | Out-Null
-$env:DEEPTUTOR_API_BASE_URL = 'http://127.0.0.1:8001'
-$env:DEEPTUTOR_NEXT_DIST_DIR = '.next-wenjin-local'
+$env:WENJIN_API_BASE_URL = 'http://127.0.0.1:8001'
+$env:WENJIN_NEXT_DIST_DIR = '.next-wenjin-local'
 $env:NEXT_TELEMETRY_DISABLED = '1'
 if ($Build -or !(Test-Path $server)) {
     Push-Location $web

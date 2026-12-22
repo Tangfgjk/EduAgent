@@ -1,4 +1,4 @@
-"""Tests for the neutral deeptutor.plugins.loader entry-point discovery."""
+"""Tests for the neutral wenjin.plugins.loader entry-point discovery."""
 
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-from deeptutor.core.context import UnifiedContext
-import deeptutor.plugins.entry_points as ep_module
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.core.capability_protocol import CapabilityManifest, TurnCapability
+from wenjin.core.context import UnifiedContext
+import wenjin.plugins.entry_points as ep_module
+from wenjin.runtime.stream_bus import StreamBus
 
 
 class _DemoCapability(TurnCapability):
@@ -28,10 +28,10 @@ def _ep(name: str, load):
 
 
 def test_discover_plugins_from_capability_class(monkeypatch):
-    from deeptutor.plugins import loader
+    from wenjin.plugins import loader
 
     def fake_entry_points(*, group: str):
-        assert group == "deeptutor.plugins"
+        assert group == "wenjin.plugins"
         return [_ep("demo_cap", lambda: _DemoCapability)]
 
     monkeypatch.setattr(ep_module, "entry_points", fake_entry_points)
@@ -47,7 +47,7 @@ def test_discover_plugins_from_capability_class(monkeypatch):
 
 
 def test_discover_skips_broken_entry_points(monkeypatch):
-    from deeptutor.plugins import loader
+    from wenjin.plugins import loader
 
     def boom():
         raise RuntimeError("boom")
@@ -64,7 +64,7 @@ def test_discover_skips_broken_entry_points(monkeypatch):
 
 
 def test_load_plugin_capability_instantiates(monkeypatch):
-    from deeptutor.plugins import loader
+    from wenjin.plugins import loader
 
     monkeypatch.setattr(
         ep_module,
@@ -78,7 +78,7 @@ def test_load_plugin_capability_instantiates(monkeypatch):
 
 
 def test_load_plugin_capability_skips_tool_entry():
-    from deeptutor.plugins.loader import PluginManifest, load_plugin_capability
+    from wenjin.plugins.loader import PluginManifest, load_plugin_capability
 
     manifest = PluginManifest(
         name="some_tool",
@@ -90,8 +90,8 @@ def test_load_plugin_capability_skips_tool_entry():
 
 
 def test_discover_from_manifest_factory(monkeypatch):
-    from deeptutor.plugins import loader
-    from deeptutor.plugins.loader import PluginManifest
+    from wenjin.plugins import loader
+    from wenjin.plugins.loader import PluginManifest
 
     def factory():
         return PluginManifest(
@@ -114,8 +114,8 @@ def test_discover_from_manifest_factory(monkeypatch):
 
 
 def test_capability_registry_loads_plugins(monkeypatch):
-    from deeptutor.plugins import loader
-    from deeptutor.runtime.registry import capability_registry as cr
+    from wenjin.plugins import loader
+    from wenjin.runtime.registry import capability_registry as cr
 
     monkeypatch.setattr(
         ep_module,

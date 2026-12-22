@@ -1,6 +1,6 @@
 import os
 
-from deeptutor.tools import prompting
+from wenjin.tools import prompting
 
 
 def test_hint_cache_reuses_parsing_but_not_mutable_objects(monkeypatch, tmp_path):

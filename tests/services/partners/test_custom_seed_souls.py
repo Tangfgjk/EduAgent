@@ -2,7 +2,7 @@
 
 import pytest
 
-from deeptutor.services.partners.manager import PartnerManager
+from wenjin.services.partners.manager import PartnerManager
 
 
 @pytest.mark.parametrize("soul_id", ["companion", "math-tutor", "default-tutorbot"])

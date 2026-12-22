@@ -5,10 +5,10 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from deeptutor.services.llm import factory, metrics, usage_ledger
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.provider_core.base import LLMProvider, LLMResponse
-from deeptutor.services.session.usage_statistics import aggregate_usage
+from wenjin.services.llm import factory, metrics, usage_ledger
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.llm.provider_core.base import LLMProvider, LLMResponse
+from wenjin.services.session.usage_statistics import aggregate_usage
 
 
 class Provider(LLMProvider):
@@ -82,9 +82,9 @@ async def test_ledger_and_saved_turn_merge_once_with_partial_write_recovery():
 async def test_owner_is_captured_before_async_work_and_nested_calls_count_once(
     monkeypatch, tmp_path
 ):
-    from deeptutor.multi_user.context import reset_current_user, set_current_user
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    from deeptutor.multi_user.paths import get_owner_path_service
+    from wenjin.multi_user.context import reset_current_user, set_current_user
+    from wenjin.multi_user.models import CurrentUser, UserScope
+    from wenjin.multi_user.paths import get_owner_path_service
 
     monkeypatch.setattr(
         usage_ledger,
@@ -132,7 +132,7 @@ async def test_interrupted_provider_call_is_recorded_and_propagates():
 
 
 def test_perplexity_search_records_its_separate_llm_transport(monkeypatch):
-    from deeptutor.services.search.providers.perplexity import PerplexityProvider
+    from wenjin.services.search.providers.perplexity import PerplexityProvider
 
     provider = PerplexityProvider(api_key="test")
     provider._client = NS(
@@ -178,10 +178,10 @@ def test_cross_year_calls_keep_their_original_date_without_snapshot_duplicates()
 
 
 def test_doubao_search_records_response_api_tokens(monkeypatch):
-    from deeptutor.services.search.providers.doubao import DoubaoProvider
+    from wenjin.services.search.providers.doubao import DoubaoProvider
 
     monkeypatch.setattr(
-        "deeptutor.services.search.providers.doubao.requests.post",
+        "wenjin.services.search.providers.doubao.requests.post",
         lambda *a, **kw: NS(
             status_code=200,
             json=lambda: {"usage": {"input_tokens": 75, "output_tokens": 25}, "output": []},

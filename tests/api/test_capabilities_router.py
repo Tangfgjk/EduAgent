@@ -24,7 +24,7 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture
 def client() -> TestClient:
-    from deeptutor.api.routers import capabilities
+    from wenjin.api.routers import capabilities
 
     app = FastAPI()
     app.include_router(capabilities.router, prefix="/api/capabilities")
@@ -33,7 +33,7 @@ def client() -> TestClient:
 
 def test_registered_lists_the_builtin_capabilities(client) -> None:
     """The backend-owned descriptors are sorted and complete."""
-    from deeptutor.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
+    from wenjin.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
 
     body = client.get("/api/capabilities/registered").json()
     descriptors = body["capabilities"]
@@ -65,7 +65,7 @@ def test_a_stock_install_reports_whisper_missing(client) -> None:
 
 def test_plugin_capabilities_are_reported(client, monkeypatch) -> None:
     """A registered plugin capability is visible, which is what un-gates a page."""
-    from deeptutor.runtime.registry import capability_registry as registry_module
+    from wenjin.runtime.registry import capability_registry as registry_module
 
     registry = registry_module.get_capability_registry()
     original = registry.get_manifests

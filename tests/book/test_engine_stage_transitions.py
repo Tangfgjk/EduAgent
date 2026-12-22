@@ -1,6 +1,6 @@
 """Stage-transition guarantees for the BookEngine lifecycle.
 
-DT-21 Top 15 gap #6 — ``deeptutor/book/engine.py`` drives the longest
+DT-21 Top 15 gap #6 — ``wenjin/book/engine.py`` drives the longest
 multi-stage flow in the product (ideation → spine → shells → background
 compilation). These tests pin the three properties whose failure costs a
 whole long-running generation:
@@ -20,12 +20,12 @@ from typing import Any
 
 import pytest
 
-from deeptutor.book.agents.ideation_agent import IdeationAgent
-from deeptutor.book.agents.source_explorer import SourceExplorer
-from deeptutor.book.agents.spine_synthesizer import SpineSynthesizer
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.event_hub import close_book_bus
-from deeptutor.book.models import (
+from wenjin.book.agents.ideation_agent import IdeationAgent
+from wenjin.book.agents.source_explorer import SourceExplorer
+from wenjin.book.agents.spine_synthesizer import SpineSynthesizer
+from wenjin.book.engine import BookEngine
+from wenjin.book.event_hub import close_book_bus
+from wenjin.book.models import (
     Block,
     BlockStatus,
     BlockType,
@@ -44,7 +44,7 @@ from deeptutor.book.models import (
     Progress,
     Spine,
 )
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.runtime.stream_bus import StreamBus
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Fakes
@@ -471,7 +471,7 @@ async def test_pause_mid_compile_then_resume_finishes_without_repaying_ready_wor
     assert [p.id for p in result] == [p.id for p in storage.list_pages(book.id)]
 
     # While paused, generation is refused and auto-resume stays out of it.
-    from deeptutor.book.engine import BookPausedError
+    from wenjin.book.engine import BookPausedError
 
     with pytest.raises(BookPausedError):
         await engine.compile_page(book_id=book.id, page_id=owed.id)

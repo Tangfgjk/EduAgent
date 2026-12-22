@@ -4,8 +4,8 @@ from pathlib import Path
 
 
 def test_book_session_ids_are_scoped_per_user(as_user) -> None:
-    from deeptutor.book.storage import BookStorage
-    from deeptutor.services.session import get_sqlite_session_store, get_turn_runtime_manager
+    from wenjin.book.storage import BookStorage
+    from wenjin.services.session import get_sqlite_session_store, get_turn_runtime_manager
 
     shared_book_id = "shared-book-id"
 
@@ -36,7 +36,7 @@ def test_partner_data_is_admin_anchored_not_user_scoped(as_user) -> None:
     is enforced at the API layer instead (the /api/partners router is
     admin-gated in ``api/main.py``).
     """
-    from deeptutor.services.partners.manager import PartnerManager
+    from wenjin.services.partners.manager import PartnerManager
 
     manager = PartnerManager()
 

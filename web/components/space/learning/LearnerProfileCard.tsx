@@ -39,8 +39,8 @@ export function LearnerProfileCard({ profile }: { profile: LearnerProfile | null
     : [];
 
   return (
-    <section className="dt-panel shrink-0 lg:max-h-[46%]">
-      <div className="dt-panel-head">
+    <section className="wj-panel shrink-0 lg:max-h-[46%]">
+      <div className="wj-panel-head">
         <UserRound className="h-3.5 w-3.5" />
         <h2>{t("About you")}</h2>
       </div>

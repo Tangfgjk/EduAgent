@@ -8,9 +8,9 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.reading.ingestion import _clock, _rebase_cues, build_transcript_segments
-from deeptutor.services.voice.adapters.openai_compat import OpenAICompatSTTAdapter, _parse_cues
-from deeptutor.services.voice.config import STTConfig
+from wenjin.reading.ingestion import _clock, _rebase_cues, build_transcript_segments
+from wenjin.services.voice.adapters.openai_compat import OpenAICompatSTTAdapter, _parse_cues
+from wenjin.services.voice.config import STTConfig
 
 
 @pytest.mark.parametrize("field", ["start", "end"])

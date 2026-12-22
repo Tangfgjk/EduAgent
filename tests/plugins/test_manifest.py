@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.plugins.manifest import ManifestValidationError, parse_manifest
+from wenjin.plugins.manifest import ManifestValidationError, parse_manifest
 
 
 def _manifest() -> dict:
     return {
-        "schema_version": "deeptutor.plugin/v1",
+        "schema_version": "wenjin.plugin/v1",
         "id": "org.author.example",
         "name": "Example Plugin",
         "version": "1.0.0",
@@ -19,7 +19,7 @@ def _manifest() -> dict:
         "homepage": "https://example.com",
         "source_url": "https://github.com/author/example",
         "compatibility": {
-            "deeptutor": ">=1.6.0,<2",
+            "wenjin": ">=1.6.0,<2",
             "api": {"reading_extension": "1", "visualizer": "1"},
         },
         "permissions": {
@@ -145,9 +145,9 @@ def test_executable_frontend_page_requires_sandboxed_ui_permission() -> None:
 @pytest.mark.parametrize(
     ("mutation", "message"),
     [
-        ({"schema_version": "deeptutor.plugin/v2"}, "unsupported schema_version"),
+        ({"schema_version": "wenjin.plugin/v2"}, "unsupported schema_version"),
         ({"entry_points": []}, "unknown fields: entry_points"),
-        ({"compatibility": {"deeptutor": "not-a-specifier", "api": {}}}, "invalid"),
+        ({"compatibility": {"wenjin": "not-a-specifier", "api": {}}}, "invalid"),
         (
             {"extensions": [{"type": "visualizer", "id": "broken"}]},
             "manifest is required for visualizers",
@@ -162,7 +162,7 @@ def test_executable_frontend_page_requires_sandboxed_ui_permission() -> None:
         ({"dependencies": ["Flask.Thing==1", "flask-thing==2"]}, "duplicate"),
         (
             {
-                "compatibility": {"deeptutor": ">=1.6.0,<2", "api": {}},
+                "compatibility": {"wenjin": ">=1.6.0,<2", "api": {}},
                 "extensions": [
                     {
                         "type": "http_route",
@@ -178,7 +178,7 @@ def test_executable_frontend_page_requires_sandboxed_ui_permission() -> None:
         ),
         (
             {
-                "compatibility": {"deeptutor": ">=1.6.0,<2", "api": {}},
+                "compatibility": {"wenjin": ">=1.6.0,<2", "api": {}},
                 "extensions": [
                     {
                         "type": "http_route",
@@ -194,7 +194,7 @@ def test_executable_frontend_page_requires_sandboxed_ui_permission() -> None:
         ),
         (
             {
-                "compatibility": {"deeptutor": ">=1.6.0,<2", "api": {}},
+                "compatibility": {"wenjin": ">=1.6.0,<2", "api": {}},
                 "extensions": [
                     {
                         "type": "frontend_page",
@@ -208,7 +208,7 @@ def test_executable_frontend_page_requires_sandboxed_ui_permission() -> None:
         ),
         (
             {
-                "compatibility": {"deeptutor": ">=1.6.0,<2", "api": {}},
+                "compatibility": {"wenjin": ">=1.6.0,<2", "api": {}},
                 "extensions": [
                     {
                         "type": "persistence_schema",
@@ -222,7 +222,7 @@ def test_executable_frontend_page_requires_sandboxed_ui_permission() -> None:
         ),
         (
             {
-                "compatibility": {"deeptutor": ">=1.6.0,<2", "api": {}},
+                "compatibility": {"wenjin": ">=1.6.0,<2", "api": {}},
                 "extensions": [
                     {
                         "type": "http_route",

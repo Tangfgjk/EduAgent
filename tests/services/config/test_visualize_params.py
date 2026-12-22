@@ -14,9 +14,9 @@ from typing import Any
 import pytest
 import yaml
 
-from deeptutor.services.config import capabilities_settings as module
-from deeptutor.services.config.capabilities_settings import get_visualize_params
-from deeptutor.services.setup.init import DEFAULT_AGENTS_SETTINGS
+from wenjin.services.config import capabilities_settings as module
+from wenjin.services.config.capabilities_settings import get_visualize_params
+from wenjin.services.setup.init import DEFAULT_AGENTS_SETTINGS
 
 
 def _settings_root(tmp_path: Path, content: dict[str, Any]) -> Path:

@@ -1,5 +1,5 @@
-from deeptutor.services.llm.provider_core.openai_codex_provider import _prompt_cache_key
-from deeptutor.services.llm.request_cache import compare_requests, fingerprint_request
+from wenjin.services.llm.provider_core.openai_codex_provider import _prompt_cache_key
+from wenjin.services.llm.request_cache import compare_requests, fingerprint_request
 
 
 def test_prefix_diagnostics_distinguish_append_history_tools_and_route_changes():
@@ -43,7 +43,7 @@ def test_codex_cache_affinity_survives_new_turns_and_tool_messages():
 def test_claude_compat_marks_latest_tool_result_with_at_most_four_breakpoints():
     from copy import deepcopy
 
-    from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+    from wenjin.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
 
     messages = [
         {"role": "system", "content": "rules"},
@@ -68,7 +68,7 @@ def test_claude_compat_marks_latest_tool_result_with_at_most_four_breakpoints():
 def test_image_fingerprint_keeps_payload_hash_without_tokenizing_image_data(monkeypatch):
     from copy import deepcopy
 
-    from deeptutor.services.session import context_builder
+    from wenjin.services.session import context_builder
 
     payload = "YWJj" * 1000
     blocks = [
@@ -108,7 +108,7 @@ def test_image_fingerprint_keeps_payload_hash_without_tokenizing_image_data(monk
 
 
 def test_fingerprint_estimate_preserves_tool_and_provider_replay_text(monkeypatch):
-    from deeptutor.services.session import context_builder
+    from wenjin.services.session import context_builder
 
     tokenized = []
     monkeypatch.setattr(context_builder, "count_tokens", lambda text: tokenized.append(text) or 11)

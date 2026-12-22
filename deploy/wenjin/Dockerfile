@@ -3,14 +3,14 @@ WORKDIR /opt/guiziwenjin/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --legacy-peer-deps --no-audit
 COPY web/ ./
-COPY deeptutor/__version__.py /opt/guiziwenjin/deeptutor/__version__.py
-ENV NEXT_TELEMETRY_DISABLED=1 AUTH_ENABLED=true NEXT_PUBLIC_AUTH_ENABLED=true DEEPTUTOR_AUTH_ENABLED=true NODE_OPTIONS=--max-old-space-size=3072
+COPY wenjin/__version__.py /opt/guiziwenjin/wenjin/__version__.py
+ENV NEXT_TELEMETRY_DISABLED=1 AUTH_ENABLED=true NEXT_PUBLIC_AUTH_ENABLED=true WENJIN_AUTH_ENABLED=true NODE_OPTIONS=--max-old-space-size=3072
 RUN npm run build
 
 FROM python:3.13-slim-bookworm AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 NODE_ENV=production \
-    DEEPTUTOR_HOME=/opt/guiziwenjin DEEPTUTOR_IGNORE_PROCESS_ENV_OVERRIDES=0 \
+    WENJIN_HOME=/opt/guiziwenjin WENJIN_IGNORE_PROCESS_ENV_OVERRIDES=0 \
     HOME=/home/wenjin XDG_CACHE_HOME=/opt/guiziwenjin/data/system/cache \
     MPLCONFIGDIR=/opt/guiziwenjin/data/system/matplotlib \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -23,8 +23,8 @@ COPY --from=frontend /usr/local/bin/node /usr/local/bin/node
 WORKDIR /opt/guiziwenjin
 COPY requirements/ requirements/
 RUN python -m pip install --no-cache-dir -r requirements/wenjin-production.txt -c requirements/wenjin-linux-constraints.txt
-COPY deeptutor/ deeptutor/
-COPY deeptutor_cli/ deeptutor_cli/
+COPY wenjin/ wenjin/
+COPY wenjin_cli/ wenjin_cli/
 COPY README.md pyproject.toml build_metadata.py ./
 COPY scripts/ scripts/
 COPY deploy/wenjin/container_entrypoint.py deploy/wenjin/container_entrypoint.py

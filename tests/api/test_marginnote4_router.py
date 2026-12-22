@@ -1,7 +1,7 @@
 """Auth boundary of the MarginNote 4 device bridge.
 
 ``/sync`` and ``/heartbeat`` are the only endpoints in the app reachable
-without a DeepTutor session — a paired device presents
+without a Wenjin session — a paired device presents
 ``Authorization: MarginNote <device_id>:<token>`` instead. Two properties of
 that boundary are pinned here because both were wrong when the bridge landed:
 
@@ -19,14 +19,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import marginnote4
-from deeptutor.api.routers.auth import require_auth
-from deeptutor.services.path_service import PathService
+from wenjin.api.routers import marginnote4
+from wenjin.api.routers.auth import require_auth
+from wenjin.services.path_service import PathService
 
 
 @pytest.fixture
 def home(monkeypatch, tmp_path: Path) -> Path:
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     yield tmp_path
     PathService.reset_instance()

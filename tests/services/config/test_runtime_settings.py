@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.config.model_catalog import SERVICE_NAMES
-from deeptutor.services.config.runtime_settings import (
+from wenjin.services.config.model_catalog import SERVICE_NAMES
+from wenjin.services.config.runtime_settings import (
     SETTINGS_DERIVED_ENV_KEYS,
     RuntimeSettingsService,
     ensure_runtime_settings_files,
 )
 
 RUNTIME_ENV_KEYS = (
-    "DEEPTUTOR_VERSION_CHECK_ENABLED",
+    "WENJIN_VERSION_CHECK_ENABLED",
     "BACKEND_PORT",
     "FRONTEND_PORT",
     "NEXT_PUBLIC_API_BASE_EXTERNAL",
@@ -108,7 +108,7 @@ def test_runtime_process_env_is_explicit_override(tmp_path: Path) -> None:
     service = RuntimeSettingsService(
         tmp_path / "settings",
         process_env={
-            "DEEPTUTOR_VERSION_CHECK_ENABLED": "false",
+            "WENJIN_VERSION_CHECK_ENABLED": "false",
             "BACKEND_PORT": "9100",
             "AUTH_ENABLED": "true",
             "POCKETBASE_PORT": "9090",
@@ -149,19 +149,19 @@ def test_render_environment_uses_json_backed_runtime_names(monkeypatch, tmp_path
     env = service.render_environment()
 
     assert env["BACKEND_PORT"] == "8010"
-    assert env["DEEPTUTOR_VERSION_CHECK_ENABLED"] == "true"
+    assert env["WENJIN_VERSION_CHECK_ENABLED"] == "true"
     assert env["FRONTEND_PORT"] == "3790"
     assert env["CORS_ORIGINS"] == "https://app.example"
     assert env["DISABLE_SSL_VERIFY"] == "true"
     assert env["AUTH_ENABLED"] == "true"
     assert env["NEXT_PUBLIC_AUTH_ENABLED"] == "true"
     # Server-side proxy contract consumed by web/proxy.ts (the Next.js
-    # middleware). DEEPTUTOR_AUTH_ENABLED gates the login redirect;
-    # DEEPTUTOR_API_BASE_URL is where the frontend server reaches the backend
+    # middleware). WENJIN_AUTH_ENABLED gates the login redirect;
+    # WENJIN_API_BASE_URL is where the frontend server reaches the backend
     # (falls back to the IPv4 loopback on <backend_port> when no in-network /
     # external base is configured — see the dedicated test below for why).
-    assert env["DEEPTUTOR_AUTH_ENABLED"] == "true"
-    assert env["DEEPTUTOR_API_BASE_URL"] == "http://127.0.0.1:8010"
+    assert env["WENJIN_AUTH_ENABLED"] == "true"
+    assert env["WENJIN_API_BASE_URL"] == "http://127.0.0.1:8010"
     assert env["AUTH_TOKEN_EXPIRE_HOURS"] == "12"
     assert env["POCKETBASE_URL"] == "http://pocketbase:8090"
     assert "AUTH_SECRET" not in env
@@ -181,7 +181,7 @@ def test_api_base_url_falls_back_to_ipv4_loopback(monkeypatch, tmp_path: Path) -
 
     env = service.render_environment()
 
-    assert env["DEEPTUTOR_API_BASE_URL"] == "http://127.0.0.1:8042"
+    assert env["WENJIN_API_BASE_URL"] == "http://127.0.0.1:8042"
 
 
 def test_api_base_url_prefers_a_configured_base_over_the_loopback(
@@ -199,7 +199,7 @@ def test_api_base_url_prefers_a_configured_base_over_the_loopback(
 
     env = service.render_environment()
 
-    assert env["DEEPTUTOR_API_BASE_URL"] == "http://backend.internal:9000"
+    assert env["WENJIN_API_BASE_URL"] == "http://backend.internal:9000"
 
 
 def test_system_settings_accept_public_api_base_alias_and_normalize_origins(
@@ -260,8 +260,8 @@ def test_startup_ensure_creates_missing_runtime_jsons_with_defaults(
     _clear_runtime_env(monkeypatch)
     settings_dir = tmp_path / "settings"
 
-    from deeptutor.services.config import model_catalog as model_catalog_module
-    from deeptutor.services.config import runtime_settings as runtime_settings_module
+    from wenjin.services.config import model_catalog as model_catalog_module
+    from wenjin.services.config import runtime_settings as runtime_settings_module
 
     runtime_settings_module.RuntimeSettingsService._instances.clear()
     model_catalog_module.ModelCatalogService._instances.clear()
@@ -472,7 +472,7 @@ def test_mineru_process_env_override(tmp_path: Path) -> None:
 def test_document_parsing_v1_to_v2_migration(tmp_path: Path) -> None:
     """A legacy flat mineru.json is folded into engines.mineru on first load,
     with the active engine pinned to MinerU (preserve existing behavior)."""
-    from deeptutor.services.config.runtime_settings import _atomic_write_json
+    from wenjin.services.config.runtime_settings import _atomic_write_json
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     legacy = {
@@ -514,7 +514,7 @@ def test_document_parsing_v1_to_v2_migration(tmp_path: Path) -> None:
 def test_document_parsing_legacy_filename_rename(tmp_path: Path) -> None:
     """A pre-existing v2 ``mineru.json`` is renamed to ``document_parsing.json``
     on first load, preserving its contents."""
-    from deeptutor.services.config.runtime_settings import _atomic_write_json
+    from wenjin.services.config.runtime_settings import _atomic_write_json
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     existing = service.save_document_parsing({"engine": "docling"})
@@ -558,7 +558,7 @@ def test_runtime_settings_can_ignore_process_overrides(tmp_path: Path) -> None:
     service = RuntimeSettingsService(
         tmp_path / "settings",
         process_env={
-            "DEEPTUTOR_IGNORE_PROCESS_ENV_OVERRIDES": "1",
+            "WENJIN_IGNORE_PROCESS_ENV_OVERRIDES": "1",
             "BACKEND_PORT": "9901",
             "AUTH_ENABLED": "true",
         },
@@ -576,14 +576,14 @@ def test_update_check_toggle_takes_effect_while_the_launcher_managed_backend_run
 ) -> None:
     """Saving the toggle must change what the live backend reports (#1536).
 
-    ``deeptutor start`` renders system.json into the backend child's
-    environment, so ``DEEPTUTOR_VERSION_CHECK_ENABLED`` used to reach it
+    ``wenjin start`` renders system.json into the backend child's
+    environment, so ``WENJIN_VERSION_CHECK_ENABLED`` used to reach it
     indistinguishable from an operator-set deployment override — and an
     override outranks the file forever. Turning "check for updates" off wrote
     the file while the live API kept answering with the startup value
     (``AFTER_FALSE LIVE=True FILE=False``).
     """
-    # ``deeptutor start`` exports with ``overwrite=True`` into its own process
+    # ``wenjin start`` exports with ``overwrite=True`` into its own process
     # environment; the dict keeps this test's export out of the real one.
     monkeypatch.setattr(os, "environ", {})
     launcher = RuntimeSettingsService(tmp_path / "settings", process_env={})
@@ -619,13 +619,13 @@ def test_operator_env_still_outranks_the_file_in_a_launcher_child(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A variable the operator set is passed through, not relabelled (#1536)."""
-    operator_env = {"DEEPTUTOR_VERSION_CHECK_ENABLED": "false"}
+    operator_env = {"WENJIN_VERSION_CHECK_ENABLED": "false"}
     monkeypatch.setattr(os, "environ", dict(operator_env))
     launcher = RuntimeSettingsService(tmp_path / "settings", process_env=operator_env)
     launcher.save_system({"version_check_enabled": True})
 
     launcher.export_environment(overwrite=True)
-    assert "DEEPTUTOR_VERSION_CHECK_ENABLED" not in launcher.settings_derived_keys()
+    assert "WENJIN_VERSION_CHECK_ENABLED" not in launcher.settings_derived_keys()
 
     backend = RuntimeSettingsService(
         tmp_path / "settings",
@@ -703,7 +703,7 @@ def test_chat_attachment_limits_env_overrides(tmp_path: Path) -> None:
 
 
 def test_compute_ws_max_size_floor_and_inflation() -> None:
-    from deeptutor.services.config.runtime_settings import compute_ws_max_size
+    from wenjin.services.config.runtime_settings import compute_ws_max_size
 
     # Small totals never drop below uvicorn's 16MB default.
     assert compute_ws_max_size(1 * 1024 * 1024) == 16 * 1024 * 1024

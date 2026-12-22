@@ -5,11 +5,11 @@
 See `proposal.md` for motivation and `specs/wenjin-roundtable/spec.md` for observable behavioral requirements.
 
 Current Wenjin codebase constraints that directly shape this design:
-- **Durable background workers**: `deeptutor/api/main.py` already runs 5 PostgreSQL-backed `asyncio.Task` workers (`inquiry_worker`, `training_worker`, `classroom_worker`, `classroom_media_worker`, `classroom_video_worker`) gated on `config_path().exists()`, with graceful cancellation on shutdown.
+- **Durable background workers**: `wenjin/api/main.py` already runs 5 PostgreSQL-backed `asyncio.Task` workers (`inquiry_worker`, `training_worker`, `classroom_worker`, `classroom_media_worker`, `classroom_video_worker`) gated on `config_path().exists()`, with graceful cancellation on shutdown.
 - **Proven patterns to reuse**:
-  - `deeptutor/learning/classroom.py` & `inquiry_jobs.py`: PostgreSQL table keyed by `(scope, project, id)` with `FOR UPDATE SKIP LOCKED`, `lease` + `token` fencing, and `_owner_context(d)` re-entering authenticated user/workspace context before calling `get_llm_config()`.
-  - `deeptutor/learning/teach_ai.py`: role-separated structured LLM calls (`payload_with_reasoning_retry` + strict Pydantic `extra="forbid"`), `human_turn_ids` / `source_ids` provenance checks, `handoff(progress)`, and strict isolation from `learning_evidence`.
-  - `deeptutor/learning/chapter_sources.py`: workspace-scoped full-text excerpt retrieval across up to 16 project uploads + `material_revision` / outline fingerprint staleness checks.
+  - `wenjin/learning/classroom.py` & `inquiry_jobs.py`: PostgreSQL table keyed by `(scope, project, id)` with `FOR UPDATE SKIP LOCKED`, `lease` + `token` fencing, and `_owner_context(d)` re-entering authenticated user/workspace context before calling `get_llm_config()`.
+  - `wenjin/learning/teach_ai.py`: role-separated structured LLM calls (`payload_with_reasoning_retry` + strict Pydantic `extra="forbid"`), `human_turn_ids` / `source_ids` provenance checks, `handoff(progress)`, and strict isolation from `learning_evidence`.
+  - `wenjin/learning/chapter_sources.py`: workspace-scoped full-text excerpt retrieval across up to 16 project uploads + `material_revision` / outline fingerprint staleness checks.
   - `web/lib/visible-event-stream.ts`: tab-visibility-aware `EventSource` client with automatic polling fallback and zero background tab leaks.
 - **Hard invariants**:
   - Every roundtable LLM call uses the owning learner's own `get_llm_config()` (never shared/admin secrets or another user's model).
@@ -31,7 +31,7 @@ Current Wenjin codebase constraints that directly shape this design:
 ## Decisions
 
 ### Decision 1: Storage & Execution Model — Dedicated PostgreSQL Table + Step-by-Step Durable Worker
-- **Choice**: Create table `wenjin_roundtables` in PostgreSQL (`scope`, `project`, `id`, `state`, `lease`, `token`, `updated`, `body jsonb`, plus unique `(scope, project, create_request_id)` constraint/index for idempotent create) and register `roundtable_worker(stop)` in `deeptutor/api/main.py`.
+- **Choice**: Create table `wenjin_roundtables` in PostgreSQL (`scope`, `project`, `id`, `state`, `lease`, `token`, `updated`, `body jsonb`, plus unique `(scope, project, create_request_id)` constraint/index for idempotent create) and register `roundtable_worker(stop)` in `wenjin/api/main.py`.
 - **Rationale**: Each worker tick claims ONE session via `FOR UPDATE SKIP LOCKED` and executes ONE queued step (a single seat utterance, a per-round light review, or a conclusion audit), then verifies `token` before committing and wakes subscribed SSE listeners. This mirrors `classroom.py` page-by-page generation, survives transient disconnects, prevents multi-turn HTTP timeouts, and keeps `mastery_paths.state_json` lean.
 - **Alternatives considered**:
   - *Store in `LearningProgress.roundtable_sessions` + synchronous HTTP*: Rejected because a 3–4 step autonomous debate burst takes 15–40s, cannot be interrupted mid-flight by a learner interjection, and risks bloating `state_json`.
@@ -62,7 +62,7 @@ Current Wenjin codebase constraints that directly shape this design:
 - **Idempotency**: Every mutating learner action (`create`, `interject`, `cue`, `finish`) accepts a `request_id` (8–120 chars). Duplicate `(request_id, payload_digest)` returns current public view; conflicting payload for the same `request_id` raises `ValueError` (HTTP 409/422).
 
 ### Decision 3: Sealed Seat Pool & Role Separation
-- **Choice**: Hardcode `SEATS` and `MODERATOR` in `deeptutor/learning/roundtable.py`:
+- **Choice**: Hardcode `SEATS` and `MODERATOR` in `wenjin/learning/roundtable.py`:
   - Moderator (`jinjin`): 「津津（主持席）」— frames topic (if learner leaves prompt blank), summarizes 1–2 key disagreements at round end, enforces non-mastery guardrails.
   - Sealed debate seats (learner picks 2–3; default all 3):
     - `example`（「举例应用派」）: grounds abstract claims in concrete cases, numbers, or counter-situations.
@@ -76,12 +76,12 @@ Current Wenjin codebase constraints that directly shape this design:
 - **Staleness handling**: Before executing any worker step and when handling `cue` / `interject` / `resume`, recompute `source_signature`. On mismatch, mark session `stale=True`, stop queueing (`state="stale"`), and emit a non-retrying notice so revoked project uploads are never sent to the model. Historical turns and any already-generated conclusion remain read-only viewable.
 
 ### Decision 5: Live Delivery via In-Process Wakeup Hub + SSE (`visible-event-stream.ts`)
-- **Choice**: Reuse a lightweight in-process pub/sub channel (extending or paralleling `deeptutor/learning/event_hub.py`, keyed by `(scope, project, roundtable_id)`) paired with `GET /api/mastery-paths/topics/{path_id}/roundtables/{rid}/events` (`text/event-stream`).
+- **Choice**: Reuse a lightweight in-process pub/sub channel (extending or paralleling `wenjin/learning/event_hub.py`, keyed by `(scope, project, roundtable_id)`) paired with `GET /api/mastery-paths/topics/{path_id}/roundtables/{rid}/events` (`text/event-stream`).
 - **Frontend**: `Roundtable.tsx` subscribes using `startVisibleEventStream({ url, refresh, onMessage, interval: 2500, enabled: isActive })`. When the tab is hidden, SSE closes automatically; on return/focus or SSE error, it refreshes via `GET /roundtables/{rid}`.
 - **Why**: Avoids busy-polling while a debate is idle (`awaiting_student` / `concluded`), gives instant card-by-card rendering during active bursts, and automatically falls back to polling behind restrictive proxies.
 
 ### Decision 6: API Surface, Handoff, and UI Integration
-- **REST & SSE routes** in `deeptutor/api/routers/mastery_path.py` (prefix `/api/mastery-paths/topics/{path_id}`):
+- **REST & SSE routes** in `wenjin/api/routers/mastery_path.py` (prefix `/api/mastery-paths/topics/{path_id}`):
   - `GET /roundtables` — list project roundtables (latest 30).
   - `POST /roundtables` — create session (`objective_id`, `seats`, `prompt`, `inquiry_id`, `artifact_version`, `request_id`).
   - `GET /roundtables/{rid}` — load public view (redacting `owner`, `workspace`, `token`, `lease`, `scope`; including `stale`, `active_step`, `messages`, `round_reviews`, `conclusion`, `sources`).
@@ -90,8 +90,8 @@ Current Wenjin codebase constraints that directly shape this design:
   - `POST /roundtables/{rid}/cue` — trigger next autonomous multi-seat burst (`request_id`).
   - `POST /roundtables/{rid}/control` — `pause | resume | retry | finish` (`request_id`).
 - **Project continuity & diagnostics**:
-  - `roundtable.handoff(store, project)` (safe bounded summary: latest 2 sessions, unresolved dissent points, up to 3 human excerpts, explicit non-mastery rule) injected into `deeptutor/learning/project_continuity.py` alongside `teach_ai.handoff` (guarding when PG is unavailable so SQLite-only unit tests keep working).
-  - `deeptutor/learning/diagnostic_datasets.py`: add read-only `roundtable_activity` list (session id, objective name, state, human turn count, dissent count, updated_at) completely separate from `rows` / `quality` / BKT training.
+  - `roundtable.handoff(store, project)` (safe bounded summary: latest 2 sessions, unresolved dissent points, up to 3 human excerpts, explicit non-mastery rule) injected into `wenjin/learning/project_continuity.py` alongside `teach_ai.handoff` (guarding when PG is unavailable so SQLite-only unit tests keep working).
+  - `wenjin/learning/diagnostic_datasets.py`: add read-only `roundtable_activity` list (session id, objective name, state, human turn count, dissent count, updated_at) completely separate from `rows` / `quality` / BKT training.
 - **Frontend**:
   - New page: `web/app/(workspace)/learning/projects/[pathId]/roundtable/page.tsx` rendering `web/components/learning/Roundtable.tsx`.
   - Layout: Seat roster strip (showing stance badge + live "发言中…" indicator for active seat), chronological debate stage with per-round reviewer synthesis/correction callouts, sticky bottom composer with `@席位` quick chips +「随时插话 / 发送」+「继续互辩（Cue）」+「暂停」+「结束并生成结论卡」buttons, and Conclusion Card panel with consensus/dissent breakdown, expandable cited excerpts, and direct links to Jinjin Tutor (`/learning/mastery/{pathId}/sessions?...`) & Independent Checks (`/learning/projects/{pathId}/checks?objective=...`).

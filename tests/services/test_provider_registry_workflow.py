@@ -5,15 +5,15 @@ from copy import deepcopy
 
 import pytest
 
-from deeptutor.services.config.model_catalog import ModelCatalogService, redact_catalog_secrets
-from deeptutor.services.config.provider_links import resolve_profile_provider
-from deeptutor.services.config.provider_runtime import (
+from wenjin.services.config.model_catalog import ModelCatalogService, redact_catalog_secrets
+from wenjin.services.config.provider_links import resolve_profile_provider
+from wenjin.services.config.provider_runtime import (
     resolve_embedding_runtime_config,
     resolve_llm_runtime_config,
     resolve_search_runtime_config,
 )
-from deeptutor.services.model_selection.llm import list_llm_options
-from deeptutor.services.settings.registry_edit import merge_registry_edit
+from wenjin.services.model_selection.llm import list_llm_options
+from wenjin.services.settings.registry_edit import merge_registry_edit
 
 
 def fixture(tmp_path):
@@ -267,8 +267,8 @@ def test_model_save_does_not_promote_parked_credentials_or_sibling_drafts(tmp_pa
 async def test_registry_api_preserves_sibling_drafts_extensions_and_secret_masks(
     tmp_path, monkeypatch
 ):
-    from deeptutor.api.routers import settings as router
-    from deeptutor.services.config.settings_draft import SettingsDraftService
+    from wenjin.api.routers import settings as router
+    from wenjin.services.config.settings_draft import SettingsDraftService
 
     store, current = fixture(tmp_path)
     drafts = SettingsDraftService(tmp_path / "draft.json")
@@ -447,7 +447,7 @@ def test_one_task_can_be_pinned_without_moving_the_global_choice(tmp_path):
 
 
 def test_capability_detection_uses_metadata_not_names():
-    from deeptutor.services.settings.provider_probe import detect_capabilities
+    from wenjin.services.settings.provider_probe import detect_capabilities
 
     assert detect_capabilities([{"id": "gpt-embedding-search-video"}]) == []
     assert detect_capabilities(
@@ -476,9 +476,9 @@ def test_capability_detection_uses_metadata_not_names():
 def test_search_probe_uses_draft_credentials_and_cannot_fall_back(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.services.config.test_runner import ConfigTestRunner, TestRun
-    from deeptutor.services.search import providers
-    from deeptutor.services.search.types import WebSearchResponse
+    from wenjin.services.config.test_runner import ConfigTestRunner, TestRun
+    from wenjin.services.search import providers
+    from wenjin.services.search.types import WebSearchResponse
 
     _, catalog = fixture(tmp_path)
     catalog["services"]["search"]["profiles"][0]["api_key"] = "draft-key"
@@ -523,8 +523,8 @@ def test_clear_legacy_context_alias_and_preserve_key_pool_on_rename(tmp_path):
 
 
 def test_managed_account_and_model_names_survive_catalog_refresh(tmp_path):
-    from deeptutor.services.codex_auth.contracts import CatalogSnapshot, CodexModel
-    from deeptutor.services.codex_auth.service import (
+    from wenjin.services.codex_auth.contracts import CatalogSnapshot, CodexModel
+    from wenjin.services.codex_auth.service import (
         CODEX_PROFILE_ID,
         reconcile_codex_catalog_update,
         sync_codex_catalog,

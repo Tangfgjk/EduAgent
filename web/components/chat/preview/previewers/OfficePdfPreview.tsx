@@ -64,7 +64,7 @@ export default function OfficePdfPreview({
           }
           const sourcePath = `${source.pathname}${source.search}`;
           const workspaceId =
-            source.searchParams.get("dt_workspace") ??
+            source.searchParams.get("wj_workspace") ??
             source.searchParams.get("workspace") ??
             activeWorkspaceId();
           const endpoint = scopedUrl(

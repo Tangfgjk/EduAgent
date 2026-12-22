@@ -14,10 +14,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.llm.provider_core.openai_compat_provider import (
+from wenjin.services.llm.provider_core.openai_compat_provider import (
     OpenAICompatProvider,
 )
-from deeptutor.services.provider_registry import find_by_name
+from wenjin.services.provider_registry import find_by_name
 
 pytestmark = pytest.mark.asyncio
 

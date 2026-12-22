@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.marginnote4.store import MarginNoteStore
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from wenjin.capabilities.marginnote4.store import MarginNoteStore
+from wenjin.knowledge.manager import KnowledgeBaseManager
 
 
 @pytest.mark.parametrize("response", ["no", "eof"])

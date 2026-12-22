@@ -5,13 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.app.service import TurnApplicationService
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
-from deeptutor.services.workspace.activity import data_activity
 from tests.services.workspace.test_data_scope import account as account
+from wenjin.app.service import TurnApplicationService
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.runtime.coordination import MemoryCoordinator
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.services.workspace.activity import data_activity
 
 # Each test owns its maintenance-lock database as well as its session database.
 pytestmark = pytest.mark.usefixtures("account")
@@ -64,9 +64,9 @@ async def test_remote_worker_subscribes_and_cancels_owner_turn(monkeypatch, tmp_
             )
             await hold.wait()
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", _ContextBuilder
+        "wenjin.services.session.context_builder.ContextBuilder", _ContextBuilder
     )
     coordinator = MemoryCoordinator(lease_ttl_seconds=5)
     path = tmp_path / "shared.sqlite3"
@@ -124,9 +124,9 @@ async def test_remote_worker_reply_reaches_owner_waiter(monkeypatch, tmp_path) -
                 content=f"reply:{reply['text']}",
             )
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", _ContextBuilder
+        "wenjin.services.session.context_builder.ContextBuilder", _ContextBuilder
     )
     coordinator = MemoryCoordinator(lease_ttl_seconds=5)
     path = tmp_path / "shared.sqlite3"
@@ -198,9 +198,9 @@ async def test_remote_cancel_waits_for_waiting_turn_teardown(monkeypatch, tmp_pa
             waiting.set()
             await context.runtime.wait_for_user_reply()
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", _ContextBuilder
+        "wenjin.services.session.context_builder.ContextBuilder", _ContextBuilder
     )
     coordinator = MemoryCoordinator(lease_ttl_seconds=5)
     path = tmp_path / "shared.sqlite3"

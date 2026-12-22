@@ -8,7 +8,7 @@ import shutil
 import pytest
 import pytest_asyncio
 
-from deeptutor.runtime.ts_engine.client import EngineClient, EngineUnavailableError
+from wenjin.runtime.ts_engine.client import EngineClient, EngineUnavailableError
 
 pytestmark = pytest.mark.skipif(
     shutil.which("node") is None
@@ -116,7 +116,7 @@ async def test_close_terminates_child_and_fails_pending_turn(client):
 
 @pytest.mark.asyncio
 async def test_idle_worker_releases_memory_and_a_new_turn_restarts_it(client, monkeypatch):
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.client._IDLE_WORKER_SECONDS", 0.01)
+    monkeypatch.setattr("wenjin.runtime.ts_engine.client._IDLE_WORKER_SECONDS", 0.01)
     await client.run(Host(), CONFIG)
     first = client._process
     await asyncio.sleep(0.1)
@@ -127,7 +127,7 @@ async def test_idle_worker_releases_memory_and_a_new_turn_restarts_it(client, mo
 
 @pytest.mark.asyncio
 async def test_idle_cleanup_never_interrupts_a_waiting_peer(client, monkeypatch):
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.client._IDLE_WORKER_SECONDS", 0.01)
+    monkeypatch.setattr("wenjin.runtime.ts_engine.client._IDLE_WORKER_SECONDS", 0.01)
     gate = asyncio.Event()
     host = Host(gate=gate)
     waiting = asyncio.create_task(client.run(host, CONFIG))
@@ -142,7 +142,7 @@ async def test_idle_cleanup_never_interrupts_a_waiting_peer(client, monkeypatch)
 
 @pytest.mark.asyncio
 async def test_mid_turn_prerequisite_failure_never_salvages_across_bridge(client):
-    from deeptutor.core.capability_protocol import CapabilityPrerequisiteError
+    from wenjin.core.capability_protocol import CapabilityPrerequisiteError
 
     error = CapabilityPrerequisiteError("source unavailable")
     operations = []

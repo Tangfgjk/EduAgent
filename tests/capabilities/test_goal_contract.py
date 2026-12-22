@@ -5,20 +5,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.learning import check_cycles as checks
-from deeptutor.learning import goal_contract as goals
-from deeptutor.learning import policy
-from deeptutor.learning.diagnosis import assessment_context
-from deeptutor.learning.models import (
+from wenjin.learning import check_cycles as checks
+from wenjin.learning import goal_contract as goals
+from wenjin.learning import policy
+from wenjin.learning.diagnosis import assessment_context
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningEvidence,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.wenjin import objective_evidence
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.wenjin import objective_evidence
 
 
 @pytest.fixture
@@ -187,7 +187,7 @@ def test_confirmation_cas_idempotency_and_payload_conflict(store):
 
 
 def test_free_text_target_edit_requires_confirmation_without_erasing_contract(store):
-    from deeptutor.learning.learning_support import edit_profile
+    from wenjin.learning.learning_support import edit_profile
 
     confirm(store)
     before = store.load("p")
@@ -239,7 +239,7 @@ def test_another_store_cannot_see_goal_or_proposal(store, tmp_path):
 
 @pytest.mark.asyncio
 async def test_native_tool_is_registered_and_cannot_confirm_or_forge_a_quote(store, monkeypatch):
-    from deeptutor.capabilities.mastery import MASTERY_TOOL_NAMES, MASTERY_TOOL_TYPES, tools
+    from wenjin.capabilities.mastery import MASTERY_TOOL_NAMES, MASTERY_TOOL_TYPES, tools
 
     assert (
         "mastery_goal_propose" in MASTERY_TOOL_NAMES
@@ -267,7 +267,7 @@ def test_goal_api_rejects_spoofed_confirmation_and_stale_revision(store, monkeyp
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
     app = FastAPI()
@@ -292,13 +292,13 @@ def test_goal_roundtrip_uses_postgres_without_touching_sqlite_origin(store):
 
     from psycopg import sql
 
-    from deeptutor.services.storage.postgres_adapter import connect_raw, schema_name
-    from deeptutor.services.storage.postgres_migration import migrate
+    from wenjin.services.storage.postgres_adapter import connect_raw, schema_name
+    from wenjin.services.storage.postgres_migration import migrate
 
     migrate(store.db_path)
     try:
         with patch(
-            "deeptutor.services.storage.postgres_adapter.enabled",
+            "wenjin.services.storage.postgres_adapter.enabled",
             side_effect=lambda p: Path(p).resolve() == store.db_path.resolve(),
         ):
             confirm(store)
@@ -315,7 +315,7 @@ def test_goal_roundtrip_uses_postgres_without_touching_sqlite_origin(store):
 
 
 def test_confirmation_preserves_intake_budget_and_can_clear_it_explicitly(store):
-    from deeptutor.learning.models import LearnerProfile
+    from wenjin.learning.models import LearnerProfile
 
     def intake(tx):
         tx.progress.learner_profile = LearnerProfile(time_budget="30 minutes three times a week")
@@ -331,7 +331,7 @@ def test_confirmation_preserves_intake_budget_and_can_clear_it_explicitly(store)
 
 
 def test_changed_goal_archives_strategy_and_excludes_previous_goal_observations(store):
-    from deeptutor.learning.strategy_effects import experiment_rows
+    from wenjin.learning.strategy_effects import experiment_rows
 
     confirm(store)
     receipt(store, "old-1", "recognition")

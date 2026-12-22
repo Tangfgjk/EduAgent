@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from deeptutor.runtime.agentic.loop import LabelProtocol, run_agentic_loop
-from deeptutor.runtime.agentic.tool_dispatch import DispatchOutcome
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.runtime.agentic.loop import LabelProtocol, run_agentic_loop
+from wenjin.runtime.agentic.tool_dispatch import DispatchOutcome
+from wenjin.runtime.stream_bus import StreamBus
 
 # --------------------------- scripted LLM client ---------------------------
 

@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import psutil
 import pytest
 
-from deeptutor.services.parsing import progress
-from deeptutor.services.parsing.engines.mineru import local
+from wenjin.services.parsing import progress
+from wenjin.services.parsing.engines.mineru import local
 
 
 def run_fixture(tmp_path, monkeypatch, code, run=None, idle=0.05, timeout=30, extra_env=None):

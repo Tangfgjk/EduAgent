@@ -15,10 +15,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.core.context import UnifiedContext
+from wenjin.core.tool_protocol import ToolResult
+from wenjin.runtime.agentic.tool_dispatch import dispatch_tool_calls
+from wenjin.runtime.stream_bus import StreamBus
 
 
 class _RecordingRegistry:

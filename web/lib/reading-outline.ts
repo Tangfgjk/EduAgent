@@ -24,7 +24,7 @@ export interface ReaderDisplayLine {
 }
 
 export function headingAnchor(locator: number, index: number): string {
-  return `dt-reader-heading-${locator}-${index + 1}`;
+  return `wj-reader-heading-${locator}-${index + 1}`;
 }
 
 const HEADING_PATTERN = /^(#{1,6})\s+(.+?)\s*#*$/;

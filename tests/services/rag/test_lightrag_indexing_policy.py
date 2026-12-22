@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.rag.pipelines.lightrag import indexing_policy, storage
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.rag.pipelines.lightrag import indexing_policy, storage
 
 
 def _user(tmp_path: Path) -> CurrentUser:
@@ -158,7 +158,7 @@ def test_owner_bound_model_requires_explicit_scope(monkeypatch) -> None:
 
 
 def test_default_snapshot_prefers_released_lightrag_selection(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.lightrag import config
+    from wenjin.services.rag.pipelines.lightrag import config
 
     selection = {"profile_id": "dedicated", "model_id": "indexer"}
     expected = object()
@@ -177,8 +177,8 @@ def test_default_snapshot_prefers_released_lightrag_selection(monkeypatch) -> No
 
 
 def test_default_snapshot_rejects_unreadable_released_setting(monkeypatch) -> None:
-    from deeptutor.services import config as settings_config
-    from deeptutor.services.rag.pipelines.lightrag import config
+    from wenjin.services import config as settings_config
+    from wenjin.services.rag.pipelines.lightrag import config
 
     def fail():
         raise OSError("settings unreadable")

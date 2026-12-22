@@ -36,7 +36,7 @@ python scripts/check_repo_hygiene.py
 
 These are separate entry points; select the relevant suites rather than
 assuming the first command covers all changes. The full Python suite is
-`python -m pytest tests deeptutor/learning/tests`. Some integration cases
+`python -m pytest tests wenjin/learning/tests`. Some integration cases
 need fixtures such as Redis, optional engines or platform executables.
 Read skip conditions and report skipped checks accurately.
 
@@ -82,7 +82,7 @@ application compatibility tests. The canonical matrix is in
 [`tests.yml`](../.github/workflows/tests.yml) and
 [`modules.yml`](../.github/workflows/modules.yml).
 
-`deeptutor doctor --online` performs a real model request. Prompt-cache,
+`wenjin doctor --online` performs a real model request. Prompt-cache,
 video rendering and multi-worker acceptance tests may require explicit opt-in
 variables. State the actual environment and verification performed; historical
 test counts and a mock provider do not establish current production behavior.

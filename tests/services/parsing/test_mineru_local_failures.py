@@ -1,7 +1,7 @@
 """Local MinerU failure classification (issue #1612, outcome 4).
 
 Covers the reason codes returned by
-:func:`deeptutor.services.parsing.engines.mineru.local.parse_document_with_mineru_result`,
+:func:`wenjin.services.parsing.engines.mineru.local.parse_document_with_mineru_result`,
 how ``backend`` maps them to distinct :class:`MinerUError` messages, and the
 unchanged bool contract of the legacy helpers.
 """
@@ -15,10 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.parsing.engines.mineru import backend as mineru_backend
-from deeptutor.services.parsing.engines.mineru import local as mineru_local
-from deeptutor.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
-from deeptutor.services.parsing.engines.mineru.local import (
+from wenjin.services.parsing.engines.mineru import backend as mineru_backend
+from wenjin.services.parsing.engines.mineru import local as mineru_local
+from wenjin.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
+from wenjin.services.parsing.engines.mineru.local import (
     LocalParseReason,
     LocalParseResult,
     parse_document_with_mineru,

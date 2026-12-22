@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from deeptutor.utils.bibtex_converter import bibtex_to_markdown
+from wenjin.utils.bibtex_converter import bibtex_to_markdown
 
 SAMPLE_BIBTEX = r"""
 @string{venue = {Advances}}

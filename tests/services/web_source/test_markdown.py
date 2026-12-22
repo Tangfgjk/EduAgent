@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.web_source.html_extractor import extract_article_markdown
-from deeptutor.services.web_source.markdown import strip_leading_snapshot_provenance
-from deeptutor.services.web_source.snapshot_assets import (
+from wenjin.services.web_source.html_extractor import extract_article_markdown
+from wenjin.services.web_source.markdown import strip_leading_snapshot_provenance
+from wenjin.services.web_source.snapshot_assets import (
     SnapshotAsset,
     localize_snapshot_images,
 )

@@ -10,17 +10,17 @@ from typing import Any
 
 import pytest
 
-import deeptutor.agents.chat.agentic_pipeline as chat_pipeline
-from deeptutor.agents.chat.capability import ChatCapability
-from deeptutor.agents.question.capability import DeepQuestionCapability
-from deeptutor.agents.research.capability import DeepResearchCapability
-from deeptutor.agents.visualize.capability import VisualizeCapability
-from deeptutor.capabilities.ask_questions.capability import AskQuestionsCapability
-from deeptutor.capabilities.solve.capability import DeepSolveCapability
-from deeptutor.core.context import Attachment, UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
-from deeptutor.runtime.stream_bus import StreamBus
+import wenjin.agents.chat.agentic_pipeline as chat_pipeline
+from wenjin.agents.chat.capability import ChatCapability
+from wenjin.agents.question.capability import DeepQuestionCapability
+from wenjin.agents.research.capability import DeepResearchCapability
+from wenjin.agents.visualize.capability import VisualizeCapability
+from wenjin.capabilities.ask_questions.capability import AskQuestionsCapability
+from wenjin.capabilities.solve.capability import DeepSolveCapability
+from wenjin.core.context import Attachment, UnifiedContext
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
+from wenjin.runtime.stream_bus import StreamBus
 
 
 def _install_module(
@@ -104,7 +104,7 @@ async def test_ask_questions_capability_forces_card_on_selected_turn(
             await stream.content("question", source="chat", stage="responding")
 
     monkeypatch.setattr(
-        "deeptutor.capabilities.ask_questions.capability.AgenticChatPipeline",
+        "wenjin.capabilities.ask_questions.capability.AgenticChatPipeline",
         FakePipeline,
     )
 
@@ -151,7 +151,7 @@ async def test_chat_capability_streams_content_and_geogebra_context(
             )
             await stream.content("assistant output", source="chat", stage="responding")
 
-    monkeypatch.setattr("deeptutor.agents.chat.capability.AgenticChatPipeline", FakePipeline)
+    monkeypatch.setattr("wenjin.agents.chat.capability.AgenticChatPipeline", FakePipeline)
 
     context = UnifiedContext(
         user_message="analyze triangle",
@@ -192,7 +192,7 @@ async def test_deep_solve_capability_runs_chat_loop_in_solve_mode(
             captured["attachments"] = list(context.attachments or [])
             await stream.content("final solution", source="chat", stage="responding")
 
-    monkeypatch.setattr("deeptutor.capabilities.solve.capability.AgenticChatPipeline", FakePipeline)
+    monkeypatch.setattr("wenjin.capabilities.solve.capability.AgenticChatPipeline", FakePipeline)
 
     context = UnifiedContext(
         user_message="solve x^2=4",
@@ -264,17 +264,17 @@ async def test_deep_question_capability_uses_single_call_followup_agent(
 
     _install_module(
         monkeypatch,
-        "deeptutor.agents.question.coordinator",
+        "wenjin.agents.question.coordinator",
         AgentCoordinator=FakeCoordinator,
     )
     _install_module(
         monkeypatch,
-        "deeptutor.agents.question.agents.followup_agent",
+        "wenjin.agents.question.agents.followup_agent",
         FollowupAgent=FakeFollowupAgent,
     )
     _install_module(
         monkeypatch,
-        "deeptutor.services.llm.config",
+        "wenjin.services.llm.config",
         get_llm_config=lambda: SimpleNamespace(api_key="k", base_url="u", api_version="v1"),
     )
 
@@ -322,8 +322,8 @@ async def test_deep_research_capability_delegates_to_pipeline(
     in the capability module so we can assert what it was called with
     without spinning up real LLM I/O.
     """
-    import deeptutor.agents.research.capability as deep_research_mod
-    import deeptutor.agents.research.request_config  # noqa: F401
+    import wenjin.agents.research.capability as deep_research_mod
+    import wenjin.agents.research.request_config  # noqa: F401
 
     captured: dict[str, Any] = {}
 
@@ -424,7 +424,7 @@ async def test_visualize_capability_reuses_chat_loop_and_preserves_attachments(
             _ = stream
             captured["attachments"] = context.attachments
             context.metadata["_visualizer_result"] = {
-                "schema_version": "deeptutor.visualization/v1",
+                "schema_version": "wenjin.visualization/v1",
                 "render_type": "svg",
                 "renderer": {
                     "id": "svg",
@@ -454,7 +454,7 @@ async def test_visualize_capability_reuses_chat_loop_and_preserves_attachments(
         FakeAgenticChatPipeline,
     )
     monkeypatch.setattr(
-        "deeptutor.agents.visualize.capability.get_visualize_params",
+        "wenjin.agents.visualize.capability.get_visualize_params",
         lambda: {"temperature": 0.23, "max_tokens": 12345},
     )
 
@@ -494,7 +494,7 @@ async def test_deep_question_rejects_empty_custom_topic_before_workspace(
     """Invalid input returns a clear error before workspace allocation."""
 
     monkeypatch.setattr(
-        "deeptutor.services.llm.config.get_llm_config",
+        "wenjin.services.llm.config.get_llm_config",
         lambda: SimpleNamespace(api_key="", base_url="", api_version=""),
     )
 
@@ -503,7 +503,7 @@ async def test_deep_question_rejects_empty_custom_topic_before_workspace(
             raise AssertionError("workspace must not be allocated for invalid input")
 
     monkeypatch.setattr(
-        "deeptutor.services.path_service.get_path_service",
+        "wenjin.services.path_service.get_path_service",
         lambda: FailingPathService(),
     )
 

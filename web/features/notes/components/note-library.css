@@ -1,13 +1,13 @@
 /* Notebook library: page cards read like the pages themselves — icon,
    title, a few lines of plain text — and keep their actions out of sight
    until asked for. */
-.dt-notes-toolbar {
+.wj-notes-toolbar {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 18px;
 }
-.dt-notes-search {
+.wj-notes-search {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -21,13 +21,13 @@
     box-shadow 140ms,
     background-color 140ms;
 }
-.dt-notes-search:focus-within {
+.wj-notes-search:focus-within {
   background: var(--background);
   box-shadow:
     0 0 0 1px var(--border),
     0 0 0 4px color-mix(in srgb, var(--ring) 14%, transparent);
 }
-.dt-notes-search input {
+.wj-notes-search input {
   flex: 1;
   min-width: 0;
   background: transparent;
@@ -35,52 +35,52 @@
   font-size: 13.5px;
   color: var(--foreground);
 }
-.dt-notes-search input::-webkit-search-cancel-button {
+.wj-notes-search input::-webkit-search-cancel-button {
   display: none;
 }
-.dt-notes-count {
+.wj-notes-count {
   margin-left: auto;
   font-size: 12px;
   color: var(--muted-foreground);
 }
-.dt-notes-section + .dt-notes-section {
+.wj-notes-section + .wj-notes-section {
   margin-top: 28px;
 }
-.dt-notes-section h2 {
+.wj-notes-section h2 {
   margin-bottom: 10px;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--muted-foreground);
 }
-.dt-notes-grid {
+.wj-notes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
   gap: 12px;
 }
-.dt-notes-card {
+.wj-notes-card {
   position: relative;
   min-width: 0;
   border-radius: 12px;
   background: var(--background);
   box-shadow:
-    0 0 0 1px rgb(var(--dt-ink, 55 53 47) / 0.09),
+    0 0 0 1px rgb(var(--wj-ink, 55 53 47) / 0.09),
     0 1px 2px rgb(15 15 15 / 0.03);
   transition:
-    box-shadow 180ms var(--dt-ease, ease-out),
-    transform 180ms var(--dt-ease, ease-out);
+    box-shadow 180ms var(--wj-ease, ease-out),
+    transform 180ms var(--wj-ease, ease-out);
 }
-.dt-notes-card:hover,
-.dt-notes-card.is-menu-open,
-.dt-notes-card:focus-within {
+.wj-notes-card:hover,
+.wj-notes-card.is-menu-open,
+.wj-notes-card:focus-within {
   box-shadow:
-    0 0 0 1px rgb(var(--dt-ink, 55 53 47) / 0.12),
+    0 0 0 1px rgb(var(--wj-ink, 55 53 47) / 0.12),
     0 2px 4px rgb(15 15 15 / 0.05),
     0 10px 24px -10px rgb(15 15 15 / 0.16);
 }
-.dt-notes-card:hover {
+.wj-notes-card:hover {
   transform: translateY(-1px);
 }
-.dt-notes-card-link {
+.wj-notes-card-link {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -89,24 +89,24 @@
   border-radius: inherit;
   outline: none;
 }
-.dt-notes-card-link:focus-visible {
+.wj-notes-card-link:focus-visible {
   box-shadow: 0 0 0 2px var(--ring);
 }
-.dt-notes-card-cover {
+.wj-notes-card-cover {
   height: 46px;
   flex-shrink: 0;
 }
-.dt-notes-card-body {
+.wj-notes-card-body {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
   padding: 16px 16px 14px;
 }
-.dt-notes-card.has-cover .dt-notes-card-body {
+.wj-notes-card.has-cover .wj-notes-card-body {
   padding-top: 0;
 }
-.dt-notes-card-icon {
+.wj-notes-card-icon {
   display: flex;
   align-items: flex-end;
   height: 28px;
@@ -115,12 +115,12 @@
   line-height: 1;
   color: var(--muted-foreground);
 }
-.dt-notes-card.has-cover .dt-notes-card-icon {
+.wj-notes-card.has-cover .wj-notes-card-icon {
   height: 34px;
   margin-top: -16px;
   font-size: 28px;
 }
-.dt-notes-card h3 {
+.wj-notes-card h3 {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -130,7 +130,7 @@
   line-height: 1.4;
   color: var(--foreground);
 }
-.dt-notes-card p {
+.wj-notes-card p {
   display: -webkit-box;
   flex: 1;
   margin-top: 6px;
@@ -142,10 +142,10 @@
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
-.dt-notes-card p.is-empty {
+.wj-notes-card p.is-empty {
   opacity: 0.6;
 }
-.dt-notes-card footer {
+.wj-notes-card footer {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -156,37 +156,37 @@
   opacity: 0.85;
   white-space: nowrap;
 }
-.dt-notes-card-menu {
+.wj-notes-card-menu {
   position: absolute;
   top: 10px;
   right: 10px;
   opacity: 0;
   transition: opacity 120ms;
 }
-.dt-notes-card:hover .dt-notes-card-menu,
-.dt-notes-card:focus-within .dt-notes-card-menu,
-.dt-notes-card.is-menu-open .dt-notes-card-menu {
+.wj-notes-card:hover .wj-notes-card-menu,
+.wj-notes-card:focus-within .wj-notes-card-menu,
+.wj-notes-card.is-menu-open .wj-notes-card-menu {
   opacity: 1;
 }
-.dt-notes-card-menu > .dt-note-icon-button {
+.wj-notes-card-menu > .wj-note-icon-button {
   background: color-mix(in srgb, var(--background) 86%, transparent);
 }
-.dt-notes-card-popover {
+.wj-notes-card-popover {
   left: auto;
   right: 0;
   width: 220px;
   transform-origin: top right;
 }
-.dt-menu-item.is-danger {
+.wj-menu-item.is-danger {
   color: #dc2626;
 }
-.dt-notes-confirm {
+.wj-notes-confirm {
   padding: 4px 8px 6px;
   font-size: 12px;
   line-height: 1.5;
   color: var(--muted-foreground);
 }
-.dt-notes-error {
+.wj-notes-error {
   margin-bottom: 16px;
   padding: 8px 12px;
   border-radius: 8px;
@@ -194,59 +194,59 @@
   font-size: 12.5px;
   color: #b91c1c;
 }
-.dt-notes-none {
+.wj-notes-none {
   padding: 48px 0;
   text-align: center;
   font-size: 13px;
   color: var(--muted-foreground);
 }
-.dt-notes-skeleton {
+.wj-notes-skeleton {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
   gap: 12px;
   margin-top: 52px;
 }
-.dt-notes-skeleton > div {
+.wj-notes-skeleton > div {
   height: 176px;
   border-radius: 12px;
   background: var(--secondary);
-  animation: dt-notes-pulse 1.4s ease-in-out infinite;
+  animation: wj-notes-pulse 1.4s ease-in-out infinite;
 }
-@keyframes dt-notes-pulse {
+@keyframes wj-notes-pulse {
   50% {
     opacity: 0.55;
   }
 }
-.dt-notes-empty {
+.wj-notes-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 72px 24px;
   text-align: center;
 }
-.dt-notes-empty > span {
+.wj-notes-empty > span {
   font-size: 40px;
 }
-.dt-notes-empty h2 {
+.wj-notes-empty h2 {
   margin-top: 14px;
   font-size: 15px;
   font-weight: 600;
 }
-.dt-notes-empty p {
+.wj-notes-empty p {
   max-width: 380px;
   margin-top: 6px;
   font-size: 13px;
   line-height: 1.6;
   color: var(--muted-foreground);
 }
-.dt-notes-empty > div {
+.wj-notes-empty > div {
   display: flex;
   gap: 8px;
   margin-top: 18px;
 }
 
 /* Flashcard review: one card, one decision. */
-.dt-notes-review-trigger {
+.wj-notes-review-trigger {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -258,10 +258,10 @@
   color: var(--foreground);
   transition: background-color 120ms;
 }
-.dt-notes-review-trigger:hover {
+.wj-notes-review-trigger:hover {
   background: var(--accent, var(--secondary));
 }
-.dt-notes-review-count {
+.wj-notes-review-count {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
@@ -272,14 +272,14 @@
   line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
-.dt-notes-review {
+.wj-notes-review {
   width: min(520px, 92vw);
   padding: 14px 18px 20px;
   border-radius: 16px;
   background: var(--background);
-  box-shadow: var(--dt-shadow-md, 0 20px 50px rgb(0 0 0 / 0.2));
+  box-shadow: var(--wj-shadow-md, 0 20px 50px rgb(0 0 0 / 0.2));
 }
-.dt-notes-review header {
+.wj-notes-review header {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -287,13 +287,13 @@
   font-size: 13px;
   font-weight: 500;
 }
-.dt-notes-review-heading {
+.wj-notes-review-heading {
   display: inline-flex;
   min-width: 0;
   align-items: center;
   gap: 10px;
 }
-.dt-notes-review-export {
+.wj-notes-review-export {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -301,18 +301,18 @@
   font-weight: 400;
   color: var(--muted-foreground);
 }
-.dt-notes-review-export:hover:not(:disabled) {
+.wj-notes-review-export:hover:not(:disabled) {
   color: var(--foreground);
 }
-.dt-notes-review-export:disabled {
+.wj-notes-review-export:disabled {
   opacity: 0.5;
 }
-.dt-notes-review header > span:nth-child(2) {
+.wj-notes-review header > span:nth-child(2) {
   margin-left: auto;
   font-weight: 400;
   color: var(--muted-foreground);
 }
-.dt-notes-review-card {
+.wj-notes-review-card {
   display: flex;
   min-height: 180px;
   flex-direction: column;
@@ -323,35 +323,35 @@
   background: var(--secondary);
   text-align: center;
 }
-.dt-notes-review-card .is-front {
+.wj-notes-review-card .is-front {
   font-family: var(--font-serif), Georgia, serif;
   font-size: 19px;
   line-height: 1.45;
 }
-.dt-notes-review-card .is-back {
+.wj-notes-review-card .is-back {
   padding-top: 14px;
   border-top: 1px dashed var(--border);
   font-size: 14.5px;
   line-height: 1.6;
   color: var(--foreground);
 }
-.dt-notes-review-source {
+.wj-notes-review-source {
   display: block;
   margin-top: 10px;
   font-size: 12px;
   text-align: center;
   color: var(--muted-foreground);
 }
-.dt-notes-review-source:hover {
+.wj-notes-review-source:hover {
   color: var(--foreground);
 }
-.dt-notes-review-actions {
+.wj-notes-review-actions {
   display: flex;
   justify-content: center;
   gap: 8px;
   margin-top: 18px;
 }
-.dt-notes-review-actions button {
+.wj-notes-review-actions button {
   min-width: 112px;
   height: 36px;
   padding: 0 16px;
@@ -363,21 +363,21 @@
     background-color 120ms,
     opacity 120ms;
 }
-.dt-notes-review-actions button:hover {
+.wj-notes-review-actions button:hover {
   background: var(--accent, var(--secondary));
 }
-.dt-notes-review-actions button.is-primary {
+.wj-notes-review-actions button.is-primary {
   background: var(--foreground);
   color: var(--background);
   box-shadow: none;
 }
-.dt-notes-review-actions button.is-primary:hover {
+.wj-notes-review-actions button.is-primary:hover {
   opacity: 0.9;
 }
-.dt-notes-review-actions button:disabled {
+.wj-notes-review-actions button:disabled {
   opacity: 0.5;
 }
-.dt-notes-review-done {
+.wj-notes-review-done {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -385,10 +385,10 @@
   padding: 36px 0 20px;
   font-size: 14px;
 }
-.dt-notes-review-done > span {
+.wj-notes-review-done > span {
   font-size: 32px;
 }
-.dt-notes-review-error {
+.wj-notes-review-error {
   margin-top: 12px;
   font-size: 12px;
   text-align: center;

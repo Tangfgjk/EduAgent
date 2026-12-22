@@ -15,26 +15,26 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.services.config.provider_runtime import (
+from wenjin.services.config.provider_runtime import (
     resolve_imagegen_runtime_config,
     resolve_videogen_runtime_config,
 )
-from deeptutor.services.generation_http import (
+from wenjin.services.generation_http import (
     GenerationProviderError,
     build_auth_headers,
     decode_base64_media,
     join_api_path,
 )
-from deeptutor.services.imagegen import generate_image
-from deeptutor.services.imagegen.adapters.chat_completions import ChatCompletionsImagegenAdapter
-from deeptutor.services.imagegen.adapters.dashscope import DashScopeImagegenAdapter
-from deeptutor.services.imagegen.adapters.openai_compat import OpenAICompatImagegenAdapter
-from deeptutor.services.imagegen.config import ImagegenConfig
-from deeptutor.services.videogen import generate_video, probe_video
-from deeptutor.services.videogen.adapters.async_task import AsyncTaskVideogenAdapter
-from deeptutor.services.videogen.adapters.dashscope import DashScopeVideogenAdapter
-from deeptutor.services.videogen.config import VideogenConfig
-from deeptutor.tools.media_gen_tool import ImagegenTool, VideogenTool
+from wenjin.services.imagegen import generate_image
+from wenjin.services.imagegen.adapters.chat_completions import ChatCompletionsImagegenAdapter
+from wenjin.services.imagegen.adapters.dashscope import DashScopeImagegenAdapter
+from wenjin.services.imagegen.adapters.openai_compat import OpenAICompatImagegenAdapter
+from wenjin.services.imagegen.config import ImagegenConfig
+from wenjin.services.videogen import generate_video, probe_video
+from wenjin.services.videogen.adapters.async_task import AsyncTaskVideogenAdapter
+from wenjin.services.videogen.adapters.dashscope import DashScopeVideogenAdapter
+from wenjin.services.videogen.config import VideogenConfig
+from wenjin.tools.media_gen_tool import ImagegenTool, VideogenTool
 
 
 def _patch_http(
@@ -579,10 +579,10 @@ async def test_imagegen_tool_saves_then_presents_selected_workspace_artifact(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Mock E2E: provider bytes -> outputs/ -> opaque openable snapshot."""
-    import deeptutor.services.imagegen as imagegen_mod
-    from deeptutor.services.workspace import get_content_workspace_service
-    from deeptutor.tools.media_gen_tool import ImagegenTool
-    from deeptutor.tools.workspace import WorkspacePresentTool
+    import wenjin.services.imagegen as imagegen_mod
+    from wenjin.services.workspace import get_content_workspace_service
+    from wenjin.tools.media_gen_tool import ImagegenTool
+    from wenjin.tools.workspace import WorkspacePresentTool
 
     async def fake_generate_image(prompt: str, **_kwargs: Any) -> list[tuple[bytes, str]]:
         return [(b"\x89PNG\r\n\x1a\nfake", "image/png")]
@@ -590,7 +590,7 @@ async def test_imagegen_tool_saves_then_presents_selected_workspace_artifact(
     monkeypatch.setattr(imagegen_mod, "generate_image", fake_generate_image)
     selected = tmp_path / "selected-workspace"
     selected.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(selected))
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(selected))
     workspace_service = get_content_workspace_service()
     runtime = workspace_service.create_runtime_context(
         capability="chat", session_id="session-a", turn_id="turn-a"
@@ -635,10 +635,10 @@ async def test_imagegen_tool_without_injected_workspace_uses_public_fallback(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Direct SDK calls use the selected workspace's outputs/, never legacy data paths."""
-    import deeptutor.services.imagegen as imagegen_mod
-    from deeptutor.services.workspace import get_content_workspace_service
-    from deeptutor.tools.media_gen_tool import ImagegenTool
-    from deeptutor.tools.workspace import WorkspacePresentTool
+    import wenjin.services.imagegen as imagegen_mod
+    from wenjin.services.workspace import get_content_workspace_service
+    from wenjin.tools.media_gen_tool import ImagegenTool
+    from wenjin.tools.workspace import WorkspacePresentTool
 
     async def fake_generate_image(prompt: str, **_kwargs: Any) -> list[tuple[bytes, str]]:
         return [(b"\x89PNG\r\n\x1a\nfake", "image/png")]
@@ -646,7 +646,7 @@ async def test_imagegen_tool_without_injected_workspace_uses_public_fallback(
     monkeypatch.setattr(imagegen_mod, "generate_image", fake_generate_image)
     selected = tmp_path / "sdk-workspace"
     selected.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(selected))
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(selected))
 
     result = await ImagegenTool().execute(prompt="fallback image")
 
@@ -674,10 +674,10 @@ async def test_videogen_tool_forwards_progress_then_presents(
 ) -> None:
     """videogen must forward progress to its event_sink (resets the chat idle
     watchdog during long renders) and save the video to a public path."""
-    import deeptutor.services.videogen as videogen_mod
-    from deeptutor.services.workspace import get_content_workspace_service
-    from deeptutor.tools.media_gen_tool import VideogenTool
-    from deeptutor.tools.workspace import WorkspacePresentTool
+    import wenjin.services.videogen as videogen_mod
+    from wenjin.services.workspace import get_content_workspace_service
+    from wenjin.tools.media_gen_tool import VideogenTool
+    from wenjin.tools.workspace import WorkspacePresentTool
 
     async def fake_generate_video(
         prompt: str, *, progress: Any = None, **_kwargs: Any
@@ -695,7 +695,7 @@ async def test_videogen_tool_forwards_progress_then_presents(
 
     selected = tmp_path / "video-workspace"
     selected.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(selected))
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(selected))
     workspace_service = get_content_workspace_service()
     runtime = workspace_service.create_runtime_context(
         capability="chat", session_id="session-v", turn_id="turn-v"

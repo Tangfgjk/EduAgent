@@ -605,7 +605,7 @@ export default function ChatWorkspace() {
     prefillInputRef.current?.(text);
   }, []);
 
-  // A message handed over by another page (Settings' "set up with DeepTutor"
+  // A message handed over by another page (Settings' "set up with Wenjin"
   // button). Prefilled rather than sent: the user reads what will be asked and
   // presses enter themselves. Consumed once, so a refresh does not retype it.
   //
@@ -1955,12 +1955,12 @@ export default function ChatWorkspace() {
     () => state.knowledgeBases.find((name) => agentNameSet.has(name)) ?? null,
     [state.knowledgeBases, agentNameSet],
   );
-  // How many times DeepTutor may consult the selected agent this turn. Seeded
+  // How many times Wenjin may consult the selected agent this turn. Seeded
   // from the configured default; the composer's stepper overrides it per turn.
   const [subagentBudget, setSubagentBudget] = useState<number | null>(null);
   const [selectedPartner, setSelectedPartner] = useState<string | null>(null);
   const [selectedPartnerGroup, setSelectedPartnerGroup] = useState<string | null>(null);
-  // Who answers instead of DeepTutor. The conversation holds it, so a
+  // Who answers instead of Wenjin. The conversation holds it, so a
   // hand-over lasts until the learner takes it back, survives the draft
   // becoming a session, and never follows them to another chat.
   const answerBy = state.answerBy;
@@ -2105,7 +2105,7 @@ export default function ChatWorkspace() {
         config = buildResearchWSConfig(researchConfig);
       }
       // When a connected agent is selected, carry the per-turn consult budget
-      // (how many times DeepTutor may ask it) so the subagent capability uses it.
+      // (how many times Wenjin may ask it) so the subagent capability uses it.
       if (selectedAgent && subagentBudget) {
         config = { ...(config ?? {}), subagent_consult_budget: subagentBudget };
       }
@@ -2588,7 +2588,7 @@ export default function ChatWorkspace() {
             {/* 「聊天 / this conversation」 and the conversation's actions go
                 up into the page bar; without one (phones, the classic layout)
                 they stay in this row, which is then all that is left of it. */}
-            <div className="dt-chat-head mx-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-6 pt-3 pb-0">
+            <div className="wj-chat-head mx-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-6 pt-3 pb-0">
               <PageBarSlot name="instance" className="group/title min-w-0 flex flex-1 items-center gap-2">
                 {titleInBar ? (
                   sessionTitleEditing ? (
@@ -2622,7 +2622,7 @@ export default function ChatWorkspace() {
                         onKeyDown={handleSessionTitleKeyDown}
                         disabled={sessionTitleSaving}
                         aria-label={t("Session title")}
-                        className="dt-chat-title min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 font-serif text-[17px] font-semibold tracking-[-0.01em] text-[var(--foreground)] shadow-sm outline-none transition focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/20 disabled:opacity-60"
+                        className="wj-chat-title min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 font-serif text-[17px] font-semibold tracking-[-0.01em] text-[var(--foreground)] shadow-sm outline-none transition focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/20 disabled:opacity-60"
                         maxLength={100}
                       />
                     ) : (
@@ -2637,7 +2637,7 @@ export default function ChatWorkspace() {
                           type="button"
                           onClick={startSessionTitleEdit}
                           disabled={!canRenameSession}
-                          className="dt-chat-title inline-flex min-w-0 max-w-full items-center gap-2 rounded-xl px-2 py-1 text-left font-serif text-[17px] font-semibold tracking-[-0.01em] text-[var(--foreground)] transition hover:bg-[var(--muted)]/55 disabled:cursor-default disabled:hover:bg-transparent"
+                          className="wj-chat-title inline-flex min-w-0 max-w-full items-center gap-2 rounded-xl px-2 py-1 text-left font-serif text-[17px] font-semibold tracking-[-0.01em] text-[var(--foreground)] transition hover:bg-[var(--muted)]/55 disabled:cursor-default disabled:hover:bg-transparent"
                         >
                           <span className="truncate">{displaySessionTitle}</span>
                           {canRenameSession ? (
@@ -3188,7 +3188,7 @@ function SubagentTabWatcher({
   viewerPanelRef: React.MutableRefObject<SessionViewerPanelHandle | null>;
 }) {
   useEffect(() => {
-    // Group by turn so all of one turn's consults (DeepTutor may ask the agent
+    // Group by turn so all of one turn's consults (Wenjin may ask the agent
     // several questions in a row, each its own tool call) land in one tab as a
     // single running dialogue; fall back to the call id when no turn is set.
     const groups = new Map<string, { label: string; events: StreamEvent[] }>();

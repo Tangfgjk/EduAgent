@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.rag.index_probe import (
+from wenjin.services.rag.index_probe import (
     _llamaindex_doc_count,
     has_ready_provider_index,
     inspect_kb_versions,
@@ -14,8 +14,8 @@ from deeptutor.services.rag.index_probe import (
     inspect_provider_version,
     provider_failure_summary,
 )
-from deeptutor.services.rag.pipelines.graphrag import storage as graphrag_storage
-from deeptutor.services.rag.pipelines.pageindex import storage as pageindex_storage
+from wenjin.services.rag.pipelines.graphrag import storage as graphrag_storage
+from wenjin.services.rag.pipelines.pageindex import storage as pageindex_storage
 
 
 def _write_meta(version_dir: Path, *, provider: str, signature: str | None = None) -> None:
@@ -191,7 +191,7 @@ def test_llamaindex_doc_count_cached_until_file_changes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Repeated probes must not re-parse docstore.json (issue #859)."""
-    from deeptutor.services.rag.index_probe import _read_json
+    from wenjin.services.rag.index_probe import _read_json
 
     docstore = tmp_path / "docstore.json"
     docstore.write_text(
@@ -206,7 +206,7 @@ def test_llamaindex_doc_count_cached_until_file_changes(
         reads.append(str(path))
         return real_read(path)
 
-    monkeypatch.setattr("deeptutor.services.rag.index_probe._read_json", counting_read)
+    monkeypatch.setattr("wenjin.services.rag.index_probe._read_json", counting_read)
 
     assert _llamaindex_doc_count(docstore) == 2
     # Second probe on an unchanged file must be served from the cache.
@@ -226,7 +226,7 @@ def test_llamaindex_doc_count_missing_file_is_not_cached(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A missing docstore must not poison the cache for a later-created file."""
-    from deeptutor.services.rag.index_probe import _read_json
+    from wenjin.services.rag.index_probe import _read_json
 
     docstore = tmp_path / "docstore.json"
 
@@ -237,7 +237,7 @@ def test_llamaindex_doc_count_missing_file_is_not_cached(
         reads.append(str(path))
         return real_read(path)
 
-    monkeypatch.setattr("deeptutor.services.rag.index_probe._read_json", counting_read)
+    monkeypatch.setattr("wenjin.services.rag.index_probe._read_json", counting_read)
 
     assert _llamaindex_doc_count(docstore) is None
     # A missing docstore short-circuits on stat() — no parse is attempted, and

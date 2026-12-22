@@ -18,7 +18,7 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_opt_in_batches_preserve_node_alignment_and_progress(tmp_path, monkeypatch):
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     calls = []
 
@@ -55,8 +55,8 @@ async def test_opt_in_batches_preserve_node_alignment_and_progress(tmp_path, mon
 
 @pytest.mark.asyncio
 async def test_opt_in_auth_failure_stops_waiting_groups(tmp_path, monkeypatch):
-    from deeptutor.services.llm.exceptions import LLMAuthenticationError
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.llm.exceptions import LLMAuthenticationError
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     calls = []
 
@@ -94,7 +94,7 @@ def _install_multimodal_clients(
     """Wire fake multimodal embedding + vision clients so images are described."""
     from types import SimpleNamespace
 
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     monkeypatch.setattr(loader_module, "image_description_limits", lambda: limits)
 
@@ -123,7 +123,7 @@ def _install_multimodal_clients(
 @pytest.mark.asyncio
 async def test_image_description_runs_bounded_concurrently(tmp_path, monkeypatch):
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     state = {"inflight": 0, "max": 0}
 
@@ -146,7 +146,7 @@ async def test_image_description_runs_bounded_concurrently(tmp_path, monkeypatch
 @pytest.mark.asyncio
 async def test_image_description_per_image_timeout_skips_and_keeps_order(tmp_path, monkeypatch):
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     async def complete(prompt, image_filename=None, **kwargs):
         if "slow" in (image_filename or ""):
@@ -170,7 +170,7 @@ async def test_image_description_per_image_timeout_skips_and_keeps_order(tmp_pat
 @pytest.mark.asyncio
 async def test_image_description_reports_progress(tmp_path, monkeypatch):
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     async def complete(prompt, **kwargs):
         return "desc"
@@ -194,7 +194,7 @@ async def test_image_description_reports_progress(tmp_path, monkeypatch):
 @pytest.mark.asyncio
 async def test_image_description_skips_failed_and_empty(tmp_path, monkeypatch):
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     async def complete(prompt, image_filename=None, **kwargs):
         name = image_filename or ""
@@ -216,7 +216,7 @@ async def test_image_description_skips_failed_and_empty(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_batches_bound_concurrency_and_finish_progress(tmp_path, monkeypatch):
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     inflight = 0
     peak = 0
@@ -251,7 +251,7 @@ async def test_batches_bound_concurrency_and_finish_progress(tmp_path, monkeypat
 
 @pytest.mark.asyncio
 async def test_batch_deadline_covers_split_fallback(tmp_path, monkeypatch):
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     calls = []
 
@@ -282,9 +282,9 @@ async def test_cached_batch_ingestion_keeps_source_alignment_and_reports_all_pro
 ):
     from types import SimpleNamespace
 
-    from deeptutor.services.llm import image_caption_cache
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.llm import image_caption_cache
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     calls = []
 
@@ -331,7 +331,7 @@ async def test_a_raising_caption_group_does_not_abort_the_ingest(tmp_path, monke
     ingest instead of dropping that group's captions.
     """
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     async def never_called(*args, **kwargs):
         raise AssertionError("the batcher stub owns this call")

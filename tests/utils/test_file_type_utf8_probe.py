@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.utils.file_types import DocumentType, FileTypeRouter
+from wenjin.utils.file_types import DocumentType, FileTypeRouter
 
 
 @pytest.mark.parametrize(

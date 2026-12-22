@@ -4,7 +4,7 @@ stale training-data dates when composing web_search queries.
 
 Regression guard for the bug where "今天上海天气怎样？" produced a web_search
 query of "上海天气 2025年6月" — a year stale relative to the real clock.
-See ``deeptutor/agents/loop/prompt_blocks.py:_runtime_context_block``.
+See ``wenjin/agents/loop/prompt_blocks.py:_runtime_context_block``.
 """
 
 from __future__ import annotations
@@ -15,14 +15,14 @@ from pathlib import Path
 import pytest
 import yaml
 
-from deeptutor.agents.loop import prompt_blocks as prompt_blocks_module
-from deeptutor.agents.loop.prompt_blocks import ChatPromptAssembler
-from deeptutor.core.context import UnifiedContext
+from wenjin.agents.loop import prompt_blocks as prompt_blocks_module
+from wenjin.agents.loop.prompt_blocks import ChatPromptAssembler
+from wenjin.core.context import UnifiedContext
 
 # Deliberately omits ``runtime_context``: exercises the code-default fallback,
 # so the date is injected even when a prompt map lacks the entry.
 PROMPTS_NO_RUNTIME = {
-    "general": "You are DeepTutor.",
+    "general": "You are Wenjin.",
     "runtime_policy": "policy",
     "loop": {"system": "loop"},
 }
@@ -80,7 +80,7 @@ def test_default_injects_real_current_date_zh():
 def test_yaml_template_substitutes_placeholder():
     """The shipped yaml template carries ``{datetime}``; the assembler must
     swap it for the real date rather than leaking the raw placeholder."""
-    root = Path(__file__).resolve().parents[3] / "deeptutor/agents/chat/prompts"
+    root = Path(__file__).resolve().parents[3] / "wenjin/agents/chat/prompts"
     prompts = yaml.safe_load((root / "en" / "agentic_chat.yaml").read_text(encoding="utf-8"))
     content = _runtime_block(ChatPromptAssembler(prompts=prompts, language="en"))
     assert "{datetime}" not in content
@@ -88,7 +88,7 @@ def test_yaml_template_substitutes_placeholder():
 
 
 def test_shipped_yaml_carries_runtime_context_template():
-    root = Path(__file__).resolve().parents[3] / "deeptutor/agents/chat/prompts"
+    root = Path(__file__).resolve().parents[3] / "wenjin/agents/chat/prompts"
     for lang in ("en", "zh"):
         data = yaml.safe_load((root / lang / "agentic_chat.yaml").read_text(encoding="utf-8"))
         assert "runtime_context" in data, f"{lang} missing runtime_context"

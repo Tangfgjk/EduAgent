@@ -48,7 +48,7 @@ export function LearningShell({
       {back && (
         <Link
           href={LEARNING_HUB}
-          className="dt-section-back mb-5 inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+          className="wj-section-back mb-5 inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
         >
           <ArrowLeft size={14} />
           {learningLabel}

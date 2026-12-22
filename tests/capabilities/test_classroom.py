@@ -5,9 +5,9 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 import pytest
 
-from deeptutor.learning import classroom as cr
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning import classroom as cr
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.fixture
@@ -114,7 +114,7 @@ def test_hidden_answer_idempotent_assisted_evidence_and_resume(room):
     assert e.result == "correct" and e.diagnostic_context.assistance == "assisted"
     assert not p.pending_question
     assert cr.load(store, "p", cid)["answers"]["scene-0"]["choice"] == 1
-    from deeptutor.learning.diagnostic_datasets import catalogue
+    from wenjin.learning.diagnostic_datasets import catalogue
 
     assert catalogue(store, "p")["quality"]["eligible"] == 0
     assert catalogue(store, "p")["rows"][0]["classroom_origin"]["classroom_id"] == cid
@@ -224,7 +224,7 @@ def test_coverage_validation_and_followup_context(room, monkeypatch):
         captures.append(json.loads(kw["prompt"]))
         return "有界解释"
 
-    monkeypatch.setattr("deeptutor.services.llm.client.LLMClient.complete", fake)
+    monkeypatch.setattr("wenjin.services.llm.client.LLMClient.complete", fake)
     asyncio.run(cr.ask(store, "p", cid, 0, "解释定义", "first"))
     asyncio.run(cr.ask(store, "p", cid, 0, "刚才的再举个例子", "second"))
     assert captures[-1]["history"][0]["response"] == "有界解释"
@@ -243,7 +243,7 @@ def test_whiteboard_generation_rejects_empty_steps(room, monkeypatch):
     async def fake(self, **kw):
         return json.dumps({"title": "白板", "content": "定义", "steps": []})
 
-    monkeypatch.setattr("deeptutor.services.llm.client.LLMClient.complete", fake)
+    monkeypatch.setattr("wenjin.services.llm.client.LLMClient.complete", fake)
     with pytest.raises(ValueError, match="白板缺少有效步骤"):
         asyncio.run(cr.generate(d))
 
@@ -258,7 +258,7 @@ def test_concurrent_duplicate_question_calls_model_once(room, monkeypatch):
         await asyncio.sleep(0.1)
         return "解释"
 
-    monkeypatch.setattr("deeptutor.services.llm.client.LLMClient.complete", fake)
+    monkeypatch.setattr("wenjin.services.llm.client.LLMClient.complete", fake)
 
     async def run():
         a = asyncio.create_task(cr.ask(store, "p", c["id"], 0, "同一问题", "same"))
@@ -272,7 +272,7 @@ def test_concurrent_duplicate_question_calls_model_once(room, monkeypatch):
 
 
 def test_delete_revokes_assets_preserves_project_and_allows_fresh_generation(room):
-    from deeptutor.learning import classroom_media as media
+    from wenjin.learning import classroom_media as media
 
     store, _ = room
     course = cr.create(store, "p", [], 15, True)
@@ -472,7 +472,7 @@ def test_projection_retry_retains_answer_time_objective_snapshot(room, monkeypat
     store, course = room
     cid = course["id"]
     ready(store, cid)
-    from deeptutor.learning import goal_contract as goals
+    from wenjin.learning import goal_contract as goals
 
     goals.confirm(
         store,

@@ -12,15 +12,15 @@ def _auth(token: str) -> dict[str, str]:
 
 
 def _client(mu_isolated_root, monkeypatch) -> tuple[TestClient, dict]:
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.api.routers import multi_user as multi_user_router
-    from deeptutor.book import engine as engine_module
-    from deeptutor.book import storage as storage_module
-    from deeptutor.book.models import Book
-    from deeptutor.book.storage import BookStorage
-    from deeptutor.multi_user.identity import save_user
-    from deeptutor.multi_user.paths import get_admin_path_service
-    from deeptutor.services.auth import TokenPayload, hash_password
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.api.routers import multi_user as multi_user_router
+    from wenjin.book import engine as engine_module
+    from wenjin.book import storage as storage_module
+    from wenjin.book.models import Book
+    from wenjin.book.storage import BookStorage
+    from wenjin.multi_user.identity import save_user
+    from wenjin.multi_user.paths import get_admin_path_service
+    from wenjin.services.auth import TokenPayload, hash_password
 
     root = save_user("root", hash_password("root-password"), role="admin")
     guardian = save_user("guardian", hash_password("guardian-password"))
@@ -259,8 +259,8 @@ def test_guardian_can_assign_only_read_access_to_approved_books(mu_isolated_root
         "bk_approved",
     }
 
-    from deeptutor.multi_user.book_permission import BookPermission
-    from deeptutor.multi_user.identity import set_book_permission
+    from wenjin.multi_user.book_permission import BookPermission
+    from wenjin.multi_user.identity import set_book_permission
 
     assert set_book_permission("learner", BookPermission(create=True, default="read"))
     narrowed = client.put(
@@ -327,7 +327,7 @@ def test_guardian_can_adjust_only_the_exposed_learning_restrictions(mu_isolated_
         "extensions": [],
     }
 
-    from deeptutor.multi_user.grants import load_grant
+    from wenjin.multi_user.grants import load_grant
 
     grant = load_grant(learner_id)
     assert grant["learning_policy"]["allowed_capabilities"] == [
@@ -353,13 +353,13 @@ def test_guardian_can_reset_local_credentials_without_returning_or_auditing_secr
     )
     assert created.status_code == 201
 
-    from deeptutor.api.routers import multi_user as multi_user_router
-    from deeptutor.multi_user.device_credentials import (
+    from wenjin.api.routers import multi_user as multi_user_router
+    from wenjin.multi_user.device_credentials import (
         begin_device_session,
         issue_device_credential,
         validate_device_token,
     )
-    from deeptutor.services.auth import verify_password
+    from wenjin.services.auth import verify_password
 
     monkeypatch.setattr(multi_user_router, "POCKETBASE_ENABLED", True)
     unsupported = client.post(
@@ -391,7 +391,7 @@ def test_guardian_can_reset_local_credentials_without_returning_or_auditing_secr
     assert "temporary_password" not in reset.json()
     assert "new_password" not in reset.json()
 
-    from deeptutor.multi_user.identity import load_users
+    from wenjin.multi_user.identity import load_users
 
     learner_hash = load_users()["learner"]["hash"]
     assert verify_password("learner-password", learner_hash) is False
@@ -425,7 +425,7 @@ def test_user_deletion_revokes_related_guardian_records(mu_isolated_root, monkey
     )
     assert created.status_code == 201
 
-    from deeptutor.multi_user.identity import delete_user
+    from wenjin.multi_user.identity import delete_user
 
     assert delete_user("learner") is True
     history = client.get(
@@ -452,7 +452,7 @@ def test_guardian_access_rechecks_the_current_account_presets(mu_isolated_root, 
     )
     assert created.status_code == 201
 
-    from deeptutor.multi_user.identity import set_preset
+    from wenjin.multi_user.identity import set_preset
 
     assert set_preset("learner", "standard") is True
     report = client.get(

@@ -10,13 +10,13 @@ from unittest.mock import patch
 
 import httpx
 
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.config.provider_runtime import resolve_tts_runtime_config
-from deeptutor.services.voice.adapters import get_tts_adapter
-from deeptutor.services.voice.adapters.mimo import MiMoTTSAdapter
-from deeptutor.services.voice.base import VoiceProviderError, VoiceProviderHTTPError
-from deeptutor.services.voice.config import TTSConfig
-from deeptutor.services.voice.options import voice_model_options
+from wenjin.services.config.model_catalog import ModelCatalogService
+from wenjin.services.config.provider_runtime import resolve_tts_runtime_config
+from wenjin.services.voice.adapters import get_tts_adapter
+from wenjin.services.voice.adapters.mimo import MiMoTTSAdapter
+from wenjin.services.voice.base import VoiceProviderError, VoiceProviderHTTPError
+from wenjin.services.voice.config import TTSConfig
+from wenjin.services.voice.options import voice_model_options
 
 
 class MiMoTTSTests(unittest.IsolatedAsyncioTestCase):
@@ -33,7 +33,7 @@ class MiMoTTSTests(unittest.IsolatedAsyncioTestCase):
 
         client_class = httpx.AsyncClient
         with patch(
-            "deeptutor.services.voice.adapters.mimo.httpx.AsyncClient",
+            "wenjin.services.voice.adapters.mimo.httpx.AsyncClient",
             side_effect=lambda **kwargs: client_class(
                 transport=httpx.MockTransport(handler), **kwargs
             ),
@@ -111,7 +111,7 @@ class MiMoTTSTests(unittest.IsolatedAsyncioTestCase):
             config = self.config()
             setattr(config, field, value)
             with self.subTest(field=field):
-                with patch("deeptutor.services.voice.adapters.mimo.httpx.AsyncClient") as client:
+                with patch("wenjin.services.voice.adapters.mimo.httpx.AsyncClient") as client:
                     with self.assertRaises(VoiceProviderError):
                         await MiMoTTSAdapter().synthesize("你好", config)
                 client.assert_not_called()

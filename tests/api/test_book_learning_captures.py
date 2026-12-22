@@ -3,16 +3,16 @@ from __future__ import annotations
 from fastapi import FastAPI
 from starlette.testclient import TestClient
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import (
+from wenjin.api.routers import book as book_router
+from wenjin.book.models import (
     Book,
     ContentType,
     LearningCapture,
     Page,
     PageStatus,
 )
-import deeptutor.book.storage as storage_module
-from deeptutor.services.path_service import PathService
+import wenjin.book.storage as storage_module
+from wenjin.services.path_service import PathService
 
 
 class _StubBookEngine:

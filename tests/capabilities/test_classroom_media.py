@@ -5,10 +5,10 @@ import zipfile
 from psycopg.types.json import Jsonb
 import pytest
 
-from deeptutor.learning import classroom as cr
-from deeptutor.learning import classroom_media as media
-from deeptutor.learning.models import LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning import classroom as cr
+from wenjin.learning import classroom_media as media
+from wenjin.learning.models import LearningProgress
+from wenjin.learning.storage import LearningStore
 
 room = runpy.run_path(str(Path(__file__).with_name("test_classroom.py")))["room"]
 ready = runpy.run_path(str(Path(__file__).with_name("test_classroom.py")))["ready"]

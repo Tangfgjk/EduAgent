@@ -25,7 +25,7 @@ const PAGE = path.join(WEB, "components/settings/TaskModelsWorkspace.tsx");
 const TASKS_PY = path.join(
   WEB,
   "..",
-  "deeptutor/services/model_selection/tasks.py",
+  "wenjin/services/model_selection/tasks.py",
 );
 
 function locale(name: string): Record<string, string> {

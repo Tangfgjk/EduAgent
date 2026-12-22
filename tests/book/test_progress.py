@@ -4,8 +4,8 @@ These three fields existed on the model from the beginning and were never once
 written to, so none of this behaviour had cover.
 """
 
-from deeptutor.book import progress as progress_ops
-from deeptutor.book.models import Progress, QuizAttempt
+from wenjin.book import progress as progress_ops
+from wenjin.book.models import Progress, QuizAttempt
 
 PAGE_TO_CHAPTER = {"pg_1": "ch_1", "pg_2": "ch_2"}
 

@@ -105,7 +105,7 @@ function canvasResult(
   overrides: Partial<VisualizeCanvasResult> = {},
 ): VisualizeCanvasResult {
   return {
-    schema_version: "deeptutor.visualization/v1",
+    schema_version: "wenjin.visualization/v1",
     response: "",
     render_type: "mermaid",
     renderer: {
@@ -299,7 +299,7 @@ it("renders sanitized inline svg with scripts stripped", () => {
     />,
   );
 
-  const svg = container.querySelector(".dt-svg-root svg");
+  const svg = container.querySelector(".wj-svg-root svg");
   expect(svg).toBeInTheDocument();
   expect(container.querySelector("script")).not.toBeInTheDocument();
 });
@@ -346,7 +346,7 @@ it("splits concatenated svg blocks into separate figures", () => {
       })}
     />,
   );
-  expect(container.querySelectorAll(".dt-svg-root svg")).toHaveLength(2);
+  expect(container.querySelectorAll(".wj-svg-root svg")).toHaveLength(2);
 });
 
 it("renders a chartjs chart from a parsed JSON config", async () => {

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.learning.external_diagnoses import (
+from wenjin.learning.external_diagnoses import (
     ExternalImportConflict,
     commit_import,
     external_references,
@@ -13,15 +13,15 @@ from deeptutor.learning.external_diagnoses import (
     preview_import,
     revoke_import,
 )
-from deeptutor.learning.external_diagnosis_models import (
+from wenjin.learning.external_diagnosis_models import (
     ExternalCommitRequest,
     ExternalDiagnosisDocument,
     ExternalPreviewRequest,
 )
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.policy import is_assessed_mastered, next_objective
-from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.wenjin import teaching_decision
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.policy import is_assessed_mastered, next_objective
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.wenjin import teaching_decision
 
 
 def document(**updates):
@@ -236,7 +236,7 @@ def test_stale_results_only_history_and_outline_change_disables_reference(store)
         tx.touch()
 
     # Use a validated enum rather than a raw string in persisted current outline.
-    from deeptutor.learning.models import KnowledgeType
+    from wenjin.learning.models import KnowledgeType
 
     def change(tx):
         tx.progress.modules[0].knowledge_points[0].type = KnowledgeType.PROCEDURE
@@ -260,7 +260,7 @@ def test_revoke_is_idempotent_and_never_reactivates_on_reimport(store):
 
 
 def test_external_reference_does_not_enter_local_observations(store):
-    from deeptutor.learning.diagnosis import project_facts
+    from wenjin.learning.diagnosis import project_facts
 
     commit_import(store, "p", confirmed(store))
     facts = project_facts(store.load("p"))
@@ -277,9 +277,9 @@ def test_revoke_allows_correcting_self_declared_student_binding(store):
 
 
 def test_new_local_success_is_not_overridden_by_external_low_probability(store):
-    from deeptutor.learning import goal_contract as goals
-    from deeptutor.learning.diagnosis import assessment_context
-    from deeptutor.learning.models import LearningEvidence, PendingQuestion, QuizAttempt
+    from wenjin.learning import goal_contract as goals
+    from wenjin.learning.diagnosis import assessment_context
+    from wenjin.learning.models import LearningEvidence, PendingQuestion, QuizAttempt
 
     goals.confirm(
         store,

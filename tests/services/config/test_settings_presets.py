@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from deeptutor.services.config.settings_presets import (
+from wenjin.services.config.settings_presets import (
     SETTINGS_PRESETS_SCHEMA_VERSION,
     get_settings_preset,
     list_settings_presets,
@@ -37,4 +37,4 @@ def test_a_preset_has_the_draft_payloads_the_apply_flow_already_writes() -> None
 
 def test_unknown_presets_are_rejected_without_inventing_a_default() -> None:
     assert get_settings_preset("do-everything") is None
-    assert SETTINGS_PRESETS_SCHEMA_VERSION == "deeptutor.settings-presets/v1"
+    assert SETTINGS_PRESETS_SCHEMA_VERSION == "wenjin.settings-presets/v1"

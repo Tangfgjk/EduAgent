@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-from deeptutor.services.storage.postgres_migration import migrate, migrate_accounts
+from wenjin.services.storage.postgres_migration import migrate, migrate_accounts
 
 if __name__ == "__main__":
     import argparse

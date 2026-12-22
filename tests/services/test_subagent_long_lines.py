@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from deeptutor.services.subagent.openclaw import OpenClawBackend
-from deeptutor.services.subagent.process import stream_process_lines
+from wenjin.services.subagent.openclaw import OpenClawBackend
+from wenjin.services.subagent.process import stream_process_lines
 
 
 @pytest.mark.asyncio

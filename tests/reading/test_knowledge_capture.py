@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.knowledge_capture import (
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.reading.knowledge_capture import (
     mastery_source_records,
     organize_workspace_notes,
     send_workspace_to_notebook,
 )
-from deeptutor.reading.models import Annotation
-from deeptutor.reading.store import ReadingStore
-from deeptutor.services.notebook.service import NotebookManager
+from wenjin.reading.models import Annotation
+from wenjin.reading.store import ReadingStore
+from wenjin.services.notebook.service import NotebookManager
 
 
 def test_notes_keep_quotes_locators_and_create_real_notebook_record(tmp_path: Path) -> None:

@@ -6,18 +6,18 @@ import asyncio
 
 import pytest
 
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import current_workspace_id, workspace_context
-from deeptutor.services.workspace.navigation import session_index
 from tests.services.workspace.test_data_scope import account as account
 from tests.services.workspace.test_http_scope import scoped_client as scoped_client
+from wenjin.services.session import get_sqlite_session_store
+from wenjin.services.workspace.context import current_workspace_id, workspace_context
+from wenjin.services.workspace.navigation import session_index
 
 
 @pytest.mark.asyncio
 async def test_equal_timestamps_use_the_same_order_before_and_after_pagination(account):
     import sqlite3
 
-    from deeptutor.services.path_service import get_path_service
+    from wenjin.services.path_service import get_path_service
 
     target = account.create_workspace("Tied timestamps")["workspace_id"]
     expected = []
@@ -65,24 +65,24 @@ def test_http_lists_and_search_are_scoped_and_only_the_account_index_spans(accou
     with workspace_context(a):
         custom = asyncio.run(get_sqlite_session_store().create_session(title="Custom lesson"))
     client = scoped_client
-    index = client.get(f"/api/sessions?all_workspaces=true&dt_workspace={a}")
+    index = client.get(f"/api/sessions?all_workspaces=true&wj_workspace={a}")
     assert index.status_code == 200, index.text
     assert {row["session_id"] for row in index.json()["sessions"]} == {default["id"], custom["id"]}
-    scoped = client.get(f"/api/sessions?dt_workspace={a}").json()["sessions"]
+    scoped = client.get(f"/api/sessions?wj_workspace={a}").json()["sessions"]
     assert [(row["session_id"], row["content_workspace_id"]) for row in scoped] == [
         (custom["id"], a)
     ]
-    searched = client.get(f"/api/sessions/search?q=lesson&dt_workspace={a}").json()["sessions"]
+    searched = client.get(f"/api/sessions/search?q=lesson&wj_workspace={a}").json()["sessions"]
     assert [row["session_id"] for row in searched] == [custom["id"]]
-    assert client.get(f"/api/sessions/{default['id']}?dt_workspace={a}").status_code == 404
+    assert client.get(f"/api/sessions/{default['id']}?wj_workspace={a}").status_code == 404
     assert (
         client.patch(
-            f"/api/sessions/{default['id']}?dt_workspace={a}", json={"title": "Wrong"}
+            f"/api/sessions/{default['id']}?wj_workspace={a}", json={"title": "Wrong"}
         ).status_code
         == 404
     )
     assert (
-        client.get(f"/api/sessions/{default['id']}?dt_workspace=").json()["title"]
+        client.get(f"/api/sessions/{default['id']}?wj_workspace=").json()["title"]
         == "Default lesson"
     )
 
@@ -116,21 +116,21 @@ def test_move_rejects_combined_changes_before_mutating_either_store(account, sco
     with workspace_context(""):
         row = asyncio.run(get_sqlite_session_store().create_session(title="Keep intact"))
     response = scoped_client.patch(
-        f"/api/sessions/{row['id']}/organization?dt_workspace=",
+        f"/api/sessions/{row['id']}/organization?wj_workspace=",
         json={"workspace_id": target, "pinned": True},
     )
     assert response.status_code == 400, response.text
     assert "separately" in response.json()["detail"]
-    source = scoped_client.get(f"/api/sessions/{row['id']}?dt_workspace=")
+    source = scoped_client.get(f"/api/sessions/{row['id']}?wj_workspace=")
     assert source.status_code == 200
     assert not source.json()["preferences"].get("pinned")
-    assert scoped_client.get(f"/api/sessions/{row['id']}?dt_workspace={target}").status_code == 404
+    assert scoped_client.get(f"/api/sessions/{row['id']}?wj_workspace={target}").status_code == 404
 
 
 def test_learning_index_reads_only_the_request_workspace(account, scoped_client):
-    from deeptutor.api.routers.dashboard import router
-    from deeptutor.book.models import Book
-    from deeptutor.book.storage import get_book_storage
+    from wenjin.api.routers.dashboard import router
+    from wenjin.book.models import Book
+    from wenjin.book.storage import get_book_storage
 
     scoped_client.app.include_router(router, prefix="/api/dashboard")
     a = account.create_workspace("A")["workspace_id"]
@@ -139,7 +139,7 @@ def test_learning_index_reads_only_the_request_workspace(account, scoped_client)
             get_book_storage().save_book(Book(id=book_id, title=book_id))
     for scope, book_id in (("", "bk_default"), (a, "bk_custom")):
         result = scoped_client.get(
-            "/api/dashboard/learning-index", params={"dt_workspace": scope}
+            "/api/dashboard/learning-index", params={"wj_workspace": scope}
         ).json()
         assert result["failed"] == []
         assert [(row["id"], row["content_workspace_id"]) for row in result["sources"]["books"]] == [
@@ -148,9 +148,9 @@ def test_learning_index_reads_only_the_request_workspace(account, scoped_client)
 
 
 def test_learning_library_lists_its_own_workspace_and_mutations_stay_bound(account, scoped_client):
-    from deeptutor.api.routers.dashboard import router
-    from deeptutor.book.models import Book
-    from deeptutor.book.storage import get_book_storage
+    from wenjin.api.routers.dashboard import router
+    from wenjin.book.models import Book
+    from wenjin.book.storage import get_book_storage
 
     scoped_client.app.include_router(router, prefix="/api/dashboard")
     custom = account.create_workspace("Custom")["workspace_id"]
@@ -158,7 +158,7 @@ def test_learning_library_lists_its_own_workspace_and_mutations_stay_bound(accou
         with workspace_context(origin):
             get_book_storage().save_book(Book(id="same-id", title=title))
     result = scoped_client.get(
-        "/api/dashboard/learning-library/books", params={"dt_workspace": custom}
+        "/api/dashboard/learning-library/books", params={"wj_workspace": custom}
     )
     assert result.status_code == 200
     rows = result.json()["items"]
@@ -166,11 +166,11 @@ def test_learning_library_lists_its_own_workspace_and_mutations_stay_bound(accou
         ("Custom book", custom)
     ]
     assert (
-        scoped_client.delete("/api/book/books/same-id", params={"dt_workspace": custom}).status_code
+        scoped_client.delete("/api/book/books/same-id", params={"wj_workspace": custom}).status_code
         == 200
     )
     assert (
-        scoped_client.get("/api/book/books/same-id", params={"dt_workspace": ""}).json()["book"][
+        scoped_client.get("/api/book/books/same-id", params={"wj_workspace": ""}).json()["book"][
             "title"
         ]
         == "Original book"
@@ -178,27 +178,27 @@ def test_learning_library_lists_its_own_workspace_and_mutations_stay_bound(accou
 
 
 def test_learning_library_mastery_and_reading_stay_in_their_workspace(account, scoped_client):
-    from deeptutor.api.routers.dashboard import router
+    from wenjin.api.routers.dashboard import router
 
     scoped_client.app.include_router(router, prefix="/api/dashboard")
     target = account.create_workspace("Destination")["workspace_id"]
     topic = scoped_client.post(
-        "/api/mastery-paths/topics?dt_workspace=",
+        "/api/mastery-paths/topics?wj_workspace=",
         json={"name": "Original topic", "goal": "Learn vectors"},
     )
     assert topic.status_code == 200
     collection = scoped_client.post(
-        "/api/reading/workspaces?dt_workspace=", json={"title": "Original collection"}
+        "/api/reading/workspaces?wj_workspace=", json={"title": "Original collection"}
     )
     assert collection.status_code == 201
     for kind in ("mastery", "reading"):
         elsewhere = scoped_client.get(
-            f"/api/dashboard/learning-library/{kind}", params={"dt_workspace": target}
+            f"/api/dashboard/learning-library/{kind}", params={"wj_workspace": target}
         )
         assert elsewhere.status_code == 200
         assert elsewhere.json()["items"] == []
         home = scoped_client.get(
-            f"/api/dashboard/learning-library/{kind}", params={"dt_workspace": ""}
+            f"/api/dashboard/learning-library/{kind}", params={"wj_workspace": ""}
         ).json()["items"]
         assert [row["content_workspace_id"] for row in home] == [""]
 
@@ -207,9 +207,9 @@ def test_learning_library_mastery_and_reading_stay_in_their_workspace(account, s
 async def test_learning_library_is_unaffected_by_another_offline_folder(account):
     from pathlib import Path
 
-    from deeptutor.api.routers.dashboard import get_learning_library
-    from deeptutor.book.models import Book
-    from deeptutor.book.storage import get_book_storage
+    from wenjin.api.routers.dashboard import get_learning_library
+    from wenjin.book.models import Book
+    from wenjin.book.storage import get_book_storage
 
     missing = account.create_workspace("Missing")
     Path(missing["path"]).rename(Path(missing["path"]).with_name("moved"))

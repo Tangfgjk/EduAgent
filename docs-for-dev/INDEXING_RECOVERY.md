@@ -40,6 +40,6 @@ linked/read-only knowledge bases cannot be cancelled through mutation routes.
 
 ## Implementation and verification
 
-- [deeptutor/knowledge/indexing_run.py](../deeptutor/knowledge/indexing_run.py)
-- [deeptutor/services/parsing/cache.py](../deeptutor/services/parsing/cache.py)
+- [wenjin/knowledge/indexing_run.py](../wenjin/knowledge/indexing_run.py)
+- [wenjin/services/parsing/cache.py](../wenjin/services/parsing/cache.py)
 - [tests/knowledge/test_indexing_run.py](../tests/knowledge/test_indexing_run.py)

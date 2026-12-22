@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from deeptutor.capabilities.mastery.tools import MasteryProfileTool, MasteryStatusTool
-from deeptutor.learning.models import KnowledgePoint, LearningModule
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningConflictError, LearningStore
+from wenjin.capabilities.mastery.tools import MasteryProfileTool, MasteryStatusTool
+from wenjin.learning.models import KnowledgePoint, LearningModule
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningConflictError, LearningStore
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def system(tmp_path, monkeypatch):
             )
         ],
     )
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr("wenjin.capabilities.mastery.tools._new_service", lambda: service)
     service.record_learner_profile(
         "path",
         fields={
@@ -126,8 +126,8 @@ def test_clear_is_explicit_quoted_revision_fenced_and_idempotent(system):
 
 @pytest.mark.asyncio
 async def test_selected_profile_write_needs_a_successful_native_receipt(system):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     cap = MasteryLoopCapability()
     context = UnifiedContext(
@@ -150,8 +150,8 @@ async def test_selected_profile_write_needs_a_successful_native_receipt(system):
 
 @pytest.mark.asyncio
 async def test_profile_failure_has_one_repair_round_then_teaching_with_unsaved_notice(system):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     cap = MasteryLoopCapability()
     context = UnifiedContext(
@@ -174,8 +174,8 @@ async def test_profile_failure_has_one_repair_round_then_teaching_with_unsaved_n
 
 @pytest.mark.parametrize("language, notice", [("en", "not saved"), ("zh", "未能保存")])
 def test_unsaved_notice_preserves_card_finish_postcondition(language, notice):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     context = UnifiedContext(language=language, metadata={"mastery_mode": True})
     context.extension("mastery").update(profile_write_pending=True, card_posted=True)
@@ -186,8 +186,8 @@ def test_unsaved_notice_preserves_card_finish_postcondition(language, notice):
 
 @pytest.mark.parametrize("quiz_requested", [False, True])
 def test_unsaved_profile_notice_does_not_finish_an_active_tool_round(quiz_requested):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     context = UnifiedContext(metadata={"mastery_mode": True})
     capability = MasteryLoopCapability()

@@ -94,7 +94,7 @@ export default function NoteTaskView({
           ))}
         </div>
       </header>
-      <label className="dt-note-view-search">
+      <label className="wj-note-view-search">
         <Search size={14} />
         <input
           aria-label={t('Search tasks')}
@@ -104,7 +104,7 @@ export default function NoteTaskView({
         />
       </label>
       {view === 'board' ? (
-        <div className="dt-note-task-columns">
+        <div className="wj-note-task-columns">
           {statuses.map(s => (
             <div key={s}>
               <h4>
@@ -124,7 +124,7 @@ export default function NoteTaskView({
           ))}
         </div>
       ) : view === 'list' ? (
-        <div className="dt-note-task-list">
+        <div className="wj-note-task-list">
           {visible.map(c => (
             <label key={c.id}>
               <input
@@ -139,7 +139,7 @@ export default function NoteTaskView({
           ))}
         </div>
       ) : (
-        <div className="dt-note-table-scroll">
+        <div className="wj-note-table-scroll">
           <table>
             <thead>
               <tr>
@@ -168,9 +168,9 @@ export default function NoteTaskView({
           </table>
         </div>
       )}
-      {!visible.length && <p className="dt-note-hint">{t('No tasks yet')}</p>}
+      {!visible.length && <p className="wj-note-hint">{t('No tasks yet')}</p>}
       <form
-        className="dt-note-new-task"
+        className="wj-note-new-task"
         onSubmit={async e => {
           e.preventDefault()
           if (!title.trim()) return

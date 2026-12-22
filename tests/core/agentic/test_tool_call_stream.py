@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from openai.types.chat.chat_completion_chunk import ChoiceDeltaToolCall
 
-from deeptutor.runtime.agentic.tool_call_stream import ToolCallAccumulator
+from wenjin.runtime.agentic.tool_call_stream import ToolCallAccumulator
 
 
 class _Fn:

@@ -12,7 +12,7 @@ DOCS_ROOT = ROOT / "site" / "src" / "content" / "docs"
 HANDBOOK_ROOT = ROOT / "docs-for-dev"
 PUBLIC_DOCS = (
     ROOT / "README.md",
-    ROOT / "deeptutor_cli" / "README.md",
+    ROOT / "wenjin_cli" / "README.md",
     ROOT / "SKILL.md",
     ROOT / "docs-for-dev" / "AGENT_SETUP.md",
 )
@@ -72,13 +72,13 @@ def _doc_ids() -> set[str]:
     return ids
 
 
-def _deeptutor_commands() -> list[str]:
+def _wenjin_commands() -> list[str]:
     commands: list[str] = []
     pending = ""
     for path in _command_doc_paths():
         for line in path.read_text(encoding="utf-8").splitlines():
             stripped = line.strip()
-            if not pending and not stripped.startswith("deeptutor "):
+            if not pending and not stripped.startswith("wenjin "):
                 continue
             continued = stripped.endswith("\\")
             line_part = stripped[:-1].strip() if continued else stripped
@@ -104,7 +104,7 @@ def test_internal_docs_links_point_to_existing_pages() -> None:
     assert missing == []
 
 
-def test_documented_deeptutor_subcommands_exist() -> None:
+def test_documented_wenjin_subcommands_exist() -> None:
     top_level = {
         "book",
         "chat",
@@ -128,7 +128,7 @@ def test_documented_deeptutor_subcommands_exist() -> None:
     }
     provider_subcommands = {"login"}
 
-    for command in _deeptutor_commands():
+    for command in _wenjin_commands():
         first_segment = command.split("|", 1)[0].split("#", 1)[0].strip()
         if "<" in first_segment or "[" in first_segment:
             continue
@@ -142,7 +142,7 @@ def test_documented_deeptutor_subcommands_exist() -> None:
 
 def test_deep_research_examples_include_required_config() -> None:
     examples = [
-        command for command in _deeptutor_commands() if "deeptutor run deep_research" in command
+        command for command in _wenjin_commands() if "wenjin run deep_research" in command
     ]
 
     assert examples, "docs should include at least one deep_research example"
@@ -155,6 +155,6 @@ def test_deep_research_examples_include_required_config() -> None:
 def test_docs_do_not_advertise_removed_cli_forms() -> None:
     text = _docs_text()
 
-    assert "deeptutor provider logout" not in text
-    assert "deeptutor memory show summary" not in text
+    assert "wenjin provider logout" not in text
+    assert "wenjin memory show summary" not in text
     assert "WS /api/turns" not in text

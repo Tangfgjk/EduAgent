@@ -11,7 +11,7 @@ from psycopg import sql
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from deeptutor.learning.personal_training import connection
+from wenjin.learning.personal_training import connection
 
 
 def verify():

@@ -1,4 +1,4 @@
-"""Tests for the opt-in fastapi-guard integration (deeptutor/api/security_guard.py).
+"""Tests for the opt-in fastapi-guard integration (wenjin/api/security_guard.py).
 
 Guard state (rate-limit windows, ban lists) is process-wide, so every test uses
 its own client address from ``_unique_ip``. The requests are driven straight
@@ -24,15 +24,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 import pytest
 
-from deeptutor.api.security_guard import INSTALL_HINT, install_security_guard
-from deeptutor.services.config.runtime_settings import (
+from wenjin.api.security_guard import INSTALL_HINT, install_security_guard
+from wenjin.services.config.runtime_settings import (
     DEFAULT_SYSTEM_SETTINGS,
     RuntimeSettingsService,
 )
 
 requires_guard = pytest.mark.skipif(
     importlib.util.find_spec("guard") is None,
-    reason="fastapi-guard is an optional extra (deeptutor[guard])",
+    reason="fastapi-guard is an optional extra (wenjin[guard])",
 )
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -55,7 +55,7 @@ def _guard_settings(**overrides: Any) -> dict[str, Any]:
 def _build_app(**overrides: Any) -> FastAPI:
     app = FastAPI()
     assert install_security_guard(app, _guard_settings(**overrides)) is True
-    # Same order as deeptutor/api/main.py: the guard first, CORS added last.
+    # Same order as wenjin/api/main.py: the guard first, CORS added last.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[_ORIGIN],
@@ -126,8 +126,8 @@ async def _call(
 def _run_python(code: str, tmp_path: Path, **env: str) -> subprocess.CompletedProcess[str]:
     import os
 
-    child_env = {**os.environ, "DEEPTUTOR_HOME": str(tmp_path), **env}
-    for key in ("DEEPTUTOR_GUARD_ENABLED", "DEEPTUTOR_IGNORE_PROCESS_ENV_OVERRIDES"):
+    child_env = {**os.environ, "WENJIN_HOME": str(tmp_path), **env}
+    for key in ("WENJIN_GUARD_ENABLED", "WENJIN_IGNORE_PROCESS_ENV_OVERRIDES"):
         if key not in env:
             child_env.pop(key, None)
     return subprocess.run(
@@ -142,7 +142,7 @@ def _run_python(code: str, tmp_path: Path, **env: str) -> subprocess.CompletedPr
 
 _STACK_PROBE = """
 import json, sys
-import deeptutor.api.main as m
+import wenjin.api.main as m
 print(json.dumps({
     "stack": [layer.cls.__name__ for layer in m.app.user_middleware],
     "guard_imported": "guard" in sys.modules or "guard_core" in sys.modules,
@@ -173,7 +173,7 @@ def test_disabled_settings_add_nothing() -> None:
 def test_enabled_without_package_fails_with_install_hint(monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, "guard", None)  # `import guard` raises ImportError
 
-    with pytest.raises(RuntimeError, match=r"deeptutor\[guard\]") as excinfo:
+    with pytest.raises(RuntimeError, match=r"wenjin\[guard\]") as excinfo:
         install_security_guard(FastAPI(), _guard_settings())
 
     assert str(excinfo.value) == INSTALL_HINT
@@ -181,7 +181,7 @@ def test_enabled_without_package_fails_with_install_hint(monkeypatch) -> None:
 
 @requires_guard
 def test_enabled_main_app_keeps_cors_outermost(tmp_path: Path) -> None:
-    result = _run_python(_STACK_PROBE, tmp_path, DEEPTUTOR_GUARD_ENABLED="true")
+    result = _run_python(_STACK_PROBE, tmp_path, WENJIN_GUARD_ENABLED="true")
     probe = json.loads(result.stdout.strip().splitlines()[-1])
 
     # user_middleware is outermost first.
@@ -208,13 +208,13 @@ def test_settings_defaults_json_and_env_overrides(tmp_path: Path) -> None:
     overridden = RuntimeSettingsService(
         tmp_path / "b",
         process_env={
-            "DEEPTUTOR_GUARD_ENABLED": "1",
-            "DEEPTUTOR_GUARD_RATE_LIMIT": "50",
-            "DEEPTUTOR_GUARD_RATE_LIMIT_WINDOW": "10",
-            "DEEPTUTOR_GUARD_TRUSTED_PROXIES": "10.0.0.0/8, 192.168.1.5",
-            "DEEPTUTOR_GUARD_EXEMPT_IPS": "10.1.2.3; 10.9.0.0/16",
-            "DEEPTUTOR_GUARD_WHITELIST": "203.0.113.0/24",
-            "DEEPTUTOR_GUARD_BLACKLIST": "198.51.100.9",
+            "WENJIN_GUARD_ENABLED": "1",
+            "WENJIN_GUARD_RATE_LIMIT": "50",
+            "WENJIN_GUARD_RATE_LIMIT_WINDOW": "10",
+            "WENJIN_GUARD_TRUSTED_PROXIES": "10.0.0.0/8, 192.168.1.5",
+            "WENJIN_GUARD_EXEMPT_IPS": "10.1.2.3; 10.9.0.0/16",
+            "WENJIN_GUARD_WHITELIST": "203.0.113.0/24",
+            "WENJIN_GUARD_BLACKLIST": "198.51.100.9",
         },
     ).load_system()["security_guard"]
     assert overridden == {
@@ -241,7 +241,7 @@ def test_settings_defaults_json_and_env_overrides(tmp_path: Path) -> None:
 
 @requires_guard
 def test_security_config_is_stateless_and_scoped() -> None:
-    from deeptutor.api.security_guard import build_security_config
+    from wenjin.api.security_guard import build_security_config
 
     config = build_security_config(_guard_settings(trusted_proxies=[]))
 
@@ -536,7 +536,7 @@ def _loaded_uvicorn_app(app: FastAPI, **kwargs: Any) -> Any:
 @requires_guard
 @pytest.mark.asyncio
 async def test_uvicorn_with_no_proxy_headers_keeps_guard_identity(monkeypatch) -> None:
-    """The launch flag DeepTutor already passes keeps the socket peer as identity.
+    """The launch flag Wenjin already passes keeps the socket peer as identity.
 
     With ``FORWARDED_ALLOW_IPS=*`` and the flag in place, rotating X-Forwarded-For
     values from one peer must not give the attacker a fresh rate-limit window.
@@ -575,15 +575,15 @@ async def test_uvicorn_default_proxy_headers_would_defeat_the_limit(monkeypatch)
 def test_access_log_records_guard_rejections_in_main_app(tmp_path: Path) -> None:
     probe = """
 from fastapi.testclient import TestClient
-import deeptutor.api.main as m
+import wenjin.api.main as m
 client = TestClient(m.app, client=("203.0.113.9", 5000))
 print([client.get("/api/auth/status").status_code for _ in range(3)])
 """
     result = _run_python(
         probe,
         tmp_path,
-        DEEPTUTOR_GUARD_ENABLED="true",
-        DEEPTUTOR_GUARD_RATE_LIMIT="1",
+        WENJIN_GUARD_ENABLED="true",
+        WENJIN_GUARD_RATE_LIMIT="1",
     )
 
     assert '203.0.113.9 - "GET /api/auth/status HTTP/1.1" 429' in result.stdout

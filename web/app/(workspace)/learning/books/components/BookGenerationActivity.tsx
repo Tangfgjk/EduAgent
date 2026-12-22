@@ -225,7 +225,7 @@ export default function BookGenerationActivity({
 
       {open && history.size > 0 && (
         // Two elements on purpose. Centring with `-translate-x-1/2` and
-        // animating with `dt-detail-in` both want `transform`, and the
+        // animating with `wj-detail-in` both want `transform`, and the
         // keyframes win — they end on `transform: none`, so the layer came up
         // with its left edge on the centre line (visibly off to the right)
         // and snapped into place when the animation finished. The outer box
@@ -238,7 +238,7 @@ export default function BookGenerationActivity({
             // A layer gets a layer's surface: staying readable over arbitrary
             // content is the one case where a border, a radius and a shadow
             // are doing work rather than decorating.
-            className="dt-detail-in mt-1 max-h-[min(60vh,460px)] w-full max-w-[32rem] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-lg"
+            className="wj-detail-in mt-1 max-h-[min(60vh,460px)] w-full max-w-[32rem] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-lg"
           >
             <ActivityStack alignUnderOrb={false}>
               {history.preparation.map((row) => (

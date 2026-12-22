@@ -7,11 +7,11 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from deeptutor.api.routers import video_learning
-from deeptutor.api.routers.auth import require_admin, require_learning_surface
-from deeptutor.services.notebook.service import NotebookManager
-from deeptutor.video_learning import notes as video_notes
-from deeptutor.video_learning import service
+from wenjin.api.routers import video_learning
+from wenjin.api.routers.auth import require_admin, require_learning_surface
+from wenjin.services.notebook.service import NotebookManager
+from wenjin.video_learning import notes as video_notes
+from wenjin.video_learning import service
 
 
 class _Paths:
@@ -74,7 +74,7 @@ def _material(*, duration: int = 100) -> dict[str, object]:
 
 
 def test_main_mounts_settings_as_admin_only_and_learning_policy_scoped() -> None:
-    from deeptutor.api.main import app
+    from wenjin.api.main import app
 
     async def reject_admin() -> None:
         raise HTTPException(status_code=418, detail="admin dependency called")

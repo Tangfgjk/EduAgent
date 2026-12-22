@@ -21,7 +21,7 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.services.auth import TokenPayload
+from wenjin.services.auth import TokenPayload
 
 #: Bearer token → (username, user_id). Unknown tokens must decode to None so
 #: ``require_auth`` answers 401 instead of raising or admitting the request.
@@ -49,11 +49,11 @@ def records_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClien
     ``mastery_path.router`` with ``require_learning_surface`` — the exact
     dependencies ``main.py`` puts in front of ``/api/mastery-paths``.
     """
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.api.routers import mastery_path
-    from deeptutor.api.routers.auth import require_learning_surface
-    from deeptutor.multi_user import grants, identity
-    from deeptutor.multi_user import paths as mu_paths
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.api.routers import mastery_path
+    from wenjin.api.routers.auth import require_learning_surface
+    from wenjin.multi_user import grants, identity
+    from wenjin.multi_user import paths as mu_paths
 
     admin_root = (tmp_path / "data").resolve()
     system_root = admin_root / "system"
@@ -102,7 +102,7 @@ def deterministic_clock(monkeypatch: pytest.MonkeyPatch) -> None:
     tie-break (random activity ids) non-deterministic, so the boundary test
     pins a monotonic fake clock on the storage module only.
     """
-    import deeptutor.learning.storage as storage_module
+    import wenjin.learning.storage as storage_module
 
     state = {"now": 1_000_000.0}
 
@@ -116,9 +116,9 @@ def deterministic_clock(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_records_stay_within_each_account(records_client: TestClient) -> None:
     """Cross-account invisibility: alice and bob each only ever see their own
     progress rows and activity tail, physically stored in separate databases."""
-    from deeptutor.api.routers.auth import _install_current_user
-    from deeptutor.learning.storage import LearningStore
-    from deeptutor.multi_user.context import reset_current_user
+    from wenjin.api.routers.auth import _install_current_user
+    from wenjin.learning.storage import LearningStore
+    from wenjin.multi_user.context import reset_current_user
 
     def seed(user_id: str, material_id: str, *, locator: int, percentage: float) -> Path:
         token = _install_current_user(_acting_user(user_id))
@@ -168,9 +168,9 @@ def test_records_activity_tail_is_bounded_and_most_recent_first(
     """Pagination boundary: the endpoint hands out the 200 most recent
     activities (not the whole table), newest first, while progress stays
     uncapped and nothing from another account ever appears."""
-    from deeptutor.api.routers.auth import _install_current_user
-    from deeptutor.learning.storage import LearningStore
-    from deeptutor.multi_user.context import reset_current_user
+    from wenjin.api.routers.auth import _install_current_user
+    from wenjin.learning.storage import LearningStore
+    from wenjin.multi_user.context import reset_current_user
 
     total = 205  # five entries beyond the API's default activity_limit=200
 
@@ -268,9 +268,9 @@ def test_records_reject_wrong_method_and_conflicting_workspace(
         RECORDS_URL,
         headers={
             "Authorization": "Bearer token-alice",
-            "x-deeptutor-workspace": "ws-one",
+            "x-wenjin-workspace": "ws-one",
         },
-        params={"dt_workspace": "ws-two"},
+        params={"wj_workspace": "ws-two"},
     )
     assert conflicted.status_code == 400
     assert "Conflicting workspace scopes" in conflicted.json()["detail"]

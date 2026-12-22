@@ -8,9 +8,9 @@ from fastapi import HTTPException
 from psycopg import sql
 import pytest
 
-from deeptutor.learning import roundtable as rt
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning import roundtable as rt
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 def _progress(path_id: str) -> LearningProgress:
@@ -57,7 +57,7 @@ def isolated_pg(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_roundtable_is_private_to_owner_even_with_identical_path_id(as_user, isolated_pg):
-    from deeptutor.api.routers.mastery_path import (
+    from wenjin.api.routers.mastery_path import (
         RoundtableControl,
         RoundtableCreate,
         RoundtableCue,

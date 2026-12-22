@@ -4,19 +4,19 @@ import json
 
 import pytest
 
-from deeptutor.learning import lesson_evidence
-from deeptutor.learning.models import (
+from wenjin.learning import lesson_evidence
+from wenjin.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.pending import public_pending_question
-from deeptutor.learning.scheduler import SpacedRepetitionScheduler
-from deeptutor.learning.service import LearningService, MasteryInteractionError
-from deeptutor.learning.storage import LearningStore
-from deeptutor.services.rag import source_pages
+from wenjin.learning.pending import public_pending_question
+from wenjin.learning.scheduler import SpacedRepetitionScheduler
+from wenjin.learning.service import LearningService, MasteryInteractionError
+from wenjin.learning.storage import LearningStore
+from wenjin.services.rag import source_pages
 
 
 def source(page=0):

@@ -24,7 +24,7 @@ export function PageContainer({
     <div
       {...props}
       data-page-container
-      className={`dt-page-container mx-auto w-full min-w-0 max-w-[1180px] px-6 md:px-9 ${spacing === 'page' ? 'py-7 lg:py-9' : 'py-3'} ${className}`}
+      className={`wj-page-container mx-auto w-full min-w-0 max-w-[1180px] px-6 md:px-9 ${spacing === 'page' ? 'py-7 lg:py-9' : 'py-3'} ${className}`}
     >
       {children}
     </div>
@@ -54,13 +54,13 @@ export function FeaturePage({
   )
 }
 
-export const PAGE_TITLE_CLASS = 'dt-page-title min-w-0 break-words font-semibold leading-normal tracking-[-0.02em] text-[var(--foreground)]'
+export const PAGE_TITLE_CLASS = 'wj-page-title min-w-0 break-words font-semibold leading-normal tracking-[-0.02em] text-[var(--foreground)]'
 export const PAGE_DESCRIPTION_CLASS = 'mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-[var(--muted-foreground)]'
 export const PAGE_SECTION_TITLE_CLASS = 'text-[13.5px] font-semibold text-[var(--foreground)]'
 const PAGE_ACTIONS_CLASS = 'flex max-w-full shrink-0 flex-wrap items-center gap-2 [&>div]:max-w-full [&>div]:flex-wrap'
 
 /** No divider. A page icon is drawn only where the UI layout shows it
- * (`.dt-page-icon` is hidden by default; the modern layout reveals it).
+ * (`.wj-page-icon` is hidden by default; the modern layout reveals it).
  * Secondary sections use h2 so a feature page always has one main heading.
  *
  * Under a page bar the main header's actions (and, on the section page
@@ -89,10 +89,10 @@ export function PageHeader({
 }) {
   const Heading = level === 1 ? 'h1' : 'h2'
   return (
-    <header data-page-header data-level={level} className="dt-page-header mb-6 flex min-w-0 flex-col gap-4">
+    <header data-page-header data-level={level} className="wj-page-header mb-6 flex min-w-0 flex-col gap-4">
       <div className="min-w-0">
         {Icon && level === 1 && (
-          <span aria-hidden className="dt-page-icon">
+          <span aria-hidden className="wj-page-icon">
             <Icon size={28} strokeWidth={1.5} />
           </span>
         )}
@@ -119,7 +119,7 @@ export function PageHeader({
 }
 
 export function pageActionClass(variant: 'primary' | 'secondary' = 'primary') {
-  return `dt-page-action inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[12.5px] font-medium leading-[18px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60 ${
+  return `wj-page-action inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-[12.5px] font-medium leading-[18px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60 ${
     variant === 'primary'
       ? 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90'
       : 'border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)]'
@@ -130,5 +130,5 @@ export function pageActionClass(variant: 'primary' | 'secondary' = 'primary') {
  * controls every library. Works on divs and semantic lists alike.
  */
 export function pageGridClass(columns: 2 | 3 | 4 | 5 | 'board' = 2) {
-  return `dt-page-grid dt-page-grid-${columns}`
+  return `wj-page-grid wj-page-grid-${columns}`
 }

@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from deeptutor.learning.personal_training import connection
+from wenjin.learning.personal_training import connection
 
 
 def canonical(row):

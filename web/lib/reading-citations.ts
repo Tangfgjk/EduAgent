@@ -8,7 +8,7 @@ import { toolResultMetadata } from "@/lib/tool-event";
  *
  * ## Why rewrite to a link instead of rendering a component
  *
- * Citations become ordinary Markdown links (`[p.12](#dt-locator-12)`), which the
+ * Citations become ordinary Markdown links (`[p.12](#wj-locator-12)`), which the
  * existing renderer turns into ordinary anchors; the reader then catches clicks
  * with one delegated listener. That keeps this feature out of the shared
  * Markdown renderer entirely — no new props, no new branches in code that every
@@ -16,7 +16,7 @@ import { toolResultMetadata } from "@/lib/tool-event";
  *
  * ## Why code spans are excluded first
  *
- * A bracketed token inside code is code, not a citation. DeepTutor has already
+ * A bracketed token inside code is code, not a citation. Wenjin has already
  * shipped the bug where `[0]` in a snippet was linkified into a citation anchor
  * (issue #468), so this parser masks fenced blocks and inline code *before*
  * matching rather than hoping the pattern is narrow enough.
@@ -36,8 +36,8 @@ export interface LocatorCitation {
 }
 
 /** Anchor prefix the reader listens for. */
-export const LOCATOR_HREF_PREFIX = "#dt-locator-";
-const MATERIAL_LOCATOR_HREF_PREFIX = "#dt-material-";
+export const LOCATOR_HREF_PREFIX = "#wj-locator-";
+const MATERIAL_LOCATOR_HREF_PREFIX = "#wj-material-";
 const READING_EVIDENCE_TOOLS = new Set([
   "search_material",
   "read_material",
@@ -366,7 +366,7 @@ export function citationTargetFromHref(
   // Material ids are content hashes or catalog-minted rm_ ids, matching the
   // id shape the server-side citation generator can emit.
   const match =
-    /^#dt-material-((?:[0-9a-f]{8,64}|rm_[0-9a-f]{12}))(?:-revision-(\d+))?-locator-(\d+)$/i.exec(
+    /^#wj-material-((?:[0-9a-f]{8,64}|rm_[0-9a-f]{12}))(?:-revision-(\d+))?-locator-(\d+)$/i.exec(
       href,
     );
   if (!match) return null;

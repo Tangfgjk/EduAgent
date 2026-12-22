@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.llm.provider_core.base import LLMProvider, LLMResponse
+from wenjin.services.llm.provider_core.base import LLMProvider, LLMResponse
 
 
 class _FailingProvider(LLMProvider):

@@ -10,26 +10,26 @@ import types
 
 import pytest
 
-from deeptutor.multi_user.context import (
+from wenjin.multi_user.context import (
     get_current_user_or_none,
     reset_current_user,
     set_current_user,
 )
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.embedding.config import EmbeddingConfig
-from deeptutor.services.llm.exceptions import LLMAPIError, LLMAuthenticationError
-from deeptutor.services.parsing.types import ParsedDocument
-from deeptutor.services.rag.factory import get_pipeline, list_pipelines, normalize_provider_name
-from deeptutor.services.rag.index_versioning import list_kb_versions
-from deeptutor.services.rag.pipelines.lightrag import config, engine, indexing_policy, storage
-from deeptutor.services.rag.pipelines.lightrag.ingress import (
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.embedding.config import EmbeddingConfig
+from wenjin.services.llm.exceptions import LLMAPIError, LLMAuthenticationError
+from wenjin.services.parsing.types import ParsedDocument
+from wenjin.services.rag.factory import get_pipeline, list_pipelines, normalize_provider_name
+from wenjin.services.rag.index_versioning import list_kb_versions
+from wenjin.services.rag.pipelines.lightrag import config, engine, indexing_policy, storage
+from wenjin.services.rag.pipelines.lightrag.ingress import (
     IngressError,
     bundles_root,
     freeze_document,
     load_verified_bundle,
     pending_root,
 )
-from deeptutor.services.rag.pipelines.lightrag.pipeline import (
+from wenjin.services.rag.pipelines.lightrag.pipeline import (
     BatchOutcome,
     LightRagBatchError,
     LightRagNeedsReindexError,
@@ -44,10 +44,10 @@ REQUIRES_LIGHTRAG = pytest.mark.skipif(
 
 @pytest.fixture(autouse=True)
 def _active_embedding(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.embedding.config import EmbeddingConfig
+    from wenjin.services.embedding.config import EmbeddingConfig
 
     cfg = EmbeddingConfig(model="test-embedding", dim=3, api_key="test-key")
-    monkeypatch.setattr("deeptutor.services.embedding.get_embedding_config", lambda: cfg)
+    monkeypatch.setattr("wenjin.services.embedding.get_embedding_config", lambda: cfg)
 
 
 class _Bridge:
@@ -131,14 +131,14 @@ def test_availability_checks_native_lightrag_module(monkeypatch) -> None:
 def test_released_lightrag_query_selection_keeps_fallback_contract(
     monkeypatch, settings, expected
 ) -> None:
-    monkeypatch.setattr("deeptutor.services.config.load_lightrag_settings", lambda: settings)
+    monkeypatch.setattr("wenjin.services.config.load_lightrag_settings", lambda: settings)
 
     assert config.lightrag_llm_selection_from_settings() == expected
 
 
 def test_indexing_selection_rejects_partial_released_setting(monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.config.load_lightrag_settings",
+        "wenjin.services.config.load_lightrag_settings",
         lambda: {"llm_profile_id": "profile", "llm_model_id": ""},
     )
 
@@ -163,7 +163,7 @@ def test_query_model_resolver_falls_back_only_when_selected_entry_is_missing(
         return fallback
 
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.runtime.resolve_llm_config_for_selection",
+        "wenjin.services.model_selection.runtime.resolve_llm_config_for_selection",
         resolve,
     )
 
@@ -186,7 +186,7 @@ def test_lightrag_llm_adapter_uses_explicit_snapshot_config(monkeypatch) -> None
         return model_func
 
     selected_config = object()
-    monkeypatch.setattr("deeptutor.services.llm.client.build_model_func_for_config", build_model)
+    monkeypatch.setattr("wenjin.services.llm.client.build_model_func_for_config", build_model)
 
     adapter = config.build_llm_model_func(llm_config=selected_config)
     assert (
@@ -225,7 +225,7 @@ def test_lightrag_vision_adapter_uses_explicit_snapshot_config(monkeypatch) -> N
         return model_func
 
     selected_config = object()
-    monkeypatch.setattr("deeptutor.services.llm.client.build_model_func_for_config", build_model)
+    monkeypatch.setattr("wenjin.services.llm.client.build_model_func_for_config", build_model)
 
     adapter = config.build_vision_model_func(llm_config=selected_config)
     assert (
@@ -276,7 +276,7 @@ def test_explicit_adapter_installs_owner_scope_and_restores_ambient_scope(
 
         return model_func
 
-    monkeypatch.setattr("deeptutor.services.llm.client.build_model_func_for_config", build_model)
+    monkeypatch.setattr("wenjin.services.llm.client.build_model_func_for_config", build_model)
     adapter = config.build_llm_model_func(llm_config=object(), owner=owner)
     token = set_current_user(ambient)
     try:
@@ -316,7 +316,7 @@ def test_build_rag_keeps_indexing_snapshot_out_of_embedding_kwargs(
     monkeypatch.setattr(engine, "indexing_kwargs_from_settings", dict)
     monkeypatch.setattr(engine, "constructor_kwargs_from_settings", dict)
     query_config = types.SimpleNamespace(binding="openai")
-    from deeptutor.services.rag.pipelines.lightrag import roles
+    from wenjin.services.rag.pipelines.lightrag import roles
 
     monkeypatch.setattr(
         roles,
@@ -352,7 +352,7 @@ def test_distribution_identity_is_exact_stable() -> None:
 
 
 def test_preflight_rejects_a_different_installed_lightrag_version(monkeypatch) -> None:
-    from deeptutor.services.rag import preflight
+    from wenjin.services.rag import preflight
 
     monkeypatch.setattr(config, "is_lightrag_available", lambda: True)
     monkeypatch.setattr(engine, "installed_version", lambda: "1.5.8")
@@ -368,7 +368,7 @@ def test_workspace_is_stable_and_version_specific(tmp_path: Path) -> None:
     first = engine.workspace_for(tmp_path / "version-1")
     assert first == engine.workspace_for(tmp_path / "version-1")
     assert first != engine.workspace_for(tmp_path / "version-2")
-    assert first.startswith("deeptutor_")
+    assert first.startswith("wenjin_")
 
 
 def _resolver(tmp_path: Path):
@@ -389,7 +389,7 @@ def test_source_resolver_only_reads_version_ingress(tmp_path: Path, monkeypatch)
     (decoy / "doc.pdf").write_bytes(b"wrong")
     monkeypatch.chdir(decoy)
     rag = _resolver(tmp_path)
-    assert rag._resolve_source_file_for_parser("doc.pdf", parser_engine="deeptutor") == str(
+    assert rag._resolve_source_file_for_parser("doc.pdf", parser_engine="wenjin") == str(
         expected.resolve()
     )
 
@@ -399,7 +399,7 @@ def test_source_resolver_only_reads_version_ingress(tmp_path: Path, monkeypatch)
 def test_source_resolver_rejects_noncanonical_paths(tmp_path: Path, bad: str) -> None:
     rag = _resolver(tmp_path)
     with pytest.raises(IngressError):
-        rag._resolve_source_file_for_parser(bad, parser_engine="deeptutor")
+        rag._resolve_source_file_for_parser(bad, parser_engine="wenjin")
 
 
 @REQUIRES_LIGHTRAG
@@ -412,12 +412,12 @@ def test_source_resolver_rejects_symlink_and_ambiguity(tmp_path: Path) -> None:
     (pending / "doc.pdf").symlink_to(outside)
     rag = _resolver(tmp_path)
     with pytest.raises(IngressError, match="missing"):
-        rag._resolve_source_file_for_parser("doc.pdf", parser_engine="deeptutor")
+        rag._resolve_source_file_for_parser("doc.pdf", parser_engine="wenjin")
     (pending / "doc.pdf").unlink()
     (pending / "doc.pdf").write_bytes(b"one")
     (archived / "doc.pdf").write_bytes(b"two")
     with pytest.raises(IngressError, match="ambiguous"):
-        rag._resolve_source_file_for_parser("doc.pdf", parser_engine="deeptutor")
+        rag._resolve_source_file_for_parser("doc.pdf", parser_engine="wenjin")
 
 
 @REQUIRES_LIGHTRAG
@@ -438,7 +438,7 @@ def test_vision_adapter_maps_one_base64_unchanged(monkeypatch) -> None:
 
             return call
 
-    monkeypatch.setattr("deeptutor.services.llm.get_llm_client", lambda: Client())
+    monkeypatch.setattr("wenjin.services.llm.get_llm_client", lambda: Client())
     func = config.build_vision_model_func()
     assert asyncio.run(func("describe", image_inputs=[{"base64": "sentinel"}])) == "seen"
     assert captured["image_data"] == "sentinel"
@@ -457,7 +457,7 @@ def test_vision_adapter_rejects_invalid_inputs(monkeypatch, value) -> None:
 
             return call
 
-    monkeypatch.setattr("deeptutor.services.llm.get_llm_client", lambda: Client())
+    monkeypatch.setattr("wenjin.services.llm.get_llm_client", lambda: Client())
     with pytest.raises(ValueError):
         asyncio.run(config.build_vision_model_func()("describe", image_inputs=value))
 
@@ -478,8 +478,8 @@ def test_embedding_adapter_preserves_query_and_document_roles(monkeypatch) -> No
             calls.append((list(texts), input_type))
             return [[1, 2, 3] for _ in texts]
 
-    monkeypatch.setattr("deeptutor.services.embedding.get_embedding_config", EmbeddingConfig)
-    monkeypatch.setattr("deeptutor.services.embedding.client.EmbeddingClient", Client)
+    monkeypatch.setattr("wenjin.services.embedding.get_embedding_config", EmbeddingConfig)
+    monkeypatch.setattr("wenjin.services.embedding.client.EmbeddingClient", Client)
     adapter = config.build_embedding_func()
     query = asyncio.run(adapter(["question"], context="query"))
     document = asyncio.run(adapter(["passage"], context="document"))
@@ -511,7 +511,7 @@ def test_llm_adapter_retries_only_transient_failures(monkeypatch) -> None:
     async def sleep(delay: float) -> None:
         sleeps.append(delay)
 
-    monkeypatch.setattr("deeptutor.services.llm.get_llm_client", Client)
+    monkeypatch.setattr("wenjin.services.llm.get_llm_client", Client)
     monkeypatch.setattr(config.asyncio, "sleep", sleep)
     assert asyncio.run(config.build_llm_model_func()("prompt")) == "ok"
     assert attempts == 3
@@ -531,7 +531,7 @@ def test_llm_adapter_does_not_retry_authentication_failure(monkeypatch) -> None:
 
             return call
 
-    monkeypatch.setattr("deeptutor.services.llm.get_llm_client", Client)
+    monkeypatch.setattr("wenjin.services.llm.get_llm_client", Client)
     with pytest.raises(LLMAuthenticationError) as caught:
         asyncio.run(config.build_llm_model_func()("prompt"))
     assert caught.value is error
@@ -556,7 +556,7 @@ def test_preparse_runs_once_and_bundle_ignores_later_parser_drift(
                 parser_signature="parser-v1",
             )
 
-    monkeypatch.setattr("deeptutor.services.parsing.get_parse_service", ParseService)
+    monkeypatch.setattr("wenjin.services.parsing.get_parse_service", ParseService)
     monkeypatch.setattr(config, "vision_model_available", lambda: False)
     pipeline = LightRagPipeline(kb_base_dir=str(tmp_path / "kb"))
     staged, failures = pipeline._stage_documents(
@@ -667,7 +667,7 @@ def test_storage_publishes_schema_two_metadata(tmp_path: Path, monkeypatch) -> N
         json.dumps({"id": {"status": "processed", "chunks_list": ["c"]}}), encoding="utf-8"
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.embedding_signature.embedding_meta_fields",
+        "wenjin.services.rag.embedding_signature.embedding_meta_fields",
         lambda: {"embedding": "e"},
     )
     storage.write_meta(tmp_path)
@@ -697,7 +697,7 @@ def test_flat_schema_two_candidate_fails_closed_until_published(tmp_path: Path) 
 
 
 def _write_published_version(root: Path, *, indexing_policy_value: dict | None = None) -> None:
-    from deeptutor.services.rag.embedding_signature import embedding_meta_fields
+    from wenjin.services.rag.embedding_signature import embedding_meta_fields
 
     root.mkdir(parents=True)
     (root / "kv_store_doc_status.json").write_text(
@@ -887,7 +887,7 @@ def test_first_index_uses_defaults_instead_of_creation_time_pending_policy(tmp_p
     monkeypatch.setattr(pipeline, "_ensure_available", lambda: None)
     snapshot = _indexing_snapshot()
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.pipeline.freeze_default_snapshot",
+        "wenjin.services.rag.pipelines.lightrag.pipeline.freeze_default_snapshot",
         lambda: snapshot,
     )
     monkeypatch.setattr(
@@ -1003,7 +1003,7 @@ def test_indexing_initializes_processes_reconciles_and_finalizes(
         return rag
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.pipeline.freeze_default_snapshot",
+        "wenjin.services.rag.pipelines.lightrag.pipeline.freeze_default_snapshot",
         freeze_default,
     )
     monkeypatch.setattr(pipeline, "_stage_documents", stage)

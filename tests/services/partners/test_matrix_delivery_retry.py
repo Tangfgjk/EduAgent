@@ -3,9 +3,9 @@
 from aiohttp import web
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.manager import send_with_retry
+from wenjin.partners.bus.events import OutboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels.manager import send_with_retry
 
 
 @pytest.mark.asyncio
@@ -14,7 +14,7 @@ async def test_matrix_error_response_is_retried() -> None:
     pytest.importorskip("nio")
     from nio import AsyncClient, AsyncClientConfig
 
-    from deeptutor.partners.channels.matrix import MatrixChannel
+    from wenjin.partners.channels.matrix import MatrixChannel
 
     requests = 0
     delivered: list[str] = []

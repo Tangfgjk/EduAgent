@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.rag.eval import EvalCase, EvalDataset, EvalDatasetError, load_dataset
+from wenjin.services.rag.eval import EvalCase, EvalDataset, EvalDatasetError, load_dataset
 
 
 def _write_jsonl(path: Path, rows: list[dict]) -> Path:

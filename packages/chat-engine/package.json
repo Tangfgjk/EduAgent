@@ -1,5 +1,5 @@
 {
-  "name": "@deeptutor/chat-engine",
+  "name": "@wenjin/chat-engine",
   "version": "0.1.0",
   "private": true,
   "type": "module",

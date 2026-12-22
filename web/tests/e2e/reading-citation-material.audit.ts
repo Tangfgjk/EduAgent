@@ -223,7 +223,7 @@ test("historical citation reopens its turn material and unsupported locator stay
 
   await expect(page.getByRole("link", { name: "p.2" })).toHaveAttribute(
     "href",
-    `#dt-material-${MATERIAL_A}-revision-4-locator-2`,
+    `#wj-material-${MATERIAL_A}-revision-4-locator-2`,
   );
   await expect(page.getByRole("link", { name: "p.1" })).toHaveCount(0);
 

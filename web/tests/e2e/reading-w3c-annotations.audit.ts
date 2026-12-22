@@ -159,7 +159,7 @@ test("a rich text annotation reflows and activates its sidebar entry", async ({
   const highlight = page.locator(".r6o-annotation").first();
   await expect(highlight).toBeVisible();
   const heading = page.locator(
-    '[data-reader-heading-id="dt-reader-heading-1-1"]',
+    '[data-reader-heading-id="wj-reader-heading-1-1"]',
   );
   await expect(heading).toBeVisible();
   await expect(heading).toContainText("# Light can behave like a wave");

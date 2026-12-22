@@ -121,7 +121,7 @@ function switchWorkspace(): Promise<void>[] {
   const pending: Promise<void>[] = [];
   act(() => {
     window.dispatchEvent(
-      new CustomEvent<Promise<void>[]>("deeptutor:before-workspace-switch", {
+      new CustomEvent<Promise<void>[]>("wenjin:before-workspace-switch", {
         detail: pending,
       }),
     );

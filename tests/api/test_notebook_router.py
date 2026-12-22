@@ -12,11 +12,11 @@ pytest.importorskip("fastapi")
 
 FastAPI = pytest.importorskip("fastapi").FastAPI
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
-notebook_router = importlib.import_module("deeptutor.api.routers.question_notebook").router
-sessions_router = importlib.import_module("deeptutor.api.routers.sessions").router
+notebook_router = importlib.import_module("wenjin.api.routers.question_notebook").router
+sessions_router = importlib.import_module("wenjin.api.routers.sessions").router
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.storage.attachment_store import LocalDiskAttachmentStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.storage.attachment_store import LocalDiskAttachmentStore
 
 
 def _build_app(store: SQLiteSessionStore) -> FastAPI:
@@ -30,11 +30,11 @@ def _build_app(store: SQLiteSessionStore) -> FastAPI:
 def store(tmp_path: Path, monkeypatch) -> SQLiteSessionStore:
     instance = SQLiteSessionStore(db_path=tmp_path / "router-test.db")
     monkeypatch.setattr(
-        "deeptutor.api.routers.question_notebook.get_sqlite_session_store",
+        "wenjin.api.routers.question_notebook.get_sqlite_session_store",
         lambda: instance,
     )
     monkeypatch.setattr(
-        "deeptutor.api.routers.sessions.get_sqlite_session_store",
+        "wenjin.api.routers.sessions.get_sqlite_session_store",
         lambda: instance,
     )
     return instance
@@ -97,7 +97,7 @@ def test_upsert_entry_persists_base64_answer_image(
     session = asyncio.run(store.create_session(title="Image answer"))
     attachment_store = LocalDiskAttachmentStore(root=tmp_path / "attachments")
     monkeypatch.setattr(
-        "deeptutor.api.routers.question_notebook.get_attachment_store",
+        "wenjin.api.routers.question_notebook.get_attachment_store",
         lambda: attachment_store,
     )
 
@@ -124,7 +124,7 @@ def test_upsert_entry_persists_base64_answer_image(
         {
             "id": "answer-image-1",
             # Pinned to the originating data scope; default workspace = empty id.
-            "url": (f"/files/attachments/{session['id']}/answer-image-1/answer.png?dt_workspace="),
+            "url": (f"/files/attachments/{session['id']}/answer-image-1/answer.png?wj_workspace="),
             "filename": "answer.png",
             "mime_type": "image/png",
         }
@@ -143,7 +143,7 @@ def test_independent_entry_uses_stable_answer_image_owner_and_cleans_up(
 ) -> None:
     attachment_store = LocalDiskAttachmentStore(root=tmp_path / "attachments")
     monkeypatch.setattr(
-        "deeptutor.api.routers.question_notebook.get_attachment_store",
+        "wenjin.api.routers.question_notebook.get_attachment_store",
         lambda: attachment_store,
     )
     origin_ref = "document:guide.pdf:page-4"

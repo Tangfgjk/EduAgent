@@ -37,9 +37,9 @@ async function verify() {
     await page.waitForURL(u => !u.pathname.startsWith('/login'))
     report.authenticated = true
     step = 'learning'
-    await open('/learning?dt_workspace=')
+    await open('/learning?wj_workspace=')
     await see('创建学习项目')
-    const index = await ctx.request.get(origin + '/api/mastery-paths/topics/index?dt_workspace=')
+    const index = await ctx.request.get(origin + '/api/mastery-paths/topics/index?wj_workspace=')
     assert.equal(index.status(), 200)
     const { topics } = await index.json()
     report.projects = topics.length
@@ -57,7 +57,7 @@ async function verify() {
       step = 'project'
       const id = project || topics[0].path_id
       assert.ok(topics.some(t => t.path_id === id))
-      await open('/learning/projects/' + encodeURIComponent(id) + '?dt_workspace=')
+      await open('/learning/projects/' + encodeURIComponent(id) + '?wj_workspace=')
       await page.getByRole('link', {name:'学习诊断', exact:true}).click()
       step = 'training'
       await click('个人模型训练')

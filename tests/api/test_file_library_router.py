@@ -9,8 +9,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.storage.file_library import reset_file_library_store
+from wenjin.services.auth import TokenPayload
+from wenjin.services.storage.file_library import reset_file_library_store
 
 LibraryAppFactory = Callable[..., tuple[TestClient, Path]]
 
@@ -26,9 +26,9 @@ def library_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> LibraryAppFa
     ``tokens`` (mirroring ``tests/api/test_output_files.py``) to exercise
     per-user isolation.
     """
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.api.routers import file_library
-    from deeptutor.multi_user import paths as multi_user_paths
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.api.routers import file_library
+    from wenjin.multi_user import paths as multi_user_paths
 
     admin_root = tmp_path / "data"
     users_root = admin_root / "users"
@@ -317,7 +317,7 @@ def test_upload_and_list_are_isolated_between_users(library_app: LibraryAppFacto
     client, _ = library_app(auth_enabled=True, tokens=tokens)
 
     with client:
-        client.cookies.set("dt_token", "alice-token")
+        client.cookies.set("wj_token", "alice-token")
         upload = client.post(
             "/files/library/",
             data={"filename": "alice-only.txt", "mime_type": "text/plain"},
@@ -326,7 +326,7 @@ def test_upload_and_list_are_isolated_between_users(library_app: LibraryAppFacto
         assert upload.status_code == 200
         alice_file_id = upload.json()["id"]
 
-        client.cookies.set("dt_token", "bob-token")
+        client.cookies.set("wj_token", "bob-token")
         bob_list = client.get("/files/library/")
         bob_get = client.get(f"/files/library/{alice_file_id}")
         bob_download = client.get(f"/files/library/{alice_file_id}/download")

@@ -17,14 +17,14 @@ import pathlib
 
 import pytest
 
-from deeptutor.api.routers.quiz_judge import (
+from wenjin.api.routers.quiz_judge import (
     _JUDGE_SYSTEM_PROMPTS,
     SUPPORTED_JUDGE_LANGUAGES,
 )
-from deeptutor.runtime.banner import LABELS, labels_for
-from deeptutor.services.config.settings_spec import _LANGUAGE_CHOICES
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import _normalize_language
+from wenjin.runtime.banner import LABELS, labels_for
+from wenjin.services.config.settings_spec import _LANGUAGE_CHOICES
+from wenjin.services.prompt.language import language_directive, language_label
+from wenjin.services.settings.interface_settings import _normalize_language
 
 WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 

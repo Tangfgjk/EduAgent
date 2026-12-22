@@ -17,14 +17,14 @@ let failSave: boolean
 beforeEach(() => {
   board = { cards: [], colors: DEFAULT_TASK_COLORS, session_links: [], revision: 0 }
   failSave = false
-  window.history.replaceState({}, '', '/kanban?dt_workspace=study')
+  window.history.replaceState({}, '', '/kanban?wj_workspace=study')
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: string, init?: RequestInit) => {
       const url = new URL(input, window.location.origin)
       if (url.pathname.includes('/settings/workspace/registrations')) return Response.json({ workspaces: [] })
       // Each workspace reads its own board.
-      expect(url.searchParams.get('dt_workspace')).toBe('study')
+      expect(url.searchParams.get('wj_workspace')).toBe('study')
       expect(init?.credentials).toBe('include')
       if (init?.method === 'POST') {
         if (failSave) return Response.json({}, { status: 500 })

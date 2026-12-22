@@ -214,7 +214,7 @@ type SettingsPayload = {
   task_kinds?: TaskKindInfo[];
 };
 
-const DIAGNOSTICS_RESULTS_KEY = "deeptutor.settings.diagnosticsResults.v1";
+const DIAGNOSTICS_RESULTS_KEY = "wenjin.settings.diagnosticsResults.v1";
 
 // ─── Tour ──────────────────────────────────────────────────────────────────
 //
@@ -550,7 +550,7 @@ export type SettingsContextValue = {
 
   // Connections + task models
   connectionTargets: ConnectionTarget[];
-  /** The calls DeepTutor makes on its own, in the order the backend lists them. */
+  /** The calls Wenjin makes on its own, in the order the backend lists them. */
   taskKinds: TaskKindInfo[];
   connectionTarget: (provider: string) => ConnectionTarget | null;
   addConnection: (input: {

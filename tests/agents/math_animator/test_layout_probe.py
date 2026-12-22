@@ -7,7 +7,7 @@ import importlib.util
 
 import pytest
 
-from deeptutor.agents.math_animator.layout_probe import geometry_review, scene_name_of
+from wenjin.agents.math_animator.layout_probe import geometry_review, scene_name_of
 
 needs_manim = pytest.mark.skipif(
     importlib.util.find_spec("manim") is None, reason="manim not installed"

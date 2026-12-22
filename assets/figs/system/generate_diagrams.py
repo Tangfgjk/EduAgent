@@ -44,13 +44,13 @@ class Diagram:
 
 
 s = Diagram(
-    "DeepTutor · turn architecture",
+    "Wenjin · turn architecture",
     "Current dev: durable application boundary, shared execution engine, two plugin levels.",
     1000,
 )
 s.box(40, 110, 370, 70, "CLI", ("Typer entry point",))
 s.box(455, 110, 370, 70, "WebSocket API", ("/ws commands and event replay",))
-s.box(870, 110, 370, 70, "Python SDK", ("DeepTutorApp facade",))
+s.box(870, 110, 370, 70, "Python SDK", ("WenjinApp facade",))
 for x in [225, 640, 1055]:
     s.arrow(f"M{x} 180 V205 H640 V228")
 s.box(
@@ -131,7 +131,7 @@ s.text(
 s.save("system-architecture.svg")
 
 c = Diagram(
-    "DeepTutor · chat capability loop",
+    "Wenjin · chat capability loop",
     "The chat loop runs inside the durable turn application and streams typed events.",
     960,
 )

@@ -80,54 +80,54 @@ export function AgendaView({
 
   if (!groups.length)
     return (
-      <div className="dt-cal-empty">
+      <div className="wj-cal-empty">
         <CalendarX2 aria-hidden size={22} strokeWidth={1.4} />
         <p>{t('Nothing scheduled in the next {{count}} days', { count: days })}</p>
       </div>
     )
 
   return (
-    <div className="dt-cal-agenda">
+    <div className="wj-cal-agenda">
       {groups.map(group => (
         <section
           key={group.key}
-          className="dt-cal-agenda-day"
+          className="wj-cal-agenda-day"
           data-today={group.key === todayKey || undefined}
         >
-          <button type="button" className="dt-cal-agenda-date" onClick={() => onOpenDay(group.day)}>
-            <span className="dt-cal-agenda-num">{group.day.getDate()}</span>
-            <span className="dt-cal-agenda-meta">
+          <button type="button" className="wj-cal-agenda-date" onClick={() => onOpenDay(group.day)}>
+            <span className="wj-cal-agenda-num">{group.day.getDate()}</span>
+            <span className="wj-cal-agenda-meta">
               {formatDate(group.day, locale, { month: 'short' })} ·{' '}
               {formatWeekday(group.day, locale)}
             </span>
           </button>
-          <ul className="dt-cal-agenda-list">
+          <ul className="wj-cal-agenda-list">
             {group.items.map(item => {
               const Icon = itemIcon(item)
               return (
                 <li key={item.key}>
                   <button
                     type="button"
-                    className="dt-cal-agenda-row"
+                    className="wj-cal-agenda-row"
                     data-selected={selectedKey === item.key || undefined}
                     data-past={item.end <= now || undefined}
                     data-done={(item.kind === 'task' && item.card.status === 'done') || undefined}
                     style={{ '--ev': item.color } as CSSProperties}
                     onClick={event => onOpenItem(item, anchorOf(event.currentTarget)!)}
                   >
-                    <span className="dt-cal-agenda-time">
+                    <span className="wj-cal-agenda-time">
                       {timeLabel(item, group.key, locale, t)}
                     </span>
-                    <span className="dt-cal-agenda-mark" aria-hidden>
+                    <span className="wj-cal-agenda-mark" aria-hidden>
                       {Icon ? (
                         <Icon size={13} strokeWidth={2} />
                       ) : (
-                        <span className="dt-cal-chip-dot" />
+                        <span className="wj-cal-chip-dot" />
                       )}
                     </span>
-                    <span className="dt-cal-agenda-title">{itemTitle(item, t)}</span>
+                    <span className="wj-cal-agenda-title">{itemTitle(item, t)}</span>
                     {item.kind === 'event' && item.occurrence.location && (
-                      <span className="dt-cal-agenda-sub">{item.occurrence.location}</span>
+                      <span className="wj-cal-agenda-sub">{item.occurrence.location}</span>
                     )}
                   </button>
                 </li>
@@ -137,14 +137,14 @@ export function AgendaView({
               <li>
                 <button
                   type="button"
-                  className="dt-cal-agenda-row dt-cal-agenda-footprint"
+                  className="wj-cal-agenda-row wj-cal-agenda-footprint"
                   onClick={event =>
                     onOpenFootprint(group.footprint!, anchorOf(event.currentTarget)!)
                   }
                 >
-                  <span className="dt-cal-agenda-time">{t('Footprints')}</span>
-                  <span className="dt-cal-agenda-mark" aria-hidden />
-                  <span className="dt-cal-agenda-title">
+                  <span className="wj-cal-agenda-time">{t('Footprints')}</span>
+                  <span className="wj-cal-agenda-mark" aria-hidden />
+                  <span className="wj-cal-agenda-title">
                     {footprintSummary(group.footprint, t)}
                   </span>
                 </button>
@@ -189,13 +189,13 @@ export function SearchResults({
   const colors = new Map(calendars.map(calendar => [calendar.id, calendar.color]))
   if (!hits || (!hits.length && !loading))
     return (
-      <div className="dt-cal-empty">
+      <div className="wj-cal-empty">
         <CalendarSearch aria-hidden size={22} strokeWidth={1.4} />
         <p>{hits ? t('No events match “{{query}}”', { query }) : t('Searching…')}</p>
       </div>
     )
   return (
-    <ul className="dt-cal-agenda dt-cal-search-results" aria-busy={loading}>
+    <ul className="wj-cal-agenda wj-cal-search-results" aria-busy={loading}>
       {hits.map(hit => {
         const { start } = occurrenceBounds({
           all_day: hit.all_day,
@@ -206,7 +206,7 @@ export function SearchResults({
           <li key={hit.id}>
             <button
               type="button"
-              className="dt-cal-agenda-row"
+              className="wj-cal-agenda-row"
               style={
                 {
                   '--ev': hit.color ?? colors.get(hit.calendar_id) ?? 'var(--primary)',
@@ -214,15 +214,15 @@ export function SearchResults({
               }
               onClick={event => onPick(hit, anchorOf(event.currentTarget)!)}
             >
-              <span className="dt-cal-agenda-time">
+              <span className="wj-cal-agenda-time">
                 {formatDate(start, locale, { year: 'numeric', month: 'short', day: 'numeric' })}
                 {!hit.all_day && ` · ${formatTime(start, locale)}`}
               </span>
-              <span className="dt-cal-agenda-mark" aria-hidden>
-                <span className="dt-cal-chip-dot" />
+              <span className="wj-cal-agenda-mark" aria-hidden>
+                <span className="wj-cal-chip-dot" />
               </span>
-              <span className="dt-cal-agenda-title">{hit.title || t('(No title)')}</span>
-              {hit.location && <span className="dt-cal-agenda-sub">{hit.location}</span>}
+              <span className="wj-cal-agenda-title">{hit.title || t('(No title)')}</span>
+              {hit.location && <span className="wj-cal-agenda-sub">{hit.location}</span>}
               {hit.rrule && (
                 <Repeat
                   aria-label={t('Repeats')}

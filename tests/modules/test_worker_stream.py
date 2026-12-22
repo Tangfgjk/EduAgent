@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from deeptutor.plugins.runtime import _WorkerClient
+from wenjin.plugins.runtime import _WorkerClient
 
 
 def worker(tmp_path, source):

@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.base_agent import BaseAgent
-from deeptutor.agents.visualize.agents.analysis_agent import AnalysisAgent
-from deeptutor.agents.visualize.models import VisualizationAnalysis
+from wenjin.agents.base_agent import BaseAgent
+from wenjin.agents.visualize.agents.analysis_agent import AnalysisAgent
+from wenjin.agents.visualize.models import VisualizationAnalysis
 
 
 def _llm_reply(visual_genre: str, render_type: str = "svg") -> str:
@@ -53,7 +53,7 @@ def _install_agent_stubs(
     """
     # (1) Avoid FileNotFoundError in BaseAgent.__init__
     monkeypatch.setattr(
-        "deeptutor.agents.base_agent.get_agent_params",
+        "wenjin.agents.base_agent.get_agent_params",
         lambda _module_name: {},
     )
 

@@ -720,7 +720,7 @@ export function ReaderPane({
         const answers = document.querySelectorAll('[role="article"]');
         const last = answers[answers.length - 1];
         const anchor = last?.querySelector<HTMLAnchorElement>(
-          'a[href^="#dt-locator-"], a[href^="#dt-material-"]',
+          'a[href^="#wj-locator-"], a[href^="#wj-material-"]',
         );
         void navigateCitation(anchor?.getAttribute("href"));
       }, 120);
@@ -986,7 +986,7 @@ export function ReaderPane({
   const menuHosted = useWorkspaceMenuSection("material", menuItems);
 
   return (
-    <div className="dt-reader-pane relative flex h-full min-w-0 flex-col bg-[var(--background)]">
+    <div className="wj-reader-pane relative flex h-full min-w-0 flex-col bg-[var(--background)]">
       <ReaderHead slot={headSlot}>
         {/* Under the workspace's bar the document is a crumb of that bar
             (it switches between the collection's files), so the head only
@@ -1454,7 +1454,7 @@ function MenuToolButton({
 function ReaderHead({ slot, children }: { slot: HTMLElement | null; children: ReactNode }) {
   if (slot) return createPortal(children, slot);
   return (
-    <header className="dt-reader-head flex h-11 shrink-0 items-center gap-1 px-3">
+    <header className="wj-reader-head flex h-11 shrink-0 items-center gap-1 px-3">
       {children}
     </header>
   );

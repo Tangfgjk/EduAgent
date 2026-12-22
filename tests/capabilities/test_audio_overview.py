@@ -12,23 +12,23 @@ import wave
 
 import pytest
 
-from deeptutor.capabilities.audio_overview.capability import AudioOverviewCapability
-from deeptutor.capabilities.audio_overview.pipeline import (
+from wenjin.capabilities.audio_overview.capability import AudioOverviewCapability
+from wenjin.capabilities.audio_overview.pipeline import (
     AudioOverviewError,
     AudioOverviewPipeline,
     _render_audio,
     normalize_rag_result,
     parse_script,
 )
-from deeptutor.capabilities.audio_overview.request_config import AudioOverviewRequestConfig
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.stream import StreamEventType
-from deeptutor.runtime.bootstrap.builtin_capabilities import (
+from wenjin.capabilities.audio_overview.request_config import AudioOverviewRequestConfig
+from wenjin.core.context import UnifiedContext
+from wenjin.core.stream import StreamEventType
+from wenjin.runtime.bootstrap.builtin_capabilities import (
     BUILTIN_CAPABILITY_CLASSES,
     BUILTIN_CAPABILITY_SPECS,
 )
-from deeptutor.runtime.request_contracts import CAPABILITY_CONFIG_MODELS
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.runtime.request_contracts import CAPABILITY_CONFIG_MODELS
+from wenjin.runtime.stream_bus import StreamBus
 
 
 def test_audio_overview_is_registered_with_request_contract() -> None:
@@ -190,7 +190,7 @@ async def test_pipeline_generates_two_voices_and_publishes_workspace_items(
                 for index, row in enumerate(rows)
             ]
 
-    import deeptutor.services.workspace as workspace_module
+    import wenjin.services.workspace as workspace_module
 
     monkeypatch.setattr(
         workspace_module,
@@ -268,7 +268,7 @@ async def test_capability_publishes_two_workspace_attachments() -> None:
         )
 
     async def fake_publish(self, **kwargs: Any) -> Any:
-        from deeptutor.capabilities.audio_overview.pipeline import AudioOverviewArtifacts
+        from wenjin.capabilities.audio_overview.pipeline import AudioOverviewArtifacts
 
         return AudioOverviewArtifacts(
             title="Overview",

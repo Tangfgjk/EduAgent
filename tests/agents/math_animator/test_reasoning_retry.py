@@ -6,13 +6,13 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from deeptutor.agents.math_animator.agents.concept_analysis_agent import (
+from wenjin.agents.math_animator.agents.concept_analysis_agent import (
     ConceptAnalysisAgent,
 )
-from deeptutor.agents.math_animator.agents.concept_design_agent import ConceptDesignAgent
-from deeptutor.agents.math_animator.agents.summary_agent import SummaryAgent
-from deeptutor.agents.math_animator.models import ConceptAnalysis, RenderResult, SceneDesign
-from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+from wenjin.agents.math_animator.agents.concept_design_agent import ConceptDesignAgent
+from wenjin.agents.math_animator.agents.summary_agent import SummaryAgent
+from wenjin.agents.math_animator.models import ConceptAnalysis, RenderResult, SceneDesign
+from wenjin.services.llm.reasoning_params import RETRY_REASONING_EFFORT
 
 
 @pytest.mark.asyncio

@@ -8,9 +8,9 @@ import runpy
 from psycopg import sql
 import pytest
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.storage import postgres_adapter as pg
-from deeptutor.services.storage.postgres_migration import migrate
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.storage import postgres_adapter as pg
+from wenjin.services.storage.postgres_migration import migrate
 
 source = Path(__file__).resolve().parents[1] / "services/session/test_sqlite_store.py"
 contracts = runpy.run_path(str(source))

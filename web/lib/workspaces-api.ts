@@ -99,7 +99,7 @@ export async function saveWorkspace(
 }
 
 export function workspaceChatHref(workspaceId: string): string {
-  return `/chat?dt_workspace=${encodeURIComponent(workspaceId)}`
+  return `/chat?wj_workspace=${encodeURIComponent(workspaceId)}`
 }
 
 export interface WorkspaceCatalog {

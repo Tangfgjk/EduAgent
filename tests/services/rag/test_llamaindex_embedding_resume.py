@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.rag.index_versioning import EmbeddingSignature
+from wenjin.services.rag.index_versioning import EmbeddingSignature
 
 
 def _signature() -> EmbeddingSignature:
@@ -20,7 +20,7 @@ def _signature() -> EmbeddingSignature:
 
 
 def _records(kb_dir: Path, names: list[str]) -> dict[str, object]:
-    from deeptutor.services.rag.pipelines.llamaindex import storage
+    from wenjin.services.rag.pipelines.llamaindex import storage
 
     records = {}
     for name in names:
@@ -41,9 +41,9 @@ async def test_rebuild_resumes_completed_documents_after_failure(
     from llama_index.core import Settings
     from llama_index.core.embeddings import MockEmbedding
 
-    from deeptutor.knowledge.indexing_run import IndexingRun, load_run
-    from deeptutor.services.rag.pipelines.llamaindex import storage
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.knowledge.indexing_run import IndexingRun, load_run
+    from wenjin.services.rag.pipelines.llamaindex import storage
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     kb_dir = tmp_path / "kb"
     raw = kb_dir / "raw"
@@ -134,7 +134,7 @@ async def test_rebuild_resumes_completed_documents_after_failure(
 def test_resume_requires_exact_source_hashes_and_checkpoint(
     tmp_path: Path,
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import storage
+    from wenjin.services.rag.pipelines.llamaindex import storage
 
     kb_dir = tmp_path / "kb"
     raw = kb_dir / "raw"
@@ -221,12 +221,12 @@ def test_resume_requires_exact_source_hashes_and_checkpoint(
 async def test_empty_rebuild_preserves_existing_published_index(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.rag.index_versioning import (
+    from wenjin.services.rag.index_versioning import (
         list_kb_versions,
         resolve_storage_dir_for_read,
         write_version_meta,
     )
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     kb_dir = tmp_path / "kb"
     kb_dir.mkdir()

@@ -8,7 +8,7 @@ import socket
 
 import pytest
 
-from deeptutor.tools.web_fetch import (
+from wenjin.tools.web_fetch import (
     DEFAULT_MAX_CHARS,
     FetchOutcome,
     _extract_readable,

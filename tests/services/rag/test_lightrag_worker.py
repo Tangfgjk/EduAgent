@@ -8,7 +8,7 @@ import threading
 
 import pytest
 
-from deeptutor.services.rag.pipelines.lightrag.worker import run_in_worker_loop
+from wenjin.services.rag.pipelines.lightrag.worker import run_in_worker_loop
 
 
 @pytest.mark.asyncio

@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.api.main import app, health_live, health_ready
 from tests.api.route_introspection import iter_effective_route_paths
+from wenjin.api.main import app, health_live, health_ready
 
 
 def test_only_canonical_transport_and_resource_routes_are_registered() -> None:

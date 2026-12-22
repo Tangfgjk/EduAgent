@@ -7,7 +7,7 @@ import sqlite3
 
 import pytest
 
-from deeptutor.capabilities.marginnote4.models import (
+from wenjin.capabilities.marginnote4.models import (
     CARD,
     DOCUMENT,
     MINDMAP_NODE,
@@ -15,12 +15,12 @@ from deeptutor.capabilities.marginnote4.models import (
     MarginNoteObject,
     SyncBatch,
 )
-from deeptutor.capabilities.marginnote4.store import (
+from wenjin.capabilities.marginnote4.store import (
     MarginNoteStore,
     default_db_path,
     resolve_db_path,
 )
-from deeptutor.services.path_service import PathService
+from wenjin.services.path_service import PathService
 
 
 def _seed_objects(device_id: str = "dev1") -> list[MarginNoteObject]:
@@ -328,7 +328,7 @@ def test_resolve_db_path_prefers_a_pinned_entry(tmp_path, monkeypatch) -> None:
     have to land on the same file. A KB may pin ``db_path``; everything else
     derives it from the name.
     """
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     try:
         pinned = tmp_path / "elsewhere" / "lib.db"
@@ -342,7 +342,7 @@ def test_resolve_db_path_prefers_a_pinned_entry(tmp_path, monkeypatch) -> None:
 
 def test_resolve_db_path_derives_when_no_kb_is_resolvable(tmp_path, monkeypatch) -> None:
     """No request context and no such KB must not raise — just derive."""
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     try:
         assert resolve_db_path("Nonexistent") == default_db_path("Nonexistent")

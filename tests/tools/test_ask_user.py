@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.tools.ask_user import (
+from wenjin.tools.ask_user import (
     MAX_HEADER_CHARS,
     MAX_OPTION_CHARS,
     MAX_OPTION_DESC_CHARS,

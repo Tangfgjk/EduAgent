@@ -5,9 +5,9 @@ import copy
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.learning.diagnosis import load_project_facts, project_facts
-from deeptutor.learning.diagnosis_models import DiagnosticContext, DiagnosticObservation
-from deeptutor.learning.models import (
+from wenjin.learning.diagnosis import load_project_facts, project_facts
+from wenjin.learning.diagnosis_models import DiagnosticContext, DiagnosticObservation
+from wenjin.learning.models import (
     KnowledgePoint,
     LearnerProfile,
     LearningEvidence,
@@ -16,8 +16,8 @@ from deeptutor.learning.models import (
     PendingQuestion,
     QuizAttempt,
 )
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
 
 
 def state():

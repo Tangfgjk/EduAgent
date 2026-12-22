@@ -86,52 +86,52 @@ export function CalendarRail({
     card => !card.archived && card.status !== 'done' && !card.due_date
   )
   return (
-    <aside className="dt-cal-rail" aria-label={t('Calendar sidebar')}>
+    <aside className="wj-cal-rail" aria-label={t('Calendar sidebar')}>
       <MiniMonth cursor={cursor} range={range} weekStart={weekStart} today={now} onPick={onPick} />
 
-      <section className="dt-cal-rail-section">
-        <div className="dt-cal-rail-label">
+      <section className="wj-cal-rail-section">
+        <div className="wj-cal-rail-label">
           <span>
             {t('Unscheduled tasks')}
-            {unscheduled.length > 0 && <span className="dt-cal-rail-count">{unscheduled.length}</span>}
+            {unscheduled.length > 0 && <span className="wj-cal-rail-count">{unscheduled.length}</span>}
           </span>
-          <Link href="/kanban" prefetch={false} className="dt-cal-rail-link">
+          <Link href="/kanban" prefetch={false} className="wj-cal-rail-link">
             {t('Task Board')}
           </Link>
         </div>
         {tasks === null ? null : unscheduled.length ? (
           <>
-            <ul className="dt-cal-task-list">
+            <ul className="wj-cal-task-list">
               {unscheduled.map(card => (
                 <li key={card.id}>
                   <div
                     draggable
-                    className="dt-cal-task"
+                    className="wj-cal-task"
                     style={{ '--ev': taskColors[card.status] } as CSSProperties}
                     onDragStart={event => writeTaskDrag(event.dataTransfer, card.id)}
                   >
                     <CircleDashed aria-hidden size={13} strokeWidth={2} />
                     <span>{card.title}</span>
-                    <GripVertical aria-hidden size={13} className="dt-cal-task-grip" />
+                    <GripVertical aria-hidden size={13} className="wj-cal-task-grip" />
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="dt-cal-rail-hint">{t('Drag onto the calendar to schedule it.')}</p>
+            <p className="wj-cal-rail-hint">{t('Drag onto the calendar to schedule it.')}</p>
           </>
         ) : (
-          <p className="dt-cal-rail-hint">{t('Every open task has a date.')}</p>
+          <p className="wj-cal-rail-hint">{t('Every open task has a date.')}</p>
         )}
       </section>
 
-      <section className="dt-cal-rail-section">
-        <div className="dt-cal-rail-label">
+      <section className="wj-cal-rail-section">
+        <div className="wj-cal-rail-label">
           <span>{t('Calendars')}</span>
-          <button type="button" className="dt-cal-rail-link" onClick={onExportAll}>
+          <button type="button" className="wj-cal-rail-link" onClick={onExportAll}>
             {t('Export all calendars')}
           </button>
         </div>
-        <ul className="dt-cal-calendar-list">
+        <ul className="wj-cal-calendar-list">
           {calendars.map(calendar => (
             <CalendarRow
               key={calendar.id}
@@ -145,11 +145,11 @@ export function CalendarRail({
         <NewCalendar used={calendars.map(calendar => calendar.color)} onCreate={onCreateCalendar} />
       </section>
 
-      <section className="dt-cal-rail-section">
-        <div className="dt-cal-rail-label">
+      <section className="wj-cal-rail-section">
+        <div className="wj-cal-rail-label">
           <span>{t('From this workspace')}</span>
         </div>
-        <ul className="dt-cal-calendar-list">
+        <ul className="wj-cal-calendar-list">
           <LayerRow
             id="tasks"
             label={t('Task due dates')}
@@ -185,23 +185,23 @@ export function CalendarRail({
         </ul>
       </section>
 
-      <footer className="dt-cal-rail-foot">
+      <footer className="wj-cal-rail-foot">
         {notifications === 'default' ? (
-          <Tooltip label={t('Reminders work while DeepTutor is open.')}>
-            <button type="button" className="dt-cal-rail-notify" onClick={onEnableNotifications}>
+          <Tooltip label={t('Reminders work while Wenjin is open.')}>
+            <button type="button" className="wj-cal-rail-notify" onClick={onEnableNotifications}>
               <Bell aria-hidden size={14} strokeWidth={1.8} />
               {t('Turn on reminders')}
             </button>
           </Tooltip>
         ) : notifications === 'denied' ? (
-          <p className="dt-cal-rail-hint">
+          <p className="wj-cal-rail-hint">
             <BellOff aria-hidden size={13} strokeWidth={1.8} />
-            {t('Notifications are blocked; reminders show inside DeepTutor.')}
+            {t('Notifications are blocked; reminders show inside Wenjin.')}
           </p>
         ) : notifications === 'granted' ? (
-          <p className="dt-cal-rail-hint">
+          <p className="wj-cal-rail-hint">
             <Bell aria-hidden size={13} strokeWidth={1.8} />
-            {t('Reminders work while DeepTutor is open.')}
+            {t('Reminders work while Wenjin is open.')}
           </p>
         ) : null}
       </footer>
@@ -213,7 +213,7 @@ function Swatch({ color, checked }: { color: string; checked: boolean }) {
   return (
     <span
       aria-hidden
-      className="dt-cal-swatch"
+      className="wj-cal-swatch"
       data-checked={checked || undefined}
       style={{ '--ev': color } as CSSProperties}
     >
@@ -243,12 +243,12 @@ function LayerRow({
         type="button"
         role="checkbox"
         aria-checked={toggles[id]}
-        className="dt-cal-calendar-row"
+        className="wj-cal-calendar-row"
         onClick={() => onToggle(id)}
       >
         <Swatch color={color} checked={toggles[id]} />
-        <span className="dt-cal-calendar-name">{label}</span>
-        <Icon aria-hidden size={13} strokeWidth={1.8} className="dt-cal-layer-icon" />
+        <span className="wj-cal-calendar-name">{label}</span>
+        <Icon aria-hidden size={13} strokeWidth={1.8} className="wj-cal-layer-icon" />
       </button>
     </li>
   )
@@ -276,7 +276,7 @@ function CalendarRow({
     return (
       <li>
         <form
-          className="dt-cal-calendar-form"
+          className="wj-cal-calendar-form"
           onSubmit={event => {
             event.preventDefault()
             if (name.trim()) onUpdate({ name: name.trim() })
@@ -300,16 +300,16 @@ function CalendarRow({
     )
 
   return (
-    <li ref={rootRef} className="dt-cal-calendar-item">
+    <li ref={rootRef} className="wj-cal-calendar-item">
       <button
         type="button"
         role="checkbox"
         aria-checked={calendar.visible}
-        className="dt-cal-calendar-row"
+        className="wj-cal-calendar-row"
         onClick={() => onUpdate({ visible: !calendar.visible })}
       >
         <Swatch color={calendar.color} checked={calendar.visible} />
-        <span className="dt-cal-calendar-name">{label}</span>
+        <span className="wj-cal-calendar-name">{label}</span>
       </button>
       <Tooltip label={t('Calendar options')} suppressed={open}>
         <button
@@ -317,15 +317,15 @@ function CalendarRow({
           aria-label={t('Calendar options')}
           aria-haspopup="menu"
           aria-expanded={open}
-          className="dt-cal-icon-button dt-cal-calendar-more"
+          className="wj-cal-icon-button wj-cal-calendar-more"
           onClick={() => setOpen(value => !value)}
         >
           <MoreHorizontal size={14} strokeWidth={1.8} />
         </button>
       </Tooltip>
       {open && (
-        <div role="menu" aria-label={label} className="dt-popover dt-cal-calendar-menu">
-          <div className="dt-cal-color-grid" role="group" aria-label={t('Color')}>
+        <div role="menu" aria-label={label} className="wj-popover wj-cal-calendar-menu">
+          <div className="wj-cal-color-grid" role="group" aria-label={t('Color')}>
             {CALENDAR_COLORS.map(color => (
               <button
                 key={color}
@@ -333,7 +333,7 @@ function CalendarRow({
                 role="menuitemradio"
                 aria-checked={color === calendar.color}
                 aria-label={color}
-                className="dt-cal-color"
+                className="wj-cal-color"
                 style={{ '--ev': color } as CSSProperties}
                 onClick={() => {
                   onUpdate({ color })
@@ -347,7 +347,7 @@ function CalendarRow({
           <button
             type="button"
             role="menuitem"
-            className="dt-menu-item"
+            className="wj-menu-item"
             onClick={() => {
               setOpen(false)
               onExport()
@@ -359,7 +359,7 @@ function CalendarRow({
           <button
             type="button"
             role="menuitem"
-            className="dt-menu-item"
+            className="wj-menu-item"
             onClick={() => {
               setName(label)
               setRenaming(true)
@@ -372,7 +372,7 @@ function CalendarRow({
             <button
               type="button"
               role="menuitem"
-              className="dt-menu-item dt-cal-danger"
+              className="wj-menu-item wj-cal-danger"
               onClick={() => {
                 setOpen(false)
                 onDelete()
@@ -409,7 +409,7 @@ function NewCalendar({
     return (
       <button
         type="button"
-        className="dt-cal-calendar-row dt-cal-add"
+        className="wj-cal-calendar-row wj-cal-add"
         onClick={() => setEditing(true)}
       >
         <Plus aria-hidden size={14} strokeWidth={1.8} />
@@ -417,7 +417,7 @@ function NewCalendar({
       </button>
     )
   return (
-    <form className="dt-cal-calendar-form" onSubmit={submit}>
+    <form className="wj-cal-calendar-form" onSubmit={submit}>
       <Swatch color={color} checked />
       <input
         autoFocus

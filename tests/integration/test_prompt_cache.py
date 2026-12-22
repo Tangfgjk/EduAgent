@@ -1,4 +1,4 @@
-"""Opt-in provider proof: DEEPTUTOR_CACHE_E2E=1 pytest -s <this file>.
+"""Opt-in provider proof: WENJIN_CACHE_E2E=1 pytest -s <this file>.
 
 Uses the configured model with synthetic prompts and a local lookup tool.
 No user conversations are changed; the session database lives in tmp_path.
@@ -15,20 +15,20 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm.metrics import TurnUsage, current_usage
-from deeptutor.services.session.context_builder import ContextBuilder
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
+from wenjin.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+from wenjin.runtime.registry.tool_registry import ToolRegistry
+from wenjin.runtime.stream_bus import StreamBus
+from wenjin.services.llm.metrics import TurnUsage, current_usage
+from wenjin.services.session.context_builder import ContextBuilder
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.real_llm_resolver,
     pytest.mark.skipif(
-        os.getenv("DEEPTUTOR_CACHE_E2E") != "1", reason="explicit real API opt-in required"
+        os.getenv("WENJIN_CACHE_E2E") != "1", reason="explicit real API opt-in required"
     ),
 ]
 
@@ -46,8 +46,8 @@ class Lookup(BaseTool):
 
 @pytest.mark.asyncio
 async def test_real_provider_cache_survives_tool_turn_and_database_resume(monkeypatch, tmp_path):
-    from deeptutor.runtime.agentic.client import close_agentic_client_pool
-    from deeptutor.services.llm.config import get_llm_config
+    from wenjin.runtime.agentic.client import close_agentic_client_pool
+    from wenjin.services.llm.config import get_llm_config
 
     config = get_llm_config()
     registry = ToolRegistry()

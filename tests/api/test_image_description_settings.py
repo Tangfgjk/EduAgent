@@ -4,9 +4,9 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.api.routers import settings as router
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.llm import image_description
+from wenjin.api.routers import settings as router
+from wenjin.services.config.runtime_settings import RuntimeSettingsService
+from wenjin.services.llm import image_description
 
 SELECTION = {"profile_id": "pictures", "model_id": "vision"}
 

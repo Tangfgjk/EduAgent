@@ -25,7 +25,7 @@ function Inspector() {
   return <output data-testid="cards">{board?.cards.map(card => card.title).join(',')}</output>
 }
 function select(workspace: string) {
-  window.history.replaceState({}, '', `/kanban?dt_workspace=${workspace}`)
+  window.history.replaceState({}, '', `/kanban?wj_workspace=${workspace}`)
 }
 function deferredResponse() {
   let resolve!: (response: Response) => void
@@ -39,7 +39,7 @@ it('shows legacy General cards in both the board and activity panel and synchron
   select('')
   const current = board(null, 'Legacy task', 1)
   vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
-    expect(new URL(input, window.location.origin).searchParams.get('dt_workspace')).toBe('')
+    expect(new URL(input, window.location.origin).searchParams.get('wj_workspace')).toBe('')
     if (init?.method === 'PATCH') {
       Object.assign(current.cards[0], JSON.parse(String(init.body)))
       current.revision++
@@ -58,7 +58,7 @@ it('ignores a previous workspace mutation even when its revision is newer', asyn
   select('a')
   const pending = deferredResponse()
   vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
-    const workspace = new URL(input, window.location.origin).searchParams.get('dt_workspace')!
+    const workspace = new URL(input, window.location.origin).searchParams.get('wj_workspace')!
     if (init?.method === 'PATCH') {
       expect(workspace).toBe('a')
       return pending.promise
@@ -84,7 +84,7 @@ it('ignores a previous workspace GET resolved after the new workspace loads', as
   select('a')
   const pending = deferredResponse()
   vi.stubGlobal('fetch', vi.fn(async (input: string) => {
-    const workspace = new URL(input, window.location.origin).searchParams.get('dt_workspace')!
+    const workspace = new URL(input, window.location.origin).searchParams.get('wj_workspace')!
     return workspace === 'a' ? pending.promise : Response.json(board('b', 'B task', 1))
   }))
   const first = render(<TaskBoardRuntime><Inspector/></TaskBoardRuntime>)
@@ -104,7 +104,7 @@ it('ignores queued events from a closed workspace stream and accepts the current
     constructor() { streams.push(this) }
   })
   vi.stubGlobal('fetch', vi.fn(async (input: string) => {
-    const workspace = new URL(input, window.location.origin).searchParams.get('dt_workspace')!
+    const workspace = new URL(input, window.location.origin).searchParams.get('wj_workspace')!
     return Response.json(board(workspace, workspace === 'a' ? 'A task' : 'B task', 1))
   }))
   select('a')

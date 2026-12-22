@@ -6,19 +6,19 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities import any_exclusive_capability_active
-from deeptutor.capabilities.marginnote4 import (
+from wenjin.capabilities import any_exclusive_capability_active
+from wenjin.capabilities.marginnote4 import (
     MARGINNOTE_TOOL_NAMES,
     MarginNoteCapability,
 )
-from deeptutor.capabilities.marginnote4 import binding as mn4_binding
-from deeptutor.core.context import UnifiedContext
+from wenjin.capabilities.marginnote4 import binding as mn4_binding
+from wenjin.core.context import UnifiedContext
 
 
 def _bind(monkeypatch, db_path: str, name: str = "mylibrary") -> None:
     """Make resolve_kb_metadata report ``name`` as a marginnote4 KB."""
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+        "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
         lambda ref: (
             {"name": ref, "type": "marginnote4", "db_path": db_path}
             if ref == name
@@ -73,7 +73,7 @@ def test_binding_resolved_once_and_cached(monkeypatch, tmp_path: Path) -> None:
         calls["n"] += 1
         return {"name": ref, "type": "marginnote4", "db_path": str(tmp_path / "x.db")}
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_kb_metadata", fake)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_kb_metadata", fake)
     ctx = UnifiedContext(user_message="hi", knowledge_bases=["lib"])
     mn4_binding.marginnote_binding(ctx)
     mn4_binding.marginnote_binding(ctx)
@@ -93,7 +93,7 @@ def test_kb_refs_enumerates_every_selected_library(monkeypatch, tmp_path: Path) 
             return {"name": ref, "type": "marginnote4", "db_path": str(tmp_path / "x.db")}
         return {"name": ref, "type": None}
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_kb_metadata", fake)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_kb_metadata", fake)
     ctx = UnifiedContext(user_message="hi", knowledge_bases=["libA", "kb1", "libB"])
     assert mn4_binding.marginnote_kb_refs(ctx) == {"libA", "libB"}
 

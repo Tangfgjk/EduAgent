@@ -8,15 +8,15 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.mcp.catalog import loader
-from deeptutor.services.mcp.catalog.loader import (
+from wenjin.services.mcp.catalog import loader
+from wenjin.services.mcp.catalog.loader import (
     category_counts,
     get_entry,
     load_catalog,
     reset_catalog_cache,
     search_catalog,
 )
-from deeptutor.services.mcp.catalog.models import (
+from wenjin.services.mcp.catalog.models import (
     CATALOG_CATEGORIES,
     CATALOG_TIERS,
     ENTRY_ID_RE,
@@ -26,8 +26,8 @@ from deeptutor.services.mcp.catalog.models import (
     localized_text,
     normalize_transport,
 )
-from deeptutor.services.mcp.config import MCPServerConfig
-from deeptutor.services.mcp.secrets import SECRET_REFERENCE_RE
+from wenjin.services.mcp.config import MCPServerConfig
+from wenjin.services.mcp.secrets import SECRET_REFERENCE_RE
 
 #: The vendored catalog's size, asserted so an edit that guts it is visible in
 #: a diff rather than silently shipping an empty store.
@@ -539,7 +539,7 @@ def test_the_catalog_is_parsed_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def system_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    from deeptutor.multi_user import paths
+    from wenjin.multi_user import paths
 
     root = (tmp_path / "data" / "system").resolve()
     monkeypatch.setattr(paths, "SYSTEM_ROOT", root)
@@ -559,8 +559,8 @@ def test_a_query_parameter_entry_resolves_end_to_end(entry_id: str, system_root:
     path that would silently transmit the literal placeholder to the vendor and
     fail with an opaque 401 at tool-call time.
     """
-    from deeptutor.services.mcp.manager import MCPConnectionManager
-    from deeptutor.services.mcp.secrets import store_secrets
+    from wenjin.services.mcp.manager import MCPConnectionManager
+    from wenjin.services.mcp.secrets import store_secrets
 
     entry = get_entry(entry_id)
     assert entry is not None
@@ -575,8 +575,8 @@ def test_a_query_parameter_entry_resolves_end_to_end(entry_id: str, system_root:
 
 def test_every_vendored_secret_resolves_wherever_it_was_targeted(system_root: Path) -> None:
     """Sweep the whole catalog: no entry may keep a reference after resolution."""
-    from deeptutor.services.mcp.manager import MCPConnectionManager
-    from deeptutor.services.mcp.secrets import store_secrets
+    from wenjin.services.mcp.manager import MCPConnectionManager
+    from wenjin.services.mcp.secrets import store_secrets
 
     for entry in load_catalog():
         if not entry.fields:

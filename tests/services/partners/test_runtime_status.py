@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from deeptutor.services.partners.runtime_status import PartnerRuntimeStatusRepository
+from wenjin.services.partners.runtime_status import PartnerRuntimeStatusRepository
 
 
 def test_runtime_status_is_shared_and_does_not_persist_channel_credentials(tmp_path) -> None:

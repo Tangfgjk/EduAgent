@@ -6,10 +6,10 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.learning import self_regulation as process
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.project_continuity import project_handoff
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning import self_regulation as process
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.project_continuity import project_handoff
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.fixture
@@ -106,7 +106,7 @@ def test_help_is_positive_process_fact_with_original_turn_and_not_teacher_decisi
 
 
 def test_api_validates_authority_objective_and_revision(store, monkeypatch):
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
     app = FastAPI()
@@ -135,13 +135,13 @@ def test_postgres_roundtrip_keeps_source_sqlite_unchanged(store):
 
     from psycopg import sql
 
-    from deeptutor.services.storage.postgres_adapter import connect_raw, schema_name
-    from deeptutor.services.storage.postgres_migration import migrate
+    from wenjin.services.storage.postgres_adapter import connect_raw, schema_name
+    from wenjin.services.storage.postgres_migration import migrate
 
     migrate(store.db_path)
     try:
         with patch(
-            "deeptutor.services.storage.postgres_adapter.enabled",
+            "wenjin.services.storage.postgres_adapter.enabled",
             side_effect=lambda p: Path(p).resolve() == store.db_path.resolve(),
         ):
             record(store)

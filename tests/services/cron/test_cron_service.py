@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.cron import repository as cron_repository
-from deeptutor.services.cron.service import (
+from wenjin.services.cron import repository as cron_repository
+from wenjin.services.cron.service import (
     CronOwner,
     CronSchedule,
     CronService,

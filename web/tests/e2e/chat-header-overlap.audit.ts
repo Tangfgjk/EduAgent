@@ -38,10 +38,10 @@ function session(title: string) {
 async function mockChat(page: Page, title: string) {
   const writes: { path: string; method: string; body: unknown }[] = []
   await page.addInitScript(() => {
-    localStorage.setItem('deeptutor-theme', 'light')
-    localStorage.setItem('deeptutor-language', 'en')
+    localStorage.setItem('wenjin-theme', 'light')
+    localStorage.setItem('wenjin-language', 'en')
     localStorage.setItem(
-      'deeptutor.ui-layout',
+      'wenjin.ui-layout',
       sessionStorage.getItem('chat-header-audit-layout') ?? 'modern'
     )
   })
@@ -114,7 +114,7 @@ async function mockChat(page: Page, title: string) {
 }
 
 async function titleAndActions(page: Page) {
-  const title = page.locator('.dt-chat-title, .dt-page-bar-instance .dt-crumb.is-instance')
+  const title = page.locator('.wj-chat-title, .wj-page-bar-instance .wj-crumb.is-instance')
   const customize = page.getByRole('button', { name: 'Customize page', exact: true })
   await expect(title).toBeVisible()
   await expect(customize).toBeVisible()
@@ -166,7 +166,7 @@ test.describe('chat title header overlap', () => {
     }
     await page.evaluate(() => {
       sessionStorage.setItem('chat-header-audit-layout', 'classic')
-      localStorage.setItem('deeptutor.ui-layout', 'classic')
+      localStorage.setItem('wenjin.ui-layout', 'classic')
       document.documentElement.setAttribute('data-ui-layout', 'classic')
     })
     await page.reload({ waitUntil: 'domcontentloaded' })
@@ -177,20 +177,20 @@ test.describe('chat title header overlap', () => {
       fullPage: true,
     })
 
-    const titleButton = page.locator('.dt-chat-title')
+    const titleButton = page.locator('.wj-chat-title')
     await titleButton.focus()
     await page.keyboard.press('Enter')
     const input = page.getByRole('textbox', { name: 'Session title' })
     await expect(input).toBeFocused()
     await input.fill('Renamed by keyboard')
     await input.press('Escape')
-    await expect(page.locator('.dt-chat-title')).toContainText(THAI_TITLE)
-    await page.locator('.dt-chat-title').focus()
+    await expect(page.locator('.wj-chat-title')).toContainText(THAI_TITLE)
+    await page.locator('.wj-chat-title').focus()
     await page.keyboard.press('Enter')
     await page.getByRole('textbox', { name: 'Session title' }).fill('Keyboard title')
     await page.getByRole('textbox', { name: 'Session title' }).press('Enter')
     await expect
-      .poll(() => page.evaluate(() => document.querySelector('.dt-chat-title')?.textContent))
+      .poll(() => page.evaluate(() => document.querySelector('.wj-chat-title')?.textContent))
       .toContain('Keyboard title')
     await expect
       .poll(() =>

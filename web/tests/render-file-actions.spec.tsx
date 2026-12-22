@@ -94,11 +94,11 @@ it('offers no local actions for external or legacy URLs', () => {
 
 it("retains the artifact's workspace scope in storage requests", async () => {
   mocks.fetch.mockResolvedValue(ok(preview))
-  render(<RenderFileActions url={`${url}?dt_workspace=course-one`} />)
+  render(<RenderFileActions url={`${url}?wj_workspace=course-one`} />)
   fireEvent.click(screen.getByRole('button', { name: 'Output files' }))
   await screen.findByLabelText('Saved file path')
   expect(mocks.fetch).toHaveBeenCalledWith(
-    `${url}/render-storage?dt_workspace=course-one`,
+    `${url}/render-storage?wj_workspace=course-one`,
     undefined
   )
 })

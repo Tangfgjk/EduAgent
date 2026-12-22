@@ -29,7 +29,7 @@ test("clientEditionLabel names the web client by default", () => {
   );
 });
 
-const SHELL = "Mozilla/5.0 Chrome/140.0 Electron/45.1.0 OpenDeepTutor/1.7.1";
+const SHELL = "Mozilla/5.0 Chrome/140.0 Electron/45.1.0 WenjinDesktop/1.7.1";
 
 test("clientEditionLabel names each desktop edition", () => {
   assert.equal(

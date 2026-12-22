@@ -1,4 +1,4 @@
-"""Tests for `deeptutor kb eval`."""
+"""Tests for `wenjin kb eval`."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor.services.rag.eval import EvalReport, QueryEvaluation, evaluate_hits
-from deeptutor_cli.main import app
+from wenjin.services.rag.eval import EvalReport, QueryEvaluation, evaluate_hits
+from wenjin_cli.main import app
 
 runner = CliRunner()
 
@@ -21,9 +21,9 @@ GOLD = "alpha beta gamma delta epsilon zeta"
 @pytest.fixture
 def eval_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     """A one-case KB, a one-case QA set, and a stubbed evaluator."""
-    import deeptutor.services.rag.eval as eval_module
-    import deeptutor.services.rag.provider_binding as binding_module
-    from deeptutor_cli import kb as kb_module
+    import wenjin.services.rag.eval as eval_module
+    import wenjin.services.rag.provider_binding as binding_module
+    from wenjin_cli import kb as kb_module
 
     set_path = tmp_path / "set.jsonl"
     base_dir = tmp_path / "kbs"
@@ -168,7 +168,7 @@ def test_eval_reports_an_invalid_dataset(eval_env: SimpleNamespace, tmp_path: Pa
 def test_eval_rejects_a_reasoning_as_retrieval_engine(
     eval_env: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import deeptutor.services.rag.provider_binding as binding_module
+    import wenjin.services.rag.provider_binding as binding_module
 
     monkeypatch.setattr(binding_module, "resolve_bound_provider", lambda *_args: "pageindex")
 
@@ -251,13 +251,13 @@ def test_eval_rejects_an_unknown_rewrite_strategy(eval_env: SimpleNamespace) -> 
     [(None, None), ("off", False), ("standalone", True)],
 )
 def test_parse_rewrite_flag_maps_known_strategies(value: str | None, expected: bool | None) -> None:
-    from deeptutor_cli.kb import _parse_rewrite_flag
+    from wenjin_cli.kb import _parse_rewrite_flag
 
     assert _parse_rewrite_flag(value) is expected
 
 
 def test_parse_rewrite_flag_is_case_insensitive() -> None:
-    from deeptutor_cli.kb import _parse_rewrite_flag
+    from wenjin_cli.kb import _parse_rewrite_flag
 
     assert _parse_rewrite_flag("  Standalone ") is True
 

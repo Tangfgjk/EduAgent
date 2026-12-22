@@ -18,8 +18,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
 
 
 async def _park_a_turn(store: SQLiteSessionStore) -> tuple[str, str]:
@@ -90,8 +90,8 @@ async def test_an_already_terminal_turn_is_left_alone(tmp_path) -> None:
 async def test_cancelling_an_unowned_parked_turn_frees_the_session(tmp_path) -> None:
     """Stop on a card whose worker is gone: no lease means a queued cancel
     would never be read, so the row has to be settled here."""
-    from deeptutor.app.service import TurnApplicationService
-    from deeptutor.runtime.coordination import MemoryCoordinator
+    from wenjin.app.service import TurnApplicationService
+    from wenjin.runtime.coordination import MemoryCoordinator
 
     store = SQLiteSessionStore(tmp_path / "s.sqlite3")
     session_id, turn_id = await _park_a_turn(store)
@@ -116,8 +116,8 @@ async def test_cancelling_an_unowned_parked_turn_frees_the_session(tmp_path) -> 
 async def test_an_unowned_queued_turn_is_reclaimed_too(tmp_path) -> None:
     """``queued`` and ``running`` orphans block a session exactly as a parked
     one does, which is why the reaper is not named after one status."""
-    from deeptutor.app.service import TurnApplicationService
-    from deeptutor.runtime.coordination import MemoryCoordinator
+    from wenjin.app.service import TurnApplicationService
+    from wenjin.runtime.coordination import MemoryCoordinator
 
     store = SQLiteSessionStore(tmp_path / "s.sqlite3")
     session = await store.create_session("Orphan")

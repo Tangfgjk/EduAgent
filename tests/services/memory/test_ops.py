@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from deeptutor.services.memory.document import Document, Entry, parse
-from deeptutor.services.memory.ops import AddOp, ApplyReport, DeleteOp, EditOp, apply
+from wenjin.services.memory.document import Document, Entry, parse
+from wenjin.services.memory.ops import AddOp, ApplyReport, DeleteOp, EditOp, apply
 
 _BASE_MD = """\
 # Chat memory

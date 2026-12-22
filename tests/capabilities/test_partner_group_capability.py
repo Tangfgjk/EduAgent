@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.capabilities.partner_group import PartnerGroupCapability
-from deeptutor.capabilities.partner_group.tools import InvokeOtherTool
-from deeptutor.core.context import UnifiedContext
+from wenjin.capabilities.partner_group import PartnerGroupCapability
+from wenjin.capabilities.partner_group.tools import InvokeOtherTool
+from wenjin.core.context import UnifiedContext
 
 
 def _context(*, allow: bool = True) -> UnifiedContext:

@@ -48,7 +48,7 @@ function Picker({
   return (
     <div ref={root} className={`relative ${className ?? ''}`}>
       {trigger}
-      {open && <div className="dt-popover dt-note-picker">{children}</div>}
+      {open && <div className="wj-popover wj-note-picker">{children}</div>}
     </div>
   )
 }
@@ -85,8 +85,8 @@ export default function NotePageHead({
   }
   const coverPicker = (trigger: React.ReactNode) => (
     <Picker open={coverOpen} setOpen={setCoverOpen} trigger={trigger}>
-      <div className="dt-menu-label">{t('Cover')}</div>
-      <div className="dt-note-cover-grid">
+      <div className="wj-menu-label">{t('Cover')}</div>
+      <div className="wj-note-cover-grid">
         {PAGE_COVERS.map(cover => (
           <button
             key={cover}
@@ -103,10 +103,10 @@ export default function NotePageHead({
       </div>
       {page.cover && (
         <>
-          <div className="dt-menu-divider" />
+          <div className="wj-menu-divider" />
           <button
             role="menuitem"
-            className="dt-menu-item is-quiet"
+            className="wj-menu-item is-quiet"
             onClick={() => {
               setCoverOpen(false)
               onMetadata({ cover: '' })
@@ -120,8 +120,8 @@ export default function NotePageHead({
   )
   const iconPicker = (trigger: React.ReactNode, className?: string) => (
     <Picker open={iconOpen} setOpen={openIcons} trigger={trigger} className={className}>
-      <div className="dt-menu-label">{t('Page icon')}</div>
-      <div className="dt-note-icon-grid">
+      <div className="wj-menu-label">{t('Page icon')}</div>
+      <div className="wj-note-icon-grid">
         {PAGE_ICONS.map(icon => (
           <button
             key={icon}
@@ -135,7 +135,7 @@ export default function NotePageHead({
         ))}
       </div>
       <form
-        className="dt-note-icon-custom"
+        className="wj-note-icon-custom"
         onSubmit={e => {
           e.preventDefault()
           if (customIcon.trim()) pickIcon(customIcon.trim())
@@ -151,8 +151,8 @@ export default function NotePageHead({
       </form>
       {page.icon && (
         <>
-          <div className="dt-menu-divider" />
-          <button role="menuitem" className="dt-menu-item is-quiet" onClick={() => pickIcon('')}>
+          <div className="wj-menu-divider" />
+          <button role="menuitem" className="wj-menu-item is-quiet" onClick={() => pickIcon('')}>
             {t('Remove icon')}
           </button>
         </>
@@ -160,13 +160,13 @@ export default function NotePageHead({
     </Picker>
   )
   return (
-    <div className={`dt-note-head ${page.cover ? 'has-cover' : ''} ${page.icon ? 'has-icon' : ''}`}>
+    <div className={`wj-note-head ${page.cover ? 'has-cover' : ''} ${page.icon ? 'has-icon' : ''}`}>
       {page.cover && (
-        <div className="dt-note-cover" style={{ background: page.cover }}>
-          <div className="dt-note-cover-actions">
+        <div className="wj-note-cover" style={{ background: page.cover }}>
+          <div className="wj-note-cover-actions">
             {coverPicker(
               <button
-                className="dt-note-ghost"
+                className="wj-note-ghost"
                 disabled={disabled}
                 aria-haspopup="menu"
                 aria-expanded={coverOpen}
@@ -178,11 +178,11 @@ export default function NotePageHead({
           </div>
         </div>
       )}
-      <div className="dt-note-head-body">
+      <div className="wj-note-head-body">
         {page.icon &&
           iconPicker(
             <button
-              className="dt-note-page-icon"
+              className="wj-note-page-icon"
               disabled={disabled}
               aria-label={t('Change icon')}
               aria-haspopup="menu"
@@ -191,13 +191,13 @@ export default function NotePageHead({
             >
               {page.icon}
             </button>,
-            'dt-note-page-icon-wrap'
+            'wj-note-page-icon-wrap'
           )}
-        <div className="dt-note-head-tools">
+        <div className="wj-note-head-tools">
           {!page.icon &&
             iconPicker(
               <button
-                className="dt-note-ghost"
+                className="wj-note-ghost"
                 disabled={disabled}
                 aria-haspopup="menu"
                 aria-expanded={iconOpen}
@@ -210,7 +210,7 @@ export default function NotePageHead({
           {!page.cover &&
             coverPicker(
               <button
-                className="dt-note-ghost"
+                className="wj-note-ghost"
                 disabled={disabled}
                 aria-haspopup="menu"
                 aria-expanded={coverOpen}
@@ -227,13 +227,13 @@ export default function NotePageHead({
           disabled={disabled}
           aria-label={t('Page title')}
           placeholder={t('Untitled')}
-          className="dt-note-page-title"
+          className="wj-note-page-title"
           value={page.title}
           onKeyDown={e => {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
               e.preventDefault()
               const editor = e.currentTarget
-                .closest('.dt-note-document')
+                .closest('.wj-note-document')
                 ?.querySelector<HTMLElement>('.bn-editor')
               if (editor) editor.focus()
               else e.currentTarget.blur()

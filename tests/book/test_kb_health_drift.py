@@ -5,12 +5,12 @@ import time
 
 import pytest
 
-from deeptutor.book.kb_health import (
+from wenjin.book.kb_health import (
     FINGERPRINT_SCHEME,
     mark_drift_on_book,
     refresh_book_fingerprints,
 )
-from deeptutor.book.models import (
+from wenjin.book.models import (
     Block,
     BlockStatus,
     BlockType,
@@ -20,9 +20,9 @@ from deeptutor.book.models import (
     SourceAnchor,
     Spine,
 )
-import deeptutor.book.storage as storage_module
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.services.path_service import PathService
+import wenjin.book.storage as storage_module
+from wenjin.knowledge.manager import KnowledgeBaseManager
+from wenjin.services.path_service import PathService
 
 
 def _storage(tmp_path: Path, monkeypatch) -> storage_module.BookStorage:
@@ -207,7 +207,7 @@ def test_fingerprint_scheme_change_rebaselines_instead_of_marking_drift(
 
 def test_force_refresh_clears_drift_with_pages_still_stale(tmp_path: Path, monkeypatch) -> None:
     """Stale detection over-marks on purpose, so the user needs a way out."""
-    from deeptutor.book.kb_health import refresh_book_fingerprints
+    from wenjin.book.kb_health import refresh_book_fingerprints
 
     storage = _storage(tmp_path, monkeypatch)
     manager = KnowledgeBaseManager(base_dir=str(tmp_path / "kbs"))

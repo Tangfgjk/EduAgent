@@ -13,18 +13,18 @@ ROOT = Path(__file__).resolve().parent
 
 
 def project_version(root: Path = ROOT) -> str:
-    source = ast.parse((root / "deeptutor/__version__.py").read_text(encoding="utf-8"))
+    source = ast.parse((root / "wenjin/__version__.py").read_text(encoding="utf-8"))
     for node in source.body:
         if isinstance(node, ast.Assign) and any(
             isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets
         ):
             return str(ast.literal_eval(node.value))
-    raise ValueError("Missing DeepTutor version")
+    raise ValueError("Missing Wenjin version")
 
 
 def optional_dependencies(root: Path = ROOT) -> dict[str, list[str]]:
     data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    templates = data["tool"]["deeptutor"]["optional-dependencies"]
+    templates = data["tool"]["wenjin"]["optional-dependencies"]
     version = project_version(root)
     return {name: [raw.format(version=version) for raw in rows] for name, rows in templates.items()}
 
@@ -38,7 +38,7 @@ def source_optional_dependencies(root: Path = ROOT) -> dict[str, list[str]]:
     extras = optional_dependencies(root)
     modules = {
         path.stem: json.loads(path.read_text(encoding="utf-8"))
-        for path in (root / "deeptutor/modules/manifests").glob("*.json")
+        for path in (root / "wenjin/modules/manifests").glob("*.json")
     }
     distributions = {row["distribution"]: name for name, row in modules.items()}
 
@@ -55,8 +55,8 @@ def source_optional_dependencies(root: Path = ROOT) -> dict[str, list[str]]:
             package = raw.split("==", 1)[0]
             if package in distributions:
                 result.extend(expand_module(distributions[package]))
-            elif package.startswith("deeptutor["):
-                for dep in package[len("deeptutor[") : -1].split(","):
+            elif package.startswith("wenjin["):
+                for dep in package[len("wenjin[") : -1].split(","):
                     result.extend(expand_extra(dep))
             else:
                 result.append(raw)

@@ -1,4 +1,4 @@
-from deeptutor.services.session.turns.resource_reuse import apply_resource_reuse
+from wenjin.services.session.turns.resource_reuse import apply_resource_reuse
 
 
 def test_one_turn_choices_are_used_without_persisting():

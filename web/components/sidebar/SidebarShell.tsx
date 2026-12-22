@@ -146,7 +146,7 @@ export function SidebarShell({
     typeof footerSlot === "function" ? footerSlot(false) : footerSlot;
   // Conversations read like the learning and partner records: by day, in
   // the order the learner picked, searchable in place.
-  const chatView = useRecordView("deeptutor.navigation.chats.sort");
+  const chatView = useRecordView("wenjin.navigation.chats.sort");
 
   const startNewChat = () => {
     drawer?.close();
@@ -258,7 +258,7 @@ export function SidebarShell({
       onRenameSession &&
       onDeleteSession &&
       onOrganizeSession ? (
-        <section className="dt-navigation-section dt-session-section">
+        <section className="wj-navigation-section wj-session-section">
           <RecordHeader
             title={t("navigation.chatRecords")}
             count={loadingSessions ? undefined : visibleSessions.length}
@@ -301,11 +301,11 @@ export function SidebarShell({
   /* ---- Collapsed state ---- */
   if (collapsed) {
     return (
-      <aside className={`${bodySlot ? "" : "dt-product-sidebar"} dt-rail relative flex h-dvh w-[60px] shrink-0 flex-col items-center bg-[var(--secondary)] py-3 transition-all duration-200`}>
+      <aside className={`${bodySlot ? "" : "wj-product-sidebar"} wj-rail relative flex h-dvh w-[60px] shrink-0 flex-col items-center bg-[var(--secondary)] py-3 transition-all duration-200`}>
         {/* The open sidebar's header, stood on end: the workspace (with its
             menu of settings and account), the way back out, then search. */}
         {bodySlot ? (
-          <Link href={brandHref} prefetch={false} aria-label="桂子问津" className="dt-rail-brand">
+          <Link href={brandHref} prefetch={false} aria-label="桂子问津" className="wj-rail-brand">
             <Image src="/brand/wenjin-mark.svg" alt="桂子问津" width={22} height={22} className="h-[22px] w-[22px] rounded-md" />
           </Link>
         ) : (
@@ -315,18 +315,18 @@ export function SidebarShell({
           <button
             type="button"
             onClick={() => setCollapsed(false)}
-            className="dt-nav-icon"
+            className="wj-nav-icon"
             aria-label={t("Expand sidebar")}
           >
             <ChevronsRight size={17} strokeWidth={1.6} />
           </button>
         </Tooltip>
-        <div aria-hidden className="dt-rail-divider" />
+        <div aria-hidden className="wj-rail-divider" />
         {!bodySlot && (
           <Tooltip label={t("navigation.search")} side="right" shortcut={SHORTCUTS.search}>
             <button
               type="button"
-              className="dt-nav-icon"
+              className="wj-nav-icon"
               aria-label={t("navigation.search")}
               aria-haspopup="dialog"
               onClick={() => setPaletteOpen(true)}
@@ -342,10 +342,10 @@ export function SidebarShell({
         </div>
 
         {footerOverride ? footerOverride(true) : (
-          <div className="dt-rail-foot">
+          <div className="wj-rail-foot">
             <AccountMenu compact accountSlot={renderedFooter} onNavigate={drawer?.close} />
             <Tooltip label={t("navigation.newChat")} side="right" shortcut={SHORTCUTS.newChat}>
-              <Link prefetch={false} href="/chat" onClick={handleHomeClick} aria-label={t("navigation.newChat")} className="dt-nav-icon">
+              <Link prefetch={false} href="/chat" onClick={handleHomeClick} aria-label={t("navigation.newChat")} className="wj-nav-icon">
                 <SquarePen size={17} strokeWidth={1.6} />
               </Link>
             </Tooltip>
@@ -360,7 +360,7 @@ export function SidebarShell({
   return (
     <aside
       style={{ "--sidebar-width": `${resize.width}px` } as CSSProperties}
-      className={`${bodySlot ? "" : "dt-product-sidebar"} relative flex h-dvh w-[var(--sidebar-width)] max-w-[45vw] shrink-0 flex-col bg-[var(--secondary)] max-md:w-[220px] max-md:max-w-[85vw]`}
+      className={`${bodySlot ? "" : "wj-product-sidebar"} relative flex h-dvh w-[var(--sidebar-width)] max-w-[45vw] shrink-0 flex-col bg-[var(--secondary)] max-md:w-[220px] max-md:max-w-[85vw]`}
     >
       {bodySlot ? (
         <div className="flex h-[52px] shrink-0 items-center justify-between px-4">
@@ -397,12 +397,12 @@ export function SidebarShell({
             <Image src="/brand/wenjin-mark.svg" alt="" width={36} height={36} />
             <span><strong>桂子问津</strong><small>{t("workbench.brandSubtitle")}</small></span>
           </Link>
-          <div className="dt-sidebar-header">
+          <div className="wj-sidebar-header">
           <WorkspaceMenu hideSettings onNavigate={() => drawer?.close()} />
           <Tooltip label={t("navigation.search")} side="bottom" shortcut={SHORTCUTS.search}>
             <button
               type="button"
-              className="dt-nav-icon dt-sidebar-search"
+              className="wj-nav-icon wj-sidebar-search"
               aria-label={t("navigation.search")}
               aria-haspopup="dialog"
               onClick={() => setPaletteOpen(true)}
@@ -416,7 +416,7 @@ export function SidebarShell({
             <button
               type="button"
               onClick={() => setCollapsed(true)}
-              className="dt-nav-icon max-md:hidden"
+              className="wj-nav-icon max-md:hidden"
               aria-label={t("Collapse sidebar")}
             >
               <ChevronsLeft size={17} strokeWidth={1.6} />
@@ -440,9 +440,9 @@ export function SidebarShell({
 
       {/* Secondary nav + footer */}
       {footerOverride ? footerOverride(false) : (
-        <div className="dt-sidebar-footer">
+        <div className="wj-sidebar-footer">
           <Tooltip label={t("navigation.newChat")} side="top" shortcut={SHORTCUTS.newChat} as="div" className="block w-full">
-            <Link prefetch={false} href="/chat" onClick={handleHomeClick} className="dt-new-conversation">
+            <Link prefetch={false} href="/chat" onClick={handleHomeClick} className="wj-new-conversation">
               <SquarePen size={16} strokeWidth={1.7} />
               <span>{t("navigation.newChat")}</span>
             </Link>

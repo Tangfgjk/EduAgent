@@ -17,22 +17,22 @@ import aiohttp
 import httpx
 import pytest
 
-from deeptutor.services.config.provider_runtime import (
+from wenjin.services.config.provider_runtime import (
     resolve_stt_runtime_config,
     resolve_tts_runtime_config,
 )
-from deeptutor.services.voice import synthesize_speech, transcribe_audio
-from deeptutor.services.voice.adapters.dashscope import (
+from wenjin.services.voice import synthesize_speech, transcribe_audio
+from wenjin.services.voice.adapters.dashscope import (
     DashScopeSTTAdapter,
     DashScopeTTSAdapter,
 )
-from deeptutor.services.voice.adapters.openai_compat import (
+from wenjin.services.voice.adapters.openai_compat import (
     OpenAICompatSTTAdapter,
     OpenAICompatTTSAdapter,
     OpenRouterTTSAdapter,
 )
-from deeptutor.services.voice.audio import normalize_wav, pcm_to_wav
-from deeptutor.services.voice.base import (
+from wenjin.services.voice.audio import normalize_wav, pcm_to_wav
+from wenjin.services.voice.base import (
     VoiceProviderError,
     VoiceProviderTimeout,
     build_auth_headers,
@@ -41,8 +41,8 @@ from deeptutor.services.voice.base import (
     strip_markdown_for_speech,
     synthesize_with_timeout,
 )
-from deeptutor.services.voice.config import STTConfig, TTSConfig
-from deeptutor.services.voice.options import voice_options
+from wenjin.services.voice.config import STTConfig, TTSConfig
+from wenjin.services.voice.options import voice_options
 
 
 @pytest.mark.asyncio
@@ -53,10 +53,10 @@ async def test_browser_audio_names_missing_ffmpeg_but_canonical_wav_bypasses_it(
         raise FileNotFoundError("ffmpeg")
 
     monkeypatch.setattr(
-        "deeptutor.services.voice.audio.asyncio.create_subprocess_exec", missing_ffmpeg
+        "wenjin.services.voice.audio.asyncio.create_subprocess_exec", missing_ffmpeg
     )
     monkeypatch.setattr(
-        "deeptutor.services.voice.adapters.dashscope.asyncio.create_subprocess_exec",
+        "wenjin.services.voice.adapters.dashscope.asyncio.create_subprocess_exec",
         missing_ffmpeg,
     )
     canonical = pcm_to_wav(b"\x00\x00", sample_rate=16000)
@@ -319,7 +319,7 @@ async def test_tts_adapter_azure_uses_api_key_header(monkeypatch: pytest.MonkeyP
 
 @pytest.mark.asyncio
 async def test_tts_adapter_raises_on_http_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.voice.base import VoiceProviderError
+    from wenjin.services.voice.base import VoiceProviderError
 
     _capture_post(monkeypatch, httpx.Response(401, text="bad key"))
     config = TTSConfig(model="m", base_url="https://x/v1", api_key="k", voice="alloy")
@@ -560,7 +560,7 @@ async def test_openrouter_tts_falls_back_to_chat_audio_stream(
 async def test_openrouter_gemini_tts_openai_voice_gets_clear_hint(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.voice.base import VoiceProviderError
+    from wenjin.services.voice.base import VoiceProviderError
 
     _capture_post(
         monkeypatch,
@@ -752,7 +752,7 @@ def test_resolve_tts_config_uses_provider_default_base() -> None:
 
 @pytest.mark.parametrize("value", [180, "180"])
 def test_speech_model_timeout_reaches_the_adapter(value, tmp_path) -> None:
-    from deeptutor.services.config.model_catalog import ModelCatalogService
+    from wenjin.services.config.model_catalog import ModelCatalogService
 
     catalog = _voice_catalog()
     catalog["services"]["tts"]["profiles"][0]["models"][0]["request_timeout"] = value
@@ -882,7 +882,7 @@ async def test_synthesize_speech_math_speak_off_keeps_caret(
 async def test_synthesize_speech_reads_math_speak_from_ui_settings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.settings import interface_settings
+    from wenjin.services.settings import interface_settings
 
     monkeypatch.setattr(interface_settings, "get_ui_settings", lambda: {"voice_math_speak": False})
     resp = httpx.Response(200, content=b"audio", headers={"content-type": "audio/wav"})

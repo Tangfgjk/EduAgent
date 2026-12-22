@@ -1,4 +1,4 @@
-# Python project configuration for DeepTutor
+# Python project configuration for Wenjin
 # This file configures Black, Ruff, and other Python tools
 
 [build-system]
@@ -6,7 +6,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "deeptutor"
+name = "wenjin"
 dynamic = ["version", "optional-dependencies"]
 description = "An agent-native intelligent learning companion with multi-agent collaboration and RAG"
 # Python 3.14 is supported by the core app now that compiled base dependencies
@@ -47,69 +47,69 @@ dependencies = [
 ]
 
 [project.scripts]
-deeptutor = "deeptutor_cli.main:main"
+wenjin = "wenjin_cli.main:main"
 
-[tool.deeptutor.optional-dependencies]
+[tool.wenjin.optional-dependencies]
 # Optional modules own their code and dependencies. Full is an installation profile.
 cli = []
 codebuddy = ["codebuddy-agent-sdk>=0.3,<0.4"]
 claude-code = ["claude-agent-sdk>=0.2.174,<0.3"]
-video-learning = ["deeptutor-reading=={version}"]
+video-learning = ["wenjin-reading=={version}"]
 edge-tts = ["edge-tts>=7.0,<8.0"]
-video-lesson = ["deeptutor-video-lesson=={version}", "edge-tts>=7.0,<8.0"]
-server = ["deeptutor-server=={version}"]
-partners = ["deeptutor-partners=={version}"]
-parse-markitdown = ["deeptutor-parser-markitdown=={version}"]
-parse-docling = ["deeptutor-parser-docling=={version}"]
-parse-pymupdf4llm = ["deeptutor-parser-pymupdf4llm=={version}"]
-parse-liteparse = ["deeptutor-parser-liteparse=={version}"]
-parse = ["deeptutor[parse-markitdown]=={version}", "deeptutor[parse-docling]=={version}", "deeptutor[parse-pymupdf4llm]=={version}", "deeptutor[parse-liteparse]=={version}"]
-tutorbot = ["deeptutor[partners]=={version}"]
+video-lesson = ["wenjin-video-lesson=={version}", "edge-tts>=7.0,<8.0"]
+server = ["wenjin-server=={version}"]
+partners = ["wenjin-partners=={version}"]
+parse-markitdown = ["wenjin-parser-markitdown=={version}"]
+parse-docling = ["wenjin-parser-docling=={version}"]
+parse-pymupdf4llm = ["wenjin-parser-pymupdf4llm=={version}"]
+parse-liteparse = ["wenjin-parser-liteparse=={version}"]
+parse = ["wenjin[parse-markitdown]=={version}", "wenjin[parse-docling]=={version}", "wenjin[parse-pymupdf4llm]=={version}", "wenjin[parse-liteparse]=={version}"]
+tutorbot = ["wenjin[partners]=={version}"]
 matrix = ["matrix-nio>=0.25.2,<1.0.0", "mistune>=3.0.0,<4.0.0", "nh3>=0.2.18,<1.0.0"]
-matrix-e2e = ["deeptutor[matrix]=={version}", "matrix-nio[e2e]>=0.25.2,<1.0.0"]
-math-animator = ["deeptutor-renderer-manim=={version}"]
+matrix-e2e = ["wenjin[matrix]=={version}", "matrix-nio[e2e]>=0.25.2,<1.0.0"]
+math-animator = ["wenjin-renderer-manim=={version}"]
 graphrag = ["graphrag>=3.0.1,<4.0.0; python_version < '3.14'"]
 rag-lightrag = ["lightrag-hku==1.5.7"]
 rag-rerank = ["sentence-transformers>=3.0.0,<6.0.0; python_version < '3.14'"]
 guard = ["fastapi-guard>=8.1.1,<9.0.0"]
-dev = ["deeptutor[server]=={version}", "pytest>=7.0.0", "pytest-asyncio>=0.23.0", "pre-commit>=3.0.0", "safety<3.0.0", "bandit>=1.8.0", "import-linter>=2.1.0,<3.0.0", "python-docx>=1.1.0", "openpyxl>=3.1.0", "python-pptx>=1.0.0", "pypdf>=4.0.0", "defusedxml>=0.7.1"]
-all = ["deeptutor[full,math-animator,dev]=={version}"]
-audio-overview = ["deeptutor-audio-overview=={version}"]
-solve = ["deeptutor-solve=={version}"]
-reading = ["deeptutor-reading=={version}"]
-memory = ["deeptutor-memory=={version}"]
-providers = ["deeptutor-providers=={version}"]
-questions = ["deeptutor-questions=={version}"]
-notebook = ["deeptutor-notebook=={version}"]
-web = ["deeptutor-web=={version}"]
-parsing = ["deeptutor-parsing=={version}"]
-books = ["deeptutor-books=={version}"]
-research = ["deeptutor-research=={version}"]
-visualize = ["deeptutor-visualize=={version}"]
-renderer-manim = ["deeptutor-renderer-manim=={version}"]
-calendar = ["deeptutor-calendar=={version}"]
-knowledge = ["deeptutor-knowledge=={version}"]
-co-writer = ["deeptutor-co-writer=={version}"]
-mastery = ["deeptutor-mastery=={version}"]
-full = ["deeptutor-audio-overview=={version}", "deeptutor-solve=={version}", "deeptutor-server=={version}", "deeptutor-reading=={version}", "deeptutor-partners=={version}", "deeptutor-memory=={version}", "deeptutor-providers=={version}", "deeptutor-questions=={version}", "deeptutor-notebook=={version}", "deeptutor-web=={version}", "deeptutor-video-lesson=={version}", "deeptutor-parsing=={version}", "deeptutor-books=={version}", "deeptutor-research=={version}", "deeptutor-visualize=={version}", "deeptutor-calendar=={version}", "deeptutor-knowledge=={version}", "deeptutor-co-writer=={version}", "deeptutor-mastery=={version}"]
+dev = ["wenjin[server]=={version}", "pytest>=7.0.0", "pytest-asyncio>=0.23.0", "pre-commit>=3.0.0", "safety<3.0.0", "bandit>=1.8.0", "import-linter>=2.1.0,<3.0.0", "python-docx>=1.1.0", "openpyxl>=3.1.0", "python-pptx>=1.0.0", "pypdf>=4.0.0", "defusedxml>=0.7.1"]
+all = ["wenjin[full,math-animator,dev]=={version}"]
+audio-overview = ["wenjin-audio-overview=={version}"]
+solve = ["wenjin-solve=={version}"]
+reading = ["wenjin-reading=={version}"]
+memory = ["wenjin-memory=={version}"]
+providers = ["wenjin-providers=={version}"]
+questions = ["wenjin-questions=={version}"]
+notebook = ["wenjin-notebook=={version}"]
+web = ["wenjin-web=={version}"]
+parsing = ["wenjin-parsing=={version}"]
+books = ["wenjin-books=={version}"]
+research = ["wenjin-research=={version}"]
+visualize = ["wenjin-visualize=={version}"]
+renderer-manim = ["wenjin-renderer-manim=={version}"]
+calendar = ["wenjin-calendar=={version}"]
+knowledge = ["wenjin-knowledge=={version}"]
+co-writer = ["wenjin-co-writer=={version}"]
+mastery = ["wenjin-mastery=={version}"]
+full = ["wenjin-audio-overview=={version}", "wenjin-solve=={version}", "wenjin-server=={version}", "wenjin-reading=={version}", "wenjin-partners=={version}", "wenjin-memory=={version}", "wenjin-providers=={version}", "wenjin-questions=={version}", "wenjin-notebook=={version}", "wenjin-web=={version}", "wenjin-video-lesson=={version}", "wenjin-parsing=={version}", "wenjin-books=={version}", "wenjin-research=={version}", "wenjin-visualize=={version}", "wenjin-calendar=={version}", "wenjin-knowledge=={version}", "wenjin-co-writer=={version}", "wenjin-mastery=={version}"]
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.dynamic]
-version = {attr = "deeptutor.__version__.__version__"}
+version = {attr = "wenjin.__version__.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["deeptutor*", "deeptutor_cli*"]
+include = ["wenjin*", "wenjin_cli*"]
 
 [tool.setuptools.package-data]
-# Runtime data shipped inside the deeptutor package: prompt YAMLs (loaded by
-# PromptManager from PACKAGE_ROOT/deeptutor/.../prompts/*.yaml), markdown
+# Runtime data shipped inside the wenjin package: prompt YAMLs (loaded by
+# PromptManager from PACKAGE_ROOT/wenjin/.../prompts/*.yaml), markdown
 # templates (builtin SKILL.md files, vision_solver prompts), and helper shell
-# scripts. Without these, ``pip install deeptutor`` ships a wheel missing
+# scripts. Without these, ``pip install wenjin`` ships a wheel missing
 # every agent prompt and capability fails at first use.
-deeptutor = [
+wenjin = [
     "**/*.yaml",
     "**/*.yml",
     "**/*.md",
@@ -121,8 +121,8 @@ deeptutor = [
     "**/*.tsx",
     "**/*.mjs",
 ]
-deeptutor_cli = ["**/*.md"]
-deeptutor_web = ["**/*", ".next/**/*"]
+wenjin_cli = ["**/*.md"]
+wenjin_web = ["**/*", ".next/**/*"]
 
 # ============================================
 # Black code formatter configuration
@@ -252,7 +252,7 @@ line-ending = "auto"
 # Ruff import sorting (isort replacement)
 # ============================================
 [tool.ruff.lint.isort]
-known-first-party = ["deeptutor", "deeptutor_cli", "scripts"]
+known-first-party = ["wenjin", "wenjin_cli", "scripts"]
 force-sort-within-sections = true
 split-on-trailing-comma = true
 
@@ -275,12 +275,12 @@ max-complexity = 10
 # Pytest configuration
 # ============================================
 [tool.pytest.ini_options]
-testpaths = ["tests", "deeptutor/learning/tests"]
+testpaths = ["tests", "wenjin/learning/tests"]
 pythonpath = ["."]
 markers = [
     "asyncio: mark async tests that require pytest-asyncio",
     "integration: requires explicitly configured external services",
-    "redis_integration: requires DEEPTUTOR_TEST_REDIS_URL",
+    "redis_integration: requires WENJIN_TEST_REDIS_URL",
     "real_llm_resolver: exercises LLM config resolution itself, so it keeps the real resolver",
 ]
 asyncio_default_fixture_loop_scope = "function"
@@ -317,7 +317,7 @@ module = "tests.*"
 ignore_errors = true
 
 [[tool.mypy.overrides]]
-module = "deeptutor.tools.*"
+module = "wenjin.tools.*"
 ignore_errors = true  # Some tools may have dynamic imports
 
 # ============================================

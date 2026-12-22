@@ -19,8 +19,8 @@ beforeEach(() => {
 it('opens creation after client navigation even before window.location reflects the new query', async () => {
   const open = vi.fn()
   const view = render(<Creation open={open} />)
-  mocks.query = 'create=1&dt_workspace=other'
+  mocks.query = 'create=1&wj_workspace=other'
   view.rerender(<Creation open={open} />)
   await waitFor(() => expect(open).toHaveBeenCalledOnce())
-  expect(mocks.replace).toHaveBeenCalledWith('/learning/books?dt_workspace=other', { scroll: false })
+  expect(mocks.replace).toHaveBeenCalledWith('/learning/books?wj_workspace=other', { scroll: false })
 })

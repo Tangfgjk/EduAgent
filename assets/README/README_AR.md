@@ -1,15 +1,14 @@
 <div align="center">
 
-<p align="center"><img src="../../assets/figs/logo/color-full.png" alt="DeepTutor" width="480"></p>
-<h1 align="center">DeepTutor: تدريس شخصي مدى الحياة</h1>
+<p align="center"><img src="../../assets/figs/logo/color-full.png" alt="Wenjin" width="480"></p>
+<h1 align="center">Wenjin: تدريس شخصي مدى الحياة</h1>
 
 <p align="center">
-  <a href="https://deeptutor.info" target="_blank"><img alt="الوثائق — deeptutor.info" src="https://img.shields.io/badge/Docs-deeptutor.info%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>&nbsp;
-  <a href="https://deeptutor.info/collaborate/" target="_blank"><img alt="التعاون — اعمل معنا" src="https://img.shields.io/badge/Collaborate-work%20with%20us%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>
+  <a href="https://wenjin.info" target="_blank"><img alt="الوثائق — wenjin.info" src="https://img.shields.io/badge/Docs-wenjin.info%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>&nbsp;
+  <a href="https://wenjin.info/collaborate/" target="_blank"><img alt="التعاون — اعمل معنا" src="https://img.shields.io/badge/Collaborate-work%20with%20us%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>
 </p>
 
 <p align="center">
-<a href="https://www.star-history.com/hkuds/deeptutor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending&amp;theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending" /><img alt="مستودع GitHub الرائج لهذا اليوم" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending" height="55" /></picture></a>&#32;<a href="https://trendshift.io/repositories/17099"><img src="https://trendshift.io/api/badge/trendshift/repositories/17099/daily" alt="HKUDS/DeepTutor | Trendshift" width="250" height="55"></a>&#32;<a href="https://www.star-history.com/hkuds/deeptutor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;theme=dark"><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor"><img alt="ترتيب تاريخ النجوم" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" width="185" height="55"></picture></a>
 </p>
 
 <p align="center">
@@ -30,32 +29,27 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](../../LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/HKUDS/DeepTutor?style=flat-square&color=brightgreen)](https://github.com/HKUDS/DeepTutor/releases)
-[![arXiv](https://img.shields.io/badge/arXiv-2604.26962-b31b1b?style=flat-square&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2604.26962)
+[![GitHub release](https://img.shields.io/github/v/release/Tangfgjk/EduAgent?style=flat-square&color=brightgreen)](https://github.com/Tangfgjk/EduAgent/releases)
 
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/eRsjPgMU4t)
 [![Feishu](https://img.shields.io/badge/Feishu-Group-00D4AA?style=flat-square&logo=feishu&logoColor=white)](../../Communication.md)
-[![WeChat](https://img.shields.io/badge/WeChat-Group-07C160?style=flat-square&logo=wechat&logoColor=white)](https://github.com/HKUDS/DeepTutor/issues/78)
 
-[الميزات](#-الميزات-الرئيسية) · [البدء](#-البدء) · [الاستكشاف](#-استكشاف-deeptutor) · [واجهة CLI](#️-واجهة-سطر-أوامر-deeptutor--الواجهة-الأصيلة-للوكلاء) · [النظام البيئي](#-النظام-البيئي--eduhub-ومجتمع-المهارات) · [المجتمع](#-المجتمع)
+[الميزات](#-الميزات-الرئيسية) · [البدء](#-البدء) · [الاستكشاف](#-استكشاف-wenjin) · [واجهة CLI](#️-واجهة-سطر-أوامر-wenjin--الواجهة-الأصيلة-للوكلاء) · [النظام البيئي](#-النظام-البيئي--eduhub-ومجتمع-المهارات) · [المجتمع](#-المجتمع)
 
 </div>
 
 ---
 
-> 🤝 **نرحب بجميع أنواع المساهمات!** صوّت على عناصر خارطة الطريق أو اقترح عناصر جديدة في [`Roadmap`](https://github.com/HKUDS/DeepTutor/issues/498)، وراجع [دليل المساهمة](../../CONTRIBUTING.md) لمعرفة استراتيجية الفروع ومعايير البرمجة وكيفية البدء.
+> 🤝 **نرحب بجميع أنواع المساهمات!** صوّت على عناصر خارطة الطريق أو اقترح عناصر جديدة في [`Roadmap`](https://github.com/Tangfgjk/EduAgent/issues/498)، وراجع [دليل المساهمة](../../CONTRIBUTING.md) لمعرفة استراتيجية الفروع ومعايير البرمجة وكيفية البدء.
 
 ### 📰 الأخبار
 
-- **2026-10-28** 🚀 **DeepTutor v1.7.0** متاح الآن! مظهر جديد وتنقّل أكثر سلاسة وأدوات تعلّم تعمل معاً على نحو أفضل.
-- **2026-05-22** 🌐 موقع الوثائق الرسمي متاح على [**deeptutor.info**](https://deeptutor.info/) — الأدلة والمراجع وجولات القدرات كلها في مكان واحد.
-- **2026-04-10** 📄 ورقتنا البحثية متاحة على arXiv — اقرأ [النسخة الأولية](https://arxiv.org/abs/2604.26962) للتعرف على التصميم والأفكار وراء DeepTutor.
-- **2026-01-01** 🎊 كل عام وأنتم بخير! انضم إلى [Discord](https://discord.gg/eRsjPgMU4t) أو [WeChat](https://github.com/HKUDS/DeepTutor/issues/78) أو [النقاشات](https://github.com/HKUDS/DeepTutor/discussions) — لنشكّل معاً مستقبل DeepTutor.
-- **2025-12-29** 🎓 تم إطلاق DeepTutor رسميًا!
+- **2026-10-28** 🚀 **Wenjin v1.7.0** متاح الآن! مظهر جديد وتنقّل أكثر سلاسة وأدوات تعلّم تعمل معاً على نحو أفضل.
+- **2026-05-22** 🌐 موقع الوثائق الرسمي متاح على [**wenjin.info**](https://wenjin.info/) — الأدلة والمراجع وجولات القدرات كلها في مكان واحد.
+- **2025-12-29** 🎓 تم إطلاق Wenjin رسميًا!
 
 ## ✨ الميزات الرئيسية
 
-DeepTutor هو مساحة عمل تعليمية أصيلة للوكلاء تربط التدريس والبحث والإنشاء والممارسة في نظام واحد قابل للتوسيع.
+Wenjin هو مساحة عمل تعليمية أصيلة للوكلاء تربط التدريس والبحث والإنشاء والممارسة في نظام واحد قابل للتوسيع.
 
 - **بيئة تشغيل واحدة وأوضاع تعلّم متعددة** — تتشارك Chat وQuiz وResearch وVisualize وSolve وMastery Path وReading وغيرها سياق الجلسة، مع احتفاظ كل منها بسير عمل مصمم لغرضه.
 - **مساحة عمل تعليمية متصلة** — تربط الصفحة الرئيسية والتعلّم والموارد بين Chat والكتب وReading والتدريب وTask Board والتقويم ودفتر التعلّم عبر مواد وتقدّم وسياق تعليمي مشترك.
@@ -68,20 +62,20 @@ DeepTutor هو مساحة عمل تعليمية أصيلة للوكلاء ترب
 
 ## 🚀 البدء
 
-اختر مسار التثبيت الذي يناسب طريقتك في استخدام DeepTutor. تتشارك عمليات التثبيت عبر الطرفية دليلاً واحداً لوقت التشغيل: توجد الإعدادات الخاصة في `data/user/settings/` تحت دليل التشغيل، أو تحت `DEEPTUTOR_HOME` / `deeptutor start --home` عند تحديدها صراحةً. بعد بدء التطبيق، هيّئ مزوداً ونموذجاً في **الإعدادات ← المزودون** و**نماذج اللغة**.
+اختر مسار التثبيت الذي يناسب طريقتك في استخدام Wenjin. تتشارك عمليات التثبيت عبر الطرفية دليلاً واحداً لوقت التشغيل: توجد الإعدادات الخاصة في `data/user/settings/` تحت دليل التشغيل، أو تحت `WENJIN_HOME` / `wenjin start --home` عند تحديدها صراحةً. بعد بدء التطبيق، هيّئ مزوداً ونموذجاً في **الإعدادات ← المزودون** و**نماذج اللغة**.
 
 <details>
 <summary><b>سطح المكتب — macOS وWindows (معاينة)</b></summary>
 
-يجمع **Open DeepTutor** بين Python وNode.js ومساحة العمل التعليمية الكاملة، لذا لا حاجة إلى طرفية أو تثبيت منفصل لوقت التشغيل. تتوفر معاينات سطح المكتب على `dev`؛ و**لا يتضمن إصدار v1.7.0 مثبّتات سطح المكتب**.
+يجمع **Wenjin Desktop** بين Python وNode.js ومساحة العمل التعليمية الكاملة، لذا لا حاجة إلى طرفية أو تثبيت منفصل لوقت التشغيل. تتوفر معاينات سطح المكتب على `dev`؛ و**لا يتضمن إصدار v1.7.0 مثبّتات سطح المكتب**.
 
-افتح [تشغيلاً ناجحاً لسير عمل Desktop Release](https://github.com/HKUDS/DeepTutor/actions/workflows/desktop-release.yml?query=branch%3Adev)، وانتقل إلى **Artifacts**، ثم نزّل الهدف المطابق. يلزم تسجيل الدخول إلى GitHub، وتنتهي صلاحية القطع المرفوعة بعد سبعة أيام.
+افتح [تشغيلاً ناجحاً لسير عمل Desktop Release](https://github.com/Tangfgjk/EduAgent/actions/workflows/desktop-release.yml?query=branch%3Adev)، وانتقل إلى **Artifacts**، ثم نزّل الهدف المطابق. يلزم تسجيل الدخول إلى GitHub، وتنتهي صلاحية القطع المرفوعة بعد سبعة أيام.
 
 | جهازك | هدف التنزيل | المثبّت |
 | --- | --- | --- |
-| **Mac بمعالج Apple Silicon** | `macos-arm64` | افتح DMG واسحب **Open DeepTutor** إلى **Applications**. |
-| **Mac بمعالج Intel** | `macos-x64` | افتح DMG واسحب **Open DeepTutor** إلى **Applications**. |
-| **Windows x64** | `windows-x64` | شغّل ملف Setup `.exe`، أو استخرج حزمة ZIP المحمولة وشغّل `Open DeepTutor.exe`. |
+| **Mac بمعالج Apple Silicon** | `macos-arm64` | افتح DMG واسحب **Wenjin Desktop** إلى **Applications**. |
+| **Mac بمعالج Intel** | `macos-x64` | افتح DMG واسحب **Wenjin Desktop** إلى **Applications**. |
+| **Windows x64** | `windows-x64` | شغّل ملف Setup `.exe`، أو استخرج حزمة ZIP المحمولة وشغّل `Wenjin Desktop.exe`. |
 
 بُنى معاينة Windows غير موقّعة وقد تعرض تحذير SmartScreen. راجع [دليل سطح المكتب](../../apps/desktop/README.md) للتوقيع والبيانات المحلية والبناء من المصدر.
 
@@ -93,31 +87,31 @@ DeepTutor هو مساحة عمل تعليمية أصيلة للوكلاء ترب
 شغّل تطبيق الويب الكامل دون تثبيت Python أو Node.js:
 
 ```bash
-docker run --rm --name deeptutor \
+docker run --rm --name wenjin \
   -p 127.0.0.1:3782:3782 \
-  -v deeptutor-data:/app/data \
-  ghcr.io/hkuds/deeptutor:latest
+  -v wenjin-data:/app/data \
+  ghcr.io/tangfgjk/wenjin:latest
 ```
 
-افتح [http://127.0.0.1:3782](http://127.0.0.1:3782). تحفظ وحدة التخزين المسماة الإعدادات والبيانات المحلية؛ ولا يتطلب تطبيق الويب سوى المنفذ `3782`. راجع [دليل Docker](https://docs.deeptutor.info/get-started/docker/) لمساحات عمل المضيف وخدمات النماذج المحلية والوكلاء العكسيين والنشر في الإنتاج.
+افتح [http://127.0.0.1:3782](http://127.0.0.1:3782). تحفظ وحدة التخزين المسماة الإعدادات والبيانات المحلية؛ ولا يتطلب تطبيق الويب سوى المنفذ `3782`. راجع [دليل Docker](https://docs.wenjin.info/get-started/docker/) لمساحات عمل المضيف وخدمات النماذج المحلية والوكلاء العكسيين والنشر في الإنتاج.
 
 </details>
 
 <details>
 <summary><b>PyPI — تطبيق الويب الكامل وCLI</b></summary>
 
-استخدم **Python 3.11–3.14** و**Node.js 20.9+**. في إصدار 1.7.0 المعياري، يثبّت `deeptutor[full]` تطبيق الويب وCLI؛ بينما يثبّت `deeptutor` وحده المحادثة الأساسية وSDK.
+استخدم **Python 3.11–3.14** و**Node.js 20.9+**. في إصدار 1.7.0 المعياري، يثبّت `wenjin[full]` تطبيق الويب وCLI؛ بينما يثبّت `wenjin` وحده المحادثة الأساسية وSDK.
 
 ```bash
-mkdir -p my-deeptutor && cd my-deeptutor
-python -m pip install -U "deeptutor[full]"
-deeptutor init     # ports + LLM provider + optional embedding/search
-deeptutor start    # starts backend + frontend
+mkdir -p my-wenjin && cd my-wenjin
+python -m pip install -U "wenjin[full]"
+wenjin init     # ports + LLM provider + optional embedding/search
+wenjin start    # starts backend + frontend
 ```
 
 افتح عنوان URL المطبوع في الطرفية، وهو افتراضياً [http://127.0.0.1:3782](http://127.0.0.1:3782). اضغط `Ctrl+C` لإيقاف الخدمتين معاً.
 
-**الترقية من 1.6.15 أو أقدم:** أوقف DeepTutor، وانسخ دليل وقت التشغيل احتياطياً، وألغِ تثبيت حزمة `deeptutor-cli` القديمة قبل تثبيت العائلة الجديدة. احتفظ بقيمة `DEEPTUTOR_HOME` نفسها، ثم شغّل `python -m pip check` و`deeptutor module list`. راجع [دليل PyPI والترحيل](https://docs.deeptutor.info/get-started/pypi/) لأوامر الترقية الدقيقة.
+**الترقية من 1.6.15 أو أقدم:** أوقف Wenjin، وانسخ دليل وقت التشغيل احتياطياً، وألغِ تثبيت حزمة `wenjin-cli` القديمة قبل تثبيت العائلة الجديدة. احتفظ بقيمة `WENJIN_HOME` نفسها، ثم شغّل `python -m pip check` و`wenjin module list`. راجع [دليل PyPI والترحيل](https://docs.wenjin.info/get-started/pypi/) لأوامر الترقية الدقيقة.
 
 </details>
 
@@ -127,18 +121,18 @@ deeptutor start    # starts backend + frontend
 استخدم **Python 3.11–3.14** و**Node.js 22 LTS** لمطابقة CI وDocker.
 
 ```bash
-git clone --branch dev https://github.com/HKUDS/DeepTutor.git
-cd DeepTutor
+git clone --branch dev https://github.com/Tangfgjk/EduAgent.git
+cd Wenjin
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements/full.txt
 python -m pip install -e . --no-deps
 ( cd web && npm ci --legacy-peer-deps )
-deeptutor init
-deeptutor start --dev
+wenjin init
+wenjin start --dev
 ```
 
-استخدم `deeptutor start` دون `--dev` لبناء الإنتاج. تُثبَّت التبعيات الاختيارية من جذر المستودع، مثل `python scripts/install_extras.py dev,partners,math-animator`. راجع [دليل التثبيت من المصدر](https://docs.deeptutor.info/get-started/from-source/) لـ Conda والإضافات وحل المشكلات، أو [دليل إعداد الوكيل](../../docs-for-dev/AGENT_SETUP.md) للسماح لوكيل قادر على استخدام الطرفية بإجراء الإعداد والتحقق منه.
+استخدم `wenjin start` دون `--dev` لبناء الإنتاج. تُثبَّت التبعيات الاختيارية من جذر المستودع، مثل `python scripts/install_extras.py dev,partners,math-animator`. راجع [دليل التثبيت من المصدر](https://docs.wenjin.info/get-started/from-source/) لـ Conda والإضافات وحل المشكلات، أو [دليل إعداد الوكيل](../../docs-for-dev/AGENT_SETUP.md) للسماح لوكيل قادر على استخدام الطرفية بإجراء الإعداد والتحقق منه.
 
 </details>
 
@@ -148,19 +142,19 @@ deeptutor start --dev
 للتثبيت الأدنى عبر الطرفية، استخدم حزمة wheel للنواة؛ فلا حاجة إلى Node.js أو واجهة الويب:
 
 ```bash
-mkdir -p my-deeptutor && cd my-deeptutor
-python -m pip install -U deeptutor
-deeptutor init --cli
-deeptutor chat
+mkdir -p my-wenjin && cd my-wenjin
+python -m pip install -U wenjin
+wenjin init --cli
+wenjin chat
 ```
 
-تتضمن النواة Chat وAsk Questions وCLI وSDK؛ أما القدرات الأخرى وأوامر الإدارة فتتطلب وحدات الميزات المطابقة لها. للتثبيت الحالي من مصدر `dev` والتبعيات الاختيارية، راجع [دليل CLI فقط](https://docs.deeptutor.info/get-started/cli-only/). يغطي [مرجع CLI](#️-واجهة-سطر-أوامر-deeptutor--الواجهة-الأصيلة-للوكلاء) أدناه التشغيل لمرة واحدة والمخرجات القابلة للقراءة آلياً.
+تتضمن النواة Chat وAsk Questions وCLI وSDK؛ أما القدرات الأخرى وأوامر الإدارة فتتطلب وحدات الميزات المطابقة لها. للتثبيت الحالي من مصدر `dev` والتبعيات الاختيارية، راجع [دليل CLI فقط](https://docs.wenjin.info/get-started/cli-only/). يغطي [مرجع CLI](#️-واجهة-سطر-أوامر-wenjin--الواجهة-الأصيلة-للوكلاء) أدناه التشغيل لمرة واحدة والمخرجات القابلة للقراءة آلياً.
 
 </details>
 
-**مساحات العمل والإعداد المتقدم:** راجع [مساحات عمل المحتوى](../../docs-for-dev/workspaces.md)، و[حفظ البيانات المحلية](../../docs-for-dev/DATA_STORAGE.md)، و[النشر في الحاويات وصندوق الأمان](../../docs-for-dev/CONTAINERIZATION.md)، و[مرجع التهيئة](https://docs.deeptutor.info/get-started/pypi/#config-files-under-datausersettings)، و[حل المشكلات](https://docs.deeptutor.info/get-started/troubleshooting/).
+**مساحات العمل والإعداد المتقدم:** راجع [مساحات عمل المحتوى](../../docs-for-dev/workspaces.md)، و[حفظ البيانات المحلية](../../docs-for-dev/DATA_STORAGE.md)، و[النشر في الحاويات وصندوق الأمان](../../docs-for-dev/CONTAINERIZATION.md)، و[مرجع التهيئة](https://docs.wenjin.info/get-started/pypi/#config-files-under-datausersettings)، و[حل المشكلات](https://docs.wenjin.info/get-started/troubleshooting/).
 
-## 📖 استكشاف DeepTutor
+## 📖 استكشاف Wenjin
 
 ابدأ **بمساحة عمل** لكل مادة دراسية أو مشروع. تتغير الصفحة الرئيسية والتعلّم والموارد بحسب مساحة العمل النشطة؛ بينما يبقى Partners والتخصيص متاحين عبر مساحات العمل.
 
@@ -173,14 +167,14 @@ deeptutor chat
 | **التخصيص** | الحساب | My Agents والشخصيات والمهارات وخدمات MCP وتطبيقات CLI والذاكرة والإعدادات |
 
 <div align="center">
-<img src="../../assets/figs/web-dev/overview.png" alt="الصفحة الرئيسية والتنقل بين مساحات العمل في DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/overview.png" alt="الصفحة الرئيسية والتنقل بين مساحات العمل في Wenjin" width="900">
 </div>
 
 <details>
 <summary><b>🏗️ معمارية النظام</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/system/system-architecture.svg" alt="معمارية نظام DeepTutor" width="900">
+<img src="../../assets/figs/system/system-architecture.svg" alt="معمارية نظام Wenjin" width="900">
 </div>
 
 </details>
@@ -196,13 +190,13 @@ deeptutor chat
 Chat هي القدرة الافتراضية والمكان الذي يبدأ فيه معظم العمل. يمكن لخيط واحد أن يتحدث عادياً، ويستدعي الأدوات، ويرتكز على قواعد المعرفة المحددة، ويقرأ المرفقات، ويولّد الصور، ويستشير الوكلاء الفرعيين، ويكتب سجلات دفتر الملاحظات، ويستمر بالسياق نفسه عبر الأدوار.
 
 <div align="center">
-<img src="../../assets/figs/web-dev/chat.png" alt="مساحة عمل محادثة DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/chat.png" alt="مساحة عمل محادثة Wenjin" width="900">
 </div>
 
 يستدعي المدرّس الأدوات حسب الحاجة ويمكنه التوقف لطرح أسئلة توضيحية. يتيح **تخصيص الصفحة** في أعلى اليمين اختيار الأوضاع الظاهرة وعناصر التحكم في المهارات وMCP وPartners والتفضيلات والإدخال الصوتي. ضمن **مطالبات البداية**، أضف عناوين ومطالبات «اشرح» و«حلّ» و«تدرّب» و«خطّط» و«ابحث»، أو عدّلها أو احذفها. يطبّق الحفظ تفضيلات حسابك؛ ويلغي الإلغاء التعديلات، بينما تعيد استعادة الافتراضيات الخيارات الأصلية.
 
 <div align="center">
-<img src="../../assets/figs/system/chat-agent-loop.svg" alt="حلقة وكيل محادثة DeepTutor" width="900">
+<img src="../../assets/figs/system/chat-agent-loop.svg" alt="حلقة وكيل محادثة Wenjin" width="900">
 </div>
 
 الأدوات القابلة للتبديل من قِبَل المستخدم هي `brainstorm` و`web_search` و`paper_search` و`zotero_search` و`reason` و`geogebra_analysis` — بالإضافة إلى `imagegen` و`videogen` بمجرد تهيئة نموذج التوليد المطابق. الأدوات السياقية مثل `rag` و`kb_files` و`knowledge_frontier` و`read_source` و`read_memory` و`write_memory` و`read_skill` و`load_tools` و`exec` و`web_fetch` و`ask_user` و`list_favorites` و`save_favorite` و`write_note` و`search_notes` و`question_bank` و`github` و`consult_subagent` و`workspace_list` و`workspace_read` و`workspace_search` و`workspace_present` و`workspace_export` تُثبَّت تلقائياً عندما يكون للدور السياق الصحيح.
@@ -231,7 +225,7 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 
 ينظّم دفتر التعلّم، المعروف سابقاً باسم Co-Writer، كتاباتك في صفحات وصفحات فرعية وكتل داخل مساحة العمل النشطة. استورد مستندات Word، ورتّب شجرة الصفحات، وأدرج السجلات الأصلية من المفضلة كأدلة. تُظهر الصفحات حالة الحفظ وتُصدَّر إلى Markdown أو Word؛ ويصبح المحتوى التفاعلي ثابتاً في Word.
 
-**تصدير البطاقات إلى Anki.** يمكن أن تتضمن صفحات الدفتر بطاقات Flash Cards. في صفحة تحتوي عليها، افتح قائمة الصفحة واختر **تصدير البطاقات (Anki)**. ومن قائمة مراجعة الدفتر، اختر **تصدير الكل لـ Anki**. في Anki، استخدم **File ← Import** وحدّد ملف `.txt` الذي نزّلته. تصل البطاقات إلى مجموعة باسم `DeepTutor::<note title>` مع الاحتفاظ بحقلي الأمام/الخلف والوسوم والرياضيات. تؤدي إعادة استيراد الملف نفسه إلى تحديث البطاقات الموجودة بدلاً من تكرارها. ولا يتضمن التصدير جدول المراجعة الخاص بـ DeepTutor.
+**تصدير البطاقات إلى Anki.** يمكن أن تتضمن صفحات الدفتر بطاقات Flash Cards. في صفحة تحتوي عليها، افتح قائمة الصفحة واختر **تصدير البطاقات (Anki)**. ومن قائمة مراجعة الدفتر، اختر **تصدير الكل لـ Anki**. في Anki، استخدم **File ← Import** وحدّد ملف `.txt` الذي نزّلته. تصل البطاقات إلى مجموعة باسم `Wenjin::<note title>` مع الاحتفاظ بحقلي الأمام/الخلف والوسوم والرياضيات. تؤدي إعادة استيراد الملف نفسه إلى تحديث البطاقات الموجودة بدلاً من تكرارها. ولا يتضمن التصدير جدول المراجعة الخاص بـ Wenjin.
 
 <div align="center">
 <img src="../../assets/figs/web-dev/notebook-detail.png" alt="محرر كتل دفتر التعلّم وDito" width="900">
@@ -263,7 +257,7 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 <summary><b>📖 Book — كتب حية من موادك</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/books.png" alt="مكتبة كتب DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/books.png" alt="مكتبة كتب Wenjin" width="900">
 </div>
 
 يحوّل Book المصادر المحددة إلى **كتاب حي** تفاعلي — ليس PDF ثابتاً، بل بيئة قراءة مبنية من كتل ذات أنواع محددة. يمكن أن يبدأ الكتاب من قواعد المعرفة أو المفضلة أو بنوك الأسئلة أو تاريخ المحادثة؛ يقترح تدفق الإنشاء مخططاً للفصول قبل توليد المحتوى، لذا تراجع الشكل بدلاً من قبول مخرجات عمياء دفعة واحدة.
@@ -276,7 +270,7 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 <img src="../../assets/figs/web-dev/book-widget.png" alt="كتلة ودجت تفاعلية في الكتاب" width="31%">
 </p>
 
-يُجمِّع كل فصل إلى كتل ذات أنواع محددة وقابلة للتحرير — نصوص وتنبيهات واختبارات وبطاقات فلاش وجداول زمنية ورمز وأشكال وHTML تفاعلية ورسوم متحركة وخرائط مفاهيم وغوص عميق وملاحظات مستخدم — وله Page Chat الخاصة به. أدرج كتلة أو حرّكها أو أعد توليدها أو اكتبها من جديد أو غيّر نوعها؛ وتدخل المقاطع المحددة إلى صندوق وارد لمقتطفات التعلّم يمكن مراجعته. يبقى التقدّم والإشارات المرجعية ومحاولات الاختبار والمقتطفات وPage Chat خاصاً بكل قارئ، حتى عندما يشارك المشرف كتاباً للقراءة فقط أو للتحرير التعاوني؛ ويظل حذف الكتب المشتركة مقصوراً على المشرف. يمكن تصدير أي كتاب إلى Markdown، وتتوقف عمليات التجميع الطويلة مؤقتاً وتُستأنف، ويكشف `deeptutor book health` عن انجراف المصادر، بينما يحدّث `deeptutor book refresh-fingerprints` خط المصدر الأساسي.
+يُجمِّع كل فصل إلى كتل ذات أنواع محددة وقابلة للتحرير — نصوص وتنبيهات واختبارات وبطاقات فلاش وجداول زمنية ورمز وأشكال وHTML تفاعلية ورسوم متحركة وخرائط مفاهيم وغوص عميق وملاحظات مستخدم — وله Page Chat الخاصة به. أدرج كتلة أو حرّكها أو أعد توليدها أو اكتبها من جديد أو غيّر نوعها؛ وتدخل المقاطع المحددة إلى صندوق وارد لمقتطفات التعلّم يمكن مراجعته. يبقى التقدّم والإشارات المرجعية ومحاولات الاختبار والمقتطفات وPage Chat خاصاً بكل قارئ، حتى عندما يشارك المشرف كتاباً للقراءة فقط أو للتحرير التعاوني؛ ويظل حذف الكتب المشتركة مقصوراً على المشرف. يمكن تصدير أي كتاب إلى Markdown، وتتوقف عمليات التجميع الطويلة مؤقتاً وتُستأنف، ويكشف `wenjin book health` عن انجراف المصادر، بينما يحدّث `wenjin book refresh-fingerprints` خط المصدر الأساسي.
 
 </details>
 
@@ -291,7 +285,7 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 <summary><b>📚 مركز المعرفة — مكتبات RAG متعددة المحركات</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/knowledge.png" alt="مركز المعرفة في DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/knowledge.png" alt="مركز المعرفة في Wenjin" width="900">
 </div>
 
 قواعد المعرفة هي مجموعات المستندات وراء RAG — إنها ترسّخ أدوار Chat وتحرير دفتر التعلّم وتوليد Book ومحادثات Partner. ما يميزها هو **اختيار محرك الاسترجاع**: **LlamaIndex** (الافتراضي، مزيج من المتجهات + BM25 مع إعادة ترتيب اختيارية بمرمّز متقاطع وفهارس FAISS من نوع exact-flat أو HNSW)، **PageIndex** (استرجاع بالاستدلال مع استشهادات على مستوى الصفحة، مستضاف أو مفتوح المصدر ذاتي الاستضافة)، **GraphRAG** و**LightRAG** (استرجاع قائم على الرسم البياني المعرفي)، **LightRAG Server** (استرجاع مُحال إلى نسخة LightRAG خارجية تتصل بها عبر HTTP)، **WeKnora** (استرجاع من قاعدة معرفة في نشرك ذاتي الاستضافة، بلا فهرس محلي أو نسخة من المستند)، **Tencent IMA** (مكتبة تنظّمها ضمن IMA — يُبحث فيها ويُتصفَّح ويُكتَب إليها عبر OpenAPI الخاصة بها)، **MarginNote 4** (بيانات دراستك في MN4 — المستندات والمقتطفات وبطاقات الخريطة الذهنية والروابط بينها — التي تدفعها إضافة التطبيق ويتم التنقل فيها بأدوات مخصصة)، **Kiwix** (أرشيف ZIM قابل للبحث يُقدَّم عبر HTTP دون فهرسة محلية)، أو مخزن **Obsidian** مرتبط يقرأ المدرس ويكتب فيه في مكانه. كل قاعدة معرفة مرتبطة بمحرك واحد.
@@ -304,11 +298,11 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 
 عند إنشاء قاعدة معرفة، يمكنك **إنشاء جديدة** (تحميل المستندات وفهرستها)، أو **ربط موجودة** (إعادة استخدام فهرس في مكانه)، أو **توصيل Kiwix** (البحث عند الطلب في أرشيف ZIM واحد يقدّمه خادم). اختر مساحة عمل التخزين عند الإنشاء؛ ويمكن نقل قاعدة معرفة موجودة بين مساحات العمل بعد معاينة، مع الاحتفاظ بالتعيينات والمراجع المحفوظة. يمكن لقاعدة المعرفة أيضاً تتبُّع **مستودعات GitHub** (المستودع والفرع ونمط glob) أو **عناوين URL لمواقع التوثيق** (مع حدود لعمق الزحف وعدد الصفحات، وتُعاد مزامنتها كل 24 ساعة افتراضياً)؛ تقارن المزامنة تجزئات المحتوى لتحديد ما أُضيف أو تغيّر أو أُزيل، كي تبقى الوثائق التي تتابعها محدَّثة دون إعادة رفع، وتلتقط **المجلدات المرتبطة** الملفات المحلية الجديدة أو المتغيرة عند المزامنة. تكتب إعادة الفهرسة دليل `version-N` مسطحاً جديداً وتحتفظ بالسابقة، لذا لا يُدمَّر فهرس عامل أبداً أثناء إعادة البناء. يمكن إزالة مستند واحد حتى من قاعدة في حالة **خطأ** — إسقاط ملف فشل تحليله دون حذف وإعادة بناء كاملين. يُختار تحليل المستندات — نص فقط أو MinerU أو Docling أو Tika أو markitdown أو PyMuPDF4LLM أو LiteParse — ونموذج اختياري لوصف الصور في **الإعدادات ← المعرفة والمستندات**، مع إيقاف تنزيلات النماذج المحلية افتراضياً. يمكن لـ Docling أيضاً العمل في وضع **بعيد** مقابل خادم Docling Serve (بلا حاجة إلى تثبيت محلي أو نماذج)، ويُهيَّأ في الصفحة نفسها (`mode=remote`، وعنوان URL أساسي للخادم، ومفتاح API اختياري) أو عبر متغيرات البيئة `DOCLING_MODE` / `DOCLING_API_BASE_URL` / `DOCLING_API_TOKEN`. أما Tika فهو بعيد فقط ويشير إلى خادم Apache Tika المهيَّأ في تلك الصفحة. تعكس واجهة CLI دورة الحياة عبر `list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete`، وأوامر إضافة المصادر وإزالتها، و`list-sources`، و`sync`.
 
-يُثبَّت محرك LightRAG المدمج عبر `pip install 'deeptutor[rag-lightrag]'`. تحتوي هذه الإضافة على SDK الخاص بـ LightRAG المدعوم لكنها لا تُثبِّت MinerU. اختر MinerU بشكل مستقل في تحليل المستندات، وإما هيّئ وضعه السحابي أو ثبّت واجهة سطر أوامره المحلية الحالية عندما تحتاج إلى تحليل منظَّم. يقبل MinerU ملفات PDF والصور النقطية الشائعة وDOCX وPPTX وXLSX؛ ويظل الأمر القديم `magic-pdf` مقصوراً على PDF. لا يتطلب وضع النص فقط ومحركات التحليل الأخرى MinerU.
+يُثبَّت محرك LightRAG المدمج عبر `pip install 'wenjin[rag-lightrag]'`. تحتوي هذه الإضافة على SDK الخاص بـ LightRAG المدعوم لكنها لا تُثبِّت MinerU. اختر MinerU بشكل مستقل في تحليل المستندات، وإما هيّئ وضعه السحابي أو ثبّت واجهة سطر أوامره المحلية الحالية عندما تحتاج إلى تحليل منظَّم. يقبل MinerU ملفات PDF والصور النقطية الشائعة وDOCX وPPTX وXLSX؛ ويظل الأمر القديم `magic-pdf` مقصوراً على PDF. لا يتطلب وضع النص فقط ومحركات التحليل الأخرى MinerU.
 
 تتطلب استعلامات LightRAG الأصلية والفهرسة التزايدية تهيئة التضمين المسجَّلة في الفهرس المنشور، بما يشمل النموذج والبُعد وهوية نقطة النهاية. إذا تغيّرت، فاستعد التهيئة الأصلية أو أعد البناء باستخدام التضمين الحالي؛ والفهارس التي لا تحمل هوية تضمين مسجَّلة تتطلب إعادة البناء. تعرض صفحات تفاصيل قاعدة المعرفة وإصدارات الفهرس إرشادات التعافي، بينما تبقى الملفات متاحة للعرض والتنزيل.
 
-**تقييم قاعدة المعرفة.** مع توفر عدة محركات، يصبح سؤال «أيها يسترجع أفضل النتائج هنا؟» سؤالاً تجريبياً — ولذلك يجيب عنه `deeptutor kb eval`. اكتب مجموعة أسئلة وأجوبة (كائن JSON واحد في كل سطر: `query` مع مقاطع `gold` التي ينبغي أن يُرجعها الاسترجاع المثالي)، ثم قيّم قاعدة المعرفة باستخدام `deeptutor kb eval <name> --dataset qa.jsonl --top-k 5 [--mode hybrid] [--save baseline.json]`. يُجرى الاسترجاع لكل حالة عبر المسار نفسه الذي يستخدمه دور المحادثة، وتُطابَق استشهاداتها المرتّبة مع المقاطع المرجعية باستخدام النص المطابق تماماً أو التداخل اللفظي (يمكن ضبط العتبات عبر `--min-ratio`؛ ولا يُقيَّم التكافؤ الدلالي)، ويُبلّغ التشغيل عن **Recall@k / Precision@k / nDCG@k / MRR / MAP / Hit@k**. المقاييس دوال خالصة على الترتيب؛ ولا يحكم أي نموذج على المخرجات. قارن التقارير المحفوظة باستخدام `deeptutor kb eval-diff baseline.json candidate.json` لمعرفة التغيّرات لكل مقياس ولكل حالة. استخدم `--rewrite off` أو `--rewrite standalone` مع `kb eval` لمقارنة الاستعلامات الأصلية والمعاد صياغتها؛ وتحتفظ التقارير بسجلّ إعادة الصياغة. الحالات التي يفشل بحثها (فهرس مفقود أو بيانات اعتماد غير صالحة) لا تحصل على درجة وتُعرض منفصلة بدلاً من خفض المتوسطات. يستخدم PageIndex الاستدلال للاسترجاع ولا يُرجع مقاطع مرتّبة، ولذلك يُستثنى.
+**تقييم قاعدة المعرفة.** مع توفر عدة محركات، يصبح سؤال «أيها يسترجع أفضل النتائج هنا؟» سؤالاً تجريبياً — ولذلك يجيب عنه `wenjin kb eval`. اكتب مجموعة أسئلة وأجوبة (كائن JSON واحد في كل سطر: `query` مع مقاطع `gold` التي ينبغي أن يُرجعها الاسترجاع المثالي)، ثم قيّم قاعدة المعرفة باستخدام `wenjin kb eval <name> --dataset qa.jsonl --top-k 5 [--mode hybrid] [--save baseline.json]`. يُجرى الاسترجاع لكل حالة عبر المسار نفسه الذي يستخدمه دور المحادثة، وتُطابَق استشهاداتها المرتّبة مع المقاطع المرجعية باستخدام النص المطابق تماماً أو التداخل اللفظي (يمكن ضبط العتبات عبر `--min-ratio`؛ ولا يُقيَّم التكافؤ الدلالي)، ويُبلّغ التشغيل عن **Recall@k / Precision@k / nDCG@k / MRR / MAP / Hit@k**. المقاييس دوال خالصة على الترتيب؛ ولا يحكم أي نموذج على المخرجات. قارن التقارير المحفوظة باستخدام `wenjin kb eval-diff baseline.json candidate.json` لمعرفة التغيّرات لكل مقياس ولكل حالة. استخدم `--rewrite off` أو `--rewrite standalone` مع `kb eval` لمقارنة الاستعلامات الأصلية والمعاد صياغتها؛ وتحتفظ التقارير بسجلّ إعادة الصياغة. الحالات التي يفشل بحثها (فهرس مفقود أو بيانات اعتماد غير صالحة) لا تحصل على درجة وتُعرض منفصلة بدلاً من خفض المتوسطات. يستخدم PageIndex الاستدلال للاسترجاع ولا يُرجع مقاطع مرتّبة، ولذلك يُستثنى.
 
 ```jsonl
 {"query": "Why do transformers scale attention?", "gold": ["Scaling keeps the dot products from growing with the dimension."]}
@@ -335,7 +329,7 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 ينتمي Partners إلى الحساب بدلاً من مساحة عمل لمادة واحدة. يحتفظ كل رفيق بهويته وتعليماته وسياسة نموذجه وعلاقاته وقنواته، مع استخدام مكتبة خاصة أو موارد مساحة عمل موجودة.
 
 <div align="center">
-<img src="../../assets/figs/web-dev/partners.png" alt="مساحة عمل شركاء DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/partners.png" alt="مساحة عمل شركاء Wenjin" width="900">
 </div>
 
 <details>
@@ -344,7 +338,7 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 تصبح كل رسالة واردة من الويب أو IM دوراً عادياً لـ `ChatOrchestrator` — فالشريك هو «محادثة لها شخصية ورقم هاتف». تظل `SOUL.md` واختيار النموذج وسياسة الأدوات والمكتبة قابلة للتحرير بعد الإنشاء. تنسخ مساحة عمل Partner الخاصة قواعد المعرفة والمهارات ومجموعات المفضلة المعيّنة؛ أما مساحة العمل المرتبطة فتتشارك ملفاتها ومواردها الحالية بدلاً من ذلك. وفي كلتا الحالتين، تبقى الهوية والمحادثات وذاكرة العلاقة منفصلة.
 
 <div align="center">
-<img src="../../assets/figs/system/partners-architecture.png" alt="معمارية شركاء DeepTutor" width="900">
+<img src="../../assets/figs/system/partners-architecture.png" alt="معمارية شركاء Wenjin" width="900">
 </div>
 
 تجمع **Partner Groups** اثنين أو أكثر من Partners في محادثة مشتركة واحدة بمقاعد متميزة وأوضاع قابلة للاختيار للنقاش والذاكرة المشتركة وسجل دائم. يحتفظ المستخدمون المصادَق عليهم بجلسات Partner وذاكرة علاقة خاصة حتى عند مشاركة الرفيق.
@@ -372,12 +366,12 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 <summary><b>🧑‍🚀 My Agents — استشارة وكلاء أحياء واستيراد السجل</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/agents.png" alt="مساحة عمل My Agents في DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/agents.png" alt="مساحة عمل My Agents في Wenjin" width="900">
 </div>
 
-**صِل وكيلاً حيّاً** — Claude Code أو Codex أو Grok CLI أو Antigravity أو Kimi أو opencode أو MiMo Code أو Hermes Agent أو OpenClaw أو DeepSeek Harness أو Partner — واستشره من دور Chat. يشغّل DeepTutor الوكيل المحدد ويبث عمله إلى لوحة Activity عبر `consult_subagent`؛ وتحافظ شريحة Agent أو `@` على اتصاله بالجلسة. تستخدم المُشغِّلات المحلية مصادقتها ودليل عملها وتخزين جلستها الخاصة.
+**صِل وكيلاً حيّاً** — Claude Code أو Codex أو Grok CLI أو Antigravity أو Kimi أو opencode أو MiMo Code أو Hermes Agent أو OpenClaw أو DeepSeek Harness أو Partner — واستشره من دور Chat. يشغّل Wenjin الوكيل المحدد ويبث عمله إلى لوحة Activity عبر `consult_subagent`؛ وتحافظ شريحة Agent أو `@` على اتصاله بالجلسة. تستخدم المُشغِّلات المحلية مصادقتها ودليل عملها وتخزين جلستها الخاصة.
 
-**استورد المحادثات السابقة** من ChatGPT وClaude Code وCodex كمراجع قابلة للبحث والاستئناف. يستخدم ChatGPT تصدير `conversations.json` الرسمي؛ ويُختار سجل Claude حسب المشروع أو دليل العمل، وسجل Codex حسب التاريخ. ارجع إلى محادثة مستوردة عبر `+` ← My Agents دون تحويلها إلى صوت DeepTutor الخاص.
+**استورد المحادثات السابقة** من ChatGPT وClaude Code وCodex كمراجع قابلة للبحث والاستئناف. يستخدم ChatGPT تصدير `conversations.json` الرسمي؛ ويُختار سجل Claude حسب المشروع أو دليل العمل، وسجل Codex حسب التاريخ. ارجع إلى محادثة مستوردة عبر `+` ← My Agents دون تحويلها إلى صوت Wenjin الخاص.
 
 </details>
 
@@ -398,13 +392,13 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 <summary><b>🧠 Memory — تخصيص قابل للتدقيق</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/memory.png" alt="نظرة عامة على ذاكرة DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/memory.png" alt="نظرة عامة على ذاكرة Wenjin" width="900">
 </div>
 
 الذاكرة نظام ثلاثي الطبقات مدعوم بالملفات يمكنك قراءته وتنظيمه وتدقيقه — وهو عمداً *ليس* مخزناً مخفياً للمتجهات. **L1** هو مرآة مساحة العمل بالإضافة إلى أثر أحداث تراكمي فقط (`trace/<surface>/<date>.jsonl`)؛ **L2** هو حقائق منظَّمة لكل سطح (`L2/<surface>.md`) مع مراجع إلى كيانات L1؛ و**L3** هو تركيب عبر الأسطح (`L3/<profile|recent|scope|preferences>.md`) يسجل أسطح L2 المساهمة فيه.
 
 <div align="center">
-<img src="../../assets/figs/web-dev/memory-graph.png" alt="رسم بياني لذاكرة DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/memory-graph.png" alt="رسم بياني لذاكرة Wenjin" width="900">
 </div>
 
 يُظهر Memory Graph الهرم بأكمله — تركيب L3 في المركز وL2 في الحلقة الوسطى وآثار L1 في الخارج — مع حواف أدلة دقيقة من L2 إلى L1 وروابط من L3 إلى الأسطح المساهمة. تُتتبع الذاكرة عبر أسطح `chat` و`notebook` و`quiz` و`kb` و`book` والشريك و`cowriter`؛ وتُضبط ميزانيات Update / Audit / Dedup للموحّد في **الإعدادات ← الذاكرة**.
@@ -430,14 +424,14 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 **Video Learning** ضمن الإعدادات ← التعلم والمحادثة يهيّئ ترجمات YouTube والوصول إلى Invidious لاستخدامهما في Reading. لاستخدام Invidious، اضبط أصل API الخلفية الذي يديره المشرف (مثلاً `http://127.0.0.1:3000`) والأصل العام الذي يمكن للمتصفح الوصول إليه، واختبر الاتصال، واختر Invidious، ثم احفظ. يبحث **تصفّح Invidious** في مربع حوار إضافة المواد في Reading عن مقاطع الفيديو ويتيح الوصول إلى الاشتراكات وقوائم التشغيل المتصلة. يستخدم تشغيل YouTube المشغّل الرسمي المعزَّز للخصوصية؛ ويظل غياب الترجمات ظاهراً ويحدّ من الأدلة المتاحة للمدرّس دون تعطيل التشغيل الأصلي. في نسخة المصدر، شغّل `python scripts/install_extras.py video-learning` لاستخدام مُحمِّل ترجمات YouTube الافتراضي. تنتقل روابط Watching الموجودة إلى Reading مع الحفاظ على سجل المحادثة والنصوص المفرّغة المتوافقة والملاحظات والتقدّم؛ وتصبح الملاحظات الزمنية الجديدة تعليقات Reading التوضيحية. يستخدم Bilibili مساره الخاص للتشغيل والترجمات.
 
 <div align="center">
-<img src="../../assets/figs/web-dev/appearance.png" alt="إعدادات المظهر والثيمات في DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/appearance.png" alt="إعدادات المظهر والثيمات في Wenjin" width="900">
 </div>
 
-تستخدم معظم الأقسام تدفق صياغة-وتطبيق، لذا يمكنك اختبار مزود قبل الالتزام به. يمكنك أيضاً أن تطلب ذلك ببساطة في Chat: يقرأ المساعد التهيئة الحالية، ويطبّق التغيير، ويخبرك إن كان يحتاج إلى إعادة تشغيل أو إعادة فهرسة — مع اختبار النموذج الجديد قبل الالتزام به، بحيث لا يمكنه تبديل نفسه إلى شيء يتعذّر الوصول إليه. لا تمر مفاتيح API أبداً عبر النموذج، الذي يفتح لك بدلاً من ذلك الاستمارة المطابقة. تأتي أربع ثيمات في الصندوق — Default وCream وDark وGlass. ملفات `.env` في جذر المشروع تُتجاهل عمداً؛ توجد تهيئة وقت التشغيل تحت `data/user/settings/*.json` إلا إذا وجّه `DEEPTUTOR_HOME` أو `deeptutor start --home` التطبيق إلى مكان آخر.
+تستخدم معظم الأقسام تدفق صياغة-وتطبيق، لذا يمكنك اختبار مزود قبل الالتزام به. يمكنك أيضاً أن تطلب ذلك ببساطة في Chat: يقرأ المساعد التهيئة الحالية، ويطبّق التغيير، ويخبرك إن كان يحتاج إلى إعادة تشغيل أو إعادة فهرسة — مع اختبار النموذج الجديد قبل الالتزام به، بحيث لا يمكنه تبديل نفسه إلى شيء يتعذّر الوصول إليه. لا تمر مفاتيح API أبداً عبر النموذج، الذي يفتح لك بدلاً من ذلك الاستمارة المطابقة. تأتي أربع ثيمات في الصندوق — Default وCream وDark وGlass. ملفات `.env` في جذر المشروع تُتجاهل عمداً؛ توجد تهيئة وقت التشغيل تحت `data/user/settings/*.json` إلا إذا وجّه `WENJIN_HOME` أو `wenjin start --home` التطبيق إلى مكان آخر.
 
-**OpenAI Codex OAuth (تجريبي).** إضافة **OpenAI Codex** ضمن **الإعدادات ← المزودون** تفتح تسجيل دخول عبر المتصفح يعمل مقابل خطة ChatGPT الخاصة بك، لذا لا حاجة إلى `OPENAI_API_KEY`. توجد الرموز فقط في `data/system/user-secrets/<owner>/private/openai-codex/` — في نشر Compose متعدد الحاويات، خارج كل شجرة يمكن لصندوق أمان التنفيذ الوصول إليها — ولا يقرأ DeepTutor أو يعدّل أبداً تسجيل دخولك إلى CLI في `~/.codex`. تأتي قائمة النماذج من الكتالوج الحي لذلك الحساب؛ تسجيل الدخول ينشر الملف الشخصي لكنه لا يصبح النموذج النشط إلا عندما لا يكون هناك LLM مهيأ بعد. ولأن الرمز يخوّل خطة شخص واحد فقط، فالملف الشخصي غير قابل للمشاركة عبر منح المستخدمين — كل حساب يسجّل دخوله بنفسه، بما في ذلك المستخدمون العاديون: تظهر بطاقة تسجيل دخولهم ضمن **المزودون**، وتبقى النماذج الناتجة والكتالوج وتسجيل الخروج خاصة بذلك الحساب.
+**OpenAI Codex OAuth (تجريبي).** إضافة **OpenAI Codex** ضمن **الإعدادات ← المزودون** تفتح تسجيل دخول عبر المتصفح يعمل مقابل خطة ChatGPT الخاصة بك، لذا لا حاجة إلى `OPENAI_API_KEY`. توجد الرموز فقط في `data/system/user-secrets/<owner>/private/openai-codex/` — في نشر Compose متعدد الحاويات، خارج كل شجرة يمكن لصندوق أمان التنفيذ الوصول إليها — ولا يقرأ Wenjin أو يعدّل أبداً تسجيل دخولك إلى CLI في `~/.codex`. تأتي قائمة النماذج من الكتالوج الحي لذلك الحساب؛ تسجيل الدخول ينشر الملف الشخصي لكنه لا يصبح النموذج النشط إلا عندما لا يكون هناك LLM مهيأ بعد. ولأن الرمز يخوّل خطة شخص واحد فقط، فالملف الشخصي غير قابل للمشاركة عبر منح المستخدمين — كل حساب يسجّل دخوله بنفسه، بما في ذلك المستخدمون العاديون: تظهر بطاقة تسجيل دخولهم ضمن **المزودون**، وتبقى النماذج الناتجة والكتالوج وتسجيل الخروج خاصة بذلك الحساب.
 
-عند تسجيل الدخول وعند **تحديث النماذج**، يقرأ DeepTutor أحدث إصدار مستقر من `@openai/codex` من سجل npm الرسمي ويستخدمه كـ `client_version` في طلب الكتالوج. هذا بيانات وصفية فقط: لا يُثبِّت ولا يُنزِّل ولا يُحدِّث CLI الخاص بـ Codex، ولا يحمل طلب npm أي بيانات اعتماد OAuth. للاكتشاف حد زمني ثلاث ثوانٍ وحد أقصى لحجم الاستجابة 64 KiB. وإذا فشل، يستخدم DeepTutor آخر إصدار ناجح لذلك الحساب، أو خياره الاحتياطي المدمج عندما لا يوجد شيء مخزَّن مؤقتاً. لا يُحفَظ إصدار جديد إلا عند تحليل كتالوج حي بنجاح؛ ولا تُعاد أبداً استخدام أدوات التحقق عبر الإصدارات أو أجيال بيانات الاعتماد. يسمح رفض إصدار أو بنية كتالوج غير متوافقة بإعادة محاولة واحدة بالإصدار السابق؛ ولا تُعاد محاولة أعطال المصادقة أو حدود المعدل أو TLS باعتبارها مشاكل إصدار. يُبلِّغ التحديث اليدوي الفاشل عن خطأ بدلاً من تقديم كتالوج قديم مخزَّن مؤقتاً كأنه مُحدَّث.
+عند تسجيل الدخول وعند **تحديث النماذج**، يقرأ Wenjin أحدث إصدار مستقر من `@openai/codex` من سجل npm الرسمي ويستخدمه كـ `client_version` في طلب الكتالوج. هذا بيانات وصفية فقط: لا يُثبِّت ولا يُنزِّل ولا يُحدِّث CLI الخاص بـ Codex، ولا يحمل طلب npm أي بيانات اعتماد OAuth. للاكتشاف حد زمني ثلاث ثوانٍ وحد أقصى لحجم الاستجابة 64 KiB. وإذا فشل، يستخدم Wenjin آخر إصدار ناجح لذلك الحساب، أو خياره الاحتياطي المدمج عندما لا يوجد شيء مخزَّن مؤقتاً. لا يُحفَظ إصدار جديد إلا عند تحليل كتالوج حي بنجاح؛ ولا تُعاد أبداً استخدام أدوات التحقق عبر الإصدارات أو أجيال بيانات الاعتماد. يسمح رفض إصدار أو بنية كتالوج غير متوافقة بإعادة محاولة واحدة بالإصدار السابق؛ ولا تُعاد محاولة أعطال المصادقة أو حدود المعدل أو TLS باعتبارها مشاكل إصدار. يُبلِّغ التحديث اليدوي الفاشل عن خطأ بدلاً من تقديم كتالوج قديم مخزَّن مؤقتاً كأنه مُحدَّث.
 
 يبقى سجل الإصدارات الناجحة قائماً عبر تجديد الرمز للحساب نفسه وأخطاء مصادقة الكتالوج، دون أن يعيد ذلك صلاحية بيانات نماذج أو ETags أُلغيت صلاحيتها. يمسح تسجيل الخروج الذاكرة المؤقتة المحلية لذلك الحساب، بما يشمل سجل الإصدارات. لا تستعلم قراءات الحالة العادية والاستدلال npm. لا تستبدل إدخالات الكتالوج الجديدة نموذجاً اخترته مسبقاً ولا تُعيد تشغيل جلسات التعلّم؛ وظهور نموذج في الكتالوج لا يثبت توافقاً كاملاً مع بروتوكول الاستدلال. لا يوجد مُحدِّث إصدار في الخلفية ولا إعداد إصدار يتحكم فيه المستخدم.
 
@@ -449,7 +443,7 @@ Chat هي القدرة الافتراضية والمكان الذي يبدأ ف�
 ssh -N -L 1455:127.0.0.1:3782 <ssh-user>@<server-host>
 ```
 
-إذا أبلغ DeepTutor عن منفذ استدعاء احتياطي `1457`، استخدم:
+إذا أبلغ Wenjin عن منفذ استدعاء احتياطي `1457`، استخدم:
 
 ```bash
 ssh -N -L 1457:127.0.0.1:3782 <ssh-user>@<server-host>
@@ -467,12 +461,12 @@ ssh -N -L 1457:127.0.0.1:3782 <ssh-user>@<server-host>
 
 ### 🛠️ الإدارة والنشر المشترك
 
-تصف المناطق الخمس أعلاه مساحة العمل الموجهة للمتعلم. أما عناصر التحكم التالية في النشر فهي للمشرفين الذين يستضيفون DeepTutor لعدة مستخدمين.
+تصف المناطق الخمس أعلاه مساحة العمل الموجهة للمتعلم. أما عناصر التحكم التالية في النشر فهي للمشرفين الذين يستضيفون Wenjin لعدة مستخدمين.
 
 <details>
 <summary><b>👥 متعدد المستخدمين — النشر المشترك</b> · مصادقة اختيارية، مساحات عمل معزولة لكل مستخدم</summary>
 
-المصادقة **معطلة افتراضياً** — يعمل DeepTutor لمستخدم واحد. فعّلها، وستستضيف شجرة `data/` واحدة مساحة عمل المشرف ومساحات عمل معزولة لكل مستخدم ومساحات عمل الشركاء جنباً إلى جنب:
+المصادقة **معطلة افتراضياً** — يعمل Wenjin لمستخدم واحد. فعّلها، وستستضيف شجرة `data/` واحدة مساحة عمل المشرف ومساحات عمل معزولة لكل مستخدم ومساحات عمل الشركاء جنباً إلى جنب:
 
 ```text
 data/
@@ -485,7 +479,7 @@ data/
 
 **أول مستخدم مسجَّل يصبح مشرفاً** ويمتلك كتالوجات النماذج وبيانات اعتماد المزود وقواعد المعرفة المشتركة والمهارات والكتب المشتركة المرجعية والمنح لكل مستخدم. يختار المستخدمون المحليون الذين ينشئهم المشرف Standard أو Learner أو Custom. يقيّد Learner قدرات التعلم وسياسة المواد، ويضيف ملفاً تكيفياً، ويدعم بيانات اعتماد أجهزة قابلة للإلغاء مع انتهاء صلاحية وحدود يومية؛ ويمكن لأولياء الأمور المصرَّح لهم عرض التقارير والموافقة على المواد وإعادة ضبط بيانات الاعتماد. يحصل المستخدمون الآخرون على مساحات عمل معزولة، إضافةً إلى نماذج وقواعد معرفة ومهارات وPartners ووصول إلى الكتب المشتركة ضمن نطاق محدد، دون الحصول على مفاتيح API الخام. إذا كان `auth.json` يحتوي مسبقاً على `username` + `password_hash`، فإن ذلك الحساب *هو* المشرف: يظل `/register` مغلقاً، وتكون الحسابات المنشأة من `/admin/users` دائماً `role=user` إلى أن ترفع صلاحياتها.
 
-**تفعيله:** فعّل المصادقة في `data/user/settings/auth.json`، وأعد تشغيل `deeptutor start`، وسجّل أول مشرف على `/register`، ثم أضف المستخدمين من `/admin/users` وعيّن النماذج وقواعد المعرفة والمهارات وPartners وسياسة الأدوات/MCP/تطبيقات CLI ووصول تنفيذ الرمز من خلال المنح؛ وهيّئ الكتب المشتركة من لوحة **الوصول إلى الكتب** لكل مستخدم.
+**تفعيله:** فعّل المصادقة في `data/user/settings/auth.json`، وأعد تشغيل `wenjin start`، وسجّل أول مشرف على `/register`، ثم أضف المستخدمين من `/admin/users` وعيّن النماذج وقواعد المعرفة والمهارات وPartners وسياسة الأدوات/MCP/تطبيقات CLI ووصول تنفيذ الرمز من خلال المنح؛ وهيّئ الكتب المشتركة من لوحة **الوصول إلى الكتب** لكل مستخدم.
 
 بالنسبة إلى الأصول الخاصة/العامة المنفصلة، اضبط `auth.private_login_hosts` (أو `AUTH_PRIVATE_LOGIN_HOSTS`) على مضيفات الواجهة الأمامية الخاصة التي يجوز لها إظهار تسجيل الدخول بكلمة مرور والتسجيل. تُمرِّر الواجهة الأمامية رأس `Host` الوارد عبر HTTP إلى الخلفية كتأكيد لمضيف الواجهة الأمامية. حافظ على `Host` الخاص بالمتصفح عبر وكيلك العكسي، واجعل مدخل الشبكة العام يرفض الطلبات التي تسمّي مضيفاً خاصاً؛ ولا تكشف منفذ Next.js الخام الذي يقبل قيم `Host` اعتباطية. يمكن لعميل مباشر تزوير `Host` عبر HTTP، لذا يعتمد تفويض المضيف الخاص على تلك الحدود عند المدخل. تقبل الخلفية تأكيدات مضيف الواجهة الأمامية فقط من loopback افتراضياً. إذا كانت الواجهة الأمامية للويب تتصل من حاوية أو مضيف آخر، فاضبط `AUTH_TRUSTED_FRONTEND_PROXY_IPS` على عنوان IP الدقيق لوكيل الواجهة الأمامية ذلك في عملية الخلفية (مفصولة بفواصل لأكثر من عنوان واحد). يحل هذا محل القيم الافتراضية؛ وأضف `127.0.0.1,::1` إذا كانت اتصالات الواجهة الأمامية المحلية مطلوبة أيضاً. أبقِ واجهة برمجة تطبيقات الخلفية خاصة بوكيل الواجهة الأمامية ولا تُضمِّن شبكات العملاء العامة في هذه القائمة. عندما لا تكون `private_login_hosts` فارغة، يمكن لمستخدم مصادَق عليه على أصل خاص أن يفتح **الملف الشخصي ← تسجيل دخول جهاز عام** وينشئ رابط إقران قصير العمر ومرتبط بالمضيف لأصل عام عبر HTTPS. تستبدل صفحة `/handoff` العامة الرمز المخصص لمرة واحدة بتذكرة JWE قصيرة العمر أيضاً في نص طلب POST، وتستهلك التذكرة مرة واحدة، وتستلم كوكي الجلسة العادي HttpOnly.
 
@@ -493,21 +487,21 @@ data/
 
 </details>
 
-## ⌨️ واجهة سطر أوامر DeepTutor — الواجهة الأصيلة للوكلاء
+## ⌨️ واجهة سطر أوامر Wenjin — الواجهة الأصيلة للوكلاء
 
-ثنائي `deeptutor` واحد، وطريقتان للدخول: **REPL** تفاعلي للأشخاص الذين يعيشون في الطرفية، و**JSON** منظَّم للوكلاء الآخرين الذين يشغّلون DeepTutor كأداة. القدرات والأدوات وقواعد المعرفة نفسها في كلتا الحالتين.
+ثنائي `wenjin` واحد، وطريقتان للدخول: **REPL** تفاعلي للأشخاص الذين يعيشون في الطرفية، و**JSON** منظَّم للوكلاء الآخرين الذين يشغّلون Wenjin كأداة. القدرات والأدوات وقواعد المعرفة نفسها في كلتا الحالتين.
 
 <details>
 <summary><b>قدّها بنفسك</b></summary>
 
-يفتح `deeptutor chat` واجهة REPL تفاعلية ويختار وضعاً باستخدام `--capability`؛ بينما يأخذ `deeptutor run <capability> "<message>"` تلك القدرة كأول وسيطة موضعية ويخرج بعد دور واحد. ويقبل كلاهما `--tool` و`--kb` و`--config` و`--workspace` لاختيار مساحة عمل مسجلة.
+يفتح `wenjin chat` واجهة REPL تفاعلية ويختار وضعاً باستخدام `--capability`؛ بينما يأخذ `wenjin run <capability> "<message>"` تلك القدرة كأول وسيطة موضعية ويخرج بعد دور واحد. ويقبل كلاهما `--tool` و`--kb` و`--config` و`--workspace` لاختيار مساحة عمل مسجلة.
 
 ```bash
-deeptutor chat                                              # interactive REPL
-deeptutor chat --capability deep_solve --kb my-kb
-deeptutor run chat "Explain the Fourier transform" --kb textbook
-deeptutor run chat "Find recent work beyond this material" --kb textbook
-deeptutor run deep_research "Survey 2026 papers on RAG" \
+wenjin chat                                              # interactive REPL
+wenjin chat --capability deep_solve --kb my-kb
+wenjin run chat "Explain the Fourier transform" --kb textbook
+wenjin run chat "Find recent work beyond this material" --kb textbook
+wenjin run deep_research "Survey 2026 papers on RAG" \
   --config mode=report --config depth=standard
 ```
 
@@ -518,20 +512,20 @@ deeptutor run deep_research "Survey 2026 papers on RAG" \
 <details>
 <summary><b>دع وكيلاً يقودها</b></summary>
 
-DeepTutor مبني ليكون *مُشغَّلاً بواسطة وكيل آخر*. أضف `--format json` إلى أي `run`، وسيبث كل دور **NDJSON — حدث واحد في كل سطر** (`content` و`tool_call` و`tool_result` و`done` و...)، وكل سطر مُعنوَن بـ `session_id` الخاص به. التشغيلات آمنة دون واجهة مستخدم: توقف `ask_user` دون TTY يُحل تلقائياً برد فارغ بدلاً من التعليق.
+Wenjin مبني ليكون *مُشغَّلاً بواسطة وكيل آخر*. أضف `--format json` إلى أي `run`، وسيبث كل دور **NDJSON — حدث واحد في كل سطر** (`content` و`tool_call` و`tool_result` و`done` و...)، وكل سطر مُعنوَن بـ `session_id` الخاص به. التشغيلات آمنة دون واجهة مستخدم: توقف `ask_user` دون TTY يُحل تلقائياً برد فارغ بدلاً من التعليق.
 
 ```bash
 # One shot, machine-readable
-deeptutor run deep_solve "Find d/dx[sin(x^2)]" --tool reason --format json
+wenjin run deep_solve "Find d/dx[sin(x^2)]" --tool reason --format json
 
 # Chain turns in one stateful session — capture the id, reuse it
-SID=$(deeptutor run deep_research "Survey 2026 papers on RAG" \
+SID=$(wenjin run deep_research "Survey 2026 papers on RAG" \
   --config mode=report --config depth=standard --format json \
   | jq -r 'select(.type=="done").session_id')
-deeptutor run deep_question "Quiz me on that survey" --session "$SID" --format json
+wenjin run deep_question "Quiz me on that survey" --session "$SID" --format json
 ```
 
-يأتي المستودع بملف [`SKILL.md`](../../SKILL.md) في الجذر — وثيقة تسليم موجزة لواجهة CLI. اطلب من وكيلك قراءته صراحةً؛ ويغطي [دليل إعداد الوكيل](../../docs-for-dev/AGENT_SETUP.md) التثبيت والتهيئة. يمكنك أيضاً تغليف `deeptutor run` كأداة في حلقة LangChain / AutoGen. الوصفات الكاملة: [Agent Handoff](https://deeptutor.info/docs/cli/agent-handoff/).
+يأتي المستودع بملف [`SKILL.md`](../../SKILL.md) في الجذر — وثيقة تسليم موجزة لواجهة CLI. اطلب من وكيلك قراءته صراحةً؛ ويغطي [دليل إعداد الوكيل](../../docs-for-dev/AGENT_SETUP.md) التثبيت والتهيئة. يمكنك أيضاً تغليف `wenjin run` كأداة في حلقة LangChain / AutoGen. الوصفات الكاملة: [Agent Handoff](https://wenjin.info/docs/cli/agent-handoff/).
 
 </details>
 
@@ -541,14 +535,14 @@ deeptutor run deep_question "Quiz me on that survey" --session "$SID" --format j
 اضبط `enable_visual_review=true` لفحص الإطارات المُصيَّرة بحثاً عن التداخل وسهولة القراءة والتأطير، ثم أدخل المشكلات المكتشفة في حلقة إصلاح الرمز الحالية:
 
 ```bash
-deeptutor run math_animator "Animate a sine wave" --config enable_visual_review=true
-deeptutor run visualize "Animate a sine wave" \
+wenjin run math_animator "Animate a sine wave" --config enable_visual_review=true
+wenjin run visualize "Animate a sine wave" \
   --config render_mode=manim_video --config enable_visual_review=true
 ```
 
 تكون قيمة الخيار `false` افتراضياً. ويعمل أيضاً مع `output_mode=image` لـ `math_animator` و`render_mode=manim_image` لـ `visualize`. تتجاهله أدوات التصور الأخرى، بما فيها حلقة `auto` العامة. ولا تزال تبعيات Manim الاختيارية مطلوبة.
 
-لأدوار SDK، مرّر `config={"enable_visual_review": True}` في `TurnRequest` المُرسَل إلى `DeepTutorApp.start_turn()`. يستخدم عملاء API كائن `config` نفسه مع قيمة JSON `true`. لكتل الرسوم المتحركة في الكتب، اضبط `params={"enable_visual_review": True}` على كتلة `Block` للرسوم المتحركة.
+لأدوار SDK، مرّر `config={"enable_visual_review": True}` في `TurnRequest` المُرسَل إلى `WenjinApp.start_turn()`. يستخدم عملاء API كائن `config` نفسه مع قيمة JSON `true`. لكتل الرسوم المتحركة في الكتب، اضبط `params={"enable_visual_review": True}` على كتلة `Block` للرسوم المتحركة.
 
 تضيف المراجعة استدعاءات لنموذج الرؤية وقد تضيف استدعاءات إصلاح وإعادة تصيير، بما يزيد التكلفة وزمن الاستجابة. تستخدم حد إعادة المحاولة الحالي البالغ أربع محاولات، مع مهلة 120 ثانية للمراجعة و180 ثانية للإصلاح. إذا لم تتوفر إطارات أو تعذّر على نموذج المراجعة المهيأ فحص الصور، تُتخطى المراجعة مع ملخص. تعيد المراجعة غير الناجحة بعد كل المحاولات أفضل تصيير متاح ونتيجة المراجعة الفاشلة؛ أما انتهاء مهلة المراجعة فيتبع مسار خطأ/إعادة محاولة التصيير الحالي. تعرض نتائج القدرة `render.visual_review`؛ وتحتفظ كتل الكتب ببيانات المراجعة نفسها في `metadata.visual_review` (`null` عندما لا تعمل المراجعة).
 
@@ -561,33 +555,33 @@ deeptutor run visualize "Animate a sine wave" \
 
 | الأمر | الوصف |
 |:---|:---|
-| `deeptutor init [--non-interactive] [--home PATH]` | تشغيل معالج الإعداد، أو إنشاء القيم الافتراضية الناقصة دون مطالبات |
-| `deeptutor doctor [--online]` | التحقق مما إذا كان وقت التشغيل جاهزاً لبدء جلسة؛ `--online` يفحص أيضاً مزود النموذج المهيَّأ، و`--format json` يطبع التقرير |
-| `deeptutor start [--home PATH] [--dev] [--detach] [--no-browser]` | تشغيل الخلفية + الواجهة الأمامية معاً؛ مع خيار الفصل أو منع فتح المتصفح |
-| `deeptutor stop [--home PATH]` | إيقاف مُشغِّل بدأ باستخدام `--detach` |
-| `deeptutor serve [--port PORT]` | تشغيل خلفية FastAPI فقط |
-| `deeptutor module list/install/uninstall/enable/disable` | فحص الوحدات وتغييرها مع إيقاف DeepTutor؛ وتدعم نسخ المصدر التفعيل والتعطيل |
-| `deeptutor workspace show/set/reset` | فحص مساحة عمل المحتوى الخاصة بالمستخدم، أو اختيارها، أو استعادتها |
-| `deeptutor run <capability> <message>` | تشغيل دور قدرة واحدة (`chat` و`ask_questions` و`deep_solve` و`deep_question` و`deep_research` و`visualize` و`math_animator` و`video_lesson` و`mastery_path` و`immersive_reading` و`audio_overview`)؛ أضف `--format json` لإخراج NDJSON |
-| `deeptutor chat` | REPL تفاعلي مع عناصر تحكم في القدرة والأداة وقاعدة المعرفة ودفتر الملاحظات والسجل |
-| `deeptutor partner list/create/start/stop` | إدارة الشركاء المتصلين بـ IM |
-| `deeptutor kb list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete/list-sources/sync` | إدارة قواعد المعرفة، وتوصيل أرشيفات Kiwix، وتقييم عمليات الاسترجاع ومقارنتها، ومزامنة مصادر GitHub/الويب المسجَّلة (مع أوامر إضافة المصادر وإزالتها) |
-| `deeptutor skill search/install/list/remove/login/logout/publish/update` | إدارة المهارات والتثبيت من المراكز ونشر مهاراتك الخاصة (`eduhub:<slug>` افتراضياً، راجع النظام البيئي) |
-| `deeptutor memory show/clear` | فحص مستندات الذاكرة L2/L3 أو مسح ذاكرة L1/الكل |
-| `deeptutor session list/show/open/rename/delete` | إدارة الجلسات المشتركة |
-| `deeptutor notebook list/create/show/add-md/replace-md/remove-record` | إدارة دفاتر الملاحظات من ملفات Markdown |
-| `deeptutor book list/health/refresh-fingerprints` | فحص الكتب وتحديث بصمات المصادر |
-| `deeptutor plugin list/info/state/search/show/install/approve/enable/disable/rollback/uninstall` | فحص الأدوات والقدرات؛ وإدارة حزم الإضافات التي خضعت للمراجعة والموافقات على أذوناتها |
-| `deeptutor config show [--home PATH]` | عرض تهيئة وقت التشغيل الفعلية مع حجب بيانات الاعتماد |
-| `deeptutor config providers` | سرد مزودي الإعداد المدعومين وقيمهم الافتراضية بصيغة JSON |
-| `deeptutor config apply FILE [--check] [--home PATH]` | تطبيق إعداد JSON دون مطالبات، أو التحقق منه دون كتابة الإعدادات |
-| `deeptutor provider login <provider>` | مصادقة المزود (`openai-codex` تسجيل دخول OAuth؛ `github-copilot` تسجيل دخول GitHub عبر الجهاز؛ `codebuddy` يتحقق من مصادقة CodeBuddy SDK ويبدأ تسجيل الدخول عند الحاجة) |
+| `wenjin init [--non-interactive] [--home PATH]` | تشغيل معالج الإعداد، أو إنشاء القيم الافتراضية الناقصة دون مطالبات |
+| `wenjin doctor [--online]` | التحقق مما إذا كان وقت التشغيل جاهزاً لبدء جلسة؛ `--online` يفحص أيضاً مزود النموذج المهيَّأ، و`--format json` يطبع التقرير |
+| `wenjin start [--home PATH] [--dev] [--detach] [--no-browser]` | تشغيل الخلفية + الواجهة الأمامية معاً؛ مع خيار الفصل أو منع فتح المتصفح |
+| `wenjin stop [--home PATH]` | إيقاف مُشغِّل بدأ باستخدام `--detach` |
+| `wenjin serve [--port PORT]` | تشغيل خلفية FastAPI فقط |
+| `wenjin module list/install/uninstall/enable/disable` | فحص الوحدات وتغييرها مع إيقاف Wenjin؛ وتدعم نسخ المصدر التفعيل والتعطيل |
+| `wenjin workspace show/set/reset` | فحص مساحة عمل المحتوى الخاصة بالمستخدم، أو اختيارها، أو استعادتها |
+| `wenjin run <capability> <message>` | تشغيل دور قدرة واحدة (`chat` و`ask_questions` و`deep_solve` و`deep_question` و`deep_research` و`visualize` و`math_animator` و`video_lesson` و`mastery_path` و`immersive_reading` و`audio_overview`)؛ أضف `--format json` لإخراج NDJSON |
+| `wenjin chat` | REPL تفاعلي مع عناصر تحكم في القدرة والأداة وقاعدة المعرفة ودفتر الملاحظات والسجل |
+| `wenjin partner list/create/start/stop` | إدارة الشركاء المتصلين بـ IM |
+| `wenjin kb list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete/list-sources/sync` | إدارة قواعد المعرفة، وتوصيل أرشيفات Kiwix، وتقييم عمليات الاسترجاع ومقارنتها، ومزامنة مصادر GitHub/الويب المسجَّلة (مع أوامر إضافة المصادر وإزالتها) |
+| `wenjin skill search/install/list/remove/login/logout/publish/update` | إدارة المهارات والتثبيت من المراكز ونشر مهاراتك الخاصة (`eduhub:<slug>` افتراضياً، راجع النظام البيئي) |
+| `wenjin memory show/clear` | فحص مستندات الذاكرة L2/L3 أو مسح ذاكرة L1/الكل |
+| `wenjin session list/show/open/rename/delete` | إدارة الجلسات المشتركة |
+| `wenjin notebook list/create/show/add-md/replace-md/remove-record` | إدارة دفاتر الملاحظات من ملفات Markdown |
+| `wenjin book list/health/refresh-fingerprints` | فحص الكتب وتحديث بصمات المصادر |
+| `wenjin plugin list/info/state/search/show/install/approve/enable/disable/rollback/uninstall` | فحص الأدوات والقدرات؛ وإدارة حزم الإضافات التي خضعت للمراجعة والموافقات على أذوناتها |
+| `wenjin config show [--home PATH]` | عرض تهيئة وقت التشغيل الفعلية مع حجب بيانات الاعتماد |
+| `wenjin config providers` | سرد مزودي الإعداد المدعومين وقيمهم الافتراضية بصيغة JSON |
+| `wenjin config apply FILE [--check] [--home PATH]` | تطبيق إعداد JSON دون مطالبات، أو التحقق منه دون كتابة الإعدادات |
+| `wenjin provider login <provider>` | مصادقة المزود (`openai-codex` تسجيل دخول OAuth؛ `github-copilot` تسجيل دخول GitHub عبر الجهاز؛ `codebuddy` يتحقق من مصادقة CodeBuddy SDK ويبدأ تسجيل الدخول عند الحاجة) |
 
-تخص بيانات اعتماد GitHub Copilot مالك DeepTutor المسجَّل دخوله، وتوجد فقط في
+تخص بيانات اعتماد GitHub Copilot مالك Wenjin المسجَّل دخوله، وتوجد فقط في
 `<runtime-home>/data/system/user-secrets/<owner-id>/private/github-copilot/credentials.v1.json`،
 خارج مساحات عمل صندوق الأمان. يستخدم شركاء CLI/المشرف بيانات اعتماد المشرف؛ ويسجّل المستخدمون الآخرون دخولهم بصورة منفصلة، ولا يمكن مشاركة ملفات تعريف Copilot عبر منح النماذج.
 لا تُستورد ملفات رموز nanobot/Copilot الخارجية أبداً: بعد الترقية، شغّل
-`deeptutor provider login github-copilot` مجدداً.
+`wenjin provider login github-copilot` مجدداً.
 
 يتحقق تسجيل الدخول من الاستدلال باستخدام نموذج مكتشَف حالياً؛ ويتحقق `init` من النموذج المحدد ويتوقف عند الفشل دون حفظ مسودة التهيئة. نجاح مصادقة GitHub وحده لا يثبت إمكانية الوصول إلى نماذج Copilot (يُحتفَظ بتسجيل الدخول المحفوظ إذا فشل التحقق). تتبع طلبات وقت التشغيل نقطة نهاية API التي تعيدها عملية تبادل الرموز، بما في ذلك التجديدات، وتحترم بيانات نقطة النهاية الوصفية الخاصة بـ Responses/Chat Completions لكل نموذج.
 
@@ -598,27 +592,27 @@ deeptutor run visualize "Animate a sine wave" \
 <details>
 <summary><b>توزيع CLI فقط</b></summary>
 
-توفر حزمة wheel للنواة CLI وSDK؛ أما `deeptutor-cli` فهي حزمة وصفية للتوافق. يتيح المصدر جميع الوحدات الموجودة في المستودع، لذا ثبّت تبعياتها في Python وتجاوز إعداد الواجهة الأمامية عند استخدام CLI:
+توفر حزمة wheel للنواة CLI وSDK؛ أما `wenjin-cli` فهي حزمة وصفية للتوافق. يتيح المصدر جميع الوحدات الموجودة في المستودع، لذا ثبّت تبعياتها في Python وتجاوز إعداد الواجهة الأمامية عند استخدام CLI:
 
 ```bash
 python -m pip install -r requirements/full.txt
 python -m pip install -e . --no-deps
 ```
 
-للتثبيت الأدنى، استخدم حزمة wheel للنواة. تضيف التوزيعات الاختيارية أدوات وقدرات ومسارات API وخدمات خلفية وعناصر تنقل. تشترك الوحدات في بيئة Python واحدة ويجب أن تطابق إصدار النواة. يختار `deeptutor[full]` وحدات التطبيق الشائعة عند التثبيت؛ ويمكن إزالة الميزات الفردية لاحقاً.
+للتثبيت الأدنى، استخدم حزمة wheel للنواة. تضيف التوزيعات الاختيارية أدوات وقدرات ومسارات API وخدمات خلفية وعناصر تنقل. تشترك الوحدات في بيئة Python واحدة ويجب أن تطابق إصدار النواة. يختار `wenjin[full]` وحدات التطبيق الشائعة عند التثبيت؛ ويمكن إزالة الميزات الفردية لاحقاً.
 
-أوقف DeepTutor (بالضغط على `Ctrl+C` في طرفيته)، ثم استخدم بيئة Python نفسها و`DEEPTUTOR_HOME` نفسه:
+أوقف Wenjin (بالضغط على `Ctrl+C` في طرفيته)، ثم استخدم بيئة Python نفسها و`WENJIN_HOME` نفسه:
 
 ```bash
-deeptutor module list                       # installed / enabled / ready
-deeptutor module disable research           # hide and deactivate; keep code
-deeptutor module enable research            # restore it and required modules
+wenjin module list                       # installed / enabled / ready
+wenjin module disable research           # hide and deactivate; keep code
+wenjin module enable research            # restore it and required modules
 
 # Package installations only; source checkouts use enable / disable:
-deeptutor module install solve              # install the matching module and dependencies
-deeptutor module uninstall solve --dry-run  # inspect the plan and dependency blockers
-deeptutor module uninstall solve            # remove only this module's distribution
-deeptutor chat                              # restart the CLI; use start for an installed Web app
+wenjin module install solve              # install the matching module and dependencies
+wenjin module uninstall solve --dry-run  # inspect the plan and dependency blockers
+wenjin module uninstall solve            # remove only this module's distribution
+wenjin chat                              # restart the CLI; use start for an installed Web app
 ```
 
 أمثلة: `solve` و`research` و`questions` و`knowledge` و`parsing` و`reading` و`mastery` و`books` و`memory` و`notebook` و`partners`. تمنع الوحدات التابعة الإزالة؛ ولا يمكن إزالة النواة عبر أمر الوحدات. يحافظ التعطيل أو إلغاء التثبيت على الإعدادات والمحادثات وقواعد المعرفة والملفات المُولّدة. وتُحتفَظ بتبعيات الجهات الخارجية المشتركة.
@@ -631,31 +625,31 @@ deeptutor chat                              # restart the CLI; use start for an 
 
 ## 🧩 النظام البيئي — EduHub ومجتمع المهارات
 
-تستخدم مهارات DeepTutor تنسيق **Agent-Skills** المفتوح — مجلد يحتوي دليل `SKILL.md` (YAML frontmatter + Markdown) وملفات مرجعية اختيارية. لا شيء فيه خاص بـ DeepTutor، لذا يصبح أي سجل يدعم التنسيق مصدراً لمكتبتك. يأتي DeepTutor مع **[EduHub](https://eduhub.deeptutor.info/)** — سجل المهارات المركّز على التعليم الخاص بنا — موصولاً كمركز افتراضي.
+تستخدم مهارات Wenjin تنسيق **Agent-Skills** المفتوح — مجلد يحتوي دليل `SKILL.md` (YAML frontmatter + Markdown) وملفات مرجعية اختيارية. لا شيء فيه خاص بـ Wenjin، لذا يصبح أي سجل يدعم التنسيق مصدراً لمكتبتك. يأتي Wenjin مع **[EduHub](https://eduhub.wenjin.info/)** — سجل المهارات المركّز على التعليم الخاص بنا — موصولاً كمركز افتراضي.
 
 <details>
-<summary><b>EduHub — النظام البيئي للمهارات في DeepTutor</b></summary>
+<summary><b>EduHub — النظام البيئي للمهارات في Wenjin</b></summary>
 
-[**EduHub**](https://eduhub.deeptutor.info/) هو المركز المجتمعي الذي أطلقه DeepTutor لمشاركة مهارات الوكيل الموجهة نحو التعليم — مدرّسون سقراطيون وبناة بطاقات فلاش وتغذية راجعة للمقالات ومخططات امتحانات وشارحو مفاهيم وغيرها. إنه مدمج في DeepTutor، لذا لا شيء يجب تهيئته: يتحلل slug مجرد أو بادئة `eduhub:` إليه.
+[**EduHub**](https://eduhub.wenjin.info/) هو المركز المجتمعي الذي أطلقه Wenjin لمشاركة مهارات الوكيل الموجهة نحو التعليم — مدرّسون سقراطيون وبناة بطاقات فلاش وتغذية راجعة للمقالات ومخططات امتحانات وشارحو مفاهيم وغيرها. إنه مدمج في Wenjin، لذا لا شيء يجب تهيئته: يتحلل slug مجرد أو بادئة `eduhub:` إليه.
 
 **البحث والتثبيت** — في المتصفح، افتح **التخصيص ← المهارات ← الاستيراد من EduHub** لتصفح الكتالوج وتنزيل مهارة مباشرةً إلى مكتبتك. من الطرفية:
 
 ```bash
-deeptutor skill search "socratic tutor"               # search EduHub (the default hub)
-deeptutor skill install socratic-tutor                # fetch → verify → register
-deeptutor skill install eduhub:socratic-tutor@1.2.0   # pin a hub and a version
-deeptutor skill list                                  # local skills with their hub provenance
+wenjin skill search "socratic tutor"               # search EduHub (the default hub)
+wenjin skill install socratic-tutor                # fetch → verify → register
+wenjin skill install eduhub:socratic-tutor@1.2.0   # pin a hub and a version
+wenjin skill list                                  # local skills with their hub provenance
 ```
 
 **انشر مهارتك الخاصة** — حزّم `SKILL.md` وشاركها مع المجتمع:
 
 ```bash
-deeptutor skill login                                 # browser sign-in to EduHub
-deeptutor skill publish ./my-skill                    # interactive: pick a track + tags, then upload
-deeptutor skill update                                # roll back or release a new version
+wenjin skill login                                 # browser sign-in to EduHub
+wenjin skill publish ./my-skill                    # interactive: pick a track + tags, then upload
+wenjin skill update                                # roll back or release a new version
 ```
 
-EduHub هو أيضاً سجل مستقل متوافق مع ClawHub، لذا يمكن للوكلاء الذين ليسوا DeepTutor (Claude Code وCodex و...) استخدامه مباشرةً من خلال واجهة `eduhub` — `npx eduhub install socratic-tutor`.
+EduHub هو أيضاً سجل مستقل متوافق مع ClawHub، لذا يمكن للوكلاء الذين ليسوا Wenjin (Claude Code وCodex و...) استخدامه مباشرةً من خلال واجهة `eduhub` — `npx eduhub install socratic-tutor`.
 
 </details>
 
@@ -666,7 +660,7 @@ EduHub هو أيضاً سجل مستقل متوافق مع ClawHub، لذا يم
 
 - يُفحَص **حكم الأمان** للسجل أولاً — تُرفَض الحزم الموسومة إلا إذا مررت `--allow-unverified`؛
 - تُستخرَج الأرشيفات بشكل دفاعي مع فحوص اجتياز المسار وعدد الإدخالات والحجم ونسبة الضغط واللاحقة والروابط الرمزية؛ وتُزال بتات التنفيذ، بينما تبقى الملفات بلا امتداد مسموحاً بها؛
-- تُطبَّع الـ frontmatter إلى مخطط DeepTutor و`always:` **تُزال**، لذا لا تستطيع مهارة منزّلة إجبار نفسها أبداً على الظهور في كل مطالبة نظام؛
+- تُطبَّع الـ frontmatter إلى مخطط Wenjin و`always:` **تُزال**، لذا لا تستطيع مهارة منزّلة إجبار نفسها أبداً على الظهور في كل مطالبة نظام؛
 - يُكتب المصدر — المركز والإصدار والحكم ووقت التثبيت — إلى `.hub-lock.json` للتدقيق والتحديثات.
 
 في عمليات النشر متعددة المستخدمين، تصل عمليات الاستيراد من المتصفح إلى طبقة مهارات المستدعي المصادَق عليه، بينما تستهدف عمليات التثبيت من CLI ووحدة تحكم المشرف مساحة عمل المالك/المشرف؛ وتبقى مهارات المشرف مخفية وللقراءة فقط للمستخدمين العاديين إلى أن تُمنح لهم.
@@ -676,12 +670,12 @@ EduHub هو أيضاً سجل مستقل متوافق مع ClawHub، لذا يم
 <details>
 <summary><b>متوافق أيضاً مع ClawHub</b></summary>
 
-لأن DeepTutor يدعم تنسيق Agent-Skills المفتوح، يعمل **[ClawHub](https://clawhub.ai/)** كمصدر من الدرجة الأولى أيضاً — مدمج جنباً إلى جنب مع EduHub. اختره ببادئة المركز:
+لأن Wenjin يدعم تنسيق Agent-Skills المفتوح، يعمل **[ClawHub](https://clawhub.ai/)** كمصدر من الدرجة الأولى أيضاً — مدمج جنباً إلى جنب مع EduHub. اختره ببادئة المركز:
 
 ```bash
-deeptutor skill search "git release notes" --hub clawhub
-deeptutor skill install clawhub:git-release-notes@1.0.1
-deeptutor skill install clawhub:udiedrichsen/stock-analysis
+wenjin skill search "git release notes" --hub clawhub
+wenjin skill install clawhub:git-release-notes@1.0.1
+wenjin skill install clawhub:udiedrichsen/stock-analysis
 ```
 
 عندما يشترك عدة ناشرين في الـ slug نفسه، يعرض البحث كل ناشر ومرجع تثبيت كامل النطاق (`clawhub:<ownerHandle>/<slug>`).
@@ -703,65 +697,43 @@ deeptutor skill install clawhub:udiedrichsen/stock-analysis
 </p>
 
 <p align="center">
-  باستخدام الرمز: <b><code>DEEPTUTOR20</code></b> — احصل على خصم 20 دولاراً على أول <a href="https://developer.pageindex.ai/">اشتراك في PageIndex</a>!
+  باستخدام الرمز: <b><code>WENJIN20</code></b> — احصل على خصم 20 دولاراً على أول <a href="https://developer.pageindex.ai/">اشتراك في PageIndex</a>!
 </p>
 
 ## 🌐 المجتمع
 
 ### 🔗 المشرفون
 
-<table>
-  <tr>
-    <td align="center"><a href="https://github.com/pancacake"><img src="https://avatars.githubusercontent.com/u/150592536?v=4&s=80" width="80" height="80" alt="Bingxi Zhao"><br><strong>Bingxi Zhao</strong></a></td>
-    <td align="center"><a href="https://github.com/TyrionH-is-coding"><img src="https://avatars.githubusercontent.com/u/275607548?v=4&s=80" width="80" height="80" alt="Xingyu Hou"><br><strong>Xingyu Hou</strong></a></td>
-    <td align="center"><a href="https://github.com/zzhtx258"><img src="https://avatars.githubusercontent.com/u/175302980?v=4&s=80" width="80" height="80" alt="Jiahao Zhang"><br><strong>Jiahao Zhang</strong></a></td>
-  </tr>
-</table>
+### 📮 Contact
 
-### 📮 التواصل
+Wenjin (桂子问津) is maintained at [Tangfgjk/EduAgent](https://github.com/Tangfgjk/EduAgent). Feel free to open an issue or discussion for feedback, ideas, or collaboration.
 
-DeepTutor هو مشروع مفتوح المصدر يقوده [Bingxi Zhao](https://github.com/pancacake) ضمن مجموعة [HKUDS](https://github.com/HKUDS)، ويتطور بشكل **مفتوح المصدر بالكامل**، ويُبنى مع المجتمع. حتى الآن، **لا يوجد** لدينا أي منتجات مدفوعة عبر الإنترنت من أي شكل. تفضّل بالتواصل على **bingxizhao39@gmail.com** للنقاشات والأفكار والتعاون.
+### 🙏 Appreciation
 
-### 🙏 التقدير
-
-خالص الشكر لـ [**Chao Huang**](https://sites.google.com/view/chaoh)، مدير مختبر ذكاء البيانات @ HKU، ولزملائنا في HKUDS على دعمهم الحار — وخاصةً [**Jiahao Zhang**](https://github.com/zzhtx258)، و[**Zirui Guo**](https://github.com/LarFii)، و[**Xubin Ren**](https://github.com/Re-bin). ونحن ممتنون عميقاً أيضاً لـ **مجتمع المصادر المفتوحة**: نجومكم والمشكلات التي تبلّغون عنها وطلبات السحب والنقاشات تشكّل DeepTutor كل يوم.
-
-يقف DeepTutor أيضاً على أكتاف مشاريع مفتوحة المصدر متميزة أعطتنا أدوات وإلهاماً:
-
-| المشروع | الدور / الإلهام |
-|:---|:---|
-| [**LlamaIndex**](https://github.com/run-llama/llama_index) | العمود الفقري لخط أنابيب RAG وفهرسة المستندات |
-| [**nanobot**](https://github.com/HKUDS/nanobot) | محرك وكيل خفيف الوزن للغاية شغّل TutorBot الأصلي *(HKUDS)* |
-| [**LightRAG**](https://github.com/HKUDS/LightRAG) | RAG بسيط وسريع *(HKUDS)* |
-| [**AutoAgent**](https://github.com/HKUDS/AutoAgent) | إطار وكيل دون رمز *(HKUDS)* |
-| [**AI-Researcher**](https://github.com/HKUDS/AI-Researcher) | خط أنابيب بحث آلي *(HKUDS)* |
-| [**OpenClaw**](https://github.com/openclaw/openclaw) | بوابة وكيل مفتوحة ونظام بيئي للمهارات وراء ClawHub |
-| [**Codex**](https://github.com/openai/codex) | واجهة سطر أوامر برمجية أصيلة للوكلاء ألهمت سير عمل CLI لدينا |
-| [**Claude Code**](https://github.com/anthropics/claude-code) | واجهة سطر أوامر برمجية للوكلاء ألهمت حلقة وكيل DeepTutor |
-| [**ManimCat**](https://github.com/Wing900/ManimCat) | توليد رسوم متحركة رياضية مدفوع بالذكاء الاصطناعي لـ Math Animator |
+We are deeply grateful to the open-source community for the tools and libraries that power Wenjin.
 
 ### 🗺️ خارطة الطريق والمساهمة
 
-نريد لـ DeepTutor أن يستمر في التطور والتحسين — وفي نهاية المطاف أن يصبح هدية نقدمها للمجتمع مفتوح المصدر. تُحدَّث [**خارطة طريقنا**](https://github.com/HKUDS/DeepTutor/issues/498) باستمرار؛ صوّت على العناصر هناك أو اقترح عناصر جديدة. إذا كنت ترغب في المساهمة، فراجع [**دليل المساهمة**](../../CONTRIBUTING.md) لمعرفة استراتيجية الفروع ومعايير البرمجة وكيفية البدء.
+نريد لـ Wenjin أن يستمر في التطور والتحسين — وفي نهاية المطاف أن يصبح هدية نقدمها للمجتمع مفتوح المصدر. تُحدَّث [**خارطة طريقنا**](https://github.com/Tangfgjk/EduAgent/issues/498) باستمرار؛ صوّت على العناصر هناك أو اقترح عناصر جديدة. إذا كنت ترغب في المساهمة، فراجع [**دليل المساهمة**](../../CONTRIBUTING.md) لمعرفة استراتيجية الفروع ومعايير البرمجة وكيفية البدء.
 
 <div align="center">
 
-نأمل أن يصبح DeepTutor هدية للمجتمع. 🎁
+نأمل أن يصبح Wenjin هدية للمجتمع. 🎁
 
 راجع [قائمة المساهمين في فرع التطوير](../../CONTRIBUTORS.md) للاطلاع على المساهمات المدمجة مؤخراً.
 
-<a href="https://github.com/HKUDS/DeepTutor/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=HKUDS/DeepTutor&max=999" alt="المساهمون" />
+<a href="https://github.com/Tangfgjk/EduAgent/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Tangfgjk/EduAgent&max=999" alt="المساهمون" />
 </a>
 
 </div>
 
 <p align="center">
- <a href="https://www.star-history.com/hkuds/deeptutor">
+ <a href="https://www.star-history.com/tangfgjk/eduagent">
   <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" />
-   <img alt="ترتيب تاريخ النجوم" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent" />
+   <img alt="ترتيب تاريخ النجوم" src="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent" />
   </picture>
  </a>
 </p>
@@ -771,7 +743,7 @@ DeepTutor هو مشروع مفتوح المصدر يقوده [Bingxi Zhao](https
 مرخّص بموجب [رخصة Apache 2.0](../../LICENSE).
 
 <p>
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=HKUDS.DeepTutor&style=for-the-badge&color=00d4ff" alt="المشاهدات">
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=Tangfgjk.EduAgent&style=for-the-badge&color=00d4ff" alt="المشاهدات">
 </p>
 
 </div>

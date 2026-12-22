@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-from deeptutor.agents.research.pipeline import (
+from wenjin.agents.research.pipeline import (
     _PROTOCOL_REPORT_SECTION,
     LABEL_SECTION,
     IncompleteReportError,
@@ -14,9 +14,9 @@ from deeptutor.agents.research.pipeline import (
     ReportSectionPlan,
     ResearchPipeline,
 )
-from deeptutor.agents.research.utils.citation_manager import CitationManager
-from deeptutor.runtime.agentic import LABEL_UNKNOWN, LabeledStepResult
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.agents.research.utils.citation_manager import CitationManager
+from wenjin.runtime.agentic import LABEL_UNKNOWN, LabeledStepResult
+from wenjin.runtime.stream_bus import StreamBus
 
 pytestmark = pytest.mark.asyncio
 
@@ -46,9 +46,9 @@ class _FakeRegistry:
 
 
 def _make_pipeline(monkeypatch: pytest.MonkeyPatch) -> ResearchPipeline:
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
+    monkeypatch.setattr("wenjin.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
     monkeypatch.setattr(
-        "deeptutor.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
+        "wenjin.agents.research.pipeline.get_tool_registry", lambda: _FakeRegistry()
     )
     return ResearchPipeline(language="en", runtime_config={})
 

@@ -3,19 +3,19 @@
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.learning.models import (
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningModule,
     LearningProgress,
     TopicMetadata,
 )
-from deeptutor.learning.projects import import_file, read_upload
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.projects import import_file, read_upload
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
 async def test_uploaded_project_and_chapter_endpoints_owner_scoped(as_user):
-    from deeptutor.api.routers.mastery_path import get_learning_project, prepare_project_chapter
+    from wenjin.api.routers.mastery_path import get_learning_project, prepare_project_chapter
 
     with as_user("owner"):
         source = await import_file("private.txt", b"Private student material.")

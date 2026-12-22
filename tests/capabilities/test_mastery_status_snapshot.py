@@ -3,10 +3,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.capabilities.mastery.tools import MasteryStatusTool
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import ToolResult
+from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+from wenjin.capabilities.mastery.tools import MasteryStatusTool
+from wenjin.core.context import UnifiedContext
+from wenjin.core.tool_protocol import ToolResult
 
 
 @pytest.mark.asyncio
@@ -72,7 +72,7 @@ async def test_binding_change_during_read_discards_snapshot(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_prepass_failure_keeps_tool_fallback_and_grade_seed(monkeypatch):
-    from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
+    from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
 
     async def read(**kwargs):
         raise RuntimeError("unavailable")

@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.api.routers import sessions as sessions_router
-from deeptutor.services.session.organization import validate_parent_assignment
+from wenjin.api.routers import sessions as sessions_router
+from wenjin.services.session.organization import validate_parent_assignment
 
 
 class _ReorderingStore:

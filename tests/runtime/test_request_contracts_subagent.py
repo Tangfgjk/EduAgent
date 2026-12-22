@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.app.contracts import TurnRequest
-from deeptutor.runtime.capability_routing import route_explicit_quiz_request
-from deeptutor.runtime.request_contracts import (
+from wenjin.app.contracts import TurnRequest
+from wenjin.runtime.capability_routing import route_explicit_quiz_request
+from wenjin.runtime.request_contracts import (
     validate_capability_config,
     validate_chat_request_config,
 )
@@ -92,7 +92,7 @@ def test_a_workspace_turn_is_never_re_routed():
     ],
 )
 def test_legacy_consultation_fields_are_runtime_options(capability, selection):
-    from deeptutor.api.contracts.turn_protocol import StartTurnCommand
+    from wenjin.api.contracts.turn_protocol import StartTurnCommand
 
     with pytest.warns(DeprecationWarning):
         command = StartTurnCommand.model_validate(

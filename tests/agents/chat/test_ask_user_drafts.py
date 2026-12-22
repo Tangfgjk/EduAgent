@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.loop.ask_user_drafts import (
+from wenjin.agents.loop.ask_user_drafts import (
     ASK_USER_DRAFT_TRACE_KIND,
     AskUserDraftEmitter,
 )

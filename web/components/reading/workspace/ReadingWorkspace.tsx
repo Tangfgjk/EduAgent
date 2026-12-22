@@ -427,7 +427,7 @@ export function ReadingWorkspacePage() {
       ref={mainRef}
       data-learning={learning ? "true" : undefined}
       data-reading-workspace=""
-      className="reading-v2 dt-reading-desk flex h-full min-h-0 flex-col overflow-hidden bg-[var(--background)] text-[var(--foreground)] dark:bg-[var(--background)] dark:text-[var(--foreground)]"
+      className="reading-v2 wj-reading-desk flex h-full min-h-0 flex-col overflow-hidden bg-[var(--background)] text-[var(--foreground)] dark:bg-[var(--background)] dark:text-[var(--foreground)]"
     >
 
       {/* One desk: the bar sits over the document columns only, and a docked
@@ -549,7 +549,7 @@ export function ReadingWorkspacePage() {
           />
         )}
 
-        <section className="dt-reading-canvas relative row-start-2 min-h-0 min-w-0 overflow-hidden bg-[var(--secondary)]">
+        <section className="wj-reading-canvas relative row-start-2 min-h-0 min-w-0 overflow-hidden bg-[var(--secondary)]">
           {!activeTab ? (
             <EmptyWorkspace onAdd={() => setShowAddSource(true)} />
           ) : activeTab.material.status === "failed" ? (

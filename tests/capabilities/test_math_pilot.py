@@ -1,7 +1,7 @@
 import pytest
 
-from deeptutor.learning import akt_cpu
-from deeptutor.learning import math_bank as bank
+from wenjin.learning import akt_cpu
+from wenjin.learning import math_bank as bank
 
 
 def fixture():

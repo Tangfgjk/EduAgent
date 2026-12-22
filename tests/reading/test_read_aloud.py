@@ -8,13 +8,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading_extensions
-from deeptutor.modules.catalog import manifests
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.extensions import ReadingContext, ReadingExtensionRegistry
-from deeptutor.reading.read_aloud import ReadAloudExtension
-from deeptutor.services.path_service import PathService
-from deeptutor.services.voice import VoiceProviderError
+from wenjin.api.routers import reading_extensions
+from wenjin.modules.catalog import manifests
+from wenjin.reading import ReadingStore
+from wenjin.reading.extensions import ReadingContext, ReadingExtensionRegistry
+from wenjin.reading.read_aloud import ReadAloudExtension
+from wenjin.services.path_service import PathService
+from wenjin.services.voice import VoiceProviderError
 
 
 def test_read_aloud_returns_verified_visible_text_only():
@@ -32,13 +32,13 @@ def test_read_aloud_returns_verified_visible_text_only():
 
 
 def test_read_aloud_is_registered_as_a_packaged_extension():
-    group = manifests()["reading"]["entry_points"]["deeptutor.reading_extensions"]
+    group = manifests()["reading"]["entry_points"]["wenjin.reading_extensions"]
 
-    assert group["read_aloud"] == "deeptutor.reading.read_aloud:ReadAloudExtension"
+    assert group["read_aloud"] == "wenjin.reading.read_aloud:ReadAloudExtension"
 
 
 def test_read_aloud_crosses_the_authenticated_api_boundary_with_stored_text(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Stored unit text only.", encoding="utf-8")
@@ -84,7 +84,7 @@ def _audio_client(monkeypatch, synthesize) -> TestClient:
 
 
 def test_read_aloud_audio_uses_stored_text_not_client_text(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Stored unit text only.", encoding="utf-8")
@@ -111,7 +111,7 @@ def test_read_aloud_audio_uses_stored_text_not_client_text(monkeypatch, tmp_path
 
 
 def test_read_aloud_audio_wraps_pcm_for_browser_playback(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Natural speech.", encoding="utf-8")
@@ -139,7 +139,7 @@ def test_read_aloud_audio_wraps_pcm_for_browser_playback(monkeypatch, tmp_path):
 
 
 def test_read_aloud_audio_rejects_invalid_locator(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Natural speech.", encoding="utf-8")
@@ -180,7 +180,7 @@ def test_read_aloud_audio_requires_the_extension_grant(monkeypatch, tmp_path):
     ],
 )
 def test_read_aloud_audio_maps_provider_failures(monkeypatch, tmp_path, error, status_code):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Natural speech.", encoding="utf-8")

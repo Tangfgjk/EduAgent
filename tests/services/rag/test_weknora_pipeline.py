@@ -9,17 +9,17 @@ from pathlib import Path
 import httpx
 import pytest
 
-from deeptutor.knowledge.kb_types import CONNECTED_KB_TYPES, WEKNORA_KB_TYPE
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.services.rag.factory import get_pipeline, list_pipelines, normalize_provider_name
-from deeptutor.services.rag.pipelines.weknora.client import (
+from wenjin.knowledge.kb_types import CONNECTED_KB_TYPES, WEKNORA_KB_TYPE
+from wenjin.knowledge.manager import KnowledgeBaseManager
+from wenjin.services.rag.factory import get_pipeline, list_pipelines, normalize_provider_name
+from wenjin.services.rag.pipelines.weknora.client import (
     MAX_RESPONSE_BYTES,
     WeKnoraAPIError,
     WeKnoraClient,
 )
-from deeptutor.services.rag.pipelines.weknora.config import config_from_entry
-from deeptutor.services.rag.pipelines.weknora.pipeline import WeKnoraPipeline
-from deeptutor.services.rag.pipelines.weknora.probe import probe_weknora
+from wenjin.services.rag.pipelines.weknora.config import config_from_entry
+from wenjin.services.rag.pipelines.weknora.pipeline import WeKnoraPipeline
+from wenjin.services.rag.pipelines.weknora.probe import probe_weknora
 
 
 def _transport() -> httpx.MockTransport:

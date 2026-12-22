@@ -9,7 +9,7 @@ import {
 test.describe("four-worker v2 turn acceptance", () => {
   test.skip(
     !multiWorkerFixtureAvailable,
-    "Set DEEPTUTOR_MULTI_WORKER_E2E=1 and connect the deterministic four-worker fixture.",
+    "Set WENJIN_MULTI_WORKER_E2E=1 and connect the deterministic four-worker fixture.",
   );
 
   test.beforeEach(async ({ page }) => {

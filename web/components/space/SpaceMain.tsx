@@ -20,7 +20,7 @@ function BackToHub({ pathname }: { pathname: string }) {
   return (
     <Link
       href={personal ? "/personalization" : "/space"}
-      className="dt-section-back group inline-flex items-center gap-1.5 text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+      className="wj-section-back group inline-flex items-center gap-1.5 text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
     >
       <ArrowLeft
         size={15}

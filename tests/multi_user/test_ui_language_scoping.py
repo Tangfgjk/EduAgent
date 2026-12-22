@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from deeptutor.services.settings.interface_settings import (
+from wenjin.services.settings.interface_settings import (
     get_response_language,
     get_ui_language,
     get_ui_settings,
@@ -94,8 +94,8 @@ def test_response_language_falls_back_when_unsupported():
 
 def test_learning_display_uses_existing_user_and_shared_admin_scopes(mu_isolated_root, as_user):
     """Normal users are isolated; admin identities retain the existing shared scope."""
-    from deeptutor.api.routers.settings import load_ui_settings
-    from deeptutor.services.settings.interface_settings import update_ui_settings
+    from wenjin.api.routers.settings import load_ui_settings
+    from wenjin.services.settings.interface_settings import update_ui_settings
 
     with as_user("u_alice"):
         update_ui_settings({"content_font_scale": 150, "content_line_spacing": "relaxed"})

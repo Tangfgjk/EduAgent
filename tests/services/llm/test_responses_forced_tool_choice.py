@@ -14,11 +14,11 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.llm import capabilities as llm_capabilities
-from deeptutor.services.llm.capabilities import is_forced_tool_choice_disabled_at_runtime
-from deeptutor.services.llm.provider_core.azure_openai_provider import AzureOpenAIProvider
-from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
-from deeptutor.services.provider_registry import find_by_name
+from wenjin.services.llm import capabilities as llm_capabilities
+from wenjin.services.llm.capabilities import is_forced_tool_choice_disabled_at_runtime
+from wenjin.services.llm.provider_core.azure_openai_provider import AzureOpenAIProvider
+from wenjin.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+from wenjin.services.provider_registry import find_by_name
 
 
 @pytest.fixture(autouse=True)

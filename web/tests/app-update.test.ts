@@ -22,16 +22,16 @@ const statusPayload = {
   update_available: true,
   release: {
     version: "1.7.0",
-    name: "DeepTutor 1.7",
+    name: "Wenjin 1.7",
     published_at: "2026-08-30T00:00:00Z",
-    url: "https://github.com/HKUDS/DeepTutor/releases/tag/v1.7.0",
+    url: "https://github.com/Tangfgjk/EduAgent/releases/tag/v1.7.0",
     excerpt: "A stable release.",
     migration_warning: false,
   },
   installation: {
     mode: "pypi",
     automatic_update: true,
-    command: "pip install -U deeptutor",
+    command: "pip install -U wenjin",
     reason: "",
   },
   launcher_managed: true,
@@ -68,9 +68,9 @@ test("app update client uses the canonical system routes", async () => {
       body: typeof init?.body === "string" ? init.body : undefined,
     });
     const updateRequest =
-      String(input) === "/api/system/update?dt_workspace=" && init?.method === "POST";
+      String(input) === "/api/system/update?wj_workspace=" && init?.method === "POST";
     const body =
-      String(input).endsWith("/job?dt_workspace=") || updateRequest
+      String(input).endsWith("/job?wj_workspace=") || updateRequest
         ? jobPayload
         : statusPayload;
     return new Response(JSON.stringify(body), {
@@ -93,11 +93,11 @@ test("app update client uses the canonical system routes", async () => {
   assert.deepEqual(
     requests.map(({ path, method }) => ({ path, method })),
     [
-      { path: "/api/system/update?dt_workspace=", method: "GET" },
-      { path: "/api/system/update/check?dt_workspace=", method: "POST" },
-      { path: "/api/system/update/settings?dt_workspace=", method: "PUT" },
-      { path: "/api/system/update?dt_workspace=", method: "POST" },
-      { path: "/api/system/update/job?dt_workspace=", method: "GET" },
+      { path: "/api/system/update?wj_workspace=", method: "GET" },
+      { path: "/api/system/update/check?wj_workspace=", method: "POST" },
+      { path: "/api/system/update/settings?wj_workspace=", method: "PUT" },
+      { path: "/api/system/update?wj_workspace=", method: "POST" },
+      { path: "/api/system/update/job?wj_workspace=", method: "GET" },
     ],
   );
   assert.equal(requests[2]?.body, JSON.stringify({ enabled: false }));

@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.config import provider_runtime
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.model_selection import tasks
-from deeptutor.services.rag.pipelines.pageindex.client import resolve_oss_sdk_config
+from wenjin.services.config import provider_runtime
+from wenjin.services.config.model_catalog import ModelCatalogService
+from wenjin.services.model_selection import tasks
+from wenjin.services.rag.pipelines.pageindex.client import resolve_oss_sdk_config
 
 
 def _codex_llm() -> dict:

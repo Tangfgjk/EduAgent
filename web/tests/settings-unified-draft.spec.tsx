@@ -583,7 +583,7 @@ it.each(["docling", "markitdown", "liteparse", "pymupdf4llm"])(
     const recheck = await screen.findByRole("button", { name: "Recheck availability" });
     expect(screen.getByText(`parse-${engine}`)).toBeInTheDocument();
     expect(screen.getByText(`python scripts/install_extras.py parse-${engine}`)).toBeInTheDocument();
-    expect(screen.getByText(`deeptutor module install parser-${engine}`)).toBeInTheDocument();
+    expect(screen.getByText(`wenjin module install parser-${engine}`)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Download & install" })).not.toBeInTheDocument();
     resources["document-parsing"] = parserResource(engine, true);
     fireEvent.click(recheck);

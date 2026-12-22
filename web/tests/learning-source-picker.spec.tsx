@@ -45,7 +45,7 @@ function Picker() {
   )
 }
 it('preserves chosen sources while searching', () => {
-  window.history.replaceState({}, '', '/learning/books?dt_workspace=destination')
+  window.history.replaceState({}, '', '/learning/books?wj_workspace=destination')
   render(<Picker />)
   expect(screen.queryByLabelText('Filter by workspace')).toBeNull()
   fireEvent.click(screen.getByRole('tab', { name: /Books/ }))
@@ -58,5 +58,5 @@ it('preserves chosen sources while searching', () => {
     'aria-pressed',
     'true'
   )
-  expect(window.location.search).toBe('?dt_workspace=destination')
+  expect(window.location.search).toBe('?wj_workspace=destination')
 })

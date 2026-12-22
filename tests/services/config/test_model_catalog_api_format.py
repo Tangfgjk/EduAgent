@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from deeptutor.services.config.model_catalog import ModelCatalogService
+from wenjin.services.config.model_catalog import ModelCatalogService
 
 
 def _service(tmp_path: Path) -> ModelCatalogService:

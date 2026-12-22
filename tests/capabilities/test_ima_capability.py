@@ -20,13 +20,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
-from deeptutor.capabilities import any_exclusive_capability_active
-from deeptutor.capabilities.ima import IMA_TOOL_NAMES, ImaCapability
-from deeptutor.capabilities.ima import binding as ima_binding
-from deeptutor.capabilities.ima import tools as ima_tools
-from deeptutor.capabilities.ima.binding import ImaBinding, select_binding
-from deeptutor.capabilities.ima.tools import (
+from wenjin.agents._shared.tool_composition import ToolMountFlags, compose_enabled_tools
+from wenjin.capabilities import any_exclusive_capability_active
+from wenjin.capabilities.ima import IMA_TOOL_NAMES, ImaCapability
+from wenjin.capabilities.ima import binding as ima_binding
+from wenjin.capabilities.ima import tools as ima_tools
+from wenjin.capabilities.ima.binding import ImaBinding, select_binding
+from wenjin.capabilities.ima.tools import (
     BINDINGS_KWARG,
     ImaAddUrlTool,
     ImaListTool,
@@ -34,12 +34,12 @@ from deeptutor.capabilities.ima.tools import (
     ImaReadTool,
     ImaWriteNoteTool,
 )
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.registry.tool_registry import get_tool_registry
-from deeptutor.services.rag.pipelines.ima.config import ImaNotConfiguredError
-from deeptutor.services.rag.pipelines.ima.envelope import ImaAuthError
-from deeptutor.services.rag.pipelines.ima.media import ImaMediaContent
-from deeptutor.services.rag.pipelines.ima.models import (
+from wenjin.core.context import UnifiedContext
+from wenjin.runtime.registry.tool_registry import get_tool_registry
+from wenjin.services.rag.pipelines.ima.config import ImaNotConfiguredError
+from wenjin.services.rag.pipelines.ima.envelope import ImaAuthError
+from wenjin.services.rag.pipelines.ima.media import ImaMediaContent
+from wenjin.services.rag.pipelines.ima.models import (
     ImaDocument,
     ImaFolder,
     ImaImportedUrl,
@@ -138,7 +138,7 @@ class TestBinding:
     def test_only_ima_knowledge_bases_bind(self, monkeypatch: pytest.MonkeyPatch) -> None:
         metadata = {"ima知识库": _metadata("ima"), "Papers": {"name": "Papers"}}
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             metadata.get,
             raising=False,
         )
@@ -155,7 +155,7 @@ class TestBinding:
             return _metadata("ima")
 
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata", resolve, raising=False
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata", resolve, raising=False
         )
         context = _context(["ima知识库"])
 
@@ -188,7 +188,7 @@ class TestCapability:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             lambda ref: _metadata("ima") if ref == "ima知识库" else {"name": ref},
             raising=False,
         )
@@ -203,7 +203,7 @@ class TestCapability:
     ) -> None:
         """rag stays mounted, chat's built-ins survive, IMA tools are added."""
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             lambda _ref: _metadata("ima"),
             raising=False,
         )
@@ -229,7 +229,7 @@ class TestCapability:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             lambda _ref: _metadata("ima"),
             raising=False,
         )
@@ -242,7 +242,7 @@ class TestCapability:
 
     def test_no_system_block_without_a_library(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             lambda _ref: None,
             raising=False,
         )
@@ -253,7 +253,7 @@ class TestCapability:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             lambda _ref: {
                 **_metadata("ima"),
                 # Even if a credential leaked into KB metadata, it must not be
@@ -280,7 +280,7 @@ class TestCapability:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             lambda _ref: _metadata("ima"),
             raising=False,
         )
@@ -293,7 +293,7 @@ class TestCapability:
 
     def test_other_tools_kwargs_are_untouched(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+            "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
             lambda _ref: _metadata("ima"),
             raising=False,
         )

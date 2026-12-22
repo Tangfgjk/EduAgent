@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.runtime.coordination import (
+from wenjin.runtime.coordination import (
     CoordinationSettings,
     RuntimeConfigurationError,
 )

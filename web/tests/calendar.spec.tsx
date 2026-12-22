@@ -42,7 +42,7 @@ beforeEach(() => {
   events = []
   revision = 0
   failSave = false
-  window.history.replaceState({}, '', '/calendar?dt_workspace=')
+  window.history.replaceState({}, '', '/calendar?wj_workspace=')
   vi.stubGlobal('EventSource', undefined)
   vi.stubGlobal(
     'fetch',

@@ -2,16 +2,16 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.paths import get_current_path_service, local_admin_user, user_context
-from deeptutor.partners.bus.events import InboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.services.partners.manager import PartnerConfig
-from deeptutor.services.partners.runtime import PartnerRunner
-from deeptutor.services.partners.workspace import provision_assets
-from deeptutor.services.partners.workspace_binding import partner_content_context
-from deeptutor.services.workspace import WorkspaceError, get_content_workspace_service
-from deeptutor.services.workspace.context import current_workspace_id, workspace_context
 from tests.services.partners.test_partner_workspace import _seed_admin_connected_kb
+from wenjin.multi_user.paths import get_current_path_service, local_admin_user, user_context
+from wenjin.partners.bus.events import InboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.services.partners.manager import PartnerConfig
+from wenjin.services.partners.runtime import PartnerRunner
+from wenjin.services.partners.workspace import provision_assets
+from wenjin.services.partners.workspace_binding import partner_content_context
+from wenjin.services.workspace import WorkspaceError, get_content_workspace_service
+from wenjin.services.workspace.context import current_workspace_id, workspace_context
 
 
 @pytest.mark.asyncio
@@ -20,10 +20,10 @@ async def test_shared_turn_reads_live_resources_and_preserves_private_memory(
     fake_orchestrator,
     monkeypatch,
 ):
-    from deeptutor.services.partners.interaction import get_partner_turn_context
-    from deeptutor.services.partners.scope import partner_scope
-    from deeptutor.tools.workspace import WorkspaceReadTool
     from tests.services.partners.scripts import finish
+    from wenjin.services.partners.interaction import get_partner_turn_context
+    from wenjin.services.partners.scope import partner_scope
+    from wenjin.tools.workspace import WorkspaceReadTool
 
     with user_context(local_admin_user()):
         service = get_content_workspace_service()
@@ -113,10 +113,10 @@ def test_deleted_owner_cannot_fall_back_to_admin(partners_root):
 
 
 def test_workspace_is_resolved_against_owner_not_message_sender(partners_root, monkeypatch):
-    from deeptutor.multi_user.models import CurrentUser
-    from deeptutor.multi_user.paths import scope_for_user
-    from deeptutor.services.partners import workspace_binding
-    from deeptutor.services.partners.workspace_binding import validate_partner_workspace
+    from wenjin.multi_user.models import CurrentUser
+    from wenjin.multi_user.paths import scope_for_user
+    from wenjin.services.partners import workspace_binding
+    from wenjin.services.partners.workspace_binding import validate_partner_workspace
 
     owner = CurrentUser("owner", "Owner", "user", scope_for_user("owner", is_admin=False))
     sender = CurrentUser("sender", "Sender", "user", scope_for_user("sender", is_admin=False))
@@ -153,10 +153,10 @@ def test_binding_follows_registry_move_without_copying_resources(partners_root):
 async def test_copied_ima_pointer_reaches_partner_rag_with_source(
     partners_root, fake_orchestrator, monkeypatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.ima.models import ImaDocument, ImaKnowledgePage
-    from deeptutor.services.rag.pipelines.ima.pipeline import ImaPipeline
-    from deeptutor.tools.builtin import RAGTool
     from tests.services.partners.scripts import finish
+    from wenjin.services.rag.pipelines.ima.models import ImaDocument, ImaKnowledgePage
+    from wenjin.services.rag.pipelines.ima.pipeline import ImaPipeline
+    from wenjin.tools.builtin import RAGTool
 
     name = "宝宝小学"
     _seed_admin_connected_kb(

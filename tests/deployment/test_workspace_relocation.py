@@ -1,13 +1,13 @@
 import json
 import sqlite3
 import sys
+from unittest.mock import MagicMock
 
 import pytest
-from unittest.mock import MagicMock
 
 from scripts import relocate_wenjin_release as migration
 
-SOURCE = r"C:\Users\student\Desktop\DeepTutor\DeepTutor"
+SOURCE = r"C:\Users\student\Desktop\Wenjin\Wenjin"
 
 
 def catalogue(root, relative="data/user/.runtime/workspaces.sqlite3"):
@@ -36,7 +36,7 @@ def test_release_relocates_auxiliary_workspace_registry_without_changing_identit
     connection = MagicMock()
     connection.__enter__.return_value.execute.return_value.fetchall.return_value = []
     monkeypatch.setattr(migration.psycopg, "connect", lambda **_: connection)
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     monkeypatch.setattr(sys, "argv", ["relocate", str(manifest), "--apply"])
     migration.main()
     with sqlite3.connect(database) as connection:

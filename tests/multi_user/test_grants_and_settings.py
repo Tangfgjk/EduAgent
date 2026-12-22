@@ -4,14 +4,14 @@ from pathlib import Path
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.grants import save_grant
-from deeptutor.multi_user.models import CurrentUser, UserScope
+from wenjin.api.routers import settings as settings_router
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.grants import save_grant
+from wenjin.multi_user.models import CurrentUser, UserScope
 
 
 def _hold_grant_file_lock(path: str, ready, release) -> None:
-    from deeptutor.multi_user.grants import _grant_write_lock
+    from wenjin.multi_user.grants import _grant_write_lock
 
     with _grant_write_lock(Path(path)):
         ready.set()
@@ -19,7 +19,7 @@ def _hold_grant_file_lock(path: str, ready, release) -> None:
 
 
 def _wait_for_grant_file_lock(path: str, attempting, acquired) -> None:
-    from deeptutor.multi_user.grants import _grant_write_lock
+    from wenjin.multi_user.grants import _grant_write_lock
 
     attempting.set()
     with _grant_write_lock(Path(path)):
@@ -39,7 +39,7 @@ def make_user(tmp_path, role="user"):
 
 
 def test_grants_reject_secret_material(tmp_path, monkeypatch):
-    from deeptutor.multi_user import grants, identity
+    from wenjin.multi_user import grants, identity
 
     monkeypatch.setattr(grants, "GRANTS_DIR", tmp_path / "grants")
     monkeypatch.setattr(
@@ -54,7 +54,7 @@ def test_grants_reject_secret_material(tmp_path, monkeypatch):
 
 
 def test_grants_reject_admin_users(tmp_path, monkeypatch):
-    from deeptutor.multi_user import grants
+    from wenjin.multi_user import grants
 
     monkeypatch.setattr(grants, "GRANTS_DIR", tmp_path / "grants")
     monkeypatch.setattr(
@@ -68,8 +68,8 @@ def test_grants_reject_admin_users(tmp_path, monkeypatch):
 
 
 def test_failed_atomic_grant_replace_preserves_prior_file(mu_isolated_root, seed_user, monkeypatch):
-    from deeptutor.multi_user.grants import grant_path, load_grant
-    from deeptutor.services import file_io
+    from wenjin.multi_user.grants import grant_path, load_grant
+    from wenjin.services import file_io
 
     seed_user("bootstrap-admin")
     learner = seed_user("student-standard")
@@ -102,8 +102,8 @@ def test_failed_atomic_grant_replace_preserves_prior_file(mu_isolated_root, seed
     ],
 )
 def test_existing_invalid_grant_fails_closed(mu_isolated_root, seed_user, contents):
-    from deeptutor.multi_user.grants import GrantStorageError, grant_path, load_grant
-    from deeptutor.multi_user.learning_access import learning_policy_for_user
+    from wenjin.multi_user.grants import GrantStorageError, grant_path, load_grant
+    from wenjin.multi_user.learning_access import learning_policy_for_user
 
     seed_user("bootstrap-admin")
     learner = seed_user("student-standard")
@@ -163,7 +163,7 @@ async def test_personal_settings_drafts_are_private_and_do_not_grant_catalog_acc
 ):
     from types import SimpleNamespace
 
-    from deeptutor.services.config.settings_draft import get_settings_draft_service
+    from wenjin.services.config.settings_draft import get_settings_draft_service
 
     monkeypatch.setattr(
         settings_router, "get_model_catalog_service", lambda: SimpleNamespace(load=lambda: {})

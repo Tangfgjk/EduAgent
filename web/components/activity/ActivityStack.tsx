@@ -63,7 +63,7 @@ export function ActivityDivider({
     <div
       className={`flex items-center gap-2 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--muted-foreground)]/45 ${className}`}
     >
-      <span className={active ? "dt-breathing-text" : ""}>{label}</span>
+      <span className={active ? "wj-breathing-text" : ""}>{label}</span>
       <span className="h-px flex-1 bg-[var(--border)]/25" />
     </div>
   );

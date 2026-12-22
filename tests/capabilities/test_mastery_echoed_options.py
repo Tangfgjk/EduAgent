@@ -9,7 +9,7 @@ is repaired instead of bounced back to the model.
 
 from __future__ import annotations
 
-from deeptutor.capabilities.mastery.choices import strip_echoed_options
+from wenjin.capabilities.mastery.choices import strip_echoed_options
 
 _REAL_OPTIONS = {
     "A": "`error_count: int`",

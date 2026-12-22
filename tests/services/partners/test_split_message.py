@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.partners.helpers import split_message
+from wenjin.partners.helpers import split_message
 
 
 def test_split_message_nonpositive_max_len_returns_unsplit() -> None:

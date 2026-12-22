@@ -10,20 +10,20 @@ import { resolveLanguage, translate } from './i18n.mjs';
 import { WINDOWS, agentMarker, edition, targetId } from './platform.mjs';
 import { killTree } from './processes.mjs';
 
-app.setName('Open DeepTutor');
-if (WINDOWS) app.setAppUserModelId('org.deeptutor.open-desktop');
+app.setName('Wenjin Desktop');
+if (WINDOWS) app.setAppUserModelId('org.wenjin.open-desktop');
 const EDITION = edition();
 const sourceDirectory = path.dirname(fileURLToPath(import.meta.url));
 const shellURL = pathToFileURL(path.join(sourceDirectory, 'index.html')).href;
 // Runtimes are large and machine-specific, so Windows keeps them out of the roaming profile.
-const userRoot = process.env.OPEN_DEEPTUTOR_TEST_HOME
-  || path.join(WINDOWS ? process.env.LOCALAPPDATA ?? app.getPath('appData') : app.getPath('appData'), 'Open DeepTutor');
+const userRoot = process.env.WENJIN_DESKTOP_TEST_HOME
+  || path.join(WINDOWS ? process.env.LOCALAPPDATA ?? app.getPath('appData') : app.getPath('appData'), 'Wenjin Desktop');
 app.setPath('userData', userRoot);
 const runtimeHome = path.join(userRoot, 'workspace');
 const logPath = path.join(userRoot, 'logs/runtime.log');
 const activeFile = path.join(userRoot, 'active.json');
 const transactionFile = path.join(userRoot, 'upgrade.json');
-// DeepTutor's own Settings page writes the interface language and theme here.
+// Wenjin's own Settings page writes the interface language and theme here.
 const interfaceFile = path.join(runtimeHome, 'data/user/settings/interface.json');
 const seed = app.isPackaged ? path.join(process.resourcesPath, 'seed/runtime.json') : path.join(sourceDirectory, '../.local', targetId(), 'seed/runtime.json');
 const publicKey = await readFile(path.join(sourceDirectory, '../assets/runtime-public.pem'), 'utf8');
@@ -129,7 +129,7 @@ async function openContent(url) {
   const origin = new URL(url).origin;
   view = new WebContentsView({ webPreferences: {
     contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true,
-    partition: 'persist:deeptutor',
+    partition: 'persist:wenjin',
   } });
   const content = view.webContents;
   content.setWindowOpenHandler(({ url: target }) => {
@@ -290,7 +290,7 @@ function buildMenu() {
     detail: t('aboutDetail', { core: active?.manifest.coreVersion ?? '—', runtime: active?.manifest.runtimeId ?? '—' }),
   }) };
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'Open DeepTutor', submenu: WINDOWS ? [about, { type: 'separator' }, { role: 'quit', label: t('quit') }] : [
+    { label: 'Wenjin Desktop', submenu: WINDOWS ? [about, { type: 'separator' }, { role: 'quit', label: t('quit') }] : [
       about,
       { type: 'separator' },
       { role: 'hide', label: t('hide') }, { role: 'hideOthers', label: t('hideOthers') }, { role: 'unhide', label: t('showAll') },
@@ -344,8 +344,8 @@ else {
   app.whenReady().then(async () => {
   ui = await readInterface();
   nativeTheme.on('updated', () => void refreshInterface());
-  const coreSession = session.fromPartition('persist:deeptutor');
-  // The web UI reads this marker to name the client, e.g. "Open DeepTutor for MacOS with Apple Silicon".
+  const coreSession = session.fromPartition('persist:wenjin');
+  // The web UI reads this marker to name the client, e.g. "Wenjin Desktop for MacOS with Apple Silicon".
   coreSession.setUserAgent(`${coreSession.getUserAgent()} ${agentMarker(app.getVersion())}`);
   coreSession.setPermissionCheckHandler((_contents, permission) => permission === 'clipboard-sanitized-write');
   coreSession.setPermissionRequestHandler(async (contents, permission, callback, details) => {
@@ -355,7 +355,7 @@ else {
     callback(result.response === 1);
   });
   window = new BrowserWindow({
-    title: 'Open DeepTutor', width: 1360, height: 920, minWidth: 900, minHeight: 620,
+    title: 'Wenjin Desktop', width: 1360, height: 920, minWidth: 900, minHeight: 620,
     backgroundColor: BACKGROUND[ui.theme],
     ...(WINDOWS ? {} : { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 16 } }),
     webPreferences: { preload: path.join(sourceDirectory, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
@@ -375,7 +375,7 @@ else {
   void boot();
   }).catch(async error => {
     await logStartupFailure(error);
-    dialog.showErrorBox('Open DeepTutor', error.message);
+    dialog.showErrorBox('Wenjin Desktop', error.message);
     exitAllowed = true;
     app.quit();
   });

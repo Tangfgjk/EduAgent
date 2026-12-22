@@ -3,13 +3,13 @@
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
 async def test_learning_evidence_and_policy_controls_do_not_cross_accounts(as_user):
-    from deeptutor.api.routers.mastery_path import (
+    from wenjin.api.routers.mastery_path import (
         WenjinConsentRequest,
         get_wenjin_state,
         update_wenjin_consent,

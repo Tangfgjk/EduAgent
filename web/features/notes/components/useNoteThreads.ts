@@ -95,8 +95,8 @@ export function useNoteThreads({
   const [loaded, setLoaded] = useState(false)
   const [opened, setOpen] = useState<OpenThread | null>(null)
   const [prefill, setPrefill] = useState<{ id: number; text: string } | null>(null)
-  const seenKey = owner ? `deeptutor.notes.seen:${owner}:${pageId}` : null
-  const generationsKey = owner ? `deeptutor.notes.generations:${owner}:${pageId}` : null
+  const seenKey = owner ? `wenjin.notes.seen:${owner}:${pageId}` : null
+  const generationsKey = owner ? `wenjin.notes.generations:${owner}:${pageId}` : null
   const [seen, setSeen] = useState<Record<string, number>>({})
   const [seenFrom, setSeenFrom] = useState<string | null>(null)
   if (seenKey !== seenFrom) {

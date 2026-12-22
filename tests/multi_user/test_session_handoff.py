@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from deeptutor.multi_user import session_handoff
+from wenjin.multi_user import session_handoff
 
 
 def test_public_origin_is_https_and_host_bound() -> None:

@@ -305,7 +305,7 @@ export function AnnotationPopover({
         role="dialog"
         aria-label={t('Annotate selection')}
         style={{ transform: dragOffset ? `translateY(${dragOffset}px)` : undefined }}
-        className="dt-reader-sheet fixed inset-x-0 bottom-0 z-[70] rounded-t-2xl border-t border-[var(--border)] bg-[var(--popover)] pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-[0_-12px_40px_-16px_rgba(0,0,0,0.45)]"
+        className="wj-reader-sheet fixed inset-x-0 bottom-0 z-[70] rounded-t-2xl border-t border-[var(--border)] bg-[var(--popover)] pb-[calc(env(safe-area-inset-bottom)+10px)] shadow-[0_-12px_40px_-16px_rgba(0,0,0,0.45)]"
       >
         <div
           data-testid="sheet-handle"
@@ -334,7 +334,7 @@ export function AnnotationPopover({
       role="dialog"
       aria-label={t('Annotate selection')}
       style={{ left: position.left, top: position.top }}
-      className="dt-reader-popover fixed z-[70] w-max max-w-[min(360px,92vw)] rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]"
+      className="wj-reader-popover fixed z-[70] w-max max-w-[min(360px,92vw)] rounded-xl border border-[var(--border)] bg-[var(--popover)] p-1.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.35)]"
     >
       {body}
     </div>

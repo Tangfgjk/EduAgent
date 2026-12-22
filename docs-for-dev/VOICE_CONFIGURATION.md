@@ -45,12 +45,12 @@ Retain cancellation and configured timeouts rather than adding unbounded retries
 
 | Responsibility | Implementation |
 | --- | --- |
-| Profiles and resolution | [voice/config.py](../deeptutor/services/voice/config.py) |
-| Model/parameter hints | [voice/options.py](../deeptutor/services/voice/options.py) |
-| Voice discovery | [voice/discovery.py](../deeptutor/services/voice/discovery.py) |
-| Preview | [voice/preview.py](../deeptutor/services/voice/preview.py) |
-| Provider protocols | [voice/adapters/](../deeptutor/services/voice/adapters/) |
-| Audio conversion | [voice/audio.py](../deeptutor/services/voice/audio.py) |
+| Profiles and resolution | [voice/config.py](../wenjin/services/voice/config.py) |
+| Model/parameter hints | [voice/options.py](../wenjin/services/voice/options.py) |
+| Voice discovery | [voice/discovery.py](../wenjin/services/voice/discovery.py) |
+| Preview | [voice/preview.py](../wenjin/services/voice/preview.py) |
+| Provider protocols | [voice/adapters/](../wenjin/services/voice/adapters/) |
+| Audio conversion | [voice/audio.py](../wenjin/services/voice/audio.py) |
 
 When adding an adapter, test credential handling, endpoint normalization,
 decoding, timeout/cancellation and error redaction. Report live checks separately

@@ -46,9 +46,9 @@ it('excludes fenced headings from article navigation', () => {
 it('only enables players for safe, direct media URLs', () => {
   expect(favoriteMedia({ video_url: 'javascript:alert(1)' })).toBeNull()
   expect(favoriteMedia({ video_url: '//evil.test/v.mp4' })).toBeNull()
-  expect(favoriteMedia({ video_url: '/api/v.mp4?dt_workspace=' })).toEqual({
+  expect(favoriteMedia({ video_url: '/api/v.mp4?wj_workspace=' })).toEqual({
     kind: 'video',
-    url: '/api/v.mp4?dt_workspace=',
+    url: '/api/v.mp4?wj_workspace=',
   })
 })
 it('keeps answers hidden until the reader reveals them', () => {

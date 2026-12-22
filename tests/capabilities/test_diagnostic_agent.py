@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.learning import diagnostic_agent as agent
-from deeptutor.learning import math_teaching, training_jobs
-from deeptutor.learning.storage import LearningStore
-from deeptutor.multi_user import personal_api_models
-from deeptutor.services.llm import factory
 from tests.capabilities.test_math_teaching import course, trials
+from wenjin.learning import diagnostic_agent as agent
+from wenjin.learning import math_teaching, training_jobs
+from wenjin.learning.storage import LearningStore
+from wenjin.multi_user import personal_api_models
+from wenjin.services.llm import factory
 
 SECRET = "DO-NOT-SEND-PRIVATE-TEXT"
 ANSWER = dict(action="keep", basis="verify", teaching="retry")
@@ -43,7 +43,7 @@ def system(tmp_path, monkeypatch):
     call = AsyncMock(return_value=json.dumps(ANSWER))
     monkeypatch.setattr(factory, "complete_with_config", call)
     monkeypatch.setattr(
-        "deeptutor.learning.personal_training.active_parameters", lambda *args: None
+        "wenjin.learning.personal_training.active_parameters", lambda *args: None
     )
     return store, p, call
 
@@ -178,10 +178,10 @@ def test_skip_on_disabled_or_unauthenticated(system, monkeypatch):
 
 
 def test_native_help_and_strategy_are_only_counts(system):
-    from deeptutor.learning.diagnosis import assessment_context
-    from deeptutor.learning.diagnostic_summary import summary
-    from deeptutor.learning.models import LearningEvidence, PendingQuestion
-    from deeptutor.learning.strategy_effects import PROTOCOL
+    from wenjin.learning.diagnosis import assessment_context
+    from wenjin.learning.diagnostic_summary import summary
+    from wenjin.learning.models import LearningEvidence, PendingQuestion
+    from wenjin.learning.strategy_effects import PROTOCOL
 
     store, p, _ = system
     kp = p.modules[0].knowledge_points[0]
@@ -252,7 +252,7 @@ def test_model_cannot_override_independent_mode(system, monkeypatch):
 
 
 def test_unmeasured_history_stays_unknown():
-    from deeptutor.learning.diagnostic_summary import bank_signals
+    from wenjin.learning.diagnostic_summary import bank_signals
 
     resources = ({"1": {"k": 0}, "2": {"k": 1}}, {}, {"1": ["2"]}, {})
     profile = {"snapshots": [{"date": "2024-12-01", "vector": [0, 0]}]}

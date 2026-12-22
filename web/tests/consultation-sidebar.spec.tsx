@@ -65,7 +65,7 @@ vi.mock('@/lib/attachment-limits', () => ({ useAttachmentLimits: () => ({ maxByt
 const invocation = {
   invocation_id: 'proposal',
   group_id: 'group',
-  session_key: 'dt-test',
+  session_key: 'wj-test',
   parent_turn_id: 'turn',
   requester_partner_id: 'a',
   requester_partner_name: 'Alice',
@@ -94,7 +94,7 @@ vi.mock('@/lib/partner-groups-api', () => ({
     {
       event_id: 'answer',
       turn_id: 'turn',
-      session_key: 'dt-test',
+      session_key: 'wj-test',
       role: 'partner',
       author_id: 'a',
       author_name: 'Alice',
@@ -127,7 +127,7 @@ it.each(['approve', 'reject'])(
           trace_kind: 'subagent_event',
           subagent_kind: 'partner_group',
           partner_group_id: 'group',
-          partner_group_session_key: 'dt-test',
+          partner_group_session_key: 'wj-test',
         },
       },
     ]
@@ -142,7 +142,7 @@ it.each(['approve', 'reject'])(
         JSON.stringify({
           action: `${decision}_invocation`,
           invocation_id: 'proposal',
-          session_key: 'dt-test',
+          session_key: 'wj-test',
         })
       )
     )
@@ -180,7 +180,7 @@ it.each(['approve', 'reject'])(
       expect(await screen.findByText('Follow-up result')).toBeTruthy()
       expect(await screen.findByText('One more exchange?')).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: 'Let them discuss' }))
-      expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'approve_invocation', invocation_id: 'second-proposal', session_key: 'dt-test' }))
+      expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'approve_invocation', invocation_id: 'second-proposal', session_key: 'wj-test' }))
     } else expect(await screen.findByText('Declined')).toBeTruthy()
   }
 )
@@ -188,15 +188,15 @@ it.each(['approve', 'reject'])(
 
 it('uses the native partner conversation for replay, live response and follow-up', async () => {
   const events: StreamEvent[] = [{ type: 'progress', source: 'chat', stage: '', content: 'Frank', timestamp: 1,
-    metadata: { trace_kind: 'subagent_event', subagent_kind: 'partner', partner_id: 'frank', partner_session_key: 'dt-native', consult_index: 1 } }]
+    metadata: { trace_kind: 'subagent_event', subagent_kind: 'partner', partner_id: 'frank', partner_session_key: 'wj-native', consult_index: 1 } }]
   render(<ConsultationTabBody tabEvents={events} sessionId="chat" />)
   expect(await screen.findByText('Earlier answer')).toBeTruthy()
   expect(screen.queryByText('Local agent input')).toBeNull()
   act(() => fixture.frame?.({ data: JSON.stringify({ type: 'ready' }) }))
-  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'attach', include_activity: false, session_key: 'dt-native' })))
+  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'attach', include_activity: false, session_key: 'wj-native' })))
   act(() => {
     fixture.frame?.({ data: JSON.stringify({ type: 'resuming' }) })
-    fixture.frame?.({ data: JSON.stringify({ type: 'user_echo', content: 'DeepTutor question' }) })
+    fixture.frame?.({ data: JSON.stringify({ type: 'user_echo', content: 'Wenjin question' }) })
     fixture.frame?.({ data: JSON.stringify({ type: 'content', content: 'Native partner answer' }) })
     fixture.frame?.({ data: JSON.stringify({ type: 'done' }) })
   })
@@ -204,17 +204,17 @@ it('uses the native partner conversation for replay, live response and follow-up
   const input = screen.getByPlaceholderText('Type a message...')
   fireEvent.change(input, { target: { value: 'My follow-up' } })
   fireEvent.keyDown(input, { key: 'Enter' })
-  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ content: 'My follow-up', session_key: 'dt-native', attachments: [] })))
+  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ content: 'My follow-up', session_key: 'wj-native', attachments: [] })))
 })
 
 it('reports user input separately from passive draft heartbeats', async () => {
   const events: StreamEvent[] = [{ type: 'progress', source: 'chat', stage: '', content: 'Panel', timestamp: 1,
-    metadata: { trace_kind: 'subagent_event', subagent_kind: 'partner_group', partner_group_id: 'group', partner_group_session_key: 'dt-test', partner_group_idle_seconds: 10, partner_group_consultation_status: 'waiting' } }]
+    metadata: { trace_kind: 'subagent_event', subagent_kind: 'partner_group', partner_group_id: 'group', partner_group_session_key: 'wj-test', partner_group_idle_seconds: 10, partner_group_consultation_status: 'waiting' } }]
   render(<ConsultationTabBody tabEvents={events} sessionId="chat" />)
   await screen.findByText('Initial answer')
   const input = screen.getByRole('textbox')
   fireEvent.change(input, { target: { value: 'Still drafting' } })
-  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'consultation_activity', session_key: 'dt-test', has_draft: true, active: true })))
+  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'consultation_activity', session_key: 'wj-test', has_draft: true, active: true })))
   fireEvent.change(input, { target: { value: '' } })
-  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'consultation_activity', session_key: 'dt-test', has_draft: false, active: true })))
+  await waitFor(() => expect(fixture.send).toHaveBeenCalledWith(JSON.stringify({ action: 'consultation_activity', session_key: 'wj-test', has_draft: false, active: true })))
 })

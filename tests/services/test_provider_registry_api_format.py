@@ -1,6 +1,6 @@
 """The API-format vocabulary layered over the provider registry."""
 
-from deeptutor.services.provider_registry import (
+from wenjin.services.provider_registry import (
     api_format_for_provider,
     api_format_from_legacy,
     effective_backend,

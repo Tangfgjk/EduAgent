@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.provider_core import ClaudeCodeProvider
-from deeptutor.services.llm.provider_factory import get_runtime_provider
-from deeptutor.services.provider_registry import find_by_name
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.llm.provider_core import ClaudeCodeProvider
+from wenjin.services.llm.provider_factory import get_runtime_provider
+from wenjin.services.provider_registry import find_by_name
 
 
 class FakeOptions:
@@ -169,7 +169,7 @@ async def test_session_tool_call_drains_without_interrupt_and_sends_only_new_tai
     FakeClient.script = [
         [
             FakeAssistantMessage(
-                [FakeToolUseBlock("toolu_1", "mcp__deeptutor__get_weather", {"city": "Hanoi"})]
+                [FakeToolUseBlock("toolu_1", "mcp__wenjin__get_weather", {"city": "Hanoi"})]
             ),
             FakeResultMessage("max turns", is_error=True),
         ],
@@ -181,7 +181,7 @@ async def test_session_tool_call_drains_without_interrupt_and_sends_only_new_tai
         {"role": "system", "content": "Use tools."},
         {"role": "user", "content": "Weather in Hanoi?"},
     ]
-    first = await provider.chat(messages, tools=[WEATHER_TOOL], deeptutor_session_id="s1")
+    first = await provider.chat(messages, tools=[WEATHER_TOOL], wenjin_session_id="s1")
 
     assert first.finish_reason == "tool_calls"
     assert [(c.id, c.name, c.arguments) for c in first.tool_calls] == [
@@ -189,14 +189,14 @@ async def test_session_tool_call_drains_without_interrupt_and_sends_only_new_tai
     ]
     client = FakeClient.instances[0]
     assert client.interrupts == 0
-    assert client.options.kwargs["allowed_tools"] == ["mcp__deeptutor__get_weather"]
+    assert client.options.kwargs["allowed_tools"] == ["mcp__wenjin__get_weather"]
 
     call = first.tool_calls[0]
     messages += [
         {"role": "assistant", "content": "", "tool_calls": [call.to_openai_tool_call()]},
         {"role": "tool", "tool_call_id": call.id, "name": call.name, "content": "31C rain"},
     ]
-    second = await provider.chat(messages, tools=[WEATHER_TOOL], deeptutor_session_id="s1")
+    second = await provider.chat(messages, tools=[WEATHER_TOOL], wenjin_session_id="s1")
 
     assert second.content == "31C and rainy"
     assert len(FakeClient.instances) == 1
@@ -241,7 +241,7 @@ def test_claude_code_registry_alias_and_factory() -> None:
 
 @pytest.mark.asyncio
 async def test_model_catalog_comes_from_cli_handshake(monkeypatch) -> None:
-    from deeptutor.services.llm.provider_core.claude_code_provider import (
+    from wenjin.services.llm.provider_core.claude_code_provider import (
         fetch_claude_code_catalog,
         fetch_claude_code_models,
     )
@@ -268,7 +268,7 @@ async def test_model_catalog_comes_from_cli_handshake(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_model_catalog_falls_back_to_aliases_when_cli_fails(monkeypatch) -> None:
-    from deeptutor.services.llm.provider_core.claude_code_provider import (
+    from wenjin.services.llm.provider_core.claude_code_provider import (
         fetch_claude_code_catalog,
     )
 
@@ -354,13 +354,13 @@ async def test_session_sends_only_new_image_message_as_blocks(monkeypatch) -> No
 
     provider = ClaudeCodeProvider()
     messages = [{"role": "user", "content": "Look at figure 1."}]
-    await provider.chat(messages, deeptutor_session_id="s1")
+    await provider.chat(messages, wenjin_session_id="s1")
 
     messages += [
         {"role": "assistant", "content": "first"},
         {"role": "user", "content": [{"type": "image_url", "image_url": {"url": IMAGE_URL}}]},
     ]
-    response = await provider.chat(messages, deeptutor_session_id="s1")
+    response = await provider.chat(messages, wenjin_session_id="s1")
 
     assert response.content == "it is red"
     client = FakeClient.instances[0]
@@ -391,7 +391,7 @@ async def test_cancel_active_stream_closes_in_owner_task(monkeypatch):
     task = asyncio.create_task(
         provider.chat(
             [{"role": "user", "content": "Wait"}],
-            deeptutor_session_id="cancel",
+            wenjin_session_id="cancel",
         )
     )
     await asyncio.wait_for(entered.wait(), 1)
@@ -408,8 +408,8 @@ async def test_regeneration_replaces_old_cli_transcript(monkeypatch):
     _install_fake_sdk(monkeypatch)
     FakeClient.script = [[FakeResultMessage("one")], [FakeResultMessage("two")]]
     provider = ClaudeCodeProvider()
-    await provider.chat([{"role": "user", "content": "Original"}], deeptutor_session_id="branch")
-    await provider.chat([{"role": "user", "content": "Edited"}], deeptutor_session_id="branch")
+    await provider.chat([{"role": "user", "content": "Original"}], wenjin_session_id="branch")
+    await provider.chat([{"role": "user", "content": "Edited"}], wenjin_session_id="branch")
     assert len(FakeClient.instances) == 2
     assert FakeClient.instances[0].disconnected
     assert FakeClient.instances[1].prompts == ["User:\nEdited"]
@@ -423,7 +423,7 @@ async def test_regeneration_replaces_old_cli_transcript(monkeypatch):
 async def test_cancel_during_sdk_connect_settles_owner(monkeypatch):
     import anyio
 
-    from deeptutor.services.llm.provider_core.claude_code_provider import _ClaudeCodeSession
+    from wenjin.services.llm.provider_core.claude_code_provider import _ClaudeCodeSession
 
     entered = asyncio.Event()
 

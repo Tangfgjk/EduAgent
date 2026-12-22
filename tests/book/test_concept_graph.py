@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from deeptutor.book.blocks.concept_graph import render_mermaid
-from deeptutor.book.models import ConceptEdge, ConceptGraph, ConceptNode
+from wenjin.book.blocks.concept_graph import render_mermaid
+from wenjin.book.models import ConceptEdge, ConceptGraph, ConceptNode
 
 
 def test_mermaid_keeps_complete_chapter_titles() -> None:

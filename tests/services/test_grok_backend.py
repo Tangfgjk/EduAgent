@@ -8,12 +8,12 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.subagent.config import (
+from wenjin.services.subagent.config import (
     SubagentSettings,
     default_backend_config,
     settings_from_dict,
 )
-from deeptutor.services.subagent.grok import GrokBackend
+from wenjin.services.subagent.grok import GrokBackend
 
 
 async def _consult(monkeypatch, *events: Any, exit_code: str = "0", **kwargs):
@@ -25,7 +25,7 @@ async def _consult(monkeypatch, *events: Any, exit_code: str = "0", **kwargs):
                 yield "stdout", json.dumps(event)
         yield "exit", exit_code
 
-    monkeypatch.setattr("deeptutor.services.subagent.grok.stream_process_lines", stream)
+    monkeypatch.setattr("wenjin.services.subagent.grok.stream_process_lines", stream)
     seen = []
 
     async def on_event(event):
@@ -214,7 +214,7 @@ async def test_images_fail_explicitly_without_starting_cli(monkeypatch):
         pytest.fail("unsupported images must not start Grok")
         yield
 
-    monkeypatch.setattr("deeptutor.services.subagent.grok.stream_process_lines", stream)
+    monkeypatch.setattr("wenjin.services.subagent.grok.stream_process_lines", stream)
     seen = []
 
     async def on_event(event):
@@ -238,7 +238,7 @@ async def test_cancellation_propagates_and_closes_process_stream(monkeypatch):
         finally:
             closed = True
 
-    monkeypatch.setattr("deeptutor.services.subagent.grok.stream_process_lines", stream)
+    monkeypatch.setattr("wenjin.services.subagent.grok.stream_process_lines", stream)
 
     async def on_event(event):
         pytest.fail("cancellation must not become an error result")
@@ -258,7 +258,7 @@ async def test_consult_passes_cwd_and_resume_to_the_process(monkeypatch):
         yield "stdout", '{"type":"end","stopReason":"end_turn"}'
         yield "exit", "0"
 
-    monkeypatch.setattr("deeptutor.services.subagent.grok.stream_process_lines", stream)
+    monkeypatch.setattr("wenjin.services.subagent.grok.stream_process_lines", stream)
 
     async def on_event(event):
         pass
@@ -278,8 +278,8 @@ async def test_consult_passes_cwd_and_resume_to_the_process(monkeypatch):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("installed,compatible", [(True, True), (True, False), (False, False)])
 async def test_registry_detection_and_options_use_grok_protocol(monkeypatch, installed, compatible):
-    from deeptutor.services.subagent.models import sync_backend_options
-    from deeptutor.services.subagent.registry import get_backend, list_backend_kinds
+    from wenjin.services.subagent.models import sync_backend_options
+    from wenjin.services.subagent.registry import get_backend, list_backend_kinds
 
     async def probe(cmd):
         assert cmd[0] == "grok"
@@ -295,7 +295,7 @@ async def test_registry_detection_and_options_use_grok_protocol(monkeypatch, ins
             else "other CLI",
         )
 
-    monkeypatch.setattr("deeptutor.services.subagent.grok.probe_version", probe)
+    monkeypatch.setattr("wenjin.services.subagent.grok.probe_version", probe)
     assert "grok" in list_backend_kinds()
     assert get_backend("grok").local_cli is True
     detected = await get_backend("grok").detect()
@@ -317,5 +317,5 @@ async def test_grok_detection_requires_every_unconditional_flag(monkeypatch, mis
     async def probe(cmd):
         return True, "grok 1.0.3" if cmd[-1] == "--version" else help_text
 
-    monkeypatch.setattr("deeptutor.services.subagent.grok.probe_version", probe)
+    monkeypatch.setattr("wenjin.services.subagent.grok.probe_version", probe)
     assert not (await GrokBackend().detect()).available

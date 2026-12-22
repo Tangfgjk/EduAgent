@@ -6,11 +6,11 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.generation_http import GenerationProviderError
-from deeptutor.services.videogen.adapters.async_task import AsyncTaskVideogenAdapter
-from deeptutor.services.videogen.adapters.dashscope import DashScopeVideogenAdapter
-from deeptutor.services.videogen.adapters.xai import XaiVideogenAdapter
-from deeptutor.services.videogen.config import VideogenConfig
+from wenjin.services.generation_http import GenerationProviderError
+from wenjin.services.videogen.adapters.async_task import AsyncTaskVideogenAdapter
+from wenjin.services.videogen.adapters.dashscope import DashScopeVideogenAdapter
+from wenjin.services.videogen.adapters.xai import XaiVideogenAdapter
+from wenjin.services.videogen.config import VideogenConfig
 
 
 @pytest.mark.asyncio

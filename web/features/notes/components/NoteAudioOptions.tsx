@@ -12,7 +12,7 @@ export default function NoteAudioOptions({
 }) {
   const { t } = useTranslation()
   return (
-    <fieldset disabled={disabled} className="dt-note-audio-options">
+    <fieldset disabled={disabled} className="wj-note-audio-options">
       {(['host_voice', 'expert_voice'] as const).map((key, i) => (
         <label key={key}>
           {t(i ? 'Expert voice' : 'Host voice')}

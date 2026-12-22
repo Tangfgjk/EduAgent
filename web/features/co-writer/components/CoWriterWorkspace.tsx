@@ -1815,7 +1815,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
             href="https://litewrite.ai/"
             target="_blank"
             rel="noreferrer"
-            className="dt-quiet-button h-7 rounded-full px-2.5 text-[11.5px] font-medium"
+            className="wj-quiet-button h-7 rounded-full px-2.5 text-[11.5px] font-medium"
           >
             <span>{t("Pro Vide Writing")}</span>
             <ArrowUpRight size={12} strokeWidth={1.8} aria-hidden="true" />
@@ -1831,7 +1831,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
       </header>
 
       {/* ── Toolbar ── */}
-      <div className="mx-3 mb-1 flex shrink-0 items-center gap-0.5 overflow-x-auto rounded-xl bg-[rgb(var(--dt-ink,55_53_47)/0.035)] px-2 py-1">
+      <div className="mx-3 mb-1 flex shrink-0 items-center gap-0.5 overflow-x-auto rounded-xl bg-[rgb(var(--wj-ink,55_53_47)/0.035)] px-2 py-1">
         {TOOLBAR.map((item) => {
           if (item.type === "separator") {
             return (
@@ -2020,7 +2020,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
             from the editor now that the rule between them is gone. */}
         {showPreview && (
           <div
-            className="flex min-h-0 flex-col bg-[rgb(var(--dt-ink,55_53_47)/0.022)]"
+            className="flex min-h-0 flex-col bg-[rgb(var(--wj-ink,55_53_47)/0.022)]"
             style={{
               width: showEditor ? `${(1 - editorRatio) * 100}%` : "100%",
             }}
@@ -2059,7 +2059,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
         <div
           ref={selectionPopoverRef}
           onMouseDown={handleSelectionPopoverDragStart}
-          className={`dt-popup-up fixed z-50 rounded-2xl bg-[var(--popover)] p-2.5 shadow-[0_0_0_1px_rgb(15_15_15/0.05),0_12px_32px_-10px_rgb(15_15_15/0.22),0_3px_8px_-3px_rgb(15_15_15/0.08)] ${
+          className={`wj-popup-up fixed z-50 rounded-2xl bg-[var(--popover)] p-2.5 shadow-[0_0_0_1px_rgb(15_15_15/0.05),0_12px_32px_-10px_rgb(15_15_15/0.22),0_3px_8px_-3px_rgb(15_15_15/0.08)] ${
             isDraggingSelectionPopover ? "cursor-grabbing" : "cursor-grab"
           }`}
           style={{
@@ -2111,7 +2111,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                   setIsToolMenuOpen((prev) => !prev);
                   setIsModeMenuOpen(false);
                 }}
-                className="flex h-8 w-full items-center justify-between rounded-lg bg-[rgb(var(--dt-ink,55_53_47)/0.045)] px-2.5 text-[12.5px] text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--dt-ink,55_53_47)/0.075)]"
+                className="flex h-8 w-full items-center justify-between rounded-lg bg-[rgb(var(--wj-ink,55_53_47)/0.045)] px-2.5 text-[12.5px] text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--wj-ink,55_53_47)/0.075)]"
               >
                 <span className="truncate">
                   {selectionTools.length === 0
@@ -2130,7 +2130,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                 />
               </button>
               {isToolMenuOpen && (
-                <div className="dt-popup-up absolute left-0 top-full z-20 mt-1 w-full rounded-xl bg-[var(--popover)] p-1 shadow-[0_0_0_1px_rgb(15_15_15/0.05),0_12px_32px_-10px_rgb(15_15_15/0.22),0_3px_8px_-3px_rgb(15_15_15/0.08)]">
+                <div className="wj-popup-up absolute left-0 top-full z-20 mt-1 w-full rounded-xl bg-[var(--popover)] p-1 shadow-[0_0_0_1px_rgb(15_15_15/0.05),0_12px_32px_-10px_rgb(15_15_15/0.22),0_3px_8px_-3px_rgb(15_15_15/0.08)]">
                   {TOOL_OPTIONS.map((tool) => {
                     const active = selectionTools.includes(tool.name);
                     return (
@@ -2158,7 +2158,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                   setIsModeMenuOpen((prev) => !prev);
                   setIsToolMenuOpen(false);
                 }}
-                className="flex h-8 w-full items-center justify-between rounded-lg bg-[rgb(var(--dt-ink,55_53_47)/0.045)] px-2.5 text-[12.5px] text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--dt-ink,55_53_47)/0.075)]"
+                className="flex h-8 w-full items-center justify-between rounded-lg bg-[rgb(var(--wj-ink,55_53_47)/0.045)] px-2.5 text-[12.5px] text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--wj-ink,55_53_47)/0.075)]"
               >
                 <span>
                   {t(
@@ -2172,7 +2172,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                 />
               </button>
               {isModeMenuOpen && (
-                <div className="dt-popup-up absolute left-0 top-full z-20 mt-1 w-full rounded-xl bg-[var(--popover)] p-1 shadow-[0_0_0_1px_rgb(15_15_15/0.05),0_12px_32px_-10px_rgb(15_15_15/0.22),0_3px_8px_-3px_rgb(15_15_15/0.08)]">
+                <div className="wj-popup-up absolute left-0 top-full z-20 mt-1 w-full rounded-xl bg-[var(--popover)] p-1 shadow-[0_0_0_1px_rgb(15_15_15/0.05),0_12px_32px_-10px_rgb(15_15_15/0.22),0_3px_8px_-3px_rgb(15_15_15/0.08)]">
                   {MODE_OPTIONS.map((mode) => (
                     <button
                       key={mode.value}
@@ -2213,7 +2213,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
               value={kbName}
               onChange={(e) => setKbName(e.target.value)}
               aria-label={t("Knowledge Base")}
-              className="dt-soft-input mt-2 h-8 w-full rounded-lg bg-[var(--background)] px-2.5 text-[12.5px] text-[var(--foreground)] outline-none"
+              className="wj-soft-input mt-2 h-8 w-full rounded-lg bg-[var(--background)] px-2.5 text-[12.5px] text-[var(--foreground)] outline-none"
             >
               <option value="">{t("Select a knowledge base...")}</option>
               {knowledgeBases.map((k) => (
@@ -2231,7 +2231,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
             // implementation of chat's reasoning trace. It now composes the
             // same activity primitives, so one tool call looks the same
             // wherever the reader meets it.
-            <div className="mt-2 rounded-xl bg-[rgb(var(--dt-ink,55_53_47)/0.035)] px-3 py-2">
+            <div className="mt-2 rounded-xl bg-[rgb(var(--wj-ink,55_53_47)/0.035)] px-3 py-2">
               <ActivityStack alignUnderOrb={false}>
                 {(selectionTrace?.toolTraces ?? []).map((trace, index) => {
                   const label = t(
@@ -2349,7 +2349,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                     className={`rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
                       action === a
                         ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                        : "bg-[rgb(var(--dt-ink,55_53_47)/0.045)] text-[var(--foreground)] hover:bg-[rgb(var(--dt-ink,55_53_47)/0.075)]"
+                        : "bg-[rgb(var(--wj-ink,55_53_47)/0.045)] text-[var(--foreground)] hover:bg-[rgb(var(--wj-ink,55_53_47)/0.075)]"
                     }`}
                   >
                     {t(ACTION_LABELS[a])}
@@ -2361,7 +2361,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                 value={instruction}
                 onChange={(e) => setInstruction(e.target.value)}
                 rows={4}
-                className="dt-soft-input w-full rounded-lg bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none"
+                className="wj-soft-input w-full rounded-lg bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none"
                 placeholder={t("Describe how you want the text edited...")}
               />
 
@@ -2373,7 +2373,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                   <select
                     value={source}
                     onChange={(e) => setSource(e.target.value as SourceOption)}
-                    className="dt-soft-input w-full rounded-lg bg-[var(--background)] px-2 py-1.5 text-[12px] text-[var(--foreground)] outline-none"
+                    className="wj-soft-input w-full rounded-lg bg-[var(--background)] px-2 py-1.5 text-[12px] text-[var(--foreground)] outline-none"
                   >
                     <option value="none">{t("None")}</option>
                     <option value="rag">{t("Knowledge Base")}</option>
@@ -2388,7 +2388,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
                     value={kbName}
                     onChange={(e) => setKbName(e.target.value)}
                     disabled={source !== "rag"}
-                    className="dt-soft-input w-full rounded-lg bg-[var(--background)] px-2 py-1.5 text-[12px] text-[var(--foreground)] outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                    className="wj-soft-input w-full rounded-lg bg-[var(--background)] px-2 py-1.5 text-[12px] text-[var(--foreground)] outline-none disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <option value="">{t("Select...")}</option>
                     {knowledgeBases.map((k) => (
@@ -2421,7 +2421,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
               <button
                 onClick={applyAutoMark}
                 disabled={isEditing || isAutoMarking}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[rgb(var(--dt-ink,55_53_47)/0.05)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--dt-ink,55_53_47)/0.085)] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[rgb(var(--wj-ink,55_53_47)/0.05)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--wj-ink,55_53_47)/0.085)] disabled:opacity-50"
               >
                 {isAutoMarking ? (
                   <Loader2 size={13} className="animate-spin" />
@@ -2488,7 +2488,7 @@ export default function CoWriterWorkspace({ docId, onBack }: CoWriterWorkspacePr
               <button
                 type="button"
                 onClick={() => setPendingConfirmAction(null)}
-                className="rounded-lg bg-[rgb(var(--dt-ink,55_53_47)/0.05)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--dt-ink,55_53_47)/0.085)]"
+                className="rounded-lg bg-[rgb(var(--wj-ink,55_53_47)/0.05)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:bg-[rgb(var(--wj-ink,55_53_47)/0.085)]"
               >
                 {t("Cancel")}
               </button>

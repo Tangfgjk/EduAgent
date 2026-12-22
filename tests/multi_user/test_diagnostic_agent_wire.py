@@ -5,14 +5,14 @@ import json
 
 import httpx
 
-from deeptutor.learning import diagnostic_agent, training_jobs
-from deeptutor.learning.storage import LearningStore
-from deeptutor.multi_user import personal_api_models as personal
 from tests.capabilities.test_math_teaching import course
+from wenjin.learning import diagnostic_agent, training_jobs
+from wenjin.learning.storage import LearningStore
+from wenjin.multi_user import personal_api_models as personal
 
 
 def test_personal_model_wire_is_scoped(as_user, mu_isolated_root, tmp_path, monkeypatch):
-    monkeypatch.delenv("DEEPTUTOR_CHAT_ENGINE", raising=False)
+    monkeypatch.delenv("WENJIN_CHAT_ENGINE", raising=False)
     captured = []
 
     async def send(client, request, **kwargs):
@@ -40,7 +40,7 @@ def test_personal_model_wire_is_scoped(as_user, mu_isolated_root, tmp_path, monk
 
     monkeypatch.setattr(httpx.AsyncClient, "send", send)
     monkeypatch.setattr(
-        "deeptutor.learning.personal_training.active_parameters", lambda *args: None
+        "wenjin.learning.personal_training.active_parameters", lambda *args: None
     )
     with as_user("learner-a"):
         personal.save("deepseek", "https://personal.invalid/v1", "deepseek-chat", "mock-key-a")
@@ -79,9 +79,9 @@ def test_student_login_isolates_decision_settings_and_history(seed_user, tmp_pat
     from fastapi import Depends, FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import auth, mastery_path
-    from deeptutor.multi_user.context import get_current_user_or_none
-    from deeptutor.services import auth as auth_service
+    from wenjin.api.routers import auth, mastery_path
+    from wenjin.multi_user.context import get_current_user_or_none
+    from wenjin.services import auth as auth_service
 
     for module in (auth, auth_service):
         monkeypatch.setattr(module, "AUTH_ENABLED", True)

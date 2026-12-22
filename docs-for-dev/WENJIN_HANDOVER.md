@@ -4,7 +4,7 @@
 
 交接日期为 2026-12-20（北京时间）。**以用户优化后的本地工作区为开发基准，包含未提交的改动。** GitHub 提交号用于版本对照。线上版本需要单独确认。
 
-**先看这里。** 唯一开发目录是 `C:\Users\21709\Desktop\DeepTutor\DeepTutor`。分支为 `V23-20261118-Deploy`，远端与本地已提交版本均为 `53cab504a`。本机还有 **32 个已修改文件和 8 个未跟踪文件**，其中包括章节审校、个人训练和策略评估的更新。仅克隆 GitHub 会缺少这批工作。接手第一件事是核对[工作区清单](#changes)，保住本地变更和运行数据。
+**先看这里。** 唯一开发目录是 `C:\Users\21709\Desktop\Wenjin\Wenjin`。分支为 `V23-20261118-Deploy`，远端与本地已提交版本均为 `53cab504a`。本机还有 **32 个已修改文件和 8 个未跟踪文件**，其中包括章节审校、个人训练和策略评估的更新。仅克隆 GitHub 会缺少这批工作。接手第一件事是核对[工作区清单](#changes)，保住本地变更和运行数据。
 
 | 接手人想做什么 | 先看哪里 |
 | --- | --- |
@@ -18,7 +18,7 @@
 
 | 项目 | 核对结果 |
 | --- | --- |
-| 项目与技术名称 | 对学生显示「桂子问津」，陪学角色叫「津津」。源码包、配置前缀和部分基座文档沿用 DeepTutor，业务文档及脚本多用 Wenjin |
+| 项目与技术名称 | 对学生显示「桂子问津」，陪学角色叫「津津」。源码包、配置前缀和部分基座文档沿用 Wenjin，业务文档及脚本多用 Wenjin |
 | 代码仓库 | [Tangfgjk/EduAgent](https://github.com/Tangfgjk/EduAgent)，origin 为 `https://github.com/Tangfgjk/EduAgent.git` |
 | 当前分支 | [V23-20261118-Deploy](https://github.com/Tangfgjk/EduAgent/tree/V23-20261118-Deploy)，跟踪 `origin/V23-20261118-Deploy` |
 | 已提交基线 | [53cab504a2e21655280b1aa67dbc43d655af4f13](https://github.com/Tangfgjk/EduAgent/commit/53cab504a2e21655280b1aa67dbc43d655af4f13)，2026-12-19 个性化数学练习与项目历史加载提速。已用 `git ls-remote` 核对 |
@@ -28,7 +28,7 @@
 从任意 PowerShell 先切到下方目录，特别注意桌面上同名的外层目录。以后的命令默认在仓库根目录执行。
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\21709\Desktop\DeepTutor\DeepTutor'
+Set-Location -LiteralPath 'C:\Users\21709\Desktop\Wenjin\Wenjin'
 git rev-parse --show-toplevel
 git status -sb -uall
 git branch -vv
@@ -69,13 +69,13 @@ git diff --cached --stat
 
 ### 3.1 先检查，已在运行时直接打开
 
-[打开本机学习首页](http://127.0.0.1:3782/learning?dt_workspace=) · [检查后端状态](http://127.0.0.1:8001/api/auth/status)。空的 `dt_workspace=` 表示默认工作区。换账号或工作区后不要沿用别人的项目深链。
+[打开本机学习首页](http://127.0.0.1:3782/learning?wj_workspace=) · [检查后端状态](http://127.0.0.1:8001/api/auth/status)。空的 `wj_workspace=` 表示默认工作区。换账号或工作区后不要沿用别人的项目深链。
 
 ```powershell
 docker compose -f compose.wenjin-postgres.yaml ps
 Get-NetTCPConnection -State Listen -LocalPort 3782,8001,55434 -ErrorAction SilentlyContinue |
     Select-Object LocalAddress,LocalPort,OwningProcess
-curl.exe -sS -L --max-time 15 --noproxy '*' -o NUL -w '%{http_code}' 'http://127.0.0.1:3782/learning?dt_workspace='
+curl.exe -sS -L --max-time 15 --noproxy '*' -o NUL -w '%{http_code}' 'http://127.0.0.1:3782/learning?wj_workspace='
 curl.exe -sS --max-time 15 --noproxy '*' -o NUL -w '%{http_code}' http://127.0.0.1:8001/api/auth/status
 ```
 
@@ -157,7 +157,7 @@ try {
   后台任务 → 个人训练、课堂生成、媒体处理、探究检查 → 状态查询与结果校验
 ```
 
-**代码根路径。** 页面见 `web/app/(workspace)/learning/`。下表组件均在 [web/components/learning](../web/components/learning/)，默认扩展名为 `.tsx`。后端模块均在 [deeptutor/learning](../deeptutor/learning/)，默认扩展名为 `.py`。表中 P 代表 `/learning/projects/{pathId}`，花括号要换成实际标识。括号目录不会出现在浏览器地址中。
+**代码根路径。** 页面见 `web/app/(workspace)/learning/`。下表组件均在 [web/components/learning](../web/components/learning/)，默认扩展名为 `.tsx`。后端模块均在 [wenjin/learning](../wenjin/learning/)，默认扩展名为 `.py`。表中 P 代表 `/learning/projects/{pathId}`，花括号要换成实际标识。括号目录不会出现在浏览器地址中。
 
 | 功能与页面 | 主要组件 | 后端起点 |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ try {
 | 个人训练、决策与计划 | PersonalTraining、DiagnosticAgent、PlanVersions | bkt、personal_training、training_jobs、diagnostic_summary、diagnostic_agent、plan_versions |
 | P/support 和 P/support#strategy | LearningSupport | learning_support、longitudinal、self_regulation、strategy_library、strategy_effects |
 
-**查接口。** 从 [项目 API 封装](../web/lib/learning-project-api.ts) 和 [路由实现](../deeptutor/api/routers/mastery_path.py) 双向核对。前缀为 `/api/mastery-paths`。下面除首行外，都要再加 `/topics/{path_id}`。查询数据时优先使用 GET，提交、撤销与生成均可能写入记录。
+**查接口。** 从 [项目 API 封装](../web/lib/learning-project-api.ts) 和 [路由实现](../wenjin/api/routers/mastery_path.py) 双向核对。前缀为 `/api/mastery-paths`。下面除首行外，都要再加 `/topics/{path_id}`。查询数据时优先使用 GET，提交、撤销与生成均可能写入记录。
 
 | 用途 | 代表性后缀 |
 | --- | --- |
@@ -188,7 +188,7 @@ try {
 | 区分两种回退 | `/diagnosis/training/rollback` 回退模型，`/diagnosis/plans/rollback` 撤销计划 |
 | 其他活动 | `/classrooms`、`/teach-ai`、`/inquiry`、`/learning-support`、`/strategy-library` |
 
-用 `rg -n 'diagnosis/training|diagnosis/math' deeptutor/api/routers/mastery_path.py web` 查调用链。启动和后台任务生命周期看 [API 入口](../deeptutor/api/main.py)，会话注入章内容看 [会话执行环境](../deeptutor/services/session/_turn_runtime_shared.py)。只改提示词无法替代服务端的权限、计分及版本检查。
+用 `rg -n 'diagnosis/training|diagnosis/math' wenjin/api/routers/mastery_path.py web` 查调用链。启动和后台任务生命周期看 [API 入口](../wenjin/api/main.py)，会话注入章内容看 [会话执行环境](../wenjin/services/session/_turn_runtime_shared.py)。只改提示词无法替代服务端的权限、计分及版本检查。
 
 <a id="learning"></a>
 ## 6. 学习过程如何接续
@@ -298,13 +298,13 @@ BKT（贝叶斯知识追踪）用初始掌握、学习转移、猜对与失误�
 | 账号私有文件 | 管理员工作区常见于 `data/user/`，普通账号位于 `data/users/<uid>/`，服务端私有目录包括 `data/system/user-secrets/`。项目上传解析文本位于工作区下的 `learning/project_uploads/<source_id>/parsed.json` |
 | 运行模型 | `data/system/akt/<digest>.pt` 加载前核对哈希。可选离线语音资源位于 `data/system/voice/models/`。保留模型版本、来源和许可证 |
 
-**读写边界。** 从 [运行根目录解析](../deeptutor/runtime/home.py)、[账号路径](../deeptutor/multi_user/paths.py)、[工作区上下文](../deeptutor/services/workspace/context.py)、[PostgreSQL 适配](../deeptutor/services/storage/postgres_adapter.py) 和 [账号存储](../deeptutor/services/storage/postgres_accounts.py) 开始。进程必须解析到预期的运行根目录。检查 `DEEPTUTOR_HOME` 和启动工作目录。按资源映射查业务 schema，对共享表还要校验 owner、scope、project 等字段。新账号首次初始化后检查登记和隔离。项目名、会话 URL 及前端传入的标识都不能代替权限验证。
+**读写边界。** 从 [运行根目录解析](../wenjin/runtime/home.py)、[账号路径](../wenjin/multi_user/paths.py)、[工作区上下文](../wenjin/services/workspace/context.py)、[PostgreSQL 适配](../wenjin/services/storage/postgres_adapter.py) 和 [账号存储](../wenjin/services/storage/postgres_accounts.py) 开始。进程必须解析到预期的运行根目录。检查 `WENJIN_HOME` 和启动工作目录。按资源映射查业务 schema，对共享表还要校验 owner、scope、project 等字段。新账号首次初始化后检查登记和隔离。项目名、会话 URL 及前端传入的标识都不能代替权限验证。
 
 **只核对文件是否存在，不打印配置内容。**
 
 ```powershell
 Get-Location
-Get-Item Env:DEEPTUTOR_HOME -ErrorAction SilentlyContinue
+Get-Item Env:WENJIN_HOME -ErrorAction SilentlyContinue
 foreach ($file in 'business.json','connection.json','compose.env','init.sql') {
     [PSCustomObject]@{ File = $file; Present = Test-Path -LiteralPath (Join-Path 'data/system/postgres' $file) }
 }
@@ -334,10 +334,10 @@ if (-not $env:WENJIN_BACKUP_TARGET) { throw 'Set a new private backup directory 
 ### 9.2 在隔离环境恢复
 
 1. 准备单独实例、空库、角色、数据卷、目录、端口和匹配代码。不能复用当前库名与连接组合做演练。确认 Compose 顶层项目名与卷不会指回原环境。核对包来源和哈希后，按[部署手册](05-部署与离线语音/WENJIN_SERVER_DEPLOYMENT_2026-11-18.md)恢复数据库及同批私有文件。
-2. **启动应用前**检查目标 `DEEPTUTOR_HOME`、目标目录下 `connection.json` 和业务映射。对目标库执行 [恢复验证](../scripts/verify_wenjin_release.py)，传入备份清单路径。下列命令仅用于已还原的隔离环境。
+2. **启动应用前**检查目标 `WENJIN_HOME`、目标目录下 `connection.json` 和业务映射。对目标库执行 [恢复验证](../scripts/verify_wenjin_release.py)，传入备份清单路径。下列命令仅用于已还原的隔离环境。
 
 ```powershell
-if (-not $env:DEEPTUTOR_HOME -or -not $env:WENJIN_RESTORE_MANIFEST) { throw 'Check restore paths first' }
+if (-not $env:WENJIN_HOME -or -not $env:WENJIN_RESTORE_MANIFEST) { throw 'Check restore paths first' }
 .venv/Scripts/python.exe scripts/verify_wenjin_release.py "$env:WENJIN_RESTORE_MANIFEST"
 ```
 
@@ -371,24 +371,24 @@ if (-not $env:DEEPTUTOR_HOME -or -not $env:WENJIN_RESTORE_MANIFEST) { throw 'Che
 <summary>展开查看 32 个已修改文件和 8 个未跟踪文件。M 表示已有文件修改，?? 表示本机新增</summary>
 
 ```text
- M deeptutor/api/routers/mastery_path.py
- M deeptutor/learning/bkt.py
- M deeptutor/learning/classroom.py
- M deeptutor/learning/diagnosis.py
- M deeptutor/learning/diagnosis_models.py
- M deeptutor/learning/diagnostic_datasets.py
- M deeptutor/learning/diagnostic_summary.py
- M deeptutor/learning/goal_contract.py
- M deeptutor/learning/models.py
- M deeptutor/learning/personal_training.py
- M deeptutor/learning/projects.py
- M deeptutor/learning/service.py
- M deeptutor/learning/storage.py
- M deeptutor/learning/strategy_effects.py
- M deeptutor/learning/strategy_library.py
- M deeptutor/learning/training_jobs.py
- M deeptutor/services/file_io.py
- M deeptutor/services/session/_turn_runtime_shared.py
+ M wenjin/api/routers/mastery_path.py
+ M wenjin/learning/bkt.py
+ M wenjin/learning/classroom.py
+ M wenjin/learning/diagnosis.py
+ M wenjin/learning/diagnosis_models.py
+ M wenjin/learning/diagnostic_datasets.py
+ M wenjin/learning/diagnostic_summary.py
+ M wenjin/learning/goal_contract.py
+ M wenjin/learning/models.py
+ M wenjin/learning/personal_training.py
+ M wenjin/learning/projects.py
+ M wenjin/learning/service.py
+ M wenjin/learning/storage.py
+ M wenjin/learning/strategy_effects.py
+ M wenjin/learning/strategy_library.py
+ M wenjin/learning/training_jobs.py
+ M wenjin/services/file_io.py
+ M wenjin/services/session/_turn_runtime_shared.py
  M tests/capabilities/test_diagnostic_agent.py
  M tests/capabilities/test_learning_projects.py
  M tests/capabilities/test_learning_support.py
@@ -403,8 +403,8 @@ if (-not $env:DEEPTUTOR_HOME -or -not $env:WENJIN_RESTORE_MANIFEST) { throw 'Che
  M web/lib/learning-project-api.ts
  M web/tests/learning-support.spec.tsx
  M web/tests/personal-training.spec.tsx
-?? deeptutor/learning/chapter_review.py
-?? deeptutor/learning/chapter_sources.py
+?? wenjin/learning/chapter_review.py
+?? wenjin/learning/chapter_sources.py
 ?? docs-for-dev/WENJIN_CHAPTER_REVIEW_2026-12-19.md
 ?? docs-for-dev/WENJIN_DIAGNOSIS_RSI_ACCEPTANCE_2026-12-19.md
 ?? scripts/check_pilot_diagnosis.py
@@ -422,7 +422,7 @@ if (-not $env:DEEPTUTOR_HOME -or -not $env:WENJIN_RESTORE_MANIFEST) { throw 'Che
 
 ```powershell
 $rows = Get-Content -LiteralPath 'docs-for-dev/WENJIN_HANDOVER.md' -Encoding UTF8 |
-    Where-Object { $_ -match '^( M |\?\? )(deeptutor|docs-for-dev|scripts|tests|web)/' }
+    Where-Object { $_ -match '^( M |\?\? )(wenjin|docs-for-dev|scripts|tests|web)/' }
 if ($rows.Count -ne 40) { throw 'Expected 40 baseline files' }
 $lines = foreach ($row in $rows) {
     $path = $row.Substring(3)
@@ -474,7 +474,7 @@ try {
 
 ```powershell
 git diff --check
-.venv/Scripts/python.exe -m pytest -q -rs tests/capabilities/test_learning_projects.py deeptutor/learning/tests/test_topic_materials.py tests/multi_user/test_learning_projects_isolation.py
+.venv/Scripts/python.exe -m pytest -q -rs tests/capabilities/test_learning_projects.py wenjin/learning/tests/test_topic_materials.py tests/multi_user/test_learning_projects_isolation.py
 .venv/Scripts/python.exe -m pytest -q -rs tests/capabilities/test_personal_training.py tests/capabilities/test_postgres_training_integration.py tests/capabilities/test_learning_support.py tests/capabilities/test_diagnostic_agent.py
 .venv/Scripts/python.exe -m pytest -q -rs tests/capabilities/test_math_strategy.py tests/capabilities/test_math_pilot.py tests/capabilities/test_math_teaching.py tests/multi_user/test_diagnostic_agent_wire.py
 .venv/Scripts/python.exe -m pytest -q -rs tests/capabilities/test_teach_ai.py tests/capabilities/test_inquiry_workspace.py tests/capabilities/test_inquiry_jobs.py
@@ -495,7 +495,7 @@ try {
 ```
 
 - 路由测试用 Node 的测试运行器。Vitest 组件测试通过仍要单独核对路由。改接口时查看契约检查输出，审查生成差异。构建不要覆盖正在服务中的目录。
-- 发布前扩大到 `deeptutor/learning/tests`、相关 `tests/capabilities`、`tests/multi_user`、会话打开与工作区迁移用例。按需执行前端 `npm.cmd run check:fast`。数据库集成用例若跳过，不能宣布数据库验证通过。
+- 发布前扩大到 `wenjin/learning/tests`、相关 `tests/capabilities`、`tests/multi_user`、会话打开与工作区迁移用例。按需执行前端 `npm.cmd run check:fast`。数据库集成用例若跳过，不能宣布数据库验证通过。
 - 在**已授权且已配置试点数据库、权重**的机器上，只读核验可运行 `.venv/Scripts/python.exe -B -X utf8 -m scripts.check_pilot_diagnosis`。先审查 [脚本](../scripts/check_pilot_diagnosis.py)，不要将输出与真实姓名关联发布。
 - [浏览器核验脚本](../web/scripts/verify-student-diagnosis.cjs) 仅用于本机授权验收账号。由安全的标准输入提供 JSON，字段为 username、password，可选 project、history。未绑定账号用 history=false。禁止在命令历史、仓库、工单里写明文密码。只有首页通过不代表项目流程已通过。
 
@@ -550,6 +550,6 @@ try {
 
 **可以直接交给下一位开发者的开场说明**
 
-> 在 `C:\Users\21709\Desktop\DeepTutor\DeepTutor` 继续开发桂子问津。先读 `docs-for-dev/WENJIN_HANDOVER.md`，核对分支、工作区改动、服务与数据目录。以用户现有本地优化为基准，保留未提交改动。优先完成隔离回归和学生本人验收准备。保持无资料也能学习、按账号隔离、个人训练不跨人、诊断摘要按授权使用、教学调整可解释可撤销。不要用真实学生账号代答，不操作旧版目录或独立归档。
+> 在 `C:\Users\21709\Desktop\Wenjin\Wenjin` 继续开发桂子问津。先读 `docs-for-dev/WENJIN_HANDOVER.md`，核对分支、工作区改动、服务与数据目录。以用户现有本地优化为基准，保留未提交改动。优先完成隔离回归和学生本人验收准备。保持无资料也能学习、按账号隔离、个人训练不跨人、诊断摘要按授权使用、教学调整可解释可撤销。不要用真实学生账号代答，不操作旧版目录或独立归档。
 
 下一次交接请更新日期、分支与提交、本机差异、部署版本、最近一次真实运行结果、跳过原因和下一步。若基线已经提交，改用新提交号并归档第 10 节的旧清单。

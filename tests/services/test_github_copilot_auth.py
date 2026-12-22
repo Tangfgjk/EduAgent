@@ -7,7 +7,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from deeptutor.services import github_copilot_auth as auth
+from wenjin.services import github_copilot_auth as auth
 
 
 class _Response:
@@ -85,11 +85,11 @@ async def _immediate() -> None:
 
 
 def test_storage_is_private_and_isolated_by_owner_and_home(tmp_path, monkeypatch):
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    from deeptutor.multi_user.paths import user_context
-    from deeptutor.services.github_copilot_storage import GitHubToken
+    from wenjin.multi_user.models import CurrentUser, UserScope
+    from wenjin.multi_user.paths import user_context
+    from wenjin.services.github_copilot_storage import GitHubToken
 
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home-one"))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path / "home-one"))
     admin_store = auth.get_github_copilot_storage()
     admin_token = GitHubToken("admin-token", 2_000_000_000_000, "admin")
     admin_store.save(admin_token)
@@ -108,7 +108,7 @@ def test_storage_is_private_and_isolated_by_owner_and_home(tmp_path, monkeypatch
         assert alice_store.load().access == "alice-token"
     assert admin_store.load() == admin_token
     assert admin_store.credentials_path != alice_store.credentials_path
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home-two"))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path / "home-two"))
     other_home = auth.get_github_copilot_storage()
     assert other_home.credentials_path != admin_store.credentials_path
     assert other_home.load() is None
@@ -118,7 +118,7 @@ def test_storage_is_private_and_isolated_by_owner_and_home(tmp_path, monkeypatch
 
 
 def test_storage_never_reads_external_tokens_or_sets_environment(tmp_path, monkeypatch):
-    from deeptutor.services.github_copilot_storage import GitHubCopilotStorage
+    from wenjin.services.github_copilot_storage import GitHubCopilotStorage
 
     external = ModuleType("oauth_cli_kit.storage")
 
@@ -127,7 +127,7 @@ def test_storage_never_reads_external_tokens_or_sets_environment(tmp_path, monke
 
     external.FileTokenStorage = forbidden
     monkeypatch.setitem(sys.modules, "oauth_cli_kit.storage", external)
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     before = dict(os.environ)
     storage = auth.get_github_copilot_storage()
     assert isinstance(storage, GitHubCopilotStorage)
@@ -136,8 +136,8 @@ def test_storage_never_reads_external_tokens_or_sets_environment(tmp_path, monke
 
 
 def test_storage_rejects_invalid_credentials_and_unsafe_paths(tmp_path, monkeypatch):
-    from deeptutor.services.codex_auth import storage as storage_helpers
-    from deeptutor.services.github_copilot_storage import GitHubCopilotStorage
+    from wenjin.services.codex_auth import storage as storage_helpers
+    from wenjin.services.github_copilot_storage import GitHubCopilotStorage
 
     store = GitHubCopilotStorage(tmp_path)
     store.root.mkdir(parents=True)

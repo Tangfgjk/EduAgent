@@ -28,7 +28,7 @@ CAUSE_BEARING_NOTICES = (
     "tool_summarizer_failed",
 )
 
-_PROMPTS = pathlib.Path(__file__).resolve().parents[2] / "deeptutor" / "agents"
+_PROMPTS = pathlib.Path(__file__).resolve().parents[2] / "wenjin" / "agents"
 
 
 def _notice_definitions(key: str) -> list[tuple[pathlib.Path, str]]:

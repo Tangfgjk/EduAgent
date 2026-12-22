@@ -1,8 +1,8 @@
 import pytest
 
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.plan_versions import history, rollback
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.plan_versions import history, rollback
+from wenjin.learning.storage import LearningStore
 
 
 def test_versions_and_rollback_preserve_evidence(tmp_path):

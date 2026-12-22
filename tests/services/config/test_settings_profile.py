@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.config.settings_profile import (
+from wenjin.api.routers import settings as settings_router
+from wenjin.services.config.runtime_settings import RuntimeSettingsService
+from wenjin.services.config.settings_profile import (
     PROFILE_SCHEMA_VERSION,
     SettingsProfileError,
     export_settings_profile,

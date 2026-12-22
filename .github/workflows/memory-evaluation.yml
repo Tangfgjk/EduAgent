@@ -3,14 +3,14 @@ name: Memory snapshot evaluation
 on:
   push:
     paths:
-      - 'deeptutor/services/memory/evaluation.py'
+      - 'wenjin/services/memory/evaluation.py'
       - 'examples/memory_evaluation/**'
       - 'tests/services/memory/test_evaluation.py'
       - 'tests/fixtures/memory_evaluation/**'
       - '.github/workflows/memory-evaluation.yml'
   pull_request:
     paths:
-      - 'deeptutor/services/memory/evaluation.py'
+      - 'wenjin/services/memory/evaluation.py'
       - 'examples/memory_evaluation/**'
       - 'tests/services/memory/test_evaluation.py'
       - 'tests/fixtures/memory_evaluation/**'

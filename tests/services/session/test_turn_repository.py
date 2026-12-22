@@ -10,8 +10,8 @@ import sys
 
 import pytest
 
-from deeptutor.services.session.protocol import TurnRepository
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.protocol import TurnRepository
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 _PROCESS_BEGIN_SCRIPT = """
 import asyncio
@@ -19,7 +19,7 @@ from pathlib import Path
 import sys
 import time
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 database_path, session_id, start_path = sys.argv[1:]
 deadline = time.monotonic() + 15

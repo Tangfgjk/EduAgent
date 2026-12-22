@@ -11,7 +11,7 @@ def main():
     root = Path(__file__).resolve().parents[2]
     os.chdir(root)
     sys.path.insert(0, str(root))
-    from deeptutor.services.config.runtime_settings import get_ws_max_size
+    from wenjin.services.config.runtime_settings import get_ws_max_size
 
     if os.environ.get("AUTH_ENABLED", "").lower() != "true":
         raise RuntimeError("Production container requires authentication")
@@ -19,7 +19,7 @@ def main():
     frontend_port = os.environ.get("FRONTEND_PORT", "3782")
     env = dict(os.environ, HOSTNAME="0.0.0.0", PORT=frontend_port)
     commands = [
-        [sys.executable, "-m", "uvicorn", "deeptutor.api.main:app",
+        [sys.executable, "-m", "uvicorn", "wenjin.api.main:app",
          "--host", "127.0.0.1", "--port", backend_port, "--workers", "1",
          "--ws-max-size", str(get_ws_max_size()), "--timeout-keep-alive", "65"],
         ["node", str(root / "web/.next/standalone/server.js")],

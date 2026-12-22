@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.config import model_catalog as model_catalog_module
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.llm.config import clear_llm_config_cache, get_llm_config
+from wenjin.services.config import model_catalog as model_catalog_module
+from wenjin.services.config.model_catalog import ModelCatalogService
+from wenjin.services.llm.config import clear_llm_config_cache, get_llm_config
 
 pytestmark = pytest.mark.real_llm_resolver
 
@@ -100,8 +100,8 @@ def _clear_llm_cache() -> Any:
 
 
 def _run_starters(monkeypatch: pytest.MonkeyPatch, observed: list[str]) -> None:
-    from deeptutor.services import suggestions
-    import deeptutor.services.llm as llm
+    from wenjin.services import suggestions
+    import wenjin.services.llm as llm
 
     async def _complete(prompt: str, **kwargs: Any) -> str:
         observed.append(get_llm_config().model)
@@ -220,8 +220,8 @@ class _Runtime:
 
 
 def _run_title(monkeypatch: pytest.MonkeyPatch, observed: list[str]) -> _Runtime:
-    import deeptutor.services.llm as llm
-    from deeptutor.services.session import turn_runtime as turn_runtime_module
+    import wenjin.services.llm as llm
+    from wenjin.services.session import turn_runtime as turn_runtime_module
 
     async def _stream(**kwargs: Any):
         observed.append(get_llm_config().model)
@@ -258,7 +258,7 @@ def test_title_generation_inherits_the_turn_model_when_unconfigured(
 ) -> None:
     _pin(tmp_path, monkeypatch, None)
 
-    from deeptutor.services.llm.config import (
+    from wenjin.services.llm.config import (
         LLMConfig,
         reset_scoped_llm_config,
         set_scoped_llm_config,

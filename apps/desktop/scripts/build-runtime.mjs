@@ -14,8 +14,8 @@ const clear = folder => rm(folder, { recursive: true, force: true, maxRetries: 5
 // Usage: node scripts/build-runtime.mjs [--target macos-arm64|macos-x64|windows-x64] [--assemble] [--new-key]
 const target = await loadTarget();
 const WINDOWS = target.platform === 'win32';
-// Builds from the committed HEAD of the DeepTutor checkout this app lives in.
-const source = path.resolve(process.env.DEEPTUTOR_SOURCE || path.join(appRoot, '../..'));
+// Builds from the committed HEAD of the Wenjin checkout this app lives in.
+const source = path.resolve(process.env.WENJIN_SOURCE || path.join(appRoot, '../..'));
 const build = path.join(target.local, 'build');
 const runtime = target.runtime;
 const pythonDirectory = path.join(target.local, 'python-downloads', target.python.build);
@@ -60,7 +60,7 @@ if (!assembleOnly) {
 if (await sha256(nodeArchive) !== target.node.sha256) throw new Error('Node runtime checksum mismatch');
 await clear(runtime);
 await mkdir(path.join(runtime, 'core'), { recursive: true });
-for (const name of ['deeptutor', 'deeptutor_cli', 'assets', 'scripts', 'requirements', 'pyproject.toml', 'build_metadata.py', 'build_support.py', 'setup.py', 'LICENSE', 'THIRD_PARTY_NOTICES.md']) {
+for (const name of ['wenjin', 'wenjin_cli', 'assets', 'scripts', 'requirements', 'pyproject.toml', 'build_metadata.py', 'build_support.py', 'setup.py', 'LICENSE', 'THIRD_PARTY_NOTICES.md']) {
   await cp(path.join(build, name), path.join(runtime, 'core', name), {
     recursive: true, filter: file => !file.split(path.sep).includes('__pycache__'),
   });

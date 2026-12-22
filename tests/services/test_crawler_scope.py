@@ -16,7 +16,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from deeptutor.services.web_source import crawler, robots
+from wenjin.services.web_source import crawler, robots
 
 
 @pytest.fixture

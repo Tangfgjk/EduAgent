@@ -121,7 +121,7 @@ export interface TrayCreate {
  * each list is "everything this workspace allows", and picking some limits
  * the conversation to those. What is picked shows at the start of the
  * message itself, so the tray only has to say how many. The far side is
- * about people, not tools: who DeepTutor works with (partners) and who
+ * about people, not tools: who Wenjin works with (partners) and who
  * answers at all.
  *
  * A grip at the middle of its lower edge folds it up behind the box, by a
@@ -154,29 +154,29 @@ export function ComposerTray({
   const gripLabel = fold.away ? t("Expand") : t("Collapse");
   return (
     <m.div
-      className="dt-composer-tray"
+      className="wj-composer-tray"
       data-placement={placement}
       data-folded={fold.away || undefined}
       data-dragging={fold.dragging || undefined}
-      style={{ "--dt-tray-reveal": fold.reveal } as MotionStyle}
+      style={{ "--wj-tray-reveal": fold.reveal } as MotionStyle}
       {...fold.sheet}
     >
       <Tooltip
         label={gripLabel}
         side={placement === "up" ? "top" : "bottom"}
         suppressed={fold.dragging}
-        className="dt-tray-grip-anchor"
+        className="wj-tray-grip-anchor"
       >
         <button
           type="button"
-          className="dt-tray-grip"
+          className="wj-tray-grip"
           aria-label={gripLabel}
           aria-expanded={!fold.away}
           aria-controls={rowId}
           onKeyDown={fold.onGripKeyDown}
         />
       </Tooltip>
-      <div id={rowId} className="dt-tray-bar" inert={fold.away}>
+      <div id={rowId} className="wj-tray-bar" inert={fold.away}>
         {mode && <ModeMenu {...mode} placement={placement} />}
         {resources && controls?.skills !== false && <SkillsMenu {...resources} placement={placement} />}
         {resources && controls?.mcp !== false && <ConnectorsMenu {...resources} placement={placement} />}
@@ -302,7 +302,7 @@ function SkillList({
           );
         })}
         {!rows.length && (
-          <p className="dt-tray-empty">{t(options.length ? "navigation.noResults" : "composer.tray.noSkills")}</p>
+          <p className="wj-tray-empty">{t(options.length ? "navigation.noResults" : "composer.tray.noSkills")}</p>
         )}
       </TrayList>
       <TrayFoot>
@@ -329,9 +329,9 @@ function ConnectorsMenu({ catalog, selection, onChange, placement }: TrayResourc
       active={count > 0}
       dots={
         connectors.length > 0 && (
-          <span aria-hidden className="dt-tray-dots">
+          <span aria-hidden className="wj-tray-dots">
             {connectors.slice(0, 4).map((item) => (
-              <span key={item.option.id} className={`dt-tray-status ${STATUS_DOT[item.status]}`} />
+              <span key={item.option.id} className={`wj-tray-status ${STATUS_DOT[item.status]}`} />
             ))}
           </span>
         )
@@ -369,7 +369,7 @@ function ConnectorsMenu({ catalog, selection, onChange, placement }: TrayResourc
                   leading={
                     <>
                       <Plug size={14} strokeWidth={1.7} />
-                      <span className={`dt-tray-lead-status ${STATUS_DOT[item.status]}`} />
+                      <span className={`wj-tray-lead-status ${STATUS_DOT[item.status]}`} />
                     </>
                   }
                   title={item.option.name}
@@ -383,7 +383,7 @@ function ConnectorsMenu({ catalog, selection, onChange, placement }: TrayResourc
                 />
               );
             })}
-            {!connectors.length && <p className="dt-tray-empty">{t("composer.tray.noConnectors")}</p>}
+            {!connectors.length && <p className="wj-tray-empty">{t("composer.tray.noConnectors")}</p>}
           </TrayList>
           <TrayFoot>
             <TrayReuse kinds={["mcp"]} />

@@ -8,21 +8,21 @@ from uuid import uuid4
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.services.partner_groups.manager import LiveGroupTurn, PartnerGroupManager
-from deeptutor.services.partner_groups.models import (
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.services.partner_groups.manager import LiveGroupTurn, PartnerGroupManager
+from wenjin.services.partner_groups.models import (
     GroupMessage,
     PartnerGroupConfig,
     PartnerInvocation,
     utc_now,
 )
-from deeptutor.services.partner_groups.modes import DiscussionContext, PanelParallelMode
-from deeptutor.services.partner_groups.store import (
+from wenjin.services.partner_groups.modes import DiscussionContext, PanelParallelMode
+from wenjin.services.partner_groups.store import (
     PUBLIC_TRANSCRIPT_MAX_CHARS,
     GroupTranscriptStore,
     PartnerInvocationStore,
 )
-from deeptutor.services.partners.manager import (
+from wenjin.services.partners.manager import (
     PartnerConfig,
     PartnerGroupTurnResponse,
     PartnerManager,
@@ -32,7 +32,7 @@ from deeptutor.services.partners.manager import (
 @pytest.fixture
 def partners_root(tmp_path, monkeypatch):
     """Keep both global Partners and user-scoped Group files under tmp_path."""
-    from deeptutor.multi_user import paths
+    from wenjin.multi_user import paths
 
     admin_root = (tmp_path / "data").resolve()
     monkeypatch.setattr(paths, "PROJECT_ROOT", tmp_path)
@@ -41,8 +41,8 @@ def partners_root(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "SYSTEM_ROOT", admin_root / "system")
     monkeypatch.setattr(paths, "_path_services", {})
     admin_root.mkdir(parents=True, exist_ok=True)
-    from deeptutor.multi_user.context import reset_current_user, set_current_user
-    from deeptutor.multi_user.models import CurrentUser, UserScope
+    from wenjin.multi_user.context import reset_current_user, set_current_user
+    from wenjin.multi_user.models import CurrentUser, UserScope
 
     token = set_current_user(
         CurrentUser(
@@ -60,7 +60,7 @@ def partners_root(tmp_path, monkeypatch):
 
 @pytest.fixture
 def group_runtime(partners_root, monkeypatch):
-    import deeptutor.services.partner_groups.manager as group_manager_module
+    import wenjin.services.partner_groups.manager as group_manager_module
 
     partners = PartnerManager()
     partners.save_config("socrates", PartnerConfig(name="Socrates", emoji="🏛️"))
@@ -812,7 +812,7 @@ async def test_partner_trace_is_owner_visible_but_excluded_from_public_context(
     history = manager.history(group.group_id, "trace-session")
     assert history[-1]["events"][0]["content"] == "private scratch path"
 
-    from deeptutor.services.partner_groups.store import GroupTranscriptStore
+    from wenjin.services.partner_groups.store import GroupTranscriptStore
 
     # The public render path deliberately ignores the persisted event payload.
     rendered = GroupTranscriptStore(manager.store.group_dir(group.group_id)).render("trace-session")
@@ -1276,9 +1276,9 @@ async def test_debate_clash_round_cannot_propose_peer_questions(group_runtime, m
 @pytest.mark.asyncio
 @pytest.mark.parametrize("decision", ["approve", "reject"])
 async def test_chat_consult_waits_for_native_group_approval(group_runtime, monkeypatch, decision):
-    from deeptutor.services.partner_groups import consultation
-    import deeptutor.services.partner_groups.manager as module
-    from deeptutor.services.subagent.partner_group import PartnerGroupBackend
+    from wenjin.services.partner_groups import consultation
+    import wenjin.services.partner_groups.manager as module
+    from wenjin.services.subagent.partner_group import PartnerGroupBackend
 
     monkeypatch.setattr(consultation, "IDLE_SECONDS", 0.05)
     manager, partners, group = group_runtime
@@ -1339,8 +1339,8 @@ async def test_chat_consult_waits_for_native_group_approval(group_runtime, monke
 
 @pytest.mark.asyncio
 async def test_chat_consult_cancel_stops_group_generation(group_runtime, monkeypatch):
-    import deeptutor.services.partner_groups.manager as module
-    from deeptutor.services.subagent.partner_group import PartnerGroupBackend
+    import wenjin.services.partner_groups.manager as module
+    from wenjin.services.subagent.partner_group import PartnerGroupBackend
 
     manager, partners, group = group_runtime
     monkeypatch.setattr(module, "get_partner_group_manager", lambda: manager)
@@ -1377,9 +1377,9 @@ async def test_chat_consult_cancel_stops_group_generation(group_runtime, monkeyp
 async def test_chat_consult_includes_sidebar_questions_before_idle_boundary(
     group_runtime, monkeypatch
 ):
-    from deeptutor.services.partner_groups import consultation
-    import deeptutor.services.partner_groups.manager as module
-    from deeptutor.services.subagent.partner_group import PartnerGroupBackend
+    from wenjin.services.partner_groups import consultation
+    import wenjin.services.partner_groups.manager as module
+    from wenjin.services.subagent.partner_group import PartnerGroupBackend
 
     manager, partners, group = group_runtime
     monkeypatch.setattr(module, "get_partner_group_manager", lambda: manager)

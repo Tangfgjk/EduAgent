@@ -3,7 +3,7 @@ import wave
 
 import pytest
 
-from deeptutor.learning import classroom_av as av
+from wenjin.learning import classroom_av as av
 
 
 def page(id="a"):

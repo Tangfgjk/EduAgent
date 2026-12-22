@@ -4,12 +4,12 @@ import { createLucideIcon, type LucideIcon } from 'lucide-react'
  * The composer's own marks for the choices that mean "let Dito decide".
  *
  * Drawn on the same 24px grid and weight as the shelf icons, two-tone: the
- * body (`dt-duo`) carries a light wash of the line colour, so a mark reads as
+ * body (`wj-duo`) carries a light wash of the line colour, so a mark reads as
  * a shape and not a scribble at 14–16px, and it picks up the accent with the
  * row around it.
  */
-const duo = 'dt-duo'
-const solid = 'dt-duo-solid'
+const duo = 'wj-duo'
+const solid = 'wj-duo-solid'
 
 /** Skills as Dito needs them: a hand of cards, the front one lit. */
 export const SkillDeckIcon = createLucideIcon('skill-deck', [

@@ -7,12 +7,12 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 
-from deeptutor.services.codex_auth.constants import (
+from wenjin.services.codex_auth.constants import (
     CODEX_OAUTH_CLIENT_ID,
     CODEX_OAUTH_SCOPE,
 )
-from deeptutor.services.codex_auth.contracts import CodexAuthError, CodexCredentials
-from deeptutor.services.codex_auth.oauth import (
+from wenjin.services.codex_auth.contracts import CodexAuthError, CodexCredentials
+from wenjin.services.codex_auth.oauth import (
     CodexOAuthClient,
     LoopbackCallback,
     OAuthCallbackResult,

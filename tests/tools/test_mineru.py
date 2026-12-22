@@ -10,11 +10,11 @@ import zipfile
 import httpx as real_httpx
 import pytest
 
-from deeptutor.services.parsing.engines.mineru import backend as mineru_backend
-from deeptutor.services.parsing.engines.mineru import cloud as mineru_cloud
-from deeptutor.services.parsing.engines.mineru import config as mineru_config
-from deeptutor.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
-from deeptutor.services.parsing.engines.mineru.local import LocalParseReason, LocalParseResult
+from wenjin.services.parsing.engines.mineru import backend as mineru_backend
+from wenjin.services.parsing.engines.mineru import cloud as mineru_cloud
+from wenjin.services.parsing.engines.mineru import config as mineru_config
+from wenjin.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
+from wenjin.services.parsing.engines.mineru.local import LocalParseReason, LocalParseResult
 
 # ---------------------------------------------------------------------------
 # Config resolution
@@ -146,7 +146,7 @@ def test_parse_document_to_workdir_dispatches_office_local(
 
 
 def test_pdf_compatibility_wrapper_rejects_non_pdf(tmp_path: Path) -> None:
-    from deeptutor.services.parsing.engines.mineru import local as local_parser
+    from wenjin.services.parsing.engines.mineru import local as local_parser
 
     docx = tmp_path / "lesson.docx"
     docx.write_bytes(b"office")
@@ -254,7 +254,7 @@ def test_local_cli_version_rejects_unknown_command() -> None:
 
 
 def test_pdf_parser_streams_output_lines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.parsing.engines.mineru import local as pdf_parser
+    from wenjin.services.parsing.engines.mineru import local as pdf_parser
 
     pdf = tmp_path / "exam.pdf"
     pdf.write_bytes(b"%PDF-1.4")
@@ -283,7 +283,7 @@ def test_pdf_parser_streams_output_lines(tmp_path: Path, monkeypatch: pytest.Mon
 def test_document_parser_passes_docx_to_current_mineru_cli(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.parsing.engines.mineru import local as local_parser
+    from wenjin.services.parsing.engines.mineru import local as local_parser
 
     source = tmp_path / "lesson.docx"
     source.write_bytes(b"office")
@@ -309,7 +309,7 @@ def test_document_parser_passes_docx_to_current_mineru_cli(
 def test_document_parser_rejects_legacy_magic_pdf_for_office(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.parsing.engines.mineru import local as local_parser
+    from wenjin.services.parsing.engines.mineru import local as local_parser
 
     source = tmp_path / "lesson.docx"
     source.write_bytes(b"office")

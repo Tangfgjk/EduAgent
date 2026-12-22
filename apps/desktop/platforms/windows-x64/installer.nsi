@@ -1,14 +1,14 @@
-; Open DeepTutor for Windows installer. Built by package.mjs, which defines
+; Wenjin Desktop for Windows installer. Built by package.mjs, which defines
 ; SOURCE (packaged app folder), OUTFILE, ICON, VERSION and FILEVERSION.
 ; Installs for the current user only, so no administrator prompt.
 
 Unicode true
 !include "MUI2.nsh"
 
-!define APP "Open DeepTutor"
-!define EXE "Open DeepTutor.exe"
-!define REG "Software\Open DeepTutor"
-!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\Open DeepTutor"
+!define APP "Wenjin Desktop"
+!define EXE "Wenjin Desktop.exe"
+!define REG "Software\Wenjin Desktop"
+!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\Wenjin Desktop"
 
 Name "${APP}"
 OutFile "${OUTFILE}"
@@ -16,13 +16,13 @@ InstallDir "$LOCALAPPDATA\Programs\${APP}"
 InstallDirRegKey HKCU "${REG}" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-BrandingText "Open DeepTutor for Windows v${VERSION}"
+BrandingText "Wenjin Desktop for Windows v${VERSION}"
 
 VIProductVersion "${FILEVERSION}"
 VIAddVersionKey "ProductName" "${APP}"
-VIAddVersionKey "FileDescription" "Open DeepTutor for Windows v${VERSION} Setup"
-VIAddVersionKey "CompanyName" "HKUDS"
-VIAddVersionKey "LegalCopyright" "Copyright HKUDS. Licensed under Apache-2.0."
+VIAddVersionKey "FileDescription" "Wenjin Desktop for Windows v${VERSION} Setup"
+VIAddVersionKey "CompanyName" "Wenjin"
+VIAddVersionKey "LegalCopyright" "Copyright Wenjin. Licensed under Apache-2.0."
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${FILEVERSION}"
 
@@ -39,7 +39,7 @@ VIAddVersionKey "FileVersion" "${FILEVERSION}"
 
 ; The app's own files, never the whole folder: the user may have chosen a
 ; folder that holds other things. Learning data lives in
-; %LOCALAPPDATA%\Open DeepTutor and survives upgrades and uninstalls.
+; %LOCALAPPDATA%\Wenjin Desktop and survives upgrades and uninstalls.
 !macro RemoveAppFiles
   RMDir /r "$INSTDIR\resources"
   RMDir /r "$INSTDIR\locales"
@@ -71,9 +71,9 @@ Section
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "${REG}" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "Open DeepTutor for Windows"
+  WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "Wenjin Desktop for Windows"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINSTALL}" "Publisher" "HKUDS"
+  WriteRegStr HKCU "${UNINSTALL}" "Publisher" "Wenjin"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\${EXE}"
   WriteRegStr HKCU "${UNINSTALL}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL}" "UninstallString" '"$INSTDIR\Uninstall ${APP}.exe"'

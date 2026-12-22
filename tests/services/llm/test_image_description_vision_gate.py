@@ -15,13 +15,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.config import model_catalog, provider_runtime
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.llm import image_description
-from deeptutor.services.llm.capabilities import set_catalog_capability_overrides
-from deeptutor.services.llm.image_caption_batch import ImageCaptionBatcher
-from deeptutor.services.llm.image_description import resolve_image_description_config
-from deeptutor.services.model_selection.llm import list_llm_options
+from wenjin.services.config import model_catalog, provider_runtime
+from wenjin.services.config.model_catalog import ModelCatalogService
+from wenjin.services.llm import image_description
+from wenjin.services.llm.capabilities import set_catalog_capability_overrides
+from wenjin.services.llm.image_caption_batch import ImageCaptionBatcher
+from wenjin.services.llm.image_description import resolve_image_description_config
+from wenjin.services.model_selection.llm import list_llm_options
 
 GATEWAY_BASE_URL = "http://localhost:11434/v1"
 SELECTION = {"profile_id": "gateway", "model_id": "m"}

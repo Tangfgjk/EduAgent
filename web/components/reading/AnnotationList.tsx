@@ -102,7 +102,7 @@ export function AnnotationList({
           </p>
         </div>
       ) : (
-        <div className="dt-reader-scroll min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
+        <div className="wj-reader-scroll min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
           {groups.map(([locator, rows]) => (
             <section key={locator} className="mb-3 last:mb-1">
               <h4 className="sticky top-0 z-10 mb-1 bg-[color-mix(in_srgb,var(--background)_95%,transparent)] px-1 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--muted-foreground)] backdrop-blur">

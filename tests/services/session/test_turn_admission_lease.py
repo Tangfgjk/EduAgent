@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.runtime.coordination.memory import MemoryCoordinator
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.runtime.coordination.memory import MemoryCoordinator
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
 
 
 @pytest.mark.asyncio

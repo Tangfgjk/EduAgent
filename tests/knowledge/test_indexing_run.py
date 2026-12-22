@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.knowledge.indexing_run import (
+from wenjin.knowledge.indexing_run import (
     IndexingBusyError,
     IndexingCancelled,
     IndexingRun,
@@ -15,7 +15,7 @@ from deeptutor.knowledge.indexing_run import (
     request_cancel,
     visible_run,
 )
-from deeptutor.services.rag.index_versioning import (
+from wenjin.services.rag.index_versioning import (
     EmbeddingSignature,
     list_kb_versions,
     resolve_storage_dir_for_rebuild,
@@ -110,7 +110,7 @@ def test_incomplete_version_is_not_queryable_and_previous_version_survives(tmp_p
     write_version_meta(tmp_path, signature, old)
     candidate = resolve_storage_dir_for_rebuild(tmp_path, signature, publication_guard=True)
     (candidate / "docstore.json").write_text("partial")
-    from deeptutor.services.rag.index_probe import inspect_provider_index
+    from wenjin.services.rag.index_probe import inspect_provider_index
 
     assert not inspect_provider_index("llamaindex", candidate).ready
     versions = list_kb_versions(tmp_path)
@@ -129,7 +129,7 @@ def test_real_persisted_index_reloads_and_missing_vectors_fail(tmp_path, monkeyp
     from llama_index.core import Document, Settings, VectorStoreIndex
     from llama_index.core.embeddings import MockEmbedding
 
-    from deeptutor.services.rag.pipelines.llamaindex import storage
+    from wenjin.services.rag.pipelines.llamaindex import storage
 
     monkeypatch.setattr(Settings, "_embed_model", MockEmbedding(embed_dim=4))
     index = VectorStoreIndex.from_documents(
@@ -152,15 +152,15 @@ async def test_mineru_failure_publishes_remaining_documents_as_partial(
     from llama_index.core import Settings
     from llama_index.core.embeddings import MockEmbedding
 
-    from deeptutor.services import parsing
-    from deeptutor.services.parsing import service as parse_module
-    from deeptutor.services.parsing.base import ReadinessReport
-    from deeptutor.services.parsing.engines.mineru import backend
-    from deeptutor.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
-    from deeptutor.services.parsing.engines.mineru.engine import MinerUParser
-    from deeptutor.services.rag.pipelines.llamaindex import storage, vector_store
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
-    from deeptutor.services.rag.service import RAGService
+    from wenjin.services import parsing
+    from wenjin.services.parsing import service as parse_module
+    from wenjin.services.parsing.base import ReadinessReport
+    from wenjin.services.parsing.engines.mineru import backend
+    from wenjin.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
+    from wenjin.services.parsing.engines.mineru.engine import MinerUParser
+    from wenjin.services.rag.pipelines.llamaindex import storage, vector_store
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.services.rag.service import RAGService
 
     kb_dir = tmp_path / "kb"
     raw = kb_dir / "raw"
@@ -227,10 +227,10 @@ async def test_mineru_failure_publishes_remaining_documents_as_partial(
 async def test_readiness_is_local_and_cancel_requires_writable_owned_task(tmp_path, monkeypatch):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import knowledge
-    from deeptutor.services.embedding import config
-    from deeptutor.services.parsing import base
-    from deeptutor.services.parsing.engines import factory
+    from wenjin.api.routers import knowledge
+    from wenjin.services.embedding import config
+    from wenjin.services.parsing import base
+    from wenjin.services.parsing.engines import factory
 
     resource = SimpleNamespace(name="kb", base_dir=tmp_path)
     monkeypatch.setattr(knowledge, "resolve_kb", lambda name: resource)
@@ -265,7 +265,7 @@ _READ_TEXT = Path.read_text
 
 def _lock_reads(monkeypatch, path: Path, failures: int) -> list[Path]:
     """Deny the next *failures* reads of *path* like a Windows sharing lock."""
-    from deeptutor.services import file_io
+    from wenjin.services import file_io
 
     attempts: list[Path] = []
 

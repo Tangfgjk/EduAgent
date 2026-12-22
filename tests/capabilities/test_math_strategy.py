@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.learning import akt_cpu, diagnostic_agent
-from deeptutor.learning import math_bank as bank
-from deeptutor.learning import math_strategy as strategy
-from deeptutor.learning.storage import LearningStore
-from deeptutor.services.llm import factory
 from tests.capabilities.test_math_teaching import course
+from wenjin.learning import akt_cpu, diagnostic_agent
+from wenjin.learning import math_bank as bank
+from wenjin.learning import math_strategy as strategy
+from wenjin.learning.storage import LearningStore
+from wenjin.services.llm import factory
 
 PLAN = dict(target=0, intent="practice", difficulty=1, low=65, high=85, count=2, scaffold="hint")
 
@@ -105,7 +105,7 @@ def session(tmp_path, monkeypatch):
     monkeypatch.setattr(bank, "current_workspace_id", lambda: "test")
     monkeypatch.setattr(bank, "resources", lambda d: catalog())
     monkeypatch.setattr(akt_cpu, "predict_candidates", lambda e, t: [0.72] * len(t))
-    monkeypatch.setattr("deeptutor.learning.personal_training.active_parameters", lambda *_: None)
+    monkeypatch.setattr("wenjin.learning.personal_training.active_parameters", lambda *_: None)
     monkeypatch.setattr(
         diagnostic_agent,
         "personal_config",

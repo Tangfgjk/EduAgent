@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers.auth import _learning_surface_for_path
+from wenjin.api.routers.auth import _learning_surface_for_path
 
 
 @pytest.mark.parametrize(
@@ -214,8 +214,8 @@ def test_route_template_is_passed_to_surface_guard(monkeypatch) -> None:
     import asyncio
     from types import SimpleNamespace
 
-    from deeptutor.api.routers.auth import require_learning_surface
-    from deeptutor.multi_user import learning_access
+    from wenjin.api.routers.auth import require_learning_surface
+    from wenjin.multi_user import learning_access
 
     observed = []
     monkeypatch.setattr(learning_access, "assert_learning_surface", observed.append)
@@ -231,8 +231,8 @@ def test_route_template_is_passed_to_surface_guard(monkeypatch) -> None:
 
 
 def test_fastapi_guard_denies_kb_diagnostics_but_allows_browsing(monkeypatch) -> None:
-    from deeptutor.api.routers.auth import require_auth, require_learning_surface
-    from deeptutor.multi_user import learning_access
+    from wenjin.api.routers.auth import require_auth, require_learning_surface
+    from wenjin.multi_user import learning_access
 
     def deny_unmapped(surface: str) -> None:
         if not surface:
@@ -263,13 +263,13 @@ def test_put_restrictions_flips_standard_preset_to_learner(
     import asyncio
     from types import SimpleNamespace
 
-    from deeptutor.api.routers import multi_user
-    from deeptutor.api.routers.multi_user import (
+    from wenjin.api.routers import multi_user
+    from wenjin.api.routers.multi_user import (
         GuardianRestrictionsPayload,
         put_guardian_restrictions,
     )
-    from deeptutor.multi_user.grants import load_grant
-    from deeptutor.multi_user.identity import get_user_by_id
+    from wenjin.multi_user.grants import load_grant
+    from wenjin.multi_user.identity import get_user_by_id
 
     # The first account in an empty store is promoted to admin by save_user;
     # seed a bootstrap account first so the learner keeps role="user".
@@ -311,9 +311,9 @@ def test_failed_grant_save_does_not_change_standard_preset(
 
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import multi_user
-    from deeptutor.multi_user.grants import load_grant
-    from deeptutor.multi_user.identity import get_user_by_id
+    from wenjin.api.routers import multi_user
+    from wenjin.multi_user.grants import load_grant
+    from wenjin.multi_user.identity import get_user_by_id
 
     seed_user("bootstrap-admin")
     record = seed_user("student-standard")
@@ -349,9 +349,9 @@ def test_failed_grant_io_reports_error_without_preset_change(
 
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import multi_user
-    from deeptutor.multi_user import grants
-    from deeptutor.multi_user.identity import get_user_by_id
+    from wenjin.api.routers import multi_user
+    from wenjin.multi_user import grants
+    from wenjin.multi_user.identity import get_user_by_id
 
     seed_user("bootstrap-admin")
     record = seed_user("student-standard")
@@ -398,9 +398,9 @@ def test_failed_preset_update_restores_previous_grant(
 
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import multi_user
-    from deeptutor.multi_user.grants import grant_path, load_grant, save_grant
-    from deeptutor.multi_user.identity import get_user_by_id
+    from wenjin.api.routers import multi_user
+    from wenjin.multi_user.grants import grant_path, load_grant, save_grant
+    from wenjin.multi_user.identity import get_user_by_id
 
     seed_user("bootstrap-admin")
     record = seed_user("student-standard")
@@ -455,9 +455,9 @@ def test_preset_failure_keeps_a_later_grant_write(
 
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import multi_user
-    from deeptutor.multi_user.grants import load_grant, save_grant
-    from deeptutor.multi_user.identity import get_user_by_id
+    from wenjin.api.routers import multi_user
+    from wenjin.multi_user.grants import load_grant, save_grant
+    from wenjin.multi_user.identity import get_user_by_id
 
     seed_user("bootstrap-admin")
     record = seed_user("student-standard")
@@ -512,8 +512,8 @@ def test_failed_grant_rollback_reports_storage_error(
 
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import multi_user
-    from deeptutor.multi_user import grants
+    from wenjin.api.routers import multi_user
+    from wenjin.multi_user import grants
 
     seed_user("bootstrap-admin")
     record = seed_user("student-standard")
@@ -550,7 +550,7 @@ def test_failed_grant_rollback_reports_storage_error(
 
 
 def test_set_preset_checks_expected_user_id(mu_isolated_root, seed_user) -> None:
-    from deeptutor.multi_user.identity import get_user_by_id, set_preset
+    from wenjin.multi_user.identity import get_user_by_id, set_preset
 
     seed_user("bootstrap-admin")
     record = seed_user("student-standard")
@@ -564,10 +564,10 @@ def test_set_preset_checks_expected_user_id(mu_isolated_root, seed_user) -> None
 def test_learner_proxy_list_obeys_reading_policy_over_http(
     monkeypatch, mu_isolated_root, surfaces, expected, nested_router
 ) -> None:
-    from deeptutor.api.routers import auth, knowledge
-    from deeptutor.multi_user import learning_access
-    from deeptutor.multi_user.identity import save_user
-    from deeptutor.services.auth import TokenPayload, hash_password
+    from wenjin.api.routers import auth, knowledge
+    from wenjin.multi_user import learning_access
+    from wenjin.multi_user.identity import save_user
+    from wenjin.services.auth import TokenPayload, hash_password
 
     save_user("admin", hash_password("admin-password"), role="admin")
     learner = save_user("student", hash_password("student-password"), preset="learner")
@@ -608,11 +608,11 @@ def display_settings_http(monkeypatch, mu_isolated_root, as_user):
     """Real JWT auth, persisted learner policies, and isolated account preferences."""
     import secrets
 
-    from deeptutor.api.routers import auth, settings
-    from deeptutor.multi_user.grants import learner_grant, save_grant
-    from deeptutor.multi_user.identity import save_user
-    from deeptutor.services import auth as auth_service
-    from deeptutor.services.settings.interface_settings import update_ui_settings
+    from wenjin.api.routers import auth, settings
+    from wenjin.multi_user.grants import learner_grant, save_grant
+    from wenjin.multi_user.identity import save_user
+    from wenjin.services import auth as auth_service
+    from wenjin.services.settings.interface_settings import update_ui_settings
 
     save_user("display-admin", "unused-fixture-password-hash", role="admin")
     monkeypatch.setattr(auth, "AUTH_ENABLED", True)
@@ -707,8 +707,8 @@ def test_display_personal_exception_requires_exact_method_and_resolved_route(
 
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import auth
-    from deeptutor.multi_user import learning_access
+    from wenjin.api.routers import auth
+    from wenjin.multi_user import learning_access
 
     def deny_ungranted(surface):
         assert surface == ""
@@ -743,9 +743,9 @@ def test_learner_voice_endpoints_are_exact(path, method, expected):
 
 
 def test_voice_router_uses_learner_surface_guard(monkeypatch):
-    from deeptutor.api.routers import voice
-    from deeptutor.api.routers.auth import require_auth, require_learning_surface
-    from deeptutor.multi_user import learning_access
+    from wenjin.api.routers import voice
+    from wenjin.api.routers.auth import require_auth, require_learning_surface
+    from wenjin.multi_user import learning_access
 
     observed = []
     def admit_chat(surface):

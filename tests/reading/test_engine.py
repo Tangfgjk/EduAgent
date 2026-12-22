@@ -13,7 +13,11 @@ import zipfile
 
 import pytest
 
-from deeptutor.reading import (
+from tests.docx_math_fixture import (
+    EXPECTED_EQUATION_PARAGRAPHS,
+    native_equation_docx_bytes,
+)
+from wenjin.reading import (
     Annotation,
     MaterialNotFound,
     ReadingError,
@@ -29,19 +33,15 @@ from deeptutor.reading import (
     search_material,
     verify_quote,
 )
-from deeptutor.reading.extract import (
+from wenjin.reading.extract import (
     SECTION_TARGET_CHARS,
     extract_material,
     first_line_label,
     split_into_sections,
 )
-from deeptutor.reading.models import parse_text_selectors
-from deeptutor.reading.search import normalise, search_units, terms_of
-from deeptutor.utils.document_images import MAX_INLINE_IMAGE_EDGE
-from tests.docx_math_fixture import (
-    EXPECTED_EQUATION_PARAGRAPHS,
-    native_equation_docx_bytes,
-)
+from wenjin.reading.models import parse_text_selectors
+from wenjin.reading.search import normalise, search_units, terms_of
+from wenjin.utils.document_images import MAX_INLINE_IMAGE_EDGE
 
 pymupdf = pytest.importorskip("pymupdf")
 
@@ -511,7 +511,7 @@ def test_epub_store_normalizes_finder_packages_for_browser_readers(
 def test_position_round_trip_validates_locator_and_anchor(
     store: ReadingStore, tmp_path: Path
 ) -> None:
-    from deeptutor.reading import ReadingPosition
+    from wenjin.reading import ReadingPosition
 
     manifest = store.ingest(_write_epub(tmp_path / "book.epub"))
     saved = store.save_position(
@@ -608,7 +608,7 @@ def test_reupload_upgrades_legacy_epub_when_it_has_no_annotations(
 def test_legacy_epub_upgrade_discards_out_of_range_position(
     store: ReadingStore, tmp_path: Path
 ) -> None:
-    from deeptutor.reading import ReadingPosition
+    from wenjin.reading import ReadingPosition
 
     path = _write_epub(tmp_path / "book.epub")
     first = store.ingest(path)
@@ -634,7 +634,7 @@ def test_legacy_epub_upgrade_discards_out_of_range_position(
 def test_reupload_rejects_legacy_epub_upgrade_with_annotations(
     store: ReadingStore, tmp_path: Path
 ) -> None:
-    from deeptutor.reading import ReadingUpgradeConflict
+    from wenjin.reading import ReadingUpgradeConflict
 
     path = _write_epub(tmp_path / "book.epub")
     first = store.ingest(path)

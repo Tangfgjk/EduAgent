@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from deeptutor.agents.loop.pipeline import AgenticLoopPipeline
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.providers.view import ProviderToolView
+from wenjin.agents.loop.pipeline import AgenticLoopPipeline
+from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+from wenjin.core.context import UnifiedContext
+from wenjin.runtime.providers.view import ProviderToolView
 
 
 @pytest.mark.asyncio
@@ -18,8 +18,8 @@ async def test_outline_tools_remain_discoverable_and_load_in_the_same_live_surfa
         self._deferred_pool = []
 
     monkeypatch.setattr(AgenticLoopPipeline, "_prepare_deferred_tools", providers)
-    monkeypatch.setattr("deeptutor.services.mcp.load_loaded_tools", lambda _: set())
-    monkeypatch.setattr("deeptutor.services.mcp.session_state.record_loaded_tools", lambda *_: None)
+    monkeypatch.setattr("wenjin.services.mcp.load_loaded_tools", lambda _: set())
+    monkeypatch.setattr("wenjin.services.mcp.session_state.record_loaded_tools", lambda *_: None)
     pipeline = MasteryLoopPipeline(language="en")
     context = UnifiedContext(
         session_id="synthetic",
@@ -62,7 +62,7 @@ async def test_outline_mode_keeps_immediately_needed_schemas(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_loaded_outline_schema_survives_a_later_turn_with_provider_loader(monkeypatch):
-    from deeptutor.runtime.registry.deferred_tools import DeferredToolLoader
+    from wenjin.runtime.registry.deferred_tools import DeferredToolLoader
 
     async def providers(self, context):
         # The external provider loader knows no capability names; the local
@@ -76,7 +76,7 @@ async def test_loaded_outline_schema_survives_a_later_turn_with_provider_loader(
         self._deferred_loader = loader
 
     monkeypatch.setattr(AgenticLoopPipeline, "_prepare_deferred_tools", providers)
-    monkeypatch.setattr("deeptutor.services.mcp.load_loaded_tools", lambda _: {"mastery_revise"})
+    monkeypatch.setattr("wenjin.services.mcp.load_loaded_tools", lambda _: {"mastery_revise"})
     pipeline = MasteryLoopPipeline(language="en")
     context = UnifiedContext(
         session_id="synthetic",

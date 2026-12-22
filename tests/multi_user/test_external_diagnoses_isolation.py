@@ -1,15 +1,15 @@
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.learning.external_diagnosis_models import ExternalCommitRequest
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
 from tests.capabilities.test_external_diagnoses import request
+from wenjin.learning.external_diagnosis_models import ExternalCommitRequest
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
 async def test_external_import_routes_are_owner_scoped(as_user):
-    from deeptutor.api.routers.mastery_path import (
+    from wenjin.api.routers.mastery_path import (
         commit_external_diagnosis,
         get_diagnostic_import_impact,
         get_external_diagnoses,
@@ -62,9 +62,9 @@ async def test_external_import_routes_are_owner_scoped(as_user):
 
 @pytest.mark.asyncio
 async def test_same_account_different_workspace_cannot_read_imports(as_user):
-    from deeptutor.api.routers.mastery_path import get_external_diagnoses
-    from deeptutor.services.workspace.context import workspace_context
-    from deeptutor.services.workspace.service import get_content_workspace_service
+    from wenjin.api.routers.mastery_path import get_external_diagnoses
+    from wenjin.services.workspace.context import workspace_context
+    from wenjin.services.workspace.service import get_content_workspace_service
 
     with as_user("owner"):
         service = get_content_workspace_service()

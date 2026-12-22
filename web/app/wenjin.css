@@ -7,23 +7,23 @@
 }
 .wenjin-sidebar-brand strong { display: block; font-size: 17px; line-height: 1.3; letter-spacing: .12em; }
 .wenjin-sidebar-brand small { display: block; margin-top: 3px; color: var(--muted-foreground); font-size: 11px; }
-.dt-product-sidebar { --dt-nav-row: 36px; --dt-nav-radius: 9px; }
-.dt-product-sidebar:not(.dt-rail) .dt-sidebar-header {
+.wj-product-sidebar { --wj-nav-row: 36px; --wj-nav-radius: 9px; }
+.wj-product-sidebar:not(.wj-rail) .wj-sidebar-header {
   margin: 0 9px 10px;
   padding: 3px 5px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--card);
 }
-.dt-product-sidebar .dt-category-bar { margin-bottom: 7px; }
-.dt-category-bar:not(.is-collapsed) [role="tablist"] {
+.wj-product-sidebar .wj-category-bar { margin-bottom: 7px; }
+.wj-category-bar:not(.is-collapsed) [role="tablist"] {
   gap: 3px;
   padding: 3px;
   border-radius: 11px;
   background: var(--muted);
 }
-.dt-category-bar [role="tab"].is-active { color: var(--primary-foreground); }
-.dt-category-bar .dt-category-pill { background: var(--primary); }
+.wj-category-bar [role="tab"].is-active { color: var(--primary-foreground); }
+.wj-category-bar .wj-category-pill { background: var(--primary); }
 .wenjin-today { --wenjin-desk-radius: 16px; }
 .wenjin-today-heading {
   margin: 20px 0 24px;
@@ -115,7 +115,7 @@
 /* The existing mobile page header already provides the title and action. */
 @media (max-width: 767px) {
   .wenjin-today-heading { display: none; }
-  .wenjin-today .dt-page-header h1 {
+  .wenjin-today .wj-page-header h1 {
     font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
   }
 }
@@ -129,7 +129,7 @@
 .wenjin-account-trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .wenjin-account-avatar { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); }
 /* Override the shared downward popover's top anchor for this upward menu. */
-.dt-popover.wenjin-account-panel {
+.wj-popover.wenjin-account-panel {
   top: auto;
   bottom: calc(100% + 10px);
   left: 0;
@@ -147,8 +147,8 @@
   z-index: 70;
 }
 .wenjin-account-summary { display: flex; align-items: center; gap: 10px; padding: 10px 10px 12px; }
-.wenjin-account-panel .dt-menu-divider { margin: 4px 6px 7px; }
-.wenjin-account-panel :is(.dt-menu-item, .dt-menu-slot a, .dt-menu-slot button) {
+.wenjin-account-panel .wj-menu-divider { margin: 4px 6px 7px; }
+.wenjin-account-panel :is(.wj-menu-item, .wj-menu-slot a, .wj-menu-slot button) {
   min-height: 40px;
   padding: 9px 10px;
   gap: 11px;
@@ -156,6 +156,6 @@
   font-size: 13px;
 }
 .wenjin-account-panel :is(a, button):focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-.wenjin-account-panel .dt-menu-slot button:last-child { margin-top: 6px; border-top: 1px solid var(--border); border-radius: 0 0 9px 9px; }
+.wenjin-account-panel .wj-menu-slot button:last-child { margin-top: 6px; border-top: 1px solid var(--border); border-radius: 0 0 9px 9px; }
 .wenjin-account-trigger[aria-expanded="true"] { background: var(--accent); }
 .wenjin-account-menu.is-compact .wenjin-account-panel { left: calc(100% + 12px); bottom: 0; }

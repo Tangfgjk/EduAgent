@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.cli_apps.models import AppRuntime, InstallKind
-from deeptutor.services.cli_apps.paths import abi_stamp, bin_dir, runtime_dir
-from deeptutor.services.cli_apps.provider import (
+from wenjin.services.cli_apps.models import AppRuntime, InstallKind
+from wenjin.services.cli_apps.paths import abi_stamp, bin_dir, runtime_dir
+from wenjin.services.cli_apps.provider import (
     CliAppTool,
     authorized_apps,
     build_app_tools,
 )
-from deeptutor.services.cli_apps.state import InstalledApp, record_install, set_app_enabled
+from wenjin.services.cli_apps.state import InstalledApp, record_install, set_app_enabled
 
 REAL_APP = "blender"  # an id that exists in the vendored catalog
 
@@ -229,11 +229,11 @@ def test_a_string_of_args_is_split_without_shell_semantics() -> None:
 
     async def _fake_run(app, args, **kwargs):
         captured["args"] = list(args)
-        from deeptutor.services.sandbox.spec import ExecResult
+        from wenjin.services.sandbox.spec import ExecResult
 
         return ExecResult(stdout="ok")
 
-    import deeptutor.services.cli_apps.provider as provider_module
+    import wenjin.services.cli_apps.provider as provider_module
 
     original = provider_module.run_app
     provider_module.run_app = _fake_run  # type: ignore[assignment]
@@ -251,11 +251,11 @@ def test_a_non_zero_exit_is_the_apps_answer_not_a_tool_failure(monkeypatch) -> N
     tool = build_app_tools((_install(),))[0]
 
     async def _fake_run(app, args, **kwargs):
-        from deeptutor.services.sandbox.spec import ExecResult
+        from wenjin.services.sandbox.spec import ExecResult
 
         return ExecResult(stdout="no scenes found", exit_code=2)
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.provider.run_app", _fake_run)
+    monkeypatch.setattr("wenjin.services.cli_apps.provider.run_app", _fake_run)
     result = asyncio.run(tool.execute(args=["scene", "list"]))
 
     assert result.success is True
@@ -267,11 +267,11 @@ def test_a_broken_sandbox_is_a_failure(monkeypatch) -> None:
     tool = build_app_tools((_install(),))[0]
 
     async def _fake_run(app, args, **kwargs):
-        from deeptutor.services.sandbox.spec import ExecResult
+        from wenjin.services.sandbox.spec import ExecResult
 
         return ExecResult(error="no sandbox backend available")
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.provider.run_app", _fake_run)
+    monkeypatch.setattr("wenjin.services.cli_apps.provider.run_app", _fake_run)
     result = asyncio.run(tool.execute(args=["--help"]))
 
     assert result.success is False
@@ -282,11 +282,11 @@ def test_the_argv_and_app_id_are_reported_for_the_activity_view(monkeypatch) -> 
     tool = build_app_tools((_install(),))[0]
 
     async def _fake_run(app, args, **kwargs):
-        from deeptutor.services.sandbox.spec import ExecResult
+        from wenjin.services.sandbox.spec import ExecResult
 
         return ExecResult(stdout="done")
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.provider.run_app", _fake_run)
+    monkeypatch.setattr("wenjin.services.cli_apps.provider.run_app", _fake_run)
     result = asyncio.run(tool.execute(args=["render", "--out", "a.png"]))
 
     assert result.metadata["cli_app"] == REAL_APP
@@ -304,17 +304,17 @@ def test_a_file_the_app_wrote_is_surfaced_as_a_link(
     (workdir / "out.png").write_bytes(b"\x89PNG\r\n\x1a\n")
 
     async def _fake_run(app, args, **kwargs):
-        from deeptutor.services.sandbox.spec import ExecResult
+        from wenjin.services.sandbox.spec import ExecResult
 
         return ExecResult(stdout="wrote out.png")
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.provider.run_app", _fake_run)
+    monkeypatch.setattr("wenjin.services.cli_apps.provider.run_app", _fake_run)
     # Real artifact rows, built by the same helper exec uses — only the path
     # policy is bypassed, because that is tested where it lives.
-    from deeptutor.services.sandbox.artifacts import SandboxArtifact, SandboxArtifactBatch
+    from wenjin.services.sandbox.artifacts import SandboxArtifact, SandboxArtifactBatch
 
     monkeypatch.setattr(
-        "deeptutor.services.sandbox.artifacts.collect_public_artifact_batch",
+        "wenjin.services.sandbox.artifacts.collect_public_artifact_batch",
         lambda _workdir, **_kwargs: SandboxArtifactBatch(
             artifacts=(
                 SandboxArtifact(
@@ -344,11 +344,11 @@ def test_the_tool_takes_its_workdir_from_the_pipeline_not_from_itself(monkeypatc
 
     async def _fake_run(app, args, **kwargs):
         captured.update(kwargs)
-        from deeptutor.services.sandbox.spec import ExecResult
+        from wenjin.services.sandbox.spec import ExecResult
 
         return ExecResult(stdout="")
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.provider.run_app", _fake_run)
+    monkeypatch.setattr("wenjin.services.cli_apps.provider.run_app", _fake_run)
     asyncio.run(tool.execute(args=["x"], _sandbox_workdir="/turn/cli", _sandbox_user_id="u_ada"))
 
     assert captured["workdir"] == "/turn/cli"
@@ -374,8 +374,8 @@ def _run_with_heartbeat(
     monkeypatch: pytest.MonkeyPatch, *, seconds: float, sink: object | None
 ) -> tuple[object, _Sink | None]:
     """Execute the tool against a run that takes *seconds*, with a fast schedule."""
-    import deeptutor.services.cli_apps.provider as provider_module
-    from deeptutor.services.sandbox.spec import ExecResult
+    import wenjin.services.cli_apps.provider as provider_module
+    from wenjin.services.sandbox.spec import ExecResult
 
     monkeypatch.setattr(provider_module, "_HEARTBEAT_SCHEDULE_S", (0.02, 0.02))
 
@@ -435,7 +435,7 @@ def test_a_failing_sink_cannot_fail_the_run(monkeypatch: pytest.MonkeyPatch) -> 
 def test_the_heartbeat_does_not_swallow_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     """A raise from the run has to keep propagating, or a broken sandbox would
     read as a successful call with no output."""
-    import deeptutor.services.cli_apps.provider as provider_module
+    import wenjin.services.cli_apps.provider as provider_module
 
     monkeypatch.setattr(provider_module, "_HEARTBEAT_SCHEDULE_S", (0.02, 0.02))
 
@@ -474,7 +474,7 @@ def test_the_apps_own_bin_comes_first_and_the_host_path_is_not_discarded(
     ``env: node: No such file or directory``, which a real install reproduced
     while all of these tests passed.
     """
-    from deeptutor.services.cli_apps.runner import _env_for
+    from wenjin.services.cli_apps.runner import _env_for
 
     monkeypatch.setenv("PATH", "/opt/homebrew/bin:/usr/bin")
     app = _install()
@@ -493,7 +493,7 @@ def test_the_apps_own_bin_comes_first_and_the_host_path_is_not_discarded(
 def test_the_app_environment_carries_no_application_secrets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.cli_apps.runner import _env_for
+    from wenjin.services.cli_apps.runner import _env_for
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-live-secret")
     env = _env_for(_install())
@@ -505,7 +505,7 @@ def test_the_app_environment_carries_no_application_secrets(
 def test_an_abi_mismatch_refuses_with_an_actionable_message(monkeypatch) -> None:
     """A venv's console scripts hard-code the interpreter that built them, so a
     base-image bump would otherwise surface as a bare ENOENT mid-turn."""
-    from deeptutor.services.cli_apps.runner import run_app
+    from wenjin.services.cli_apps.runner import run_app
 
     app = _install(abi="cpython-3.9-linux")
     executable = bin_dir(app.id, app.runtime)
@@ -521,8 +521,8 @@ def test_an_abi_mismatch_refuses_with_an_actionable_message(monkeypatch) -> None
 
 
 def test_an_app_whose_files_are_gone_reports_that_rather_than_a_spawn_error() -> None:
-    from deeptutor.services.cli_apps.runner import run_app
-    from deeptutor.services.i18n import t
+    from wenjin.services.cli_apps.runner import run_app
+    from wenjin.services.i18n import t
 
     app = _install()
     result = asyncio.run(run_app(app, ["--help"], user_id="u_ada"))

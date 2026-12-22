@@ -4,13 +4,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.discord import DiscordChannel, DiscordConfig
-from deeptutor.partners.channels.email import EmailChannel, EmailConfig
-from deeptutor.partners.channels.mattermost import MattermostChannel, MattermostConfig
-from deeptutor.partners.channels.slack import SlackChannel, SlackConfig
-from deeptutor.partners.channels.telegram import TelegramChannel, TelegramConfig
-from deeptutor.partners.channels.zulip import ZulipChannel, ZulipConfig
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels.discord import DiscordChannel, DiscordConfig
+from wenjin.partners.channels.email import EmailChannel, EmailConfig
+from wenjin.partners.channels.mattermost import MattermostChannel, MattermostConfig
+from wenjin.partners.channels.slack import SlackChannel, SlackConfig
+from wenjin.partners.channels.telegram import TelegramChannel, TelegramConfig
+from wenjin.partners.channels.zulip import ZulipChannel, ZulipConfig
 
 
 @pytest.mark.asyncio

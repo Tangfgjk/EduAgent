@@ -7,17 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.path_service import PathService
-from deeptutor.services.workspace.execution import prepare_workspace_execution_env
-from deeptutor.tools.exec_tool import ExecTool
-from deeptutor.tools.workspace import WorkspacePresentTool
+from wenjin.services.path_service import PathService
+from wenjin.services.workspace.execution import prepare_workspace_execution_env
+from wenjin.tools.exec_tool import ExecTool
+from wenjin.tools.workspace import WorkspacePresentTool
 
 
 def _workspace_service(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    import deeptutor.services.workspace as workspace_package
-    import deeptutor.services.workspace.service as workspace_module
-    from deeptutor.services.workspace.service import ContentWorkspaceService
-    import deeptutor.tools.workspace as workspace_tools
+    import wenjin.services.workspace as workspace_package
+    import wenjin.services.workspace.service as workspace_module
+    from wenjin.services.workspace.service import ContentWorkspaceService
+    import wenjin.tools.workspace as workspace_tools
 
     path_service = PathService(workspace_root=tmp_path / "runtime-data")
     monkeypatch.setattr(workspace_module, "get_path_service", lambda: path_service)
@@ -38,8 +38,8 @@ async def _run_real_python(
     monkeypatch: pytest.MonkeyPatch,
     seed_workspace: Callable[[Path], None] | None = None,
 ):
-    import deeptutor.services.sandbox as sandbox_package
-    from deeptutor.services.sandbox.backends import RestrictedSubprocessBackend
+    import wenjin.services.sandbox as sandbox_package
+    from wenjin.services.sandbox.backends import RestrictedSubprocessBackend
 
     service, binding = _workspace_service(tmp_path, monkeypatch)
     if seed_workspace is not None:
@@ -82,7 +82,7 @@ async def test_exec_reads_existing_workspace_binary_through_symbolic_root(
             "import os\n"
             "from pathlib import Path\n"
             "from docx import Document\n"
-            "source = Path(os.environ['DEEPTUTOR_WORKSPACE_ROOT']) / "
+            "source = Path(os.environ['WENJIN_WORKSPACE_ROOT']) / "
             "'documents/source.docx'\n"
             "doc = Document(source)\n"
             "assert doc.paragraphs[0].text == 'Existing workspace document'\n"
@@ -112,13 +112,13 @@ async def test_docx_creation_is_collected_and_presentable(
         code=(
             "from docx import Document\n"
             "import zipfile\n"
-            "out = 'deeptutor_note.docx'\n"
+            "out = 'wenjin_note.docx'\n"
             "doc = Document()\n"
-            "doc.add_heading('DeepTutor note', level=0)\n"
+            "doc.add_heading('Wenjin note', level=0)\n"
             "doc.add_paragraph('Created through the unified exec tool.')\n"
             "doc.save(out)\n"
             "check = Document(out)\n"
-            "assert check.paragraphs[0].text == 'DeepTutor note'\n"
+            "assert check.paragraphs[0].text == 'Wenjin note'\n"
             "with zipfile.ZipFile(out) as package:\n"
             "    assert package.testzip() is None\n"
             "print(out)\n"
@@ -129,7 +129,7 @@ async def test_docx_creation_is_collected_and_presentable(
     )
 
     artifact = result.metadata["artifacts"][0]
-    generated = code_workdir / "deeptutor_note.docx"
+    generated = code_workdir / "wenjin_note.docx"
     assert result.success is True
     assert generated.stat().st_size > 1_000
     assert generated.is_relative_to(binding.root / "outputs")
@@ -164,7 +164,7 @@ async def test_xlsx_creation_is_collected_and_presentable(
         code=(
             "from openpyxl import Workbook, load_workbook\n"
             "import zipfile\n"
-            "out = 'deeptutor_scores.xlsx'\n"
+            "out = 'wenjin_scores.xlsx'\n"
             "wb = Workbook()\n"
             "ws = wb.active\n"
             "ws.title = 'Scores'\n"
@@ -185,7 +185,7 @@ async def test_xlsx_creation_is_collected_and_presentable(
     )
 
     artifact = result.metadata["artifacts"][0]
-    generated = code_workdir / "deeptutor_scores.xlsx"
+    generated = code_workdir / "wenjin_scores.xlsx"
     assert result.success is True
     assert generated.stat().st_size > 1_000
     assert generated.is_relative_to(binding.root / "outputs")
@@ -213,7 +213,7 @@ async def test_xlsx_creation_is_collected_and_presentable(
 
 
 def test_office_skills_reuse_the_shared_workspace_contract() -> None:
-    root = Path(__file__).parents[2] / "deeptutor" / "skills" / "builtin"
+    root = Path(__file__).parents[2] / "wenjin" / "skills" / "builtin"
     forbidden_tool_names = ("code_execution", "run_code", "code_execute")
 
     for name in ("docx", "xlsx"):
@@ -222,7 +222,7 @@ def test_office_skills_reuse_the_shared_workspace_contract() -> None:
         assert "Use `exec` with complete Python source" in text
         assert "`language: python`" in text
         assert "**User workspace**" in text
-        assert "DEEPTUTOR_WORKSPACE_ROOT" not in text
+        assert "WENJIN_WORKSPACE_ROOT" not in text
         assert "workspace_present" not in text
         assert "python -c" not in text
 
@@ -232,7 +232,7 @@ def test_docx_xlsx_dependencies_cover_pip_source_cli_and_docker() -> None:
     import tomllib
 
     core = tomllib.loads((root / "pyproject.toml").read_text())["project"]
-    cli = tomllib.loads((root / "packaging/deeptutor-cli/pyproject.toml").read_text())["project"]
+    cli = tomllib.loads((root / "packaging/wenjin-cli/pyproject.toml").read_text())["project"]
     assert "dependencies" in cli["dynamic"]
 
     def requirements(path):

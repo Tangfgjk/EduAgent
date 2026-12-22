@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.agents.video_lesson.layout_check import (
+from wenjin.agents.video_lesson.layout_check import (
     CAPTION_TOP,
     check_layout,
     chrome_path,
@@ -72,7 +72,7 @@ def test_stroke_through_text_and_caption_band_are_reported(tmp_path: Path) -> No
 def test_browser_executable_can_be_configured(monkeypatch, tmp_path):
     browser = tmp_path / "custom-chrome"
     browser.write_text("browser", encoding="utf-8")
-    monkeypatch.setenv("DEEPTUTOR_CHROME_EXECUTABLE", str(browser))
+    monkeypatch.setenv("WENJIN_CHROME_EXECUTABLE", str(browser))
     assert chrome_path() == str(browser)
-    monkeypatch.setenv("DEEPTUTOR_CHROME_EXECUTABLE", str(tmp_path / "missing"))
+    monkeypatch.setenv("WENJIN_CHROME_EXECUTABLE", str(tmp_path / "missing"))
     assert chrome_path() is None

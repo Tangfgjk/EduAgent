@@ -2,8 +2,8 @@
 
 [Handbook](README.md) · [Related guide](ARCHITECTURE.md)
 
-DeepTutor Connected Agents can call a Hermes Agent gateway without installing a
-Hermes CLI in the DeepTutor container. The backend kind is `hermes_remote` and
+Wenjin Connected Agents can call a Hermes Agent gateway without installing a
+Hermes CLI in the Wenjin container. The backend kind is `hermes_remote` and
 its display name is **Hermes Agent (remote)**.
 
 ## Configuration
@@ -14,7 +14,7 @@ The per-backend settings live under `backends.hermes_remote` in the normal
 - `enabled`: whether chat may delegate to this backend.
 - `base_url`: gateway root, for example `http://hermes-uni:8642`.
 - `api_key_env`: environment-variable name containing the gateway bearer. It
-  defaults to `DEEPTUTOR_HERMES_REMOTE_API_KEY`.
+  defaults to `WENJIN_HERMES_REMOTE_API_KEY`.
 - `profile`: informational deployment/profile label; it is not a credential and
   is not used to construct a URL.
 - `model`, `effort`, `system_prompt`, `auto_approve`: the run controls shared
@@ -75,20 +75,20 @@ Session continuity uses both the gateway's documented
 sends the compatibility `X-Hermes-Session` header. Custom `system_prompt` is
 sent on a fresh session or when the history lookup reports that the session is
 gone (404). Every request carries the fixed
-`CONSULT_ORIGIN_INSTRUCTION` recursion guard identifying DeepTutor Connected
+`CONSULT_ORIGIN_INSTRUCTION` recursion guard identifying Wenjin Connected
 Agents and telling the gateway agent to answer directly rather than delegate
-back to DeepTutor.
+back to Wenjin.
 
-The `/v1/runs` API has no image upload field. Attachments and their DeepTutor-
+The `/v1/runs` API has no image upload field. Attachments and their Wenjin-
 local paths are therefore not sent to the remote gateway.
 
 ## Isolation and security
 
-This backend keeps the Hermes gateway outside the DeepTutor process/container:
-tools run on the gateway host, not in DeepTutor. Scope each DeepTutor chat to
+This backend keeps the Hermes gateway outside the Wenjin process/container:
+tools run on the gateway host, not in Wenjin. Scope each Wenjin chat to
 its own returned session id; do not share session ids across users or chats.
 Keep `API_SERVER_KEY` (the gateway's server-side secret) and
-`DEEPTUTOR_HERMES_REMOTE_API_KEY` (the DeepTutor-side env name's value) out of
+`WENJIN_HERMES_REMOTE_API_KEY` (the Wenjin-side env name's value) out of
 settings files, logs, event text, and frontend payloads.
 
 Streaming is quiet except for the structured SSE lifecycle exposed by the
@@ -97,7 +97,7 @@ idle watchdog always attempts a bounded stop.
 
 ## Implementation and verification
 
-- [deeptutor/services/subagent/hermes_remote.py](../deeptutor/services/subagent/hermes_remote.py)
-- [deeptutor/services/subagent/hermes_remote_client.py](../deeptutor/services/subagent/hermes_remote_client.py)
-- [deeptutor/services/subagent/hermes_remote_events.py](../deeptutor/services/subagent/hermes_remote_events.py)
+- [wenjin/services/subagent/hermes_remote.py](../wenjin/services/subagent/hermes_remote.py)
+- [wenjin/services/subagent/hermes_remote_client.py](../wenjin/services/subagent/hermes_remote_client.py)
+- [wenjin/services/subagent/hermes_remote_events.py](../wenjin/services/subagent/hermes_remote_events.py)
 - [tests/services/test_hermes_remote_backend.py](../tests/services/test_hermes_remote_backend.py)

@@ -8,12 +8,12 @@ KB-major list would spend the whole budget on the first few knowledge bases.
 
 from __future__ import annotations
 
-from deeptutor.book.agents.source_explorer import (
+from wenjin.book.agents.source_explorer import (
     MAX_RETRIEVAL_CALLS,
     RETRIEVAL_CONCURRENCY,
 )
-from deeptutor.book.engine import _source_quality_summary
-from deeptutor.book.models import BookInputs, ExplorationReport, SourceChunk
+from wenjin.book.engine import _source_quality_summary
+from wenjin.book.models import BookInputs, ExplorationReport, SourceChunk
 
 
 def _pairs(kbs: list[str], queries: list[str]) -> list[tuple[str, str]]:

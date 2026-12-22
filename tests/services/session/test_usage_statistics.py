@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.usage_statistics import aggregate_usage, summaries_from_events
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.usage_statistics import aggregate_usage, summaries_from_events
 
 
 def summary(prompt=100, cached=80, output=20, model="glm-test", ttft=2):
@@ -132,7 +132,7 @@ async def test_sqlite_reads_saved_usage_and_activity_without_transcripts(tmp_pat
 
 @pytest.mark.asyncio
 async def test_pocketbase_scopes_owner_and_paginates(monkeypatch):
-    from deeptutor.services.session import pocketbase_store as module
+    from wenjin.services.session import pocketbase_store as module
 
     captured = []
 
@@ -197,10 +197,10 @@ async def test_pocketbase_scopes_owner_and_paginates(monkeypatch):
 async def test_usage_endpoint_validates_timezone_and_uses_active_store(monkeypatch):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers.settings import get_usage_statistics
+    from wenjin.api.routers.settings import get_usage_statistics
 
     store = NS(usage_records=AsyncMock(return_value=[]))
-    monkeypatch.setattr("deeptutor.services.session.get_session_store", lambda: store)
+    monkeypatch.setattr("wenjin.services.session.get_session_store", lambda: store)
     with pytest.raises(HTTPException):
         await get_usage_statistics(year=2026, timezone="not/a/timezone")
     assert not store.usage_records.called
@@ -243,7 +243,7 @@ def test_recovers_legacy_models_from_llm_traces_but_not_search_tool_models():
 def test_recovers_context_budget_and_original_per_model_report(tmp_path, monkeypatch):
     import json
 
-    from deeptutor.multi_user import paths
+    from wenjin.multi_user import paths
 
     root = tmp_path / "account"
     root.mkdir()
@@ -300,8 +300,8 @@ def test_cost_report_is_read_as_utf8_regardless_of_locale(tmp_path, monkeypatch)
     import json
     from pathlib import Path
 
-    from deeptutor.multi_user import paths
-    from deeptutor.services.session.usage_recovery import recover_summary
+    from wenjin.multi_user import paths
+    from wenjin.services.session.usage_recovery import recover_summary
 
     real = Path.read_text
 

@@ -6,14 +6,14 @@ import json
 
 import pytest
 
-from deeptutor.capabilities.solve import SOLVE_TOOL_NAMES, SolveLoopCapability
-from deeptutor.capabilities.solve.session import SolveSession, get_session
-from deeptutor.capabilities.solve.tools import (
+from wenjin.capabilities.solve import SOLVE_TOOL_NAMES, SolveLoopCapability
+from wenjin.capabilities.solve.session import SolveSession, get_session
+from wenjin.capabilities.solve.tools import (
     SolveFinishStepTool,
     SolvePlanTool,
     SolveReplanTool,
 )
-from deeptutor.core.context import UnifiedContext
+from wenjin.core.context import UnifiedContext
 
 
 def _solve_context(session_id: str = "t1") -> UnifiedContext:

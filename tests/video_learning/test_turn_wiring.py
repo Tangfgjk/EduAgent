@@ -4,21 +4,21 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.ingestion import url_material_id
-from deeptutor.reading.store import ReadingStore
-from deeptutor.services.notebook.service import NotebookManager
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import (
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.reading.ingestion import url_material_id
+from wenjin.reading.store import ReadingStore
+from wenjin.services.notebook.service import NotebookManager
+from wenjin.services.path_service import PathService
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import (
     TurnRuntimeManager,
     _request_snapshot_metadata,
     _timed_media_id,
     _workspace_mode,
 )
-from deeptutor.video_learning import notes as video_notes
-from deeptutor.video_learning.reading_migration import WatchingToReadingMigration
-from deeptutor.video_learning.service import TimedMediaStore, material_id_for
+from wenjin.video_learning import notes as video_notes
+from wenjin.video_learning.reading_migration import WatchingToReadingMigration
+from wenjin.video_learning.service import TimedMediaStore, material_id_for
 
 
 def test_legacy_replay_fields_are_normalized() -> None:
@@ -80,7 +80,7 @@ async def test_legacy_watching_turn_migrates_to_reading(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     try:
         timed_store = TimedMediaStore(tmp_path / "timed-media")
@@ -97,11 +97,11 @@ async def test_legacy_watching_turn_migrates_to_reading(
             notebook_manager=notebook,
         )
         monkeypatch.setattr(
-            "deeptutor.video_learning.reading_migration.WatchingToReadingMigration",
+            "wenjin.video_learning.reading_migration.WatchingToReadingMigration",
             lambda: migration,
         )
         monkeypatch.setattr(
-            "deeptutor.reading.ReadingCatalogStore",
+            "wenjin.reading.ReadingCatalogStore",
             lambda _root=None: catalog,
         )
 
@@ -151,7 +151,7 @@ async def test_legacy_watching_turn_fails_closed_when_media_is_missing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     try:
         runtime = TurnRuntimeManager(SQLiteSessionStore(tmp_path / "sessions.db"))
@@ -175,7 +175,7 @@ async def test_legacy_regenerate_snapshot_keeps_watching_migration_signal(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
     store = SQLiteSessionStore(tmp_path / "regenerate.db")
     session = await store.create_session()
@@ -222,8 +222,8 @@ async def test_legacy_regenerate_snapshot_keeps_watching_migration_signal(
 
 
 def test_watching_loop_capability_is_not_registered() -> None:
-    from deeptutor.capabilities.registry import LOOP_CAPABILITIES
-    from deeptutor.runtime.registry.capability_registry import get_capability_registry
+    from wenjin.capabilities.registry import LOOP_CAPABILITIES
+    from wenjin.runtime.registry.capability_registry import get_capability_registry
 
     assert get_capability_registry().get("immersive_watching") is None
     assert all(capability.name != "immersive_watching" for capability in LOOP_CAPABILITIES)

@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.llm import image_caption_cache as cache
-from deeptutor.services.llm.client import LLMClient
-from deeptutor.services.llm.config import LLMConfig
+from wenjin.services.llm import image_caption_cache as cache
+from wenjin.services.llm.client import LLMClient
+from wenjin.services.llm.config import LLMConfig
 
 
 class Client:
@@ -200,7 +200,7 @@ async def test_unknown_client_identity_bypasses_cache(cache_root):
 
 @pytest.mark.asyncio
 async def test_legacy_client_runtime_defaults_invalidate(cache_root, monkeypatch):
-    from deeptutor.services.llm import factory
+    from wenjin.services.llm import factory
 
     client = LLMClient(Client().config, configure_env=False)
     runtime = Client().config
@@ -261,7 +261,7 @@ async def test_timeout_cancels_provider_without_caching(cache_root, monkeypatch)
 @pytest.mark.asyncio
 async def test_llamaindex_description_reuses_cache_and_preserves_source(cache_root, tmp_path):
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 

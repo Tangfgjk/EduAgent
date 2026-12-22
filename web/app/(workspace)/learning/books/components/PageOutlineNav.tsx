@@ -182,7 +182,7 @@ export default function PageOutlineNav({
           its own content). */}
       <div
         className={[
-          "pointer-events-auto relative overflow-hidden bg-[var(--popover)] shadow-[0_0_0_1px_rgb(var(--dt-ink,55_53_47)/0.06),0_12px_32px_-12px_rgb(15_15_15/0.18)]",
+          "pointer-events-auto relative overflow-hidden bg-[var(--popover)] shadow-[0_0_0_1px_rgb(var(--wj-ink,55_53_47)/0.06),0_12px_32px_-12px_rgb(15_15_15/0.18)]",
           collapsed ? "w-6 rounded-l-md" : "w-56 rounded-2xl",
         ].join(" ")}
         style={{

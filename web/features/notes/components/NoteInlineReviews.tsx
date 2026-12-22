@@ -85,7 +85,7 @@ export default function NoteInlineReviews({
               const { target, position } = reviewPosition(state.doc, suggestion.block_id, suggestion.anchors, keepsChildren(suggestion))
               if (target && suggestion.operation !== 'insert')
                 decorations.push(
-                  Decoration.node(target.from, target.to, { class: 'dt-note-review-original' })
+                  Decoration.node(target.from, target.to, { class: 'wj-note-review-original' })
                 )
               decorations.push(
                 Decoration.widget(target ? position : mapped ?? position, () => host, {
@@ -113,7 +113,7 @@ export default function NoteInlineReviews({
     const missing = !!s.block_id && !reviewPosition(doc, s.block_id).target
     const keepChildren = keepsChildren(s)
     return createPortal(
-      <article aria-label={t('Suggested edit')} tabIndex={-1} className="dt-note-review-card">
+      <article aria-label={t('Suggested edit')} tabIndex={-1} className="wj-note-review-card">
         <header>
           <span>
             <Sparkles size={15} />
@@ -127,12 +127,12 @@ export default function NoteInlineReviews({
             )}
           </span>
           <div>
-            <button className="dt-note-button" disabled={busy} onClick={() => onReview(s, false)}>
+            <button className="wj-note-button" disabled={busy} onClick={() => onReview(s, false)}>
               <X size={14} />
               {t('Dismiss suggestion')}
             </button>
             <button
-              className="dt-note-button dt-note-review-accept"
+              className="wj-note-button wj-note-review-accept"
               disabled={busy || missing}
               onClick={() => (researchOutline(s) ? onContinueResearch?.(s) : onReview(s, true))}
             >
@@ -148,17 +148,17 @@ export default function NoteInlineReviews({
           </div>
         </header>
         {missing && (
-          <p role="status" className="dt-note-review-error">
+          <p role="status" className="wj-note-review-error">
             {t('The original block was removed. Restore it to review this suggestion, or dismiss it.')}
           </p>
         )}
         {errors[s.id] && (
-          <p role="alert" className="dt-note-review-error">
+          <p role="alert" className="wj-note-review-error">
             {errors[s.id]}
           </p>
         )}
         {s.explanation && (
-          <details className="dt-note-review-reason">
+          <details className="wj-note-review-reason">
             <summary>{t('Why this change')}</summary>
             <p>{s.explanation}</p>
           </details>
@@ -166,12 +166,12 @@ export default function NoteInlineReviews({
         {s.operation === 'delete' ? (
           <p>{t('Accept to remove the highlighted block.')}</p>
         ) : (
-          <div className="dt-note-review-content">
+          <div className="wj-note-review-content">
             <NoteSuggestionContent blocks={s.blocks} markdown={s.markdown} />
             {keepChildren && <p className="text-xs text-[var(--muted-foreground)]">{t('Nested blocks will be kept, including your latest edits.')}</p>}
           </div>
         )}
-        <button className="dt-note-button" disabled={busy} onClick={() => onDiscuss(s)}>
+        <button className="wj-note-button" disabled={busy} onClick={() => onDiscuss(s)}>
           <MessageSquare size={14} />
           {t('Discuss')}
         </button>
@@ -187,7 +187,7 @@ function reviewEntries(suggestions: NoteSuggestion[], previous: Entry[]): Entry[
     const existing = previous.find(entry => entry.suggestion.id === suggestion.id)
     if (existing) return { suggestion, host: existing.host }
     const host = document.createElement('div')
-    host.className = 'dt-note-inline-review'
+    host.className = 'wj-note-inline-review'
     host.contentEditable = 'false'
     host.dataset.reviewFor = suggestion.block_id
     return { suggestion, host }

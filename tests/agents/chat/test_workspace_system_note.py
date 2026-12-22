@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
 
 
 @pytest.mark.parametrize("language", ["en", "zh"])
@@ -37,4 +37,4 @@ def test_runtime_note_exposes_only_the_logical_output_path(language: str) -> Non
     assert physical_root not in note
     assert "workspace_present" in note
     assert "workspace_export" in note
-    assert "DEEPTUTOR_WORKSPACE_ROOT" in note
+    assert "WENJIN_WORKSPACE_ROOT" in note

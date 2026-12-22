@@ -6,8 +6,8 @@ import zipfile
 from pptx import Presentation
 import pytest
 
-from deeptutor.utils.document_extractor import _extract_pptx_ooxml
-from deeptutor.utils.document_images import _extract_pptx_rich_ooxml
+from wenjin.utils.document_extractor import _extract_pptx_ooxml
+from wenjin.utils.document_images import _extract_pptx_rich_ooxml
 
 
 def _reordered_deck(*, orphan: bool) -> bytes:

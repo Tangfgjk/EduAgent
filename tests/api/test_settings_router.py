@@ -8,18 +8,18 @@ from typing import Any
 
 import pytest
 
-from deeptutor.api.routers import settings as settings_router
-from deeptutor.services.codex_auth.contracts import CodexAuthError
-from deeptutor.services.config.provider_runtime import (
+from wenjin.api.routers import settings as settings_router
+from wenjin.services.codex_auth.contracts import CodexAuthError
+from wenjin.services.config.provider_runtime import (
     ResolvedEmbeddingConfig,
     ResolvedLLMConfig,
 )
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.embedding import client as embedding_client_module
-from deeptutor.services.embedding import config as embedding_config_module
-from deeptutor.services.llm import client as llm_client_module
-from deeptutor.services.llm import config as llm_config_module
-from deeptutor.services.settings import interface_settings
+from wenjin.services.config.runtime_settings import RuntimeSettingsService
+from wenjin.services.embedding import client as embedding_client_module
+from wenjin.services.embedding import config as embedding_config_module
+from wenjin.services.llm import client as llm_client_module
+from wenjin.services.llm import config as llm_config_module
+from wenjin.services.settings import interface_settings
 
 
 def test_load_ui_settings_migrates_legacy_language_to_response_language(
@@ -46,7 +46,7 @@ def test_both_readers_of_interface_json_agree_on_a_legacy_file(
     through one shared helper precisely so a legacy file can't mean different
     things depending on which one asked.
     """
-    from deeptutor.services.settings import interface_settings
+    from wenjin.services.settings import interface_settings
 
     settings_file = tmp_path / "interface.json"
     settings_file.write_text('{"theme": "dark", "language": "zh"}', encoding="utf-8")
@@ -400,14 +400,14 @@ async def test_network_settings_roundtrip_normalizes_cors_origins(
     payload = settings_router.NetworkSettingsUpdate(
         backend_port=8101,
         frontend_port=3882,
-        public_api_base="https://api.example.com/deeptutor",
+        public_api_base="https://api.example.com/wenjin",
         cors_origins=["app.example.com; https://learn.example.com/path"],
     )
 
     response = await settings_router.update_network_settings(payload)
 
     assert response["settings"]["backend_port"] == 8101
-    assert response["settings"]["public_api_base"] == "https://api.example.com/deeptutor"
+    assert response["settings"]["public_api_base"] == "https://api.example.com/wenjin"
     assert response["settings"]["cors_origins"] == [
         "http://app.example.com",
         "https://learn.example.com",
@@ -451,7 +451,7 @@ async def test_chat_attachment_settings_roundtrip(
 async def test_chat_starter_settings_keep_ask_hint_when_omitted(
     monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
-    from deeptutor.services.settings import starter_settings
+    from wenjin.services.settings import starter_settings
 
     monkeypatch.setattr(
         starter_settings,
@@ -557,7 +557,7 @@ async def test_mineru_test_connection_reports_missing_token(
 async def test_mineru_payload_includes_local_cli_probe(
     monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
-    from deeptutor.services.parsing.engines.mineru import backend as mineru_backend
+    from wenjin.services.parsing.engines.mineru import backend as mineru_backend
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     monkeypatch.setattr(settings_router, "get_runtime_settings_service", lambda: service)
@@ -577,7 +577,7 @@ async def test_mineru_payload_includes_local_cli_probe(
 
 @pytest.mark.asyncio
 async def test_mineru_test_connection_local_mode(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    from deeptutor.services.parsing.engines.mineru import backend as mineru_backend
+    from wenjin.services.parsing.engines.mineru import backend as mineru_backend
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     monkeypatch.setattr(settings_router, "get_runtime_settings_service", lambda: service)
@@ -630,7 +630,7 @@ async def test_mineru_test_connection_local_mode(monkeypatch: pytest.MonkeyPatch
 async def test_mineru_models_download_start_requires_downloader(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.parsing.engines.mineru import models as mineru_models
+    from wenjin.services.parsing.engines.mineru import models as mineru_models
 
     monkeypatch.setattr(
         mineru_models, "resolve_models_downloader", lambda p: {"found": False, "path": ""}
@@ -658,7 +658,7 @@ async def test_mineru_models_download_start_requires_downloader(
 async def test_mineru_models_download_start_and_status_passthrough(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.parsing.engines.mineru import models as mineru_models
+    from wenjin.services.parsing.engines.mineru import models as mineru_models
 
     calls: dict[str, object] = {}
 
@@ -972,8 +972,8 @@ def test_denied_catalog_replace_retains_settings_draft_and_runtime(
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.services.config import model_catalog
-    from deeptutor.services.config.settings_draft import SettingsDraftService
+    from wenjin.services.config import model_catalog
+    from wenjin.services.config.settings_draft import SettingsDraftService
 
     service = model_catalog.ModelCatalogService(tmp_path / "model_catalog.json")
     current = service.save(
@@ -1140,7 +1140,7 @@ async def test_reapplying_one_unchanged_service_keeps_the_runtime_clients(
         embedding_base_url="https://service-embedding.example/v1/embeddings",
         embedding_api_key="service-embedding-key",
     )
-    from deeptutor.services.config.settings_draft import SettingsDraftService
+    from wenjin.services.config.settings_draft import SettingsDraftService
 
     service = _FakeCatalogService(catalog)
     _patch_runtime(monkeypatch, service)
@@ -1162,7 +1162,7 @@ async def test_reapplying_one_unchanged_service_keeps_the_runtime_clients(
 async def test_apply_catalog_service_only_promotes_the_selected_service_and_updates_saved_draft(
     monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
-    from deeptutor.services.config.settings_draft import SettingsDraftService
+    from wenjin.services.config.settings_draft import SettingsDraftService
 
     live = _build_catalog(
         llm_model="gpt-live",
@@ -1506,7 +1506,7 @@ async def test_complete_tour_invalidates_runtime_caches(
 
 @pytest.mark.asyncio
 async def test_fetch_models_returns_picker_options(monkeypatch: pytest.MonkeyPatch) -> None:
-    import deeptutor.services.llm.factory as factory_module
+    import wenjin.services.llm.factory as factory_module
 
     async def _fake_fetch(
         binding: str, base_url: str, api_key: str | None = None, api_format: str = "auto"
@@ -1536,7 +1536,7 @@ async def test_fetch_models_returns_picker_options(monkeypatch: pytest.MonkeyPat
 async def test_fetch_models_resolves_masked_key_server_side(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import deeptutor.services.llm.factory as factory_module
+    import wenjin.services.llm.factory as factory_module
 
     catalog = _build_catalog(
         llm_model="gpt-4o-mini",
@@ -1588,7 +1588,7 @@ async def test_fetch_models_requires_base_url() -> None:
 async def test_fetch_models_allows_codebuddy_without_base_url(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import deeptutor.services.llm.factory as factory_module
+    import wenjin.services.llm.factory as factory_module
 
     async def _fake_fetch(
         binding: str, base_url: str, api_key: str | None = None, api_format: str = "auto"
@@ -1641,7 +1641,7 @@ async def test_codebuddy_auth_routes_use_admin_scoped_service(monkeypatch) -> No
 async def test_fetch_models_maps_provider_error_to_502(monkeypatch: pytest.MonkeyPatch) -> None:
     from fastapi import HTTPException
 
-    import deeptutor.services.llm.factory as factory_module
+    import wenjin.services.llm.factory as factory_module
 
     async def _boom(binding: str, base_url: str, api_key: str | None = None):
         raise RuntimeError("connection refused")
@@ -1924,7 +1924,7 @@ def test_auth_disabled_settings_endpoint_does_not_expose_provider_secrets(
     from fastapi import Depends, FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     catalog = _build_catalog(
         llm_model="gpt-4o-mini",
@@ -2018,7 +2018,7 @@ def test_ui_writes_are_atomic_and_serialised(monkeypatch: pytest.MonkeyPatch, tm
     """
     import threading
 
-    from deeptutor.services.settings import interface_settings
+    from wenjin.services.settings import interface_settings
 
     settings_file = tmp_path / "interface.json"
     monkeypatch.setattr(settings_router, "_settings_file", lambda: settings_file)
@@ -2175,7 +2175,7 @@ def test_display_read_requires_auth_and_returns_only_display_fields(monkeypatch,
     from fastapi import Depends, FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     settings_file = tmp_path / "interface.json"
     settings_file.write_text(

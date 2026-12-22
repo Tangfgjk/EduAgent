@@ -3,13 +3,13 @@ import { browserStorage } from '@/shared/storage'
 /**
  * The content workspace this tab is in.
  *
- * A URL that names a workspace (`dt_workspace`, including the empty value for
+ * A URL that names a workspace (`wj_workspace`, including the empty value for
  * General) selects it; a URL that names none stays where the tab already is.
  * Links therefore never need to carry the scope to stay put, and leaving a
  * workspace is always an explicit act. A fresh tab resumes the last workspace
  * used in this browser.
  */
-const STORAGE_KEY = 'deeptutor:workspace'
+const STORAGE_KEY = 'wenjin:workspace'
 
 let remembered: string | null = null
 
@@ -30,7 +30,7 @@ export function rememberWorkspaceId(workspaceId: string): void {
 
 /** The workspace a URL names explicitly, or null when it names none. */
 export function workspaceIdOf(search: URLSearchParams): string | null {
-  return search.get('dt_workspace') ?? search.get('workspace')
+  return search.get('wj_workspace') ?? search.get('workspace')
 }
 
 export function activeWorkspaceId(): string {
@@ -51,8 +51,8 @@ export function scopedUrl(path: string, workspaceId = activeWorkspaceId()): stri
   if (!path.startsWith('/') && !absolute) return path
   const url = new URL(path, origin)
   if (url.origin !== origin) return path
-  if (!url.searchParams.has('dt_workspace'))
-    url.searchParams.set('dt_workspace', url.searchParams.get('workspace') ?? workspaceId)
+  if (!url.searchParams.has('wj_workspace'))
+    url.searchParams.set('wj_workspace', url.searchParams.get('workspace') ?? workspaceId)
   return absolute ? url.toString() : `${url.pathname}${url.search}${url.hash}`
 }
 
@@ -72,7 +72,7 @@ export async function selectWorkspace(
 ): Promise<void> {
   const version = ++navigationVersion
   const pending: Promise<void>[] = []
-  window.dispatchEvent(new CustomEvent('deeptutor:before-workspace-switch', { detail: pending }))
+  window.dispatchEvent(new CustomEvent('wenjin:before-workspace-switch', { detail: pending }))
   try {
     await Promise.all(pending)
     if (version !== navigationVersion) return
@@ -81,7 +81,7 @@ export async function selectWorkspace(
     const { notify } = await import('./notifications')
     const { default: i18n } = await import('i18next')
     notify(i18n.t('Could not save the draft. Free browser storage before switching workspaces.'), { tone: 'error' })
-    window.dispatchEvent(new CustomEvent('deeptutor:workspace-switch-error'))
+    window.dispatchEvent(new CustomEvent('wenjin:workspace-switch-error'))
     return
   }
   if (version !== navigationVersion) return

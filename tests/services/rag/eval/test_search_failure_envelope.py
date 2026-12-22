@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.rag.eval import EvalDataset, evaluate_dataset
-from deeptutor.services.rag.pipelines.llamaindex import pipeline as pipeline_module
+from wenjin.services.rag.eval import EvalDataset, evaluate_dataset
+from wenjin.services.rag.pipelines.llamaindex import pipeline as pipeline_module
 
 
 @pytest.mark.asyncio

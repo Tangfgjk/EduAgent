@@ -4,17 +4,17 @@ import json
 
 import pytest
 
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning.models import (
+from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+from wenjin.core.context import UnifiedContext
+from wenjin.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.service import LearningService, MasteryInteractionError
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.service import LearningService, MasteryInteractionError
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.parametrize(
@@ -141,7 +141,7 @@ def test_resume_rejects_committed_partial_answer_until_grade_finishes(service):
 
 @pytest.mark.asyncio
 async def test_tool_resumes_without_constructing_throwaway_question(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
 
@@ -181,7 +181,7 @@ async def test_tool_resumes_without_constructing_throwaway_question(service, mon
     ],
 )
 async def test_tool_resume_rejects_conflicting_payloads(service, monkeypatch, extra):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     before = service.store.load("path").model_dump()
@@ -199,9 +199,9 @@ async def test_tool_resume_rejects_conflicting_payloads(service, monkeypatch, ex
 
 @pytest.mark.asyncio
 async def test_markdown_discussion_preserves_existing_card(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery import tools
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     context = UnifiedContext(
@@ -232,7 +232,7 @@ async def test_markdown_discussion_preserves_existing_card(service, monkeypatch)
 async def test_blank_optional_arguments_allow_single_question(
     service, monkeypatch, resume_id, questions
 ):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     progress = service.store.load("path").model_copy(deep=True)
@@ -268,7 +268,7 @@ async def test_blank_optional_arguments_allow_single_question(
 async def test_nonblank_or_malformed_resume_id_still_requires_resume(
     service, monkeypatch, resume_id
 ):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     before = service.store.load("path").model_dump()
@@ -287,7 +287,7 @@ async def test_nonblank_or_malformed_resume_id_still_requires_resume(
 async def test_nonempty_malformed_groups_are_not_treated_as_single_questions(
     service, monkeypatch, questions
 ):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     before = service.store.load("path").model_dump()

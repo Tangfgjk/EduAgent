@@ -1,13 +1,13 @@
 # 第三步：长期学习经历与个人 RSI 策略库
 
-代码目录：`C:/Users/21709/Desktop/DeepTutor/DeepTutor`。本轮三步中的第一步“可信学习证据”、第二步“任务与作品工作台”已保留，本步在其上增加长期接续和受控策略改进。以下结论是工程验收结果，不是长期教学效果或校准数字孪生的证明。
+代码目录：`C:/Users/21709/Desktop/Wenjin/Wenjin`。本轮三步中的第一步“可信学习证据”、第二步“任务与作品工作台”已保留，本步在其上增加长期接续和受控策略改进。以下结论是工程验收结果，不是长期教学效果或校准数字孪生的证明。
 
 ## 使用入口
 
 项目 → 学习画像与支持 → **长期经历与策略库**。
 
 本机验收项目：
-http://127.0.0.1:3782/learning/projects/topic_073c84b3913c431d8cabe74110b4e525/support?dt_workspace=
+http://127.0.0.1:3782/learning/projects/topic_073c84b3913c431d8cabe74110b4e525/support?wj_workspace=
 
 入口内按需要切换三种视图，不同时铺开：
 
@@ -80,11 +80,11 @@ http://127.0.0.1:3782/learning/projects/topic_073c84b3913c431d8cabe74110b4e525/s
 
 ## 关键代码
 
-- `deeptutor/learning/longitudinal.py`：快照、经历关联、适用范围与交接。
-- `deeptutor/learning/strategy_library.py`：技能版本、准入、评价理由和审查记录。
-- `deeptutor/learning/evolution.py`、`strategy_effects.py`：实际策略分配、交付、比较和回退。
-- `deeptutor/learning/storage.py`：同事务快照提交。
-- `deeptutor/capabilities/mastery/strategy_library_tool.py`：原生智能体工具。
+- `wenjin/learning/longitudinal.py`：快照、经历关联、适用范围与交接。
+- `wenjin/learning/strategy_library.py`：技能版本、准入、评价理由和审查记录。
+- `wenjin/learning/evolution.py`、`strategy_effects.py`：实际策略分配、交付、比较和回退。
+- `wenjin/learning/storage.py`：同事务快照提交。
+- `wenjin/capabilities/mastery/strategy_library_tool.py`：原生智能体工具。
 - `web/components/learning/LearningHistory.tsx`：三种按需视图。
 - `tests/capabilities/test_longitudinal_learning.py`、`tests/multi_user/test_learning_history_isolation.py`、`web/tests/learning-history.spec.tsx`：行为与隔离验收。
 

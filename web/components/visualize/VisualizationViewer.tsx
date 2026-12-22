@@ -109,7 +109,7 @@ function ChartJsRenderer({ config }: { config: string }) {
   }
 
   return (
-    <div className="dt-chart-wrap relative w-full">
+    <div className="wj-chart-wrap relative w-full">
       <canvas ref={canvasRef} />
     </div>
   );
@@ -209,7 +209,7 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
       };
       if (!data || typeof data !== "object") return;
       if (
-        (data.type === "deeptutor:visualization:prompt" ||
+        (data.type === "wenjin:visualization:prompt" ||
           data.type === "dt:visualize-prompt") &&
         data.text
       ) {
@@ -218,7 +218,7 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
         );
       }
       if (
-        (data.type === "deeptutor:visualization:resize" ||
+        (data.type === "wenjin:visualization:resize" ||
           data.type === "dt:visualize-height") &&
         typeof data.height === "number" &&
         Number.isFinite(data.height)
@@ -249,7 +249,7 @@ function PluginIframeRenderer({ result }: { result: VisualizeCanvasResult }) {
       onLoad={() => {
         iframeRef.current?.contentWindow?.postMessage(
           {
-            type: "deeptutor:visualization:render",
+            type: "wenjin:visualization:render",
             schema_version: result.schema_version,
             renderer: result.renderer,
             payload: result.payload,
@@ -407,7 +407,7 @@ function SvgFigure({ svg }: { svg: string }) {
 
   return (
     <div
-      className="dt-svg-root flex justify-center overflow-x-auto"
+      className="wj-svg-root flex justify-center overflow-x-auto"
       onClick={onSvgClick}
       dangerouslySetInnerHTML={{ __html: safe }}
     />
@@ -665,7 +665,7 @@ export default function VisualizationViewer({
               className="flex flex-1 overflow-auto rounded-xl bg-[var(--card)] p-6 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="dt-viz-fullscreen m-auto w-full max-w-[1600px]">
+              <div className="wj-viz-fullscreen m-auto w-full max-w-[1600px]">
                 <CanvasVisualization result={result} />
               </div>
             </div>

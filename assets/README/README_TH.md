@@ -1,15 +1,14 @@
 <div align="center">
 
-<p align="center"><img src="../../assets/figs/logo/color-full.png" alt="DeepTutor" width="480"></p>
-<h1 align="center">DeepTutor: การสอนพิเศษส่วนตัวตลอดชีวิต</h1>
+<p align="center"><img src="../../assets/figs/logo/color-full.png" alt="Wenjin" width="480"></p>
+<h1 align="center">Wenjin: การสอนพิเศษส่วนตัวตลอดชีวิต</h1>
 
 <p align="center">
-  <a href="https://deeptutor.info" target="_blank"><img alt="เอกสาร — deeptutor.info" src="https://img.shields.io/badge/Docs-deeptutor.info%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>&nbsp;
-  <a href="https://deeptutor.info/collaborate/" target="_blank"><img alt="ร่วมงาน — ทำงานกับเรา" src="https://img.shields.io/badge/Collaborate-work%20with%20us%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>
+  <a href="https://wenjin.info" target="_blank"><img alt="เอกสาร — wenjin.info" src="https://img.shields.io/badge/Docs-wenjin.info%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>&nbsp;
+  <a href="https://wenjin.info/collaborate/" target="_blank"><img alt="ร่วมงาน — ทำงานกับเรา" src="https://img.shields.io/badge/Collaborate-work%20with%20us%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>
 </p>
 
 <p align="center">
-<a href="https://www.star-history.com/hkuds/deeptutor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending&amp;theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending" /><img alt="คลัง GitHub ที่กำลังเป็นที่นิยมประจำวัน" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending" height="55" /></picture></a>&#32;<a href="https://trendshift.io/repositories/17099"><img src="https://trendshift.io/api/badge/trendshift/repositories/17099/daily" alt="HKUDS/DeepTutor | Trendshift" width="250" height="55"></a>&#32;<a href="https://www.star-history.com/hkuds/deeptutor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;theme=dark"><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor"><img alt="อันดับประวัติดาว" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" width="185" height="55"></picture></a>
 </p>
 
 <p align="center">
@@ -30,32 +29,27 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![สัญญาอนุญาต](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](../../LICENSE)
-[![รุ่นเผยแพร่บน GitHub](https://img.shields.io/github/v/release/HKUDS/DeepTutor?style=flat-square&color=brightgreen)](https://github.com/HKUDS/DeepTutor/releases)
-[![arXiv](https://img.shields.io/badge/arXiv-2604.26962-b31b1b?style=flat-square&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2604.26962)
+[![รุ่นเผยแพร่บน GitHub](https://img.shields.io/github/v/release/Tangfgjk/EduAgent?style=flat-square&color=brightgreen)](https://github.com/Tangfgjk/EduAgent/releases)
 
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/eRsjPgMU4t)
 [![Feishu](https://img.shields.io/badge/Feishu-Group-00D4AA?style=flat-square&logo=feishu&logoColor=white)](../../Communication.md)
-[![WeChat](https://img.shields.io/badge/WeChat-Group-07C160?style=flat-square&logo=wechat&logoColor=white)](https://github.com/HKUDS/DeepTutor/issues/78)
 
-[คุณสมบัติ](#-คุณสมบัติหลัก) · [เริ่มต้น](#-เริ่มต้น) · [สำรวจ](#-สำรวจ-deeptutor) · [CLI](#️-deeptutor-cli--อินเทอร์เฟซ-agent-native) · [ระบบนิเวศ](#-ระบบนิเวศ--eduhub-และชุมชน-skills) · [ชุมชน](#-ชุมชน)
+[คุณสมบัติ](#-คุณสมบัติหลัก) · [เริ่มต้น](#-เริ่มต้น) · [สำรวจ](#-สำรวจ-wenjin) · [CLI](#️-wenjin-cli--อินเทอร์เฟซ-agent-native) · [ระบบนิเวศ](#-ระบบนิเวศ--eduhub-และชุมชน-skills) · [ชุมชน](#-ชุมชน)
 
 </div>
 
 ---
 
-> 🤝 **เรายินดีรับการมีส่วนร่วมทุกรูปแบบ!** โหวตรายการ roadmap หรือเสนอรายการใหม่ที่ [`Roadmap`](https://github.com/HKUDS/DeepTutor/issues/498) และดู [คู่มือการมีส่วนร่วม](../../CONTRIBUTING.md) สำหรับกลยุทธ์ branching มาตรฐานการเขียนโค้ด และวิธีเริ่มต้น
+> 🤝 **เรายินดีรับการมีส่วนร่วมทุกรูปแบบ!** โหวตรายการ roadmap หรือเสนอรายการใหม่ที่ [`Roadmap`](https://github.com/Tangfgjk/EduAgent/issues/498) และดู [คู่มือการมีส่วนร่วม](../../CONTRIBUTING.md) สำหรับกลยุทธ์ branching มาตรฐานการเขียนโค้ด และวิธีเริ่มต้น
 
 ### 📰 ข่าวสาร
 
-- **2026-10-28** 🚀 **DeepTutor v1.7.0** มาแล้ว! รูปลักษณ์ใหม่ การนำทางที่ราบรื่นยิ่งขึ้น และเครื่องมือการเรียนรู้ที่ทำงานร่วมกันได้ดียิ่งขึ้น
-- **2026-05-22** 🌐 เว็บไซต์เอกสารอย่างเป็นทางการเปิดตัวแล้วที่ [**deeptutor.info**](https://deeptutor.info/) — คู่มือ การอ้างอิง และ capability tours ทั้งหมดในที่เดียว
-- **2026-04-10** 📄 บทความของเราเผยแพร่บน arXiv แล้ว — อ่าน [preprint](https://arxiv.org/abs/2604.26962) เพื่อเรียนรู้เกี่ยวกับการออกแบบและแนวคิดเบื้องหลัง DeepTutor
-- **2026-01-01** 🎊 สวัสดีปีใหม่! เข้าร่วม [Discord](https://discord.gg/eRsjPgMU4t), [WeChat](https://github.com/HKUDS/DeepTutor/issues/78) หรือ [Discussions](https://github.com/HKUDS/DeepTutor/discussions) — มาร่วมกันกำหนดอนาคตของ DeepTutor
-- **2025-12-29** 🎓 DeepTutor เปิดตัวอย่างเป็นทางการแล้ว!
+- **2026-10-28** 🚀 **Wenjin v1.7.0** มาแล้ว! รูปลักษณ์ใหม่ การนำทางที่ราบรื่นยิ่งขึ้น และเครื่องมือการเรียนรู้ที่ทำงานร่วมกันได้ดียิ่งขึ้น
+- **2026-05-22** 🌐 เว็บไซต์เอกสารอย่างเป็นทางการเปิดตัวแล้วที่ [**wenjin.info**](https://wenjin.info/) — คู่มือ การอ้างอิง และ capability tours ทั้งหมดในที่เดียว
+- **2025-12-29** 🎓 Wenjin เปิดตัวอย่างเป็นทางการแล้ว!
 
 ## ✨ คุณสมบัติหลัก
 
-DeepTutor คือ workspace การเรียนรู้แบบ agent-native ที่เชื่อมต่อการสอนพิเศษ การวิจัย การสร้างสรรค์ และการฝึกฝนไว้ในระบบที่ขยายได้ระบบเดียว
+Wenjin คือ workspace การเรียนรู้แบบ agent-native ที่เชื่อมต่อการสอนพิเศษ การวิจัย การสร้างสรรค์ และการฝึกฝนไว้ในระบบที่ขยายได้ระบบเดียว
 
 - **รันไทม์เดียว หลายโหมดการเรียนรู้** — Chat, Quiz, Research, Visualize, Solve, Mastery Path, Reading และอื่น ๆ ใช้บริบท session ร่วมกัน ขณะเดียวกันก็ยังคงเวิร์กโฟลว์ที่ออกแบบมาเฉพาะสำหรับแต่ละวัตถุประสงค์
 - **workspace การเรียนรู้ที่เชื่อมต่อกัน** — Home, Learning และ Resources เชื่อมต่อ Chat, Books, Reading, Practice, Task Board, Calendar และ Learning notebook ด้วยสื่อ ความคืบหน้า และบริบทการเรียนรู้ที่ใช้ร่วมกัน
@@ -68,20 +62,20 @@ DeepTutor คือ workspace การเรียนรู้แบบ agent-n
 
 ## 🚀 เริ่มต้น
 
-เลือกเส้นทางการติดตั้งที่เหมาะกับวิธีที่คุณต้องการใช้ DeepTutor การติดตั้งผ่าน terminal ทุกแบบใช้ runtime home เดียวกัน: การตั้งค่าส่วนตัวอยู่ใน `data/user/settings/` ภายใต้ไดเร็กทอรีที่ใช้เปิดตัว หรือภายใต้ `DEEPTUTOR_HOME` / `deeptutor start --home` เมื่อกำหนดไว้อย่างชัดเจน หลังเปิดแอปแล้ว ให้กำหนดค่า provider และ model ใน **Settings → Providers** และ **Language models**
+เลือกเส้นทางการติดตั้งที่เหมาะกับวิธีที่คุณต้องการใช้ Wenjin การติดตั้งผ่าน terminal ทุกแบบใช้ runtime home เดียวกัน: การตั้งค่าส่วนตัวอยู่ใน `data/user/settings/` ภายใต้ไดเร็กทอรีที่ใช้เปิดตัว หรือภายใต้ `WENJIN_HOME` / `wenjin start --home` เมื่อกำหนดไว้อย่างชัดเจน หลังเปิดแอปแล้ว ให้กำหนดค่า provider และ model ใน **Settings → Providers** และ **Language models**
 
 <details>
 <summary><b>Desktop — macOS และ Windows (Preview)</b></summary>
 
-**Open DeepTutor** รวม Python, Node.js และ workspace การเรียนรู้แบบเต็มรูปแบบไว้ด้วยกัน จึงไม่ต้องใช้ terminal หรือติดตั้ง runtime แยกต่างหาก Desktop previews มีให้ใช้งานบน `dev`; **v1.7.0 Release ไม่รวมตัวติดตั้ง desktop**
+**Wenjin Desktop** รวม Python, Node.js และ workspace การเรียนรู้แบบเต็มรูปแบบไว้ด้วยกัน จึงไม่ต้องใช้ terminal หรือติดตั้ง runtime แยกต่างหาก Desktop previews มีให้ใช้งานบน `dev`; **v1.7.0 Release ไม่รวมตัวติดตั้ง desktop**
 
-เปิด [Desktop Release workflow run](https://github.com/HKUDS/DeepTutor/actions/workflows/desktop-release.yml?query=branch%3Adev) ที่สำเร็จ เลื่อนลงไปที่ **Artifacts** แล้วดาวน์โหลด target ที่ตรงกับเครื่องของคุณ จำเป็นต้องลงชื่อเข้าใช้ GitHub และ artifacts จะหมดอายุหลังจากเจ็ดวัน
+เปิด [Desktop Release workflow run](https://github.com/Tangfgjk/EduAgent/actions/workflows/desktop-release.yml?query=branch%3Adev) ที่สำเร็จ เลื่อนลงไปที่ **Artifacts** แล้วดาวน์โหลด target ที่ตรงกับเครื่องของคุณ จำเป็นต้องลงชื่อเข้าใช้ GitHub และ artifacts จะหมดอายุหลังจากเจ็ดวัน
 
 | คอมพิวเตอร์ของคุณ | Download target | ตัวติดตั้ง |
 | --- | --- | --- |
-| **Mac with Apple Silicon** | `macos-arm64` | เปิด DMG แล้วลาก **Open DeepTutor** ไปที่ **Applications** |
-| **Mac with Intel** | `macos-x64` | เปิด DMG แล้วลาก **Open DeepTutor** ไปที่ **Applications** |
-| **Windows x64** | `windows-x64` | รัน Setup `.exe` หรือแตก portable ZIP แล้วเปิด `Open DeepTutor.exe` |
+| **Mac with Apple Silicon** | `macos-arm64` | เปิด DMG แล้วลาก **Wenjin Desktop** ไปที่ **Applications** |
+| **Mac with Intel** | `macos-x64` | เปิด DMG แล้วลาก **Wenjin Desktop** ไปที่ **Applications** |
+| **Windows x64** | `windows-x64` | รัน Setup `.exe` หรือแตก portable ZIP แล้วเปิด `Wenjin Desktop.exe` |
 
 Windows preview builds ยังไม่ได้ลงนามและอาจแสดงคำเตือน SmartScreen ดู [คู่มือ desktop](../../apps/desktop/README.md) สำหรับการลงนาม ข้อมูลในเครื่อง และการสร้างจากซอร์ส
 
@@ -93,31 +87,31 @@ Windows preview builds ยังไม่ได้ลงนามและอา
 รัน Web app แบบเต็มรูปแบบโดยไม่ต้องติดตั้ง Python หรือ Node.js:
 
 ```bash
-docker run --rm --name deeptutor \
+docker run --rm --name wenjin \
   -p 127.0.0.1:3782:3782 \
-  -v deeptutor-data:/app/data \
-  ghcr.io/hkuds/deeptutor:latest
+  -v wenjin-data:/app/data \
+  ghcr.io/tangfgjk/wenjin:latest
 ```
 
-เปิด [http://127.0.0.1:3782](http://127.0.0.1:3782) named volume จะเก็บการตั้งค่าและข้อมูลในเครื่องไว้; Web app ต้องการเพียงพอร์ต `3782` เท่านั้น ดู [คู่มือ Docker](https://docs.deeptutor.info/get-started/docker/) สำหรับ host workspaces, local model services, reverse proxies และการปรับใช้ production
+เปิด [http://127.0.0.1:3782](http://127.0.0.1:3782) named volume จะเก็บการตั้งค่าและข้อมูลในเครื่องไว้; Web app ต้องการเพียงพอร์ต `3782` เท่านั้น ดู [คู่มือ Docker](https://docs.wenjin.info/get-started/docker/) สำหรับ host workspaces, local model services, reverse proxies และการปรับใช้ production
 
 </details>
 
 <details>
 <summary><b>PyPI — Web App และ CLI แบบเต็มรูปแบบ</b></summary>
 
-ใช้ **Python 3.11–3.14** และ **Node.js 20.9+** ในรุ่นโมดูล 1.7.0 `deeptutor[full]` จะติดตั้ง Web app และ CLI; ส่วน `deeptutor` เพียงอย่างเดียวจะติดตั้ง core chat และ SDK
+ใช้ **Python 3.11–3.14** และ **Node.js 20.9+** ในรุ่นโมดูล 1.7.0 `wenjin[full]` จะติดตั้ง Web app และ CLI; ส่วน `wenjin` เพียงอย่างเดียวจะติดตั้ง core chat และ SDK
 
 ```bash
-mkdir -p my-deeptutor && cd my-deeptutor
-python -m pip install -U "deeptutor[full]"
-deeptutor init     # ports + LLM provider + optional embedding/search
-deeptutor start    # starts backend + frontend
+mkdir -p my-wenjin && cd my-wenjin
+python -m pip install -U "wenjin[full]"
+wenjin init     # ports + LLM provider + optional embedding/search
+wenjin start    # starts backend + frontend
 ```
 
 เปิด URL ที่พิมพ์ใน terminal ซึ่งมีค่าเริ่มต้นเป็น [http://127.0.0.1:3782](http://127.0.0.1:3782) กด `Ctrl+C` เพื่อหยุดทั้งสองบริการ
 
-**การอัปเกรดจาก 1.6.15 หรือรุ่นก่อนหน้า:** หยุด DeepTutor สำรอง runtime home และถอนการติดตั้งแพ็คเกจ `deeptutor-cli` รุ่นเก่าก่อนติดตั้งตระกูลใหม่ คงค่า `DEEPTUTOR_HOME` เดิมไว้ จากนั้นรัน `python -m pip check` และ `deeptutor module list` ดู [คู่มือ PyPI และการย้ายข้อมูล](https://docs.deeptutor.info/get-started/pypi/) สำหรับคำสั่งอัปเกรดที่ถูกต้อง
+**การอัปเกรดจาก 1.6.15 หรือรุ่นก่อนหน้า:** หยุด Wenjin สำรอง runtime home และถอนการติดตั้งแพ็คเกจ `wenjin-cli` รุ่นเก่าก่อนติดตั้งตระกูลใหม่ คงค่า `WENJIN_HOME` เดิมไว้ จากนั้นรัน `python -m pip check` และ `wenjin module list` ดู [คู่มือ PyPI และการย้ายข้อมูล](https://docs.wenjin.info/get-started/pypi/) สำหรับคำสั่งอัปเกรดที่ถูกต้อง
 
 </details>
 
@@ -127,18 +121,18 @@ deeptutor start    # starts backend + frontend
 ใช้ **Python 3.11–3.14** และ **Node.js 22 LTS** เพื่อให้ตรงกับ CI และ Docker
 
 ```bash
-git clone --branch dev https://github.com/HKUDS/DeepTutor.git
-cd DeepTutor
+git clone --branch dev https://github.com/Tangfgjk/EduAgent.git
+cd Wenjin
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements/full.txt
 python -m pip install -e . --no-deps
 ( cd web && npm ci --legacy-peer-deps )
-deeptutor init
-deeptutor start --dev
+wenjin init
+wenjin start --dev
 ```
 
-ใช้ `deeptutor start` โดยไม่มี `--dev` สำหรับ production build ติดตั้ง dependencies แบบเสริมจาก root ของ repository เช่น `python scripts/install_extras.py dev,partners,math-animator` ดู [คู่มือการติดตั้งจากซอร์ส](https://docs.deeptutor.info/get-started/from-source/) สำหรับ Conda, extras และการแก้ปัญหา หรือ [คู่มือ Agent Setup](../../docs-for-dev/AGENT_SETUP.md) เพื่อให้ agent ที่ใช้ terminal ได้ทำการตั้งค่าและตรวจสอบให้คุณ
+ใช้ `wenjin start` โดยไม่มี `--dev` สำหรับ production build ติดตั้ง dependencies แบบเสริมจาก root ของ repository เช่น `python scripts/install_extras.py dev,partners,math-animator` ดู [คู่มือการติดตั้งจากซอร์ส](https://docs.wenjin.info/get-started/from-source/) สำหรับ Conda, extras และการแก้ปัญหา หรือ [คู่มือ Agent Setup](../../docs-for-dev/AGENT_SETUP.md) เพื่อให้ agent ที่ใช้ terminal ได้ทำการตั้งค่าและตรวจสอบให้คุณ
 
 </details>
 
@@ -148,24 +142,24 @@ deeptutor start --dev
 สำหรับการติดตั้งผ่าน terminal แบบมินิมัล ให้ใช้ core wheel; ไม่จำเป็นต้องมี Node.js หรือ Web frontend:
 
 ```bash
-mkdir -p my-deeptutor && cd my-deeptutor
-python -m pip install -U deeptutor
-deeptutor init --cli
-deeptutor chat
+mkdir -p my-wenjin && cd my-wenjin
+python -m pip install -U wenjin
+wenjin init --cli
+wenjin chat
 ```
 
-Core ประกอบด้วย Chat, Ask Questions, CLI และ SDK; capabilities และคำสั่งจัดการอื่น ๆ ต้องใช้ feature modules ที่ตรงกัน สำหรับการติดตั้งจากซอร์ส `dev` ปัจจุบันและ dependencies แบบเสริม ดู [คู่มือ CLI-only](https://docs.deeptutor.info/get-started/cli-only/) [เอกสารอ้างอิง CLI](#️-deeptutor-cli--อินเทอร์เฟซ-agent-native) ด้านล่างครอบคลุมการรันครั้งเดียวและเอาต์พุตที่เครื่องอ่านได้
+Core ประกอบด้วย Chat, Ask Questions, CLI และ SDK; capabilities และคำสั่งจัดการอื่น ๆ ต้องใช้ feature modules ที่ตรงกัน สำหรับการติดตั้งจากซอร์ส `dev` ปัจจุบันและ dependencies แบบเสริม ดู [คู่มือ CLI-only](https://docs.wenjin.info/get-started/cli-only/) [เอกสารอ้างอิง CLI](#️-wenjin-cli--อินเทอร์เฟซ-agent-native) ด้านล่างครอบคลุมการรันครั้งเดียวและเอาต์พุตที่เครื่องอ่านได้
 
 </details>
 
-**Workspaces และการตั้งค่าขั้นสูง:** ดู [Content Workspaces](../../docs-for-dev/workspaces.md), [การจัดเก็บข้อมูลในเครื่องอย่างถาวร](../../docs-for-dev/DATA_STORAGE.md), [Containerization และการปรับใช้ Sandbox](../../docs-for-dev/CONTAINERIZATION.md), [เอกสารอ้างอิงการกำหนดค่า](https://docs.deeptutor.info/get-started/pypi/#config-files-under-datausersettings) และ [การแก้ปัญหา](https://docs.deeptutor.info/get-started/troubleshooting/)
+**Workspaces และการตั้งค่าขั้นสูง:** ดู [Content Workspaces](../../docs-for-dev/workspaces.md), [การจัดเก็บข้อมูลในเครื่องอย่างถาวร](../../docs-for-dev/DATA_STORAGE.md), [Containerization และการปรับใช้ Sandbox](../../docs-for-dev/CONTAINERIZATION.md), [เอกสารอ้างอิงการกำหนดค่า](https://docs.wenjin.info/get-started/pypi/#config-files-under-datausersettings) และ [การแก้ปัญหา](https://docs.wenjin.info/get-started/troubleshooting/)
 
-## 📖 สำรวจ DeepTutor
+## 📖 สำรวจ Wenjin
 
 เริ่มต้นด้วย **workspace** สำหรับแต่ละวิชาหรือโปรเจกต์ Home, Learning และ Resources จะเปลี่ยนตาม workspace ที่ใช้งานอยู่ ส่วน Partners และ Personalization ยังคงใช้ได้ข้าม workspaces
 
 <div align="center">
-<img src="../../assets/figs/web-dev/overview.png" alt="หน้า Home และการนำทาง workspace ของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/overview.png" alt="หน้า Home และการนำทาง workspace ของ Wenjin" width="900">
 </div>
 
 | พื้นที่ | ขอบเขต | สิ่งที่อยู่ภายใน |
@@ -180,7 +174,7 @@ Core ประกอบด้วย Chat, Ask Questions, CLI และ SDK; capa
 <summary><b>🏗️ สถาปัตยกรรมระบบ</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/system/system-architecture.svg" alt="สถาปัตยกรรมระบบ DeepTutor" width="900">
+<img src="../../assets/figs/system/system-architecture.svg" alt="สถาปัตยกรรมระบบ Wenjin" width="900">
 </div>
 
 </details>
@@ -196,13 +190,13 @@ Home คือจุดเริ่มต้นของงานประจำ
 Chat คือ capability เริ่มต้นและจุดที่งานส่วนใหญ่เริ่มต้น thread เดียวสามารถพูดคุยตามปกติ เรียกเครื่องมือ อ้างอิง knowledge bases ที่เลือก อ่านไฟล์แนบ สร้างรูปภาพ ปรึกษา subagents เขียน notebook records และดำเนินการต่อด้วยบริบทเดียวกันตลอด turns
 
 <div align="center">
-<img src="../../assets/figs/web-dev/chat.png" alt="workspace Chat ของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/chat.png" alt="workspace Chat ของ Wenjin" width="900">
 </div>
 
 Tutor เรียกเครื่องมือตามต้องการและสามารถหยุดเพื่อถามคำถามชี้แจงได้ **Customize page** ที่มุมขวาบนใช้เลือกโหมดที่แสดงและตัวควบคุม Skills, MCP, Partners, Preferences และการป้อนข้อความด้วยเสียง ภายใต้ **Starting prompts** คุณสามารถเพิ่ม แก้ไข หรือลบชื่อและ prompts ใน Explain, Solve, Practice, Plan และ Research ได้ Save จะนำ preferences ของบัญชีไปใช้; Cancel จะทิ้งการแก้ไข และ Restore defaults จะคืนตัวเลือกเดิม
 
 <div align="center">
-<img src="../../assets/figs/system/chat-agent-loop.svg" alt="ลูป agent ของ Chat ใน DeepTutor" width="900">
+<img src="../../assets/figs/system/chat-agent-loop.svg" alt="ลูป agent ของ Chat ใน Wenjin" width="900">
 </div>
 
 เครื่องมือที่ผู้ใช้สลับได้ ได้แก่ `brainstorm`, `web_search`, `paper_search`, `zotero_search`, `reason` และ `geogebra_analysis` — รวมถึง `imagegen` และ `videogen` เมื่อคุณกำหนดค่า generation model ที่ตรงกัน เครื่องมือตามบริบทเช่น `rag`, `kb_files`, `knowledge_frontier`, `read_source`, `read_memory`, `write_memory`, `read_skill`, `load_tools`, `exec`, `web_fetch`, `ask_user`, `list_favorites`, `save_favorite`, `write_note`, `search_notes`, `question_bank`, `github`, `consult_subagent`, `workspace_list`, `workspace_read`, `workspace_search`, `workspace_present` และ `workspace_export` จะ mount อัตโนมัติเมื่อ turn มีบริบทที่ถูกต้อง
@@ -231,7 +225,7 @@ Tutor เรียกเครื่องมือตามต้องกา�
 
 Learning notebook ซึ่งเดิมชื่อ Co-Writer จัดระเบียบงานเขียนของคุณเป็นหน้า หน้าย่อย และบล็อกภายใน workspace ที่ใช้งานอยู่ นำเข้าเอกสาร Word จัดโครงสร้างต้นไม้ของหน้า และแทรก records ต้นฉบับจาก Favorites เป็นหลักฐานได้ แต่ละหน้าจะแสดงสถานะการบันทึกและส่งออกเป็น Markdown หรือ Word ได้; เนื้อหาแบบโต้ตอบจะกลายเป็นเนื้อหาคงที่ใน Word
 
-**ส่งออก flashcards ไปยัง Anki** หน้า Notebook สามารถมี Flash Cards ได้ ในหน้าที่มีการ์ดเหล่านั้น ให้เปิดเมนูหน้าแล้วเลือก **Export flashcards (Anki)** จากคิวทบทวนของ notebook ให้เลือก **Export all for Anki** ใน Anki ให้ใช้ **File → Import** แล้วเลือกไฟล์ `.txt` ที่ดาวน์โหลดมา การ์ดจะไปอยู่ใน deck ชื่อ `DeepTutor::<note title>` พร้อมฟิลด์หน้า/หลัง แท็ก และสมการที่คงรูปแบบไว้ การนำเข้าไฟล์เดิมซ้ำจะอัปเดตการ์ดที่มีอยู่แทนที่จะสร้างซ้ำ ตารางทบทวนของ DeepTutor เองจะไม่ถูกรวมไว้
+**ส่งออก flashcards ไปยัง Anki** หน้า Notebook สามารถมี Flash Cards ได้ ในหน้าที่มีการ์ดเหล่านั้น ให้เปิดเมนูหน้าแล้วเลือก **Export flashcards (Anki)** จากคิวทบทวนของ notebook ให้เลือก **Export all for Anki** ใน Anki ให้ใช้ **File → Import** แล้วเลือกไฟล์ `.txt` ที่ดาวน์โหลดมา การ์ดจะไปอยู่ใน deck ชื่อ `Wenjin::<note title>` พร้อมฟิลด์หน้า/หลัง แท็ก และสมการที่คงรูปแบบไว้ การนำเข้าไฟล์เดิมซ้ำจะอัปเดตการ์ดที่มีอยู่แทนที่จะสร้างซ้ำ ตารางทบทวนของ Wenjin เองจะไม่ถูกรวมไว้
 
 <div align="center">
 <img src="../../assets/figs/web-dev/notebook-detail.png" alt="ตัวแก้ไขบล็อก Learning notebook และ Dito" width="900">
@@ -263,7 +257,7 @@ Learning คือพื้นที่เรียนของ workspace ปั
 <summary><b>📖 Book — หนังสือมีชีวิตจากเนื้อหาของคุณ</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/books.png" alt="คลังหนังสือของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/books.png" alt="คลังหนังสือของ Wenjin" width="900">
 </div>
 
 Book แปลงแหล่งที่มาที่เลือกให้เป็น **หนังสือมีชีวิต** แบบโต้ตอบ — ไม่ใช่ PDF แบบคงที่ แต่เป็นสภาพแวดล้อมการอ่านที่สร้างจาก typed blocks หนังสือสามารถเริ่มจาก knowledge bases, Favorites, question banks หรือประวัติ chat; ขั้นตอนการสร้างจะเสนอ outline บทก่อนที่จะสร้างเนื้อหา ดังนั้นคุณจะตรวจสอบโครงร่างแทนที่จะยอมรับเอาต์พุตแบบ one-shot โดยไม่เห็นโครงสร้างล่วงหน้า
@@ -276,7 +270,7 @@ Book แปลงแหล่งที่มาที่เลือกให้
 <img src="../../assets/figs/web-dev/book-widget.png" alt="บล็อกวิดเจ็ตแบบโต้ตอบใน Book" width="31%">
 </p>
 
-แต่ละบทคอมไพล์เป็น typed blocks ที่แก้ไขได้ — text, callouts, quizzes, flash cards, timelines, code, figures, interactive HTML, animations, concept graphs, deep dives และ user notes — พร้อม Page Chat ของบทนั้นเอง แทรก ย้าย สร้างใหม่ เขียนใหม่ หรือสลับประเภท block ได้; ข้อความบางช่วงที่เลือกจะเข้าสู่กล่องรายการ learning capture สำหรับตรวจทาน ความคืบหน้า, bookmarks, ครั้งที่ทำ quiz, captures และ Page Chat ยังคงเป็นส่วนตัวสำหรับผู้อ่านแต่ละคน แม้หนังสือจาก admin จะถูกแชร์แบบอ่านอย่างเดียวหรือเปิดให้แก้ไขร่วมกัน; การลบหนังสือที่แชร์ยังคงทำได้เฉพาะ admin หนังสือทุกเล่ม export เป็น Markdown ได้ การคอมไพล์ที่ใช้เวลานานสามารถหยุดพักและทำต่อได้ `deeptutor book health` จะแจ้งเมื่อแหล่งข้อมูลเปลี่ยนไป และ `deeptutor book refresh-fingerprints` จะรีเฟรช baseline ของแหล่งข้อมูล
+แต่ละบทคอมไพล์เป็น typed blocks ที่แก้ไขได้ — text, callouts, quizzes, flash cards, timelines, code, figures, interactive HTML, animations, concept graphs, deep dives และ user notes — พร้อม Page Chat ของบทนั้นเอง แทรก ย้าย สร้างใหม่ เขียนใหม่ หรือสลับประเภท block ได้; ข้อความบางช่วงที่เลือกจะเข้าสู่กล่องรายการ learning capture สำหรับตรวจทาน ความคืบหน้า, bookmarks, ครั้งที่ทำ quiz, captures และ Page Chat ยังคงเป็นส่วนตัวสำหรับผู้อ่านแต่ละคน แม้หนังสือจาก admin จะถูกแชร์แบบอ่านอย่างเดียวหรือเปิดให้แก้ไขร่วมกัน; การลบหนังสือที่แชร์ยังคงทำได้เฉพาะ admin หนังสือทุกเล่ม export เป็น Markdown ได้ การคอมไพล์ที่ใช้เวลานานสามารถหยุดพักและทำต่อได้ `wenjin book health` จะแจ้งเมื่อแหล่งข้อมูลเปลี่ยนไป และ `wenjin book refresh-fingerprints` จะรีเฟรช baseline ของแหล่งข้อมูล
 
 </details>
 
@@ -291,7 +285,7 @@ Resources คือไลบรารีที่นำกลับมาใช�
 <summary><b>📚 Knowledge Center — ไลบรารี RAG หลายเอ็นจิน</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/knowledge.png" alt="DeepTutor Knowledge Center" width="900">
+<img src="../../assets/figs/web-dev/knowledge.png" alt="Wenjin Knowledge Center" width="900">
 </div>
 
 Knowledge bases คือคอลเลกชันเอกสารที่อยู่เบื้องหลัง RAG — รองรับ Chat turns, การแก้ไข Learning notebook, Book generation และบทสนทนา Partner สิ่งที่โดดเด่นคือ **การเลือกเอ็นจิน retrieval**: **LlamaIndex** (ค่าเริ่มต้น, hybrid vector + BM25 พร้อม cross-encoder reranking แบบเสริม และ FAISS indexes แบบ exact-flat หรือ HNSW), **PageIndex** (reasoning retrieval พร้อม page-level citations, hosted หรือ self-hosted OSS), **GraphRAG** และ **LightRAG** (knowledge-graph retrieval), **LightRAG Server** (retrieval ที่ offload ไปยัง LightRAG instance ภายนอกที่คุณเชื่อมต่อผ่าน HTTP), **WeKnora** (retrieval จาก knowledge base ใน deployment แบบ self-hosted ของคุณ โดยไม่มี local index หรือสำเนาเอกสาร), **Tencent IMA** (ไลบรารีที่คุณคัดสรรใน IMA — ค้นหา เรียกดู และเขียนกลับผ่าน OpenAPI ของมัน), **MarginNote 4** (ข้อมูลการเรียนใน MN4 ของคุณ — เอกสาร ข้อความที่คัดไว้ การ์ด mind-map และความเชื่อมโยงระหว่างสิ่งเหล่านั้น — ที่ Add-on ของแอปส่งเข้ามาและนำทางได้ด้วยเครื่องมือเฉพาะ), **Kiwix** (ZIM archive ที่ค้นหาได้ซึ่งให้บริการผ่าน HTTP โดยไม่ต้องทำ local indexing) หรือ **Obsidian** vault ที่เชื่อมโยงซึ่ง tutor อ่านและเขียนในที่เดิม KB แต่ละอันถูกผูกกับเอ็นจินหนึ่ง
@@ -304,11 +298,11 @@ Knowledge bases คือคอลเลกชันเอกสารที่�
 
 เมื่อสร้าง KB คุณสามารถ **สร้างใหม่** (อัปโหลดและทำ index เอกสาร), **เชื่อมโยงที่มีอยู่** (ใช้ index เดิมในที่เดิม) หรือ **เชื่อมต่อ Kiwix** (ค้นหา ZIM archive หนึ่งชุดที่ให้บริการอยู่ตามต้องการ) เลือก storage workspace ขณะสร้าง; KB ที่มีอยู่สามารถย้ายระหว่าง workspaces หลังดูตัวอย่าง โดยคงการกำหนดและ references ที่บันทึกไว้ KB ยังสามารถติดตาม **GitHub repositories** (repo, branch, glob) หรือ **URL ของเว็บไซต์เอกสาร** (จำกัดความลึกในการ crawl และจำนวนหน้า โดย re-sync ทุก 24 ชั่วโมงเป็นค่าเริ่มต้น) ได้; การ sync จะเปรียบเทียบ hash ของเนื้อหาที่เพิ่ม เปลี่ยนแปลง และลบ เพื่อให้เอกสารที่ติดตามทันสมัยอยู่เสมอโดยไม่ต้องอัปโหลดใหม่ และ **linked folders** จะดึงไฟล์ local ที่เพิ่มหรือเปลี่ยนแปลงเข้ามาเมื่อ sync การ re-indexing จะเขียน directory `version-N` ใหม่แบบแบนและเก็บอันก่อนหน้าไว้ ดังนั้น index ที่ทำงานอยู่จะไม่ถูกทำลายระหว่างการสร้างใหม่ สามารถลบเอกสารหนึ่งรายการได้แม้ KB จะอยู่ในสถานะ **error** — ตัดไฟล์ที่แยกวิเคราะห์ไม่สำเร็จออกโดยไม่ต้องลบและสร้างใหม่ทั้งหมด การแยกวิเคราะห์เอกสาร — Text-only, MinerU, Docling, Tika, markitdown, PyMuPDF4LLM หรือ LiteParse — และโมเดลอธิบายรูปภาพที่เป็นทางเลือก ถูกเลือกใน **Settings → Knowledge & documents** โดยการดาวน์โหลด local model ปิดโดยค่าเริ่มต้น Docling ยังสามารถรันในโหมด **remote** กับเซิร์ฟเวอร์ Docling Serve ได้ (ไม่ต้องติดตั้ง local หรือใช้ models) โดยกำหนดค่าในหน้านั้น (`mode=remote`, server base URL และ API key ที่เป็นทางเลือก) หรือผ่าน environment variables `DOCLING_MODE` / `DOCLING_API_BASE_URL` / `DOCLING_API_TOKEN` Tika ทำงานในโหมด remote เท่านั้นและชี้ไปยังเซิร์ฟเวอร์ Apache Tika ที่กำหนดค่าไว้ในหน้านั้น CLI ครอบคลุม lifecycle ด้วย `list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete`, คำสั่งเพิ่ม/ลบ source, `list-sources` และ `sync`
 
-เอ็นจิน LightRAG ในตัวติดตั้งด้วย `pip install 'deeptutor[rag-lightrag]'` extra นั้นมี LightRAG SDK ที่รองรับ แต่ไม่ได้ติดตั้ง MinerU เลือก MinerU แยกต่างหากใน Document Parsing แล้วกำหนดค่าโหมด cloud หรือติดตั้ง local CLI เวอร์ชันปัจจุบันเมื่อต้องการการแยกวิเคราะห์แบบมีโครงสร้าง MinerU รองรับ PDF, รูปภาพ raster ทั่วไป, DOCX, PPTX และ XLSX; คำสั่ง `magic-pdf` แบบ legacy ยังคงรองรับเฉพาะ PDF เท่านั้น Text-only และเอ็นจินแยกวิเคราะห์อื่น ๆ ไม่จำเป็นต้องใช้ MinerU
+เอ็นจิน LightRAG ในตัวติดตั้งด้วย `pip install 'wenjin[rag-lightrag]'` extra นั้นมี LightRAG SDK ที่รองรับ แต่ไม่ได้ติดตั้ง MinerU เลือก MinerU แยกต่างหากใน Document Parsing แล้วกำหนดค่าโหมด cloud หรือติดตั้ง local CLI เวอร์ชันปัจจุบันเมื่อต้องการการแยกวิเคราะห์แบบมีโครงสร้าง MinerU รองรับ PDF, รูปภาพ raster ทั่วไป, DOCX, PPTX และ XLSX; คำสั่ง `magic-pdf` แบบ legacy ยังคงรองรับเฉพาะ PDF เท่านั้น Text-only และเอ็นจินแยกวิเคราะห์อื่น ๆ ไม่จำเป็นต้องใช้ MinerU
 
 การ query และการทำ indexing แบบ incremental ของ LightRAG แบบ native ต้องใช้การตั้งค่า embedding ที่ index ที่เผยแพร่แล้วบันทึกไว้ ซึ่งรวมถึง model, dimension และ endpoint identity หากมีการเปลี่ยนแปลง ให้คืนค่าการตั้งค่าเดิมหรือสร้างใหม่ด้วย embedding ปัจจุบัน; index ที่ไม่มี embedding identity บันทึกไว้จำเป็นต้องสร้างใหม่ หน้ารายละเอียด knowledge base และมุมมอง index-version จะแสดงคำแนะนำในการกู้คืน ขณะที่ไฟล์ยังคงเปิดดูและดาวน์โหลดได้
 
-**การประเมินคะแนนฐานความรู้** เมื่อมีหลายเอ็นจินให้เลือก คำถามว่า "เอ็นจินไหนค้นคืนข้อมูลได้ดีที่สุดสำหรับเนื้อหานี้?" ต้องตอบด้วยการทดลอง — `deeptutor kb eval` จึงช่วยตอบคำถามนี้ สร้างชุด QA (หนึ่ง JSON object ต่อบรรทัด: `query` พร้อมข้อความ `gold` ที่การค้นคืนในอุดมคติควรส่งกลับ) จากนั้นประเมิน KB ด้วย `deeptutor kb eval <name> --dataset qa.jsonl --top-k 5 [--mode hybrid] [--save baseline.json]` แต่ละกรณีจะค้นคืนผ่านเส้นทางเดียวกับที่ chat turn ใช้ โดยจับคู่ citations ที่จัดอันดับแล้วกับข้อความ gold ด้วยข้อความที่ตรงกันหรือการทับซ้อนของคำ (ปรับ thresholds ได้ด้วย `--min-ratio`; ไม่ได้ประเมินความเทียบเท่าทางความหมาย) และรายงาน **Recall@k / Precision@k / nDCG@k / MRR / MAP / Hit@k** metrics เป็นฟังก์ชันบริสุทธิ์ที่คำนวณจากอันดับ โดยไม่มี model ตัดสินเอาต์พุต เปรียบเทียบรายงานที่บันทึกไว้ด้วย `deeptutor kb eval-diff baseline.json candidate.json` เพื่อดูการเปลี่ยนแปลงของแต่ละ metric และแต่ละกรณี ใช้ `--rewrite off` หรือ `--rewrite standalone` กับ `kb eval` เพื่อเปรียบเทียบ query ต้นฉบับกับ query ที่เขียนใหม่ โดยรายงานจะเก็บข้อมูลที่มาของการเขียน query ใหม่ไว้ กรณีที่ค้นหาไม่สำเร็จ (เช่น ไม่มี index หรือ credentials ไม่ถูกต้อง) จะไม่มีคะแนนและรายงานแยกต่างหาก แทนที่จะทำให้ค่าเฉลี่ยลดลง PageIndex ใช้การให้เหตุผลเป็น retrieval และไม่ส่งคืน chunks ที่จัดอันดับ จึงไม่รวมอยู่ในการประเมินนี้
+**การประเมินคะแนนฐานความรู้** เมื่อมีหลายเอ็นจินให้เลือก คำถามว่า "เอ็นจินไหนค้นคืนข้อมูลได้ดีที่สุดสำหรับเนื้อหานี้?" ต้องตอบด้วยการทดลอง — `wenjin kb eval` จึงช่วยตอบคำถามนี้ สร้างชุด QA (หนึ่ง JSON object ต่อบรรทัด: `query` พร้อมข้อความ `gold` ที่การค้นคืนในอุดมคติควรส่งกลับ) จากนั้นประเมิน KB ด้วย `wenjin kb eval <name> --dataset qa.jsonl --top-k 5 [--mode hybrid] [--save baseline.json]` แต่ละกรณีจะค้นคืนผ่านเส้นทางเดียวกับที่ chat turn ใช้ โดยจับคู่ citations ที่จัดอันดับแล้วกับข้อความ gold ด้วยข้อความที่ตรงกันหรือการทับซ้อนของคำ (ปรับ thresholds ได้ด้วย `--min-ratio`; ไม่ได้ประเมินความเทียบเท่าทางความหมาย) และรายงาน **Recall@k / Precision@k / nDCG@k / MRR / MAP / Hit@k** metrics เป็นฟังก์ชันบริสุทธิ์ที่คำนวณจากอันดับ โดยไม่มี model ตัดสินเอาต์พุต เปรียบเทียบรายงานที่บันทึกไว้ด้วย `wenjin kb eval-diff baseline.json candidate.json` เพื่อดูการเปลี่ยนแปลงของแต่ละ metric และแต่ละกรณี ใช้ `--rewrite off` หรือ `--rewrite standalone` กับ `kb eval` เพื่อเปรียบเทียบ query ต้นฉบับกับ query ที่เขียนใหม่ โดยรายงานจะเก็บข้อมูลที่มาของการเขียน query ใหม่ไว้ กรณีที่ค้นหาไม่สำเร็จ (เช่น ไม่มี index หรือ credentials ไม่ถูกต้อง) จะไม่มีคะแนนและรายงานแยกต่างหาก แทนที่จะทำให้ค่าเฉลี่ยลดลง PageIndex ใช้การให้เหตุผลเป็น retrieval และไม่ส่งคืน chunks ที่จัดอันดับ จึงไม่รวมอยู่ในการประเมินนี้
 
 ```jsonl
 {"query": "Why do transformers scale attention?", "gold": ["Scaling keeps the dot products from growing with the dimension."]}
@@ -335,7 +329,7 @@ Knowledge bases คือคอลเลกชันเอกสารที่�
 Partners ผูกกับบัญชี ไม่ใช่ workspace ของวิชาใดวิชาหนึ่ง เพื่อนแต่ละตัวเก็บตัวตน คำสั่ง นโยบาย model ความสัมพันธ์ และช่องทางของตัวเอง ขณะใช้ไลบรารีส่วนตัวหรือทรัพยากรของ workspace ที่มีอยู่
 
 <div align="center">
-<img src="../../assets/figs/web-dev/partners.png" alt="workspace Partners ของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/partners.png" alt="workspace Partners ของ Wenjin" width="900">
 </div>
 
 <details>
@@ -344,7 +338,7 @@ Partners ผูกกับบัญชี ไม่ใช่ workspace ขอ�
 ทุกข้อความ Web หรือ IM ที่เข้ามาจะกลายเป็น turn ปกติของ `ChatOrchestrator` — Partner คือ "chat ที่มีบุคลิกภาพและหมายเลขโทรศัพท์" `SOUL.md`, การเลือก model, นโยบายเครื่องมือ และไลบรารีของมันยังแก้ไขได้หลังสร้าง Partner workspace ส่วนตัวจะคัดลอก knowledge bases, skills และคอลเลกชัน Favorites ที่กำหนด; ส่วน workspace ที่ผูกไว้จะแชร์ไฟล์และทรัพยากรปัจจุบันแทน ไม่ว่าจะใช้โหมดใด Soul, บทสนทนา และ relationship memory จะแยกจากกันเสมอ
 
 <div align="center">
-<img src="../../assets/figs/system/partners-architecture.png" alt="สถาปัตยกรรม Partners ของ DeepTutor" width="900">
+<img src="../../assets/figs/system/partners-architecture.png" alt="สถาปัตยกรรม Partners ของ Wenjin" width="900">
 </div>
 
 **Partner Groups** นำ Partners ตั้งแต่สองตัวขึ้นไปมารวมในบทสนทนาที่แชร์ร่วมกัน โดยมีที่นั่งแยกกัน โหมดการสนทนาและ shared-memory ที่เลือกได้ และประวัติถาวร ผู้ใช้ที่ผ่านการยืนยันตัวตนยังคงมี Partner sessions และ relationship memory ส่วนตัว แม้เพื่อนตัวนั้นจะถูกแชร์
@@ -372,12 +366,12 @@ Personalization ติดตามบัญชีข้าม workspaces เล�
 <summary><b>🧑‍🚀 My Agents — ปรึกษา Live Agents และนำเข้าประวัติ</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/agents.png" alt="workspace My Agents ของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/agents.png" alt="workspace My Agents ของ Wenjin" width="900">
 </div>
 
-**เชื่อมต่อ live agent** — Claude Code, Codex, Grok CLI, Antigravity, Kimi, opencode, MiMo Code, Hermes Agent, OpenClaw, DeepSeek Harness หรือ Partner — แล้วปรึกษาจาก Chat turn DeepTutor จะรัน agent ที่เลือกและ stream งานเข้าสู่แผง Activity ผ่าน `consult_subagent`; Agent chip หรือ `@` จะคงการเชื่อมต่อไว้กับ session Local harnesses ใช้ authentication, working directory และ session storage ของตัวเอง
+**เชื่อมต่อ live agent** — Claude Code, Codex, Grok CLI, Antigravity, Kimi, opencode, MiMo Code, Hermes Agent, OpenClaw, DeepSeek Harness หรือ Partner — แล้วปรึกษาจาก Chat turn Wenjin จะรัน agent ที่เลือกและ stream งานเข้าสู่แผง Activity ผ่าน `consult_subagent`; Agent chip หรือ `@` จะคงการเชื่อมต่อไว้กับ session Local harnesses ใช้ authentication, working directory และ session storage ของตัวเอง
 
-**นำเข้าบทสนทนาในอดีต** จาก ChatGPT, Claude Code และ Codex เป็น references ที่ค้นหาและดำเนินการต่อได้ ChatGPT ใช้ไฟล์ `conversations.json` ที่ส่งออกอย่างเป็นทางการ; เลือกประวัติ Claude ตาม project หรือ working directory และประวัติ Codex ตามวันที่ อ้างอิงบทสนทนาที่นำเข้าผ่าน `+` → My Agents โดยไม่เปลี่ยนให้เป็นเสียงของ DeepTutor เอง
+**นำเข้าบทสนทนาในอดีต** จาก ChatGPT, Claude Code และ Codex เป็น references ที่ค้นหาและดำเนินการต่อได้ ChatGPT ใช้ไฟล์ `conversations.json` ที่ส่งออกอย่างเป็นทางการ; เลือกประวัติ Claude ตาม project หรือ working directory และประวัติ Codex ตามวันที่ อ้างอิงบทสนทนาที่นำเข้าผ่าน `+` → My Agents โดยไม่เปลี่ยนให้เป็นเสียงของ Wenjin เอง
 
 </details>
 
@@ -398,13 +392,13 @@ Personalization ติดตามบัญชีข้าม workspaces เล�
 <summary><b>🧠 Memory — การปรับแต่งส่วนบุคคลที่ตรวจสอบได้</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/memory.png" alt="ภาพรวม Memory ของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/memory.png" alt="ภาพรวม Memory ของ Wenjin" width="900">
 </div>
 
 Memory คือระบบสามชั้นที่เก็บในไฟล์ ซึ่งคุณอ่าน จัดการ และตรวจสอบได้ — โดยเจตนา *ไม่ใช่* vector store ที่ซ่อนอยู่ **L1** คือ workspace mirror พร้อม append-only event trace (`trace/<surface>/<date>.jsonl`); **L2** คือข้อเท็จจริงที่จัดการต่อพื้นผิว (`L2/<surface>.md`) พร้อม references ถึงเอนทิตี L1; **L3** คือการสังเคราะห์ข้ามพื้นผิว (`L3/<profile|recent|scope|preferences>.md`) ที่บันทึกพื้นผิว L2 ซึ่งมีส่วนร่วม
 
 <div align="center">
-<img src="../../assets/figs/web-dev/memory-graph.png" alt="กราฟ Memory ของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/memory-graph.png" alt="กราฟ Memory ของ Wenjin" width="900">
 </div>
 
 Memory Graph แสดงพีระมิดทั้งหมด — การสังเคราะห์ L3 ที่ศูนย์กลาง, L2 ในวงกลาง, L1 traces ด้านนอก — พร้อมเส้นเชื่อมหลักฐาน L2 → L1 ที่ตรงตัว และลิงก์ L3 → พื้นผิวที่มีส่วนร่วม Memory ถูกติดตามใน surfaces: `chat`, `notebook`, `quiz`, `kb`, `book`, partner และ `cowriter`; งบประมาณ Update / Audit / Dedup ของ consolidator ปรับได้ใน **Settings → Memory**
@@ -430,14 +424,14 @@ Settings คือ control plane สำหรับการทำงาน โ�
 **Video Learning** ภายใต้ Settings → Learning & conversation กำหนดค่าคำบรรยาย YouTube และการเข้าถึง Invidious สำหรับ Reading หากต้องการใช้ Invidious ให้ตั้งค่า backend API origin ที่ผู้ดูแลระบบจัดการ (ตัวอย่างเช่น `http://127.0.0.1:3000`) และ public origin ที่เบราว์เซอร์เข้าถึงได้ ทดสอบการเชื่อมต่อ เลือก Invidious แล้วบันทึก **Browse Invidious** ในกล่องเพิ่มสื่อของ Reading ใช้ค้นหาวิดีโอและเข้าถึง subscriptions และ playlists ที่เชื่อมต่อไว้ การเล่น YouTube ใช้ official privacy-enhanced player; หากไม่มีคำบรรยาย ระบบจะแสดงสถานะนี้และจำกัดหลักฐานที่ tutor ใช้ โดยไม่ปิดกั้นการเล่นแบบ native ใน source checkout ให้รัน `python scripts/install_extras.py video-learning` สำหรับตัวโหลดคำบรรยาย YouTube เริ่มต้น ลิงก์ Watching ที่มีอยู่จะย้ายเข้า Reading โดยรักษาประวัติการสนทนา transcripts ที่เข้ากันได้ notes และความคืบหน้าไว้; timestamp notes รายการใหม่จะเป็น Reading annotations ส่วน Bilibili ใช้เส้นทางการเล่นและคำบรรยายของตัวเอง
 
 <div align="center">
-<img src="../../assets/figs/web-dev/appearance.png" alt="การตั้งค่ารูปลักษณ์และธีมของ DeepTutor" width="900">
+<img src="../../assets/figs/web-dev/appearance.png" alt="การตั้งค่ารูปลักษณ์และธีมของ Wenjin" width="900">
 </div>
 
-ส่วนส่วนใหญ่ใช้ draft-and-apply flow เพื่อให้คุณทดสอบ provider ก่อนยืนยัน คุณยังสามารถถามใน Chat ได้โดยตรง: ผู้ช่วยจะอ่านการกำหนดค่าปัจจุบัน ใช้การเปลี่ยนแปลง และบอกว่าจำเป็นต้องรีสตาร์ทหรือ re-index หรือไม่ — โดยทดสอบ model ใหม่ก่อนยืนยัน จึงไม่สามารถเปลี่ยนตัวเองไปใช้สิ่งที่เข้าถึงไม่ได้ API keys จะไม่ผ่านเข้าไปใน model เลย ซึ่งจะเปิดฟอร์มที่ตรงกันให้คุณแทน ธีมสี่แบบมาในกล่อง — Default, Cream, Dark และ Glass ไฟล์ `.env` ที่ root ของโปรเจกต์ถูกเพิกเฉยโดยเจตนา; การกำหนดค่า runtime อยู่ใน `data/user/settings/*.json` เว้นแต่ `DEEPTUTOR_HOME` หรือ `deeptutor start --home` จะชี้แอปไปที่อื่น
+ส่วนส่วนใหญ่ใช้ draft-and-apply flow เพื่อให้คุณทดสอบ provider ก่อนยืนยัน คุณยังสามารถถามใน Chat ได้โดยตรง: ผู้ช่วยจะอ่านการกำหนดค่าปัจจุบัน ใช้การเปลี่ยนแปลง และบอกว่าจำเป็นต้องรีสตาร์ทหรือ re-index หรือไม่ — โดยทดสอบ model ใหม่ก่อนยืนยัน จึงไม่สามารถเปลี่ยนตัวเองไปใช้สิ่งที่เข้าถึงไม่ได้ API keys จะไม่ผ่านเข้าไปใน model เลย ซึ่งจะเปิดฟอร์มที่ตรงกันให้คุณแทน ธีมสี่แบบมาในกล่อง — Default, Cream, Dark และ Glass ไฟล์ `.env` ที่ root ของโปรเจกต์ถูกเพิกเฉยโดยเจตนา; การกำหนดค่า runtime อยู่ใน `data/user/settings/*.json` เว้นแต่ `WENJIN_HOME` หรือ `wenjin start --home` จะชี้แอปไปที่อื่น
 
-**OpenAI Codex OAuth (ทดลอง)** การเพิ่ม **OpenAI Codex** ภายใต้ Settings → Providers จะเปิดการลงชื่อเข้าใช้ผ่านเบราว์เซอร์ที่ใช้แผน ChatGPT ของคุณเอง จึงไม่จำเป็นต้องใช้ `OPENAI_API_KEY` Tokens อยู่เฉพาะใน `data/system/user-secrets/<owner>/private/openai-codex/` — ในการปรับใช้แบบ multi-container ด้วย Compose จะอยู่นอกทุก tree ที่ exec sandbox เข้าถึงได้ — และ DeepTutor จะไม่อ่านหรือแก้ไข `~/.codex` CLI login ของคุณ รายการ model มาจาก live catalog ของบัญชีนั้น; การลงชื่อเข้าใช้จะเผยแพร่โปรไฟล์ แต่จะกลายเป็น model ที่ใช้งานอยู่ก็ต่อเมื่อยังไม่มีการกำหนดค่า LLM เท่านั้น เนื่องจาก token อนุญาตให้ใช้แผนของคนคนเดียว โปรไฟล์นี้จึงแชร์ผ่าน user grants ไม่ได้ — แต่ละบัญชีต้องลงชื่อเข้าใช้ด้วยตัวเอง รวมถึงผู้ใช้ทั่วไป: การ์ดลงชื่อเข้าใช้จะอยู่ภายใต้ Providers และ models, catalog และการลงชื่อออกที่ได้จะเป็นส่วนตัวเฉพาะบัญชีนั้น
+**OpenAI Codex OAuth (ทดลอง)** การเพิ่ม **OpenAI Codex** ภายใต้ Settings → Providers จะเปิดการลงชื่อเข้าใช้ผ่านเบราว์เซอร์ที่ใช้แผน ChatGPT ของคุณเอง จึงไม่จำเป็นต้องใช้ `OPENAI_API_KEY` Tokens อยู่เฉพาะใน `data/system/user-secrets/<owner>/private/openai-codex/` — ในการปรับใช้แบบ multi-container ด้วย Compose จะอยู่นอกทุก tree ที่ exec sandbox เข้าถึงได้ — และ Wenjin จะไม่อ่านหรือแก้ไข `~/.codex` CLI login ของคุณ รายการ model มาจาก live catalog ของบัญชีนั้น; การลงชื่อเข้าใช้จะเผยแพร่โปรไฟล์ แต่จะกลายเป็น model ที่ใช้งานอยู่ก็ต่อเมื่อยังไม่มีการกำหนดค่า LLM เท่านั้น เนื่องจาก token อนุญาตให้ใช้แผนของคนคนเดียว โปรไฟล์นี้จึงแชร์ผ่าน user grants ไม่ได้ — แต่ละบัญชีต้องลงชื่อเข้าใช้ด้วยตัวเอง รวมถึงผู้ใช้ทั่วไป: การ์ดลงชื่อเข้าใช้จะอยู่ภายใต้ Providers และ models, catalog และการลงชื่อออกที่ได้จะเป็นส่วนตัวเฉพาะบัญชีนั้น
 
-เมื่อลงชื่อเข้าใช้และตอน **Refresh models** DeepTutor จะอ่านเวอร์ชันเสถียรล่าสุดของ `@openai/codex` จาก official npm registry และใช้เป็น `client_version` ของ catalog request นี่เป็นเพียง metadata: จะไม่ติดตั้ง ดาวน์โหลด หรืออัปเกรด Codex CLI และ npm request จะไม่มี OAuth credentials การค้นหานี้มี deadline สามวินาทีและขีดจำกัด response 64 KiB หากล้มเหลว DeepTutor จะใช้เวอร์ชันที่สำเร็จล่าสุดของบัญชีนั้น หรือ built-in fallback เมื่อไม่มี cache จะบันทึกเวอร์ชันใหม่ก็ต่อเมื่อ parse live catalog สำเร็จเท่านั้น; validators จะไม่ถูกนำมาใช้ซ้ำข้ามเวอร์ชันหรือ credential generations การถูกปฏิเสธเวอร์ชันหรือโครงสร้าง catalog ที่เข้ากันไม่ได้จะอนุญาตให้ retry หนึ่งครั้งด้วยเวอร์ชันก่อนหน้า; ความล้มเหลวด้าน authentication, rate-limit และ TLS จะไม่ถูก retry ในฐานะปัญหาเวอร์ชัน การรีเฟรชแบบ manual ที่ล้มเหลวจะรายงาน error แทนที่จะนำ cached catalog เดิมมาแสดงว่ารีเฟรชแล้ว
+เมื่อลงชื่อเข้าใช้และตอน **Refresh models** Wenjin จะอ่านเวอร์ชันเสถียรล่าสุดของ `@openai/codex` จาก official npm registry และใช้เป็น `client_version` ของ catalog request นี่เป็นเพียง metadata: จะไม่ติดตั้ง ดาวน์โหลด หรืออัปเกรด Codex CLI และ npm request จะไม่มี OAuth credentials การค้นหานี้มี deadline สามวินาทีและขีดจำกัด response 64 KiB หากล้มเหลว Wenjin จะใช้เวอร์ชันที่สำเร็จล่าสุดของบัญชีนั้น หรือ built-in fallback เมื่อไม่มี cache จะบันทึกเวอร์ชันใหม่ก็ต่อเมื่อ parse live catalog สำเร็จเท่านั้น; validators จะไม่ถูกนำมาใช้ซ้ำข้ามเวอร์ชันหรือ credential generations การถูกปฏิเสธเวอร์ชันหรือโครงสร้าง catalog ที่เข้ากันไม่ได้จะอนุญาตให้ retry หนึ่งครั้งด้วยเวอร์ชันก่อนหน้า; ความล้มเหลวด้าน authentication, rate-limit และ TLS จะไม่ถูก retry ในฐานะปัญหาเวอร์ชัน การรีเฟรชแบบ manual ที่ล้มเหลวจะรายงาน error แทนที่จะนำ cached catalog เดิมมาแสดงว่ารีเฟรชแล้ว
 
 ประวัติเวอร์ชันที่สำเร็จจะคงอยู่ผ่านการ renew token ของบัญชีเดิมและข้อผิดพลาด authentication ของ catalog โดยไม่ทำให้ model data หรือ ETags ที่ invalidate แล้วกลับมาใช้ได้อีก การลงชื่อออกจะล้าง local cache ของบัญชีนั้น รวมถึงประวัติเวอร์ชัน การอ่านสถานะปกติและ inference จะไม่ query npm รายการ catalog ใหม่จะไม่แทนที่ model ที่คุณเลือกไว้หรือรีสตาร์ท learning sessions; การปรากฏใน catalog ไม่ได้ยืนยันความเข้ากันได้ของ inference protocol อย่างสมบูรณ์ ไม่มี background version updater หรือ user version setting
 
@@ -449,7 +443,7 @@ Settings คือ control plane สำหรับการทำงาน โ�
 ssh -N -L 1455:127.0.0.1:3782 <ssh-user>@<server-host>
 ```
 
-หาก DeepTutor รายงาน fallback callback port `1457` ให้ใช้:
+หาก Wenjin รายงาน fallback callback port `1457` ให้ใช้:
 
 ```bash
 ssh -N -L 1457:127.0.0.1:3782 <ssh-user>@<server-host>
@@ -467,12 +461,12 @@ CLI จะพิมพ์คำสั่ง tunnel แล้วพยายา�
 
 ### 🛠️ การดูแลระบบและการปรับใช้แบบแชร์
 
-ห้าพื้นที่ข้างต้นอธิบาย workspace สำหรับผู้เรียน การควบคุมการปรับใช้ต่อไปนี้มีไว้สำหรับผู้ดูแลระบบที่โฮสต์ DeepTutor ให้ผู้ใช้หลายคน
+ห้าพื้นที่ข้างต้นอธิบาย workspace สำหรับผู้เรียน การควบคุมการปรับใช้ต่อไปนี้มีไว้สำหรับผู้ดูแลระบบที่โฮสต์ Wenjin ให้ผู้ใช้หลายคน
 
 <details>
 <summary><b>👥 Multi-User — การปรับใช้แบบแชร์</b> · auth แบบเสริม, workspaces แยกต่อผู้ใช้</summary>
 
-การยืนยันตัวตน **ปิดอยู่โดยค่าเริ่มต้น** — DeepTutor ทำงานแบบผู้ใช้คนเดียว เมื่อเปิดใช้งาน tree `data/` หนึ่งจะโฮสต์ admin workspace, workspaces แยกต่อผู้ใช้ และ partner workspaces ไว้เคียงข้างกัน:
+การยืนยันตัวตน **ปิดอยู่โดยค่าเริ่มต้น** — Wenjin ทำงานแบบผู้ใช้คนเดียว เมื่อเปิดใช้งาน tree `data/` หนึ่งจะโฮสต์ admin workspace, workspaces แยกต่อผู้ใช้ และ partner workspaces ไว้เคียงข้างกัน:
 
 ```text
 data/
@@ -485,7 +479,7 @@ data/
 
 **ผู้ใช้คนแรกที่ลงทะเบียนจะกลายเป็น admin** และเป็นเจ้าของ model catalogs, provider credentials, shared knowledge bases, skills, canonical shared books และ per-user grants ผู้ใช้ local ที่ admin สร้างจะเลือก Standard, Learner หรือ Custom Learner ล็อก learning capabilities และนโยบายสื่อ เพิ่ม adaptive profile และรองรับ device credentials ที่เพิกถอนได้พร้อมวันหมดอายุและขีดจำกัดรายวัน; guardians ที่ได้รับอนุญาตสามารถดูรายงาน อนุมัติสื่อ และรีเซ็ต credentials ผู้ใช้อื่นจะได้รับ workspaces แยกพร้อม models, KBs, skills, partners และ shared-book access แบบจำกัดขอบเขต โดยไม่ได้รับ raw API keys หาก `auth.json` มี `username` + `password_hash` อยู่แล้ว บัญชีนั้น *คือ* admin: `/register` จะยังคงปิด และบัญชีที่สร้างจาก `/admin/users` จะเป็น `role=user` เสมอจนกว่าคุณจะเลื่อนสิทธิ์
 
-**เปิดใช้งาน:** เปิด auth ใน `data/user/settings/auth.json`, รีสตาร์ท `deeptutor start`, ลงทะเบียน admin คนแรกที่ `/register`, จากนั้นเพิ่มผู้ใช้จาก `/admin/users` และกำหนด models, KBs, skills, partners, นโยบาย tool/MCP/CLI-app และสิทธิ์การรันโค้ดผ่าน grants; กำหนดค่า shared books ในแผง **Book access** ของผู้ใช้แต่ละคน
+**เปิดใช้งาน:** เปิด auth ใน `data/user/settings/auth.json`, รีสตาร์ท `wenjin start`, ลงทะเบียน admin คนแรกที่ `/register`, จากนั้นเพิ่มผู้ใช้จาก `/admin/users` และกำหนด models, KBs, skills, partners, นโยบาย tool/MCP/CLI-app และสิทธิ์การรันโค้ดผ่าน grants; กำหนดค่า shared books ในแผง **Book access** ของผู้ใช้แต่ละคน
 
 สำหรับ private/public origins ที่แยกจากกัน ให้ตั้ง `auth.private_login_hosts` (หรือ `AUTH_PRIVATE_LOGIN_HOSTS`) เป็น private frontend hosts ที่อาจแสดงการลงชื่อเข้าใช้ด้วย password และการลงทะเบียน frontend จะส่งต่อ HTTP `Host` ที่เข้ามาไปยัง backend เป็น frontend-host assertion คง `Host` ของเบราว์เซอร์ไว้ผ่าน reverse proxy และทำให้ public ingress ปฏิเสธ requests ที่ระบุ private host; อย่าเปิดเผย raw Next.js port ที่ยอมรับค่า `Host` ใด ๆ HTTP `Host` สามารถถูกปลอมโดย direct client ดังนั้นการอนุญาต private-host จึงขึ้นอยู่กับ ingress boundary นั้น โดยค่าเริ่มต้น backend ยอมรับ frontend-host assertions จาก loopback เท่านั้น หาก Web frontend เชื่อมต่อจาก container หรือ host อื่น ให้ตั้ง `AUTH_TRUSTED_FRONTEND_PROXY_IPS` เป็น IP ที่ตรงเป๊ะของ frontend proxy นั้นบน backend process (คั่นด้วยจุลภาคหากมีมากกว่าหนึ่ง) ค่านี้แทนที่ค่าเริ่มต้น; รวม `127.0.0.1,::1` หากยังต้องการ local frontend connections เก็บ backend API ให้เป็นส่วนตัวสำหรับ frontend proxy และอย่ารวม general client networks ในรายการนี้ เมื่อ `private_login_hosts` ไม่ว่าง ผู้ใช้ที่ผ่านการยืนยันตัวตนบน private origin สามารถเปิด **Profile → Public device sign-in** และสร้าง pairing link อายุสั้นที่ผูกกับ host สำหรับ HTTPS public origin หน้า public `/handoff` จะแลก one-time code เป็น JWE ticket อายุสั้นเท่ากันใน POST body ใช้ ticket ครั้งเดียว และได้รับ HttpOnly session cookie ตามปกติ
 
@@ -493,21 +487,21 @@ data/
 
 </details>
 
-## ⌨️ DeepTutor CLI — อินเทอร์เฟซ Agent-Native
+## ⌨️ Wenjin CLI — อินเทอร์เฟซ Agent-Native
 
-binary `deeptutor` เดียว มีสองวิธีเข้าใช้: **REPL** แบบโต้ตอบสำหรับผู้ที่ทำงานใน terminal และ **JSON** ที่มีโครงสร้างสำหรับ agents อื่นที่ขับเคลื่อน DeepTutor เป็นเครื่องมือ capabilities, tools และ knowledge bases เหมือนกันทั้งสองวิธี
+binary `wenjin` เดียว มีสองวิธีเข้าใช้: **REPL** แบบโต้ตอบสำหรับผู้ที่ทำงานใน terminal และ **JSON** ที่มีโครงสร้างสำหรับ agents อื่นที่ขับเคลื่อน Wenjin เป็นเครื่องมือ capabilities, tools และ knowledge bases เหมือนกันทั้งสองวิธี
 
 <details>
 <summary><b>ขับเคลื่อนด้วยตัวเอง</b></summary>
 
-`deeptutor chat` เปิด interactive REPL และเลือกโหมดด้วย `--capability`; `deeptutor run <capability> "<message>"` รับ capability เป็น positional argument แรกและออกหลังหนึ่ง turn ทั้งสองรองรับ `--tool`, `--kb`, `--config` และ `--workspace` เพื่อเลือก workspace ที่ลงทะเบียนไว้
+`wenjin chat` เปิด interactive REPL และเลือกโหมดด้วย `--capability`; `wenjin run <capability> "<message>"` รับ capability เป็น positional argument แรกและออกหลังหนึ่ง turn ทั้งสองรองรับ `--tool`, `--kb`, `--config` และ `--workspace` เพื่อเลือก workspace ที่ลงทะเบียนไว้
 
 ```bash
-deeptutor chat                                              # interactive REPL
-deeptutor chat --capability deep_solve --kb my-kb
-deeptutor run chat "Explain the Fourier transform" --kb textbook
-deeptutor run chat "Find recent work beyond this material" --kb textbook
-deeptutor run deep_research "Survey 2026 papers on RAG" \
+wenjin chat                                              # interactive REPL
+wenjin chat --capability deep_solve --kb my-kb
+wenjin run chat "Explain the Fourier transform" --kb textbook
+wenjin run chat "Find recent work beyond this material" --kb textbook
+wenjin run deep_research "Survey 2026 papers on RAG" \
   --config mode=report --config depth=standard
 ```
 
@@ -518,20 +512,20 @@ deeptutor run deep_research "Survey 2026 papers on RAG" \
 <details>
 <summary><b>ให้ agent ขับเคลื่อน</b></summary>
 
-DeepTutor ถูกสร้างมาเพื่อให้ *agent อื่นใช้งาน* เพิ่ม `--format json` ใน `run` ใด ๆ และแต่ละ turn จะ stream **NDJSON — หนึ่ง event ต่อบรรทัด** (`content`, `tool_call`, `tool_result`, `done`, …) ทุกบรรทัดมี `session_id` กำกับ การรันปลอดภัยสำหรับ headless: การหยุด `ask_user` ที่ไม่มี TTY จะ auto-resolve ด้วยคำตอบว่างแทนที่จะค้างรอ
+Wenjin ถูกสร้างมาเพื่อให้ *agent อื่นใช้งาน* เพิ่ม `--format json` ใน `run` ใด ๆ และแต่ละ turn จะ stream **NDJSON — หนึ่ง event ต่อบรรทัด** (`content`, `tool_call`, `tool_result`, `done`, …) ทุกบรรทัดมี `session_id` กำกับ การรันปลอดภัยสำหรับ headless: การหยุด `ask_user` ที่ไม่มี TTY จะ auto-resolve ด้วยคำตอบว่างแทนที่จะค้างรอ
 
 ```bash
 # One shot, machine-readable
-deeptutor run deep_solve "Find d/dx[sin(x^2)]" --tool reason --format json
+wenjin run deep_solve "Find d/dx[sin(x^2)]" --tool reason --format json
 
 # Chain turns in one stateful session — capture the id, reuse it
-SID=$(deeptutor run deep_research "Survey 2026 papers on RAG" \
+SID=$(wenjin run deep_research "Survey 2026 papers on RAG" \
   --config mode=report --config depth=standard --format json \
   | jq -r 'select(.type=="done").session_id')
-deeptutor run deep_question "Quiz me on that survey" --session "$SID" --format json
+wenjin run deep_question "Quiz me on that survey" --session "$SID" --format json
 ```
 
-repo มี root [`SKILL.md`](../../SKILL.md) — เอกสาร handover กระชับสำหรับ CLI ขอให้ agent อ่านไฟล์นี้อย่างชัดเจน; [คู่มือ Agent Setup](../../docs-for-dev/AGENT_SETUP.md) ครอบคลุมการติดตั้งและการกำหนดค่า คุณยังสามารถ wrap `deeptutor run` เป็นเครื่องมือใน LangChain / AutoGen loop ได้ สูตรฉบับเต็ม: [Agent Handoff](https://deeptutor.info/docs/cli/agent-handoff/)
+repo มี root [`SKILL.md`](../../SKILL.md) — เอกสาร handover กระชับสำหรับ CLI ขอให้ agent อ่านไฟล์นี้อย่างชัดเจน; [คู่มือ Agent Setup](../../docs-for-dev/AGENT_SETUP.md) ครอบคลุมการติดตั้งและการกำหนดค่า คุณยังสามารถ wrap `wenjin run` เป็นเครื่องมือใน LangChain / AutoGen loop ได้ สูตรฉบับเต็ม: [Agent Handoff](https://wenjin.info/docs/cli/agent-handoff/)
 
 </details>
 
@@ -541,14 +535,14 @@ repo มี root [`SKILL.md`](../../SKILL.md) — เอกสาร handover �
 ตั้ง `enable_visual_review=true` เพื่อตรวจสอบ rendered frames หาการทับซ้อน ความอ่านง่าย และการจัดเฟรม จากนั้นส่งปัญหาที่ตรวจพบเข้าสู่ code repair loop ที่มีอยู่:
 
 ```bash
-deeptutor run math_animator "Animate a sine wave" --config enable_visual_review=true
-deeptutor run visualize "Animate a sine wave" \
+wenjin run math_animator "Animate a sine wave" --config enable_visual_review=true
+wenjin run visualize "Animate a sine wave" \
   --config render_mode=manim_video --config enable_visual_review=true
 ```
 
 ตัวเลือกนี้มีค่าเริ่มต้นเป็น `false` และยังใช้ได้กับ `output_mode=image` สำหรับ `math_animator` และ `render_mode=manim_image` สำหรับ `visualize` visualizers อื่น รวมถึง general `auto` loop จะไม่สนใจตัวเลือกนี้ ยังคงต้องมี optional dependencies ของ Manim
 
-สำหรับ SDK turns ให้ส่ง `config={"enable_visual_review": True}` ใน `TurnRequest` ที่ส่งไปยัง `DeepTutorApp.start_turn()` API clients ใช้ `config` object เดียวกันกับ JSON `true` สำหรับ book animation blocks ให้ตั้ง `params={"enable_visual_review": True}` บน animation `Block`
+สำหรับ SDK turns ให้ส่ง `config={"enable_visual_review": True}` ใน `TurnRequest` ที่ส่งไปยัง `WenjinApp.start_turn()` API clients ใช้ `config` object เดียวกันกับ JSON `true` สำหรับ book animation blocks ให้ตั้ง `params={"enable_visual_review": True}` บน animation `Block`
 
 การตรวจทานเพิ่ม vision model calls และอาจเพิ่ม repair calls กับ re-renders ทำให้ต้นทุนและ latency สูงขึ้น ใช้ขีดจำกัดการ retry สี่ครั้งที่มีอยู่ โดย review timeout 120 วินาทีและ repair timeout 180 วินาที หากไม่มี frames หรือ review model ที่กำหนดค่าไว้ตรวจสอบภาพไม่ได้ ระบบจะข้ามการตรวจทานพร้อมสรุป การตรวจทานที่ไม่สำเร็จหลัง retry ครบแล้วจะคืน render ที่ดีที่สุดเท่าที่มีพร้อมผลการตรวจทานที่ล้มเหลว; review timeout จะใช้ render error/retry path ที่มีอยู่ Capability results เปิดเผย `render.visual_review`; book blocks เก็บข้อมูลการตรวจทานเดียวกันใน `metadata.visual_review` (`null` เมื่อไม่ได้รันการตรวจทาน)
 
@@ -561,34 +555,34 @@ deeptutor run visualize "Animate a sine wave" \
 
 | คำสั่ง | คำอธิบาย |
 |:---|:---|
-| `deeptutor init [--non-interactive] [--home PATH]` | รัน setup wizard หรือสร้างค่าเริ่มต้นที่ขาดโดยไม่แสดง prompts |
-| `deeptutor doctor [--online]` | ตรวจสอบว่า runtime พร้อมเริ่ม session หรือไม่; `--online` ยังตรวจสอบ model provider ที่กำหนดค่าไว้, `--format json` พิมพ์รายงาน |
-| `deeptutor start [--home PATH] [--dev] [--detach] [--no-browser]` | เปิด backend + frontend พร้อมกัน; เลือก detach หรือไม่เปิดเบราว์เซอร์ได้ |
-| `deeptutor stop [--home PATH]` | หยุด launcher ที่เริ่มด้วย `--detach` |
-| `deeptutor serve [--port PORT]` | เริ่มเฉพาะ FastAPI backend |
-| `deeptutor module list/install/uninstall/enable/disable` | ตรวจสอบ modules และเปลี่ยนแปลงขณะ DeepTutor หยุดอยู่; source checkouts รองรับ enable/disable |
-| `deeptutor workspace show/set/reset` | ตรวจสอบ เลือก หรือคืนค่า Content Workspace ต่อผู้ใช้ |
-| `deeptutor run <capability> <message>` | รัน capability turn เดียว (`chat`, `ask_questions`, `deep_solve`, `deep_question`, `deep_research`, `visualize`, `math_animator`, `video_lesson`, `mastery_path`, `immersive_reading`, `audio_overview`); เพิ่ม `--format json` สำหรับ NDJSON output |
-| `deeptutor chat` | Interactive REPL พร้อมตัวควบคุม capability, tool, KB, notebook และ history |
-| `deeptutor partner list/create/start/stop` | จัดการ partners ที่เชื่อมต่อผ่าน IM |
-| `deeptutor kb list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete/list-sources/sync` | จัดการ knowledge bases, เชื่อมต่อ Kiwix archives, ประเมินและเปรียบเทียบ retrieval runs และ synchronize GitHub/web sources ที่ลงทะเบียนไว้ (พร้อมคำสั่งเพิ่ม/ลบ source) |
-| `deeptutor skill search/install/list/remove/login/logout/publish/update` | จัดการ skills ติดตั้งจาก hubs และเผยแพร่ของคุณเอง (`eduhub:<slug>` โดยค่าเริ่มต้น ดู Ecosystem) |
-| `deeptutor memory show/clear` | ตรวจสอบ L2/L3 memory docs หรือล้าง L1/all memory |
-| `deeptutor session list/show/open/rename/delete` | จัดการ shared sessions |
-| `deeptutor notebook list/create/show/add-md/replace-md/remove-record` | จัดการ notebooks จาก Markdown files |
-| `deeptutor book list/health/refresh-fingerprints` | ตรวจสอบ books และรีเฟรช source fingerprints |
-| `deeptutor plugin list/info/state/search/show/install/approve/enable/disable/rollback/uninstall` | ตรวจสอบ tools และ capabilities; จัดการ reviewed plugin packages และ permission approvals |
-| `deeptutor config show [--home PATH]` | แสดง runtime configuration ที่ resolve แล้วโดยปกปิด credentials |
-| `deeptutor config providers` | แสดงรายการ supported setup providers และค่าเริ่มต้นเป็น JSON |
-| `deeptutor config apply FILE [--check] [--home PATH]` | ใช้ setup JSON โดยไม่แสดง prompts หรือ validate โดยไม่เขียน settings |
-| `deeptutor provider login <provider>` | Provider auth (`openai-codex` OAuth login; `github-copilot` GitHub device login; `codebuddy` ตรวจสอบ CodeBuddy SDK auth และเริ่ม login เมื่อจำเป็น) |
+| `wenjin init [--non-interactive] [--home PATH]` | รัน setup wizard หรือสร้างค่าเริ่มต้นที่ขาดโดยไม่แสดง prompts |
+| `wenjin doctor [--online]` | ตรวจสอบว่า runtime พร้อมเริ่ม session หรือไม่; `--online` ยังตรวจสอบ model provider ที่กำหนดค่าไว้, `--format json` พิมพ์รายงาน |
+| `wenjin start [--home PATH] [--dev] [--detach] [--no-browser]` | เปิด backend + frontend พร้อมกัน; เลือก detach หรือไม่เปิดเบราว์เซอร์ได้ |
+| `wenjin stop [--home PATH]` | หยุด launcher ที่เริ่มด้วย `--detach` |
+| `wenjin serve [--port PORT]` | เริ่มเฉพาะ FastAPI backend |
+| `wenjin module list/install/uninstall/enable/disable` | ตรวจสอบ modules และเปลี่ยนแปลงขณะ Wenjin หยุดอยู่; source checkouts รองรับ enable/disable |
+| `wenjin workspace show/set/reset` | ตรวจสอบ เลือก หรือคืนค่า Content Workspace ต่อผู้ใช้ |
+| `wenjin run <capability> <message>` | รัน capability turn เดียว (`chat`, `ask_questions`, `deep_solve`, `deep_question`, `deep_research`, `visualize`, `math_animator`, `video_lesson`, `mastery_path`, `immersive_reading`, `audio_overview`); เพิ่ม `--format json` สำหรับ NDJSON output |
+| `wenjin chat` | Interactive REPL พร้อมตัวควบคุม capability, tool, KB, notebook และ history |
+| `wenjin partner list/create/start/stop` | จัดการ partners ที่เชื่อมต่อผ่าน IM |
+| `wenjin kb list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete/list-sources/sync` | จัดการ knowledge bases, เชื่อมต่อ Kiwix archives, ประเมินและเปรียบเทียบ retrieval runs และ synchronize GitHub/web sources ที่ลงทะเบียนไว้ (พร้อมคำสั่งเพิ่ม/ลบ source) |
+| `wenjin skill search/install/list/remove/login/logout/publish/update` | จัดการ skills ติดตั้งจาก hubs และเผยแพร่ของคุณเอง (`eduhub:<slug>` โดยค่าเริ่มต้น ดู Ecosystem) |
+| `wenjin memory show/clear` | ตรวจสอบ L2/L3 memory docs หรือล้าง L1/all memory |
+| `wenjin session list/show/open/rename/delete` | จัดการ shared sessions |
+| `wenjin notebook list/create/show/add-md/replace-md/remove-record` | จัดการ notebooks จาก Markdown files |
+| `wenjin book list/health/refresh-fingerprints` | ตรวจสอบ books และรีเฟรช source fingerprints |
+| `wenjin plugin list/info/state/search/show/install/approve/enable/disable/rollback/uninstall` | ตรวจสอบ tools และ capabilities; จัดการ reviewed plugin packages และ permission approvals |
+| `wenjin config show [--home PATH]` | แสดง runtime configuration ที่ resolve แล้วโดยปกปิด credentials |
+| `wenjin config providers` | แสดงรายการ supported setup providers และค่าเริ่มต้นเป็น JSON |
+| `wenjin config apply FILE [--check] [--home PATH]` | ใช้ setup JSON โดยไม่แสดง prompts หรือ validate โดยไม่เขียน settings |
+| `wenjin provider login <provider>` | Provider auth (`openai-codex` OAuth login; `github-copilot` GitHub device login; `codebuddy` ตรวจสอบ CodeBuddy SDK auth และเริ่ม login เมื่อจำเป็น) |
 
-GitHub Copilot credentials เป็นของ DeepTutor owner ที่ลงชื่อเข้าใช้และอยู่เฉพาะที่
+GitHub Copilot credentials เป็นของ Wenjin owner ที่ลงชื่อเข้าใช้และอยู่เฉพาะที่
 `<runtime-home>/data/system/user-secrets/<owner-id>/private/github-copilot/credentials.v1.json`
 ซึ่งอยู่นอก sandbox workspaces CLI/admin partners ใช้ credentials ของผู้ดูแลระบบ;
 ผู้ใช้อื่นลงชื่อเข้าใช้แยกกัน และ Copilot profiles แชร์ผ่าน model grants ไม่ได้
 ระบบจะไม่นำเข้า external nanobot/Copilot token files: หลังอัปเกรด ให้รัน
-`deeptutor provider login github-copilot` อีกครั้ง
+`wenjin provider login github-copilot` อีกครั้ง
 
 Login จะ validate inference ด้วย model ที่ค้นพบในขณะนั้น; `init` จะ validate model ที่เลือก
 และยกเลิกเมื่อล้มเหลวโดยไม่บันทึก draft configuration การยืนยันตัวตน GitHub สำเร็จเพียงอย่างเดียว
@@ -603,27 +597,27 @@ Copilot-specific Responses compatibility จะถูกใช้ตอน dispa
 <details>
 <summary><b>การแจกจ่าย CLI-only</b></summary>
 
-Core wheel มี CLI และ SDK; `deeptutor-cli` เป็น compatibility metapackage Source เปิดเผย checked-in modules ทั้งหมด ดังนั้นสำหรับการใช้ CLI ให้ติดตั้ง Python dependencies ของ modules เหล่านั้นและข้าม frontend setup:
+Core wheel มี CLI และ SDK; `wenjin-cli` เป็น compatibility metapackage Source เปิดเผย checked-in modules ทั้งหมด ดังนั้นสำหรับการใช้ CLI ให้ติดตั้ง Python dependencies ของ modules เหล่านั้นและข้าม frontend setup:
 
 ```bash
 python -m pip install -r requirements/full.txt
 python -m pip install -e . --no-deps
 ```
 
-สำหรับการติดตั้งมินิมัล ให้ใช้ core wheel Optional distributions เพิ่ม tools, capabilities, API routes, background services และ navigation Modules ใช้ Python environment เดียวกันและต้องมีเวอร์ชันตรงกับ core `deeptutor[full]` เลือก common app modules ตอนติดตั้ง; ยังสามารถนำ features แต่ละอย่างออกภายหลังได้
+สำหรับการติดตั้งมินิมัล ให้ใช้ core wheel Optional distributions เพิ่ม tools, capabilities, API routes, background services และ navigation Modules ใช้ Python environment เดียวกันและต้องมีเวอร์ชันตรงกับ core `wenjin[full]` เลือก common app modules ตอนติดตั้ง; ยังสามารถนำ features แต่ละอย่างออกภายหลังได้
 
-หยุด DeepTutor (`Ctrl+C` ใน terminal ของมัน) แล้วใช้ Python environment และ `DEEPTUTOR_HOME` เดิม:
+หยุด Wenjin (`Ctrl+C` ใน terminal ของมัน) แล้วใช้ Python environment และ `WENJIN_HOME` เดิม:
 
 ```bash
-deeptutor module list                       # installed / enabled / ready
-deeptutor module disable research           # hide and deactivate; keep code
-deeptutor module enable research            # restore it and required modules
+wenjin module list                       # installed / enabled / ready
+wenjin module disable research           # hide and deactivate; keep code
+wenjin module enable research            # restore it and required modules
 
 # Package installations only; source checkouts use enable / disable:
-deeptutor module install solve              # install the matching module and dependencies
-deeptutor module uninstall solve --dry-run  # inspect the plan and dependency blockers
-deeptutor module uninstall solve            # remove only this module's distribution
-deeptutor chat                              # restart the CLI; use start for an installed Web app
+wenjin module install solve              # install the matching module and dependencies
+wenjin module uninstall solve --dry-run  # inspect the plan and dependency blockers
+wenjin module uninstall solve            # remove only this module's distribution
+wenjin chat                              # restart the CLI; use start for an installed Web app
 ```
 
 ตัวอย่าง: `solve`, `research`, `questions`, `knowledge`, `parsing`, `reading`, `mastery`, `books`, `memory`, `notebook` และ `partners` Dependents จะขัดขวางการนำออก; นำ core ออกผ่าน module command ไม่ได้ การ disable หรือ uninstall จะเก็บ settings, บทสนทนา, knowledge bases และไฟล์ที่สร้างไว้ Shared third-party dependencies จะถูกเก็บไว้
@@ -636,31 +630,31 @@ deeptutor chat                              # restart the CLI; use start for an 
 
 ## 🧩 ระบบนิเวศ — EduHub และชุมชน Skills
 
-DeepTutor skills ใช้รูปแบบ **Agent-Skills** แบบเปิด — โฟลเดอร์ที่มี `SKILL.md` playbook (YAML frontmatter + Markdown) และไฟล์อ้างอิงแบบเสริม ไม่มีส่วนใดเจาะจงสำหรับ DeepTutor ดังนั้น registry ใด ๆ ที่รองรับรูปแบบนี้จึงเป็นแหล่งสำหรับ library ของคุณได้ DeepTutor มาพร้อม **[EduHub](https://eduhub.deeptutor.info/)** — skill registry ที่เน้นการศึกษาของเราเอง — เชื่อมต่อเป็นฮับเริ่มต้น
+Wenjin skills ใช้รูปแบบ **Agent-Skills** แบบเปิด — โฟลเดอร์ที่มี `SKILL.md` playbook (YAML frontmatter + Markdown) และไฟล์อ้างอิงแบบเสริม ไม่มีส่วนใดเจาะจงสำหรับ Wenjin ดังนั้น registry ใด ๆ ที่รองรับรูปแบบนี้จึงเป็นแหล่งสำหรับ library ของคุณได้ Wenjin มาพร้อม **[EduHub](https://eduhub.wenjin.info/)** — skill registry ที่เน้นการศึกษาของเราเอง — เชื่อมต่อเป็นฮับเริ่มต้น
 
 <details>
-<summary><b>EduHub — ระบบนิเวศทักษะของ DeepTutor</b></summary>
+<summary><b>EduHub — ระบบนิเวศทักษะของ Wenjin</b></summary>
 
-[**EduHub**](https://eduhub.deeptutor.info/) คือ community hub ที่ DeepTutor เปิดตัวสำหรับแชร์ agent skills เชิงสอน — Socratic tutors, flashcard builders, essay feedback, exam blueprints, concept explainers และอื่น ๆ ถูกสร้างไว้ใน DeepTutor จึงไม่มีอะไรต้องกำหนดค่า: bare slug หรือ prefix `eduhub:` จะ resolve ไปยัง EduHub
+[**EduHub**](https://eduhub.wenjin.info/) คือ community hub ที่ Wenjin เปิดตัวสำหรับแชร์ agent skills เชิงสอน — Socratic tutors, flashcard builders, essay feedback, exam blueprints, concept explainers และอื่น ๆ ถูกสร้างไว้ใน Wenjin จึงไม่มีอะไรต้องกำหนดค่า: bare slug หรือ prefix `eduhub:` จะ resolve ไปยัง EduHub
 
 **ค้นหาและติดตั้ง** — ในเบราว์เซอร์ เปิด **Personalization → Skills → Import from EduHub** เพื่อเรียกดู catalog และดาวน์โหลด skill เข้า library โดยตรง จาก terminal:
 
 ```bash
-deeptutor skill search "socratic tutor"               # search EduHub (the default hub)
-deeptutor skill install socratic-tutor                # fetch → verify → register
-deeptutor skill install eduhub:socratic-tutor@1.2.0   # pin a hub and a version
-deeptutor skill list                                  # local skills with their hub provenance
+wenjin skill search "socratic tutor"               # search EduHub (the default hub)
+wenjin skill install socratic-tutor                # fetch → verify → register
+wenjin skill install eduhub:socratic-tutor@1.2.0   # pin a hub and a version
+wenjin skill list                                  # local skills with their hub provenance
 ```
 
 **เผยแพร่ของคุณเอง** — แพ็ก `SKILL.md` และแชร์กลับสู่ชุมชน:
 
 ```bash
-deeptutor skill login                                 # browser sign-in to EduHub
-deeptutor skill publish ./my-skill                    # interactive: pick a track + tags, then upload
-deeptutor skill update                                # roll back or release a new version
+wenjin skill login                                 # browser sign-in to EduHub
+wenjin skill publish ./my-skill                    # interactive: pick a track + tags, then upload
+wenjin skill update                                # roll back or release a new version
 ```
 
-EduHub ยังเป็น standalone, ClawHub-compatible registry ดังนั้น agents ที่ไม่ใช่ DeepTutor (Claude Code, Codex, …) สามารถใช้โดยตรงผ่าน `eduhub` CLI — `npx eduhub install socratic-tutor`
+EduHub ยังเป็น standalone, ClawHub-compatible registry ดังนั้น agents ที่ไม่ใช่ Wenjin (Claude Code, Codex, …) สามารถใช้โดยตรงผ่าน `eduhub` CLI — `npx eduhub install socratic-tutor`
 
 </details>
 
@@ -671,7 +665,7 @@ EduHub ยังเป็น standalone, ClawHub-compatible registry ดัง�
 
 - **security verdict** ของ registry จะถูกตรวจสอบก่อน — packages ที่ถูก flagged จะถูกปฏิเสธเว้นแต่คุณส่ง `--allow-unverified`;
 - archives จะถูก extract อย่างรัดกุมด้วยการตรวจ path-traversal, entry-count, ขนาด, compression-ratio, suffix และ symlink; executable bits จะถูกลบ ขณะที่ไฟล์ไม่มีนามสกุลยังได้รับอนุญาต;
-- frontmatter จะถูก normalize เป็น schema ของ DeepTutor และ `always:` จะถูก **ลบออก** ดังนั้น skill ที่ดาวน์โหลดมาจะบังคับตัวเองเข้าสู่ทุก system prompt ไม่ได้;
+- frontmatter จะถูก normalize เป็น schema ของ Wenjin และ `always:` จะถูก **ลบออก** ดังนั้น skill ที่ดาวน์โหลดมาจะบังคับตัวเองเข้าสู่ทุก system prompt ไม่ได้;
 - provenance — hub, version, verdict และเวลาติดตั้ง — จะถูกเขียนลง `.hub-lock.json` สำหรับ audits และ updates
 
 ในการปรับใช้ multi-user การนำเข้าผ่านเบราว์เซอร์จะลงใน skill layer ของผู้เรียกที่ผ่านการยืนยันตัวตน ขณะที่การติดตั้งผ่าน CLI และ admin console จะมุ่งไปยัง owner/admin workspace; admin skills จะถูกซ่อนและเป็น read-only สำหรับผู้ใช้ทั่วไปจนกว่าจะได้รับ grant
@@ -681,12 +675,12 @@ EduHub ยังเป็น standalone, ClawHub-compatible registry ดัง�
 <details>
 <summary><b>รองรับ ClawHub ด้วย</b></summary>
 
-เนื่องจาก DeepTutor ใช้รูปแบบ Agent-Skills แบบเปิด **[ClawHub](https://clawhub.ai/)** จึงเป็น first-class source ได้เช่นกัน — ถูกสร้างไว้พร้อมกับ EduHub เลือกด้วย hub prefix:
+เนื่องจาก Wenjin ใช้รูปแบบ Agent-Skills แบบเปิด **[ClawHub](https://clawhub.ai/)** จึงเป็น first-class source ได้เช่นกัน — ถูกสร้างไว้พร้อมกับ EduHub เลือกด้วย hub prefix:
 
 ```bash
-deeptutor skill search "git release notes" --hub clawhub
-deeptutor skill install clawhub:git-release-notes@1.0.1
-deeptutor skill install clawhub:udiedrichsen/stock-analysis
+wenjin skill search "git release notes" --hub clawhub
+wenjin skill install clawhub:git-release-notes@1.0.1
+wenjin skill install clawhub:udiedrichsen/stock-analysis
 ```
 
 เมื่อผู้เผยแพร่หลายรายใช้ slug เดียวกัน ผลการค้นหาจะแสดงผู้เผยแพร่แต่ละรายพร้อม fully scoped install ref (`clawhub:<ownerHandle>/<slug>`)
@@ -708,65 +702,43 @@ deeptutor skill install clawhub:udiedrichsen/stock-analysis
 </p>
 
 <p align="center">
-  ใช้โค้ด: <b><code>DEEPTUTOR20</code></b> — รับส่วนลด $20 สำหรับ<a href="https://developer.pageindex.ai/">การสมัครสมาชิก PageIndex</a>ครั้งแรกของคุณ!
+  ใช้โค้ด: <b><code>WENJIN20</code></b> — รับส่วนลด $20 สำหรับ<a href="https://developer.pageindex.ai/">การสมัครสมาชิก PageIndex</a>ครั้งแรกของคุณ!
 </p>
 
 ## 🌐 ชุมชน
 
 ### 🔗 ผู้ดูแลโปรเจกต์
 
-<table>
-  <tr>
-    <td align="center"><a href="https://github.com/pancacake"><img src="https://avatars.githubusercontent.com/u/150592536?v=4&s=80" width="80" height="80" alt="Bingxi Zhao"><br><strong>Bingxi Zhao</strong></a></td>
-    <td align="center"><a href="https://github.com/TyrionH-is-coding"><img src="https://avatars.githubusercontent.com/u/275607548?v=4&s=80" width="80" height="80" alt="Xingyu Hou"><br><strong>Xingyu Hou</strong></a></td>
-    <td align="center"><a href="https://github.com/zzhtx258"><img src="https://avatars.githubusercontent.com/u/175302980?v=4&s=80" width="80" height="80" alt="Jiahao Zhang"><br><strong>Jiahao Zhang</strong></a></td>
-  </tr>
-</table>
+### 📮 Contact
 
-### 📮 ติดต่อ
+Wenjin (桂子问津) is maintained at [Tangfgjk/EduAgent](https://github.com/Tangfgjk/EduAgent). Feel free to open an issue or discussion for feedback, ideas, or collaboration.
 
-DeepTutor คือโปรเจกต์โอเพนซอร์สที่นำโดย [Bingxi Zhao](https://github.com/pancacake) ภายในกลุ่ม [HKUDS](https://github.com/HKUDS) และพัฒนาใน **รูปแบบโอเพนซอร์สอย่างสมบูรณ์** สร้างร่วมกับชุมชน จนถึงปัจจุบัน เรา **ไม่มี** ผลิตภัณฑ์ออนไลน์แบบชำระเงินในรูปแบบใด ๆ ติดต่อได้ที่ **bingxizhao39@gmail.com** สำหรับการสนทนา ไอเดีย หรือการร่วมมือ
+### 🙏 Appreciation
 
-### 🙏 ขอบคุณ
-
-ขอบคุณอย่างจริงใจถึง [**Chao Huang**](https://sites.google.com/view/chaoh), ผู้อำนวยการ Data Intelligence Lab @ HKU และเพื่อน ๆ ใน HKUDS lab สำหรับการสนับสนุนอย่างอบอุ่น — โดยเฉพาะ [**Jiahao Zhang**](https://github.com/zzhtx258), [**Zirui Guo**](https://github.com/LarFii) และ [**Xubin Ren**](https://github.com/Re-bin) เรายังขอบคุณอย่างสุดซึ้งถึง **ชุมชนโอเพนซอร์ส**: stars, issues, pull requests และ discussions ของคุณหล่อหลอม DeepTutor ในทุกวัน
-
-DeepTutor ยังยืนอยู่บนไหล่ของโปรเจกต์โอเพนซอร์สที่โดดเด่น ซึ่งมอบทั้งเครื่องมือและแรงบันดาลใจให้เรา:
-
-| โปรเจกต์ | บทบาท / แรงบันดาลใจ |
-|:---|:---|
-| [**LlamaIndex**](https://github.com/run-llama/llama_index) | กระดูกสันหลังของ RAG pipeline และการทำดัชนีเอกสาร |
-| [**nanobot**](https://github.com/HKUDS/nanobot) | Agent engine ที่เบามากและเคยขับเคลื่อน TutorBot ดั้งเดิม *(HKUDS)* |
-| [**LightRAG**](https://github.com/HKUDS/LightRAG) | RAG ที่ง่ายและรวดเร็ว *(HKUDS)* |
-| [**AutoAgent**](https://github.com/HKUDS/AutoAgent) | Agent framework ที่ไม่ต้องเขียนโค้ด *(HKUDS)* |
-| [**AI-Researcher**](https://github.com/HKUDS/AI-Researcher) | Pipeline การวิจัยอัตโนมัติ *(HKUDS)* |
-| [**OpenClaw**](https://github.com/openclaw/openclaw) | Open agent gateway และระบบนิเวศทักษะเบื้องหลัง ClawHub |
-| [**Codex**](https://github.com/openai/codex) | Agent-native coding CLI ที่เป็นแรงบันดาลใจให้ CLI workflow ของเรา |
-| [**Claude Code**](https://github.com/anthropics/claude-code) | Agentic coding CLI ที่เป็นแรงบันดาลใจให้ DeepTutor agent loop |
-| [**ManimCat**](https://github.com/Wing900/ManimCat) | การสร้าง animation คณิตศาสตร์ที่ขับเคลื่อนด้วย AI สำหรับ Math Animator |
+We are deeply grateful to the open-source community for the tools and libraries that power Wenjin.
 
 ### 🗺️ Roadmap และการมีส่วนร่วม
 
-เราต้องการให้ DeepTutor พัฒนาและปรับปรุงต่อเนื่อง — และสุดท้ายกลายเป็นของขวัญที่เรามอบคืนสู่ชุมชนโอเพนซอร์ส [**roadmap**](https://github.com/HKUDS/DeepTutor/issues/498) ของเราได้รับการอัปเดตอย่างต่อเนื่อง โหวตรายการที่นั่นหรือเสนอรายการใหม่ หากต้องการมีส่วนร่วม ดู [**คู่มือการมีส่วนร่วม**](../../CONTRIBUTING.md) สำหรับกลยุทธ์ branching มาตรฐานการเขียนโค้ด และวิธีเริ่มต้น
+เราต้องการให้ Wenjin พัฒนาและปรับปรุงต่อเนื่อง — และสุดท้ายกลายเป็นของขวัญที่เรามอบคืนสู่ชุมชนโอเพนซอร์ส [**roadmap**](https://github.com/Tangfgjk/EduAgent/issues/498) ของเราได้รับการอัปเดตอย่างต่อเนื่อง โหวตรายการที่นั่นหรือเสนอรายการใหม่ หากต้องการมีส่วนร่วม ดู [**คู่มือการมีส่วนร่วม**](../../CONTRIBUTING.md) สำหรับกลยุทธ์ branching มาตรฐานการเขียนโค้ด และวิธีเริ่มต้น
 
 <div align="center">
 
-เราหวังว่า DeepTutor จะกลายเป็นของขวัญสำหรับชุมชน 🎁
+เราหวังว่า Wenjin จะกลายเป็นของขวัญสำหรับชุมชน 🎁
 
 ดู [รายชื่อผู้มีส่วนร่วมใน development branch](../../CONTRIBUTORS.md) สำหรับการมีส่วนร่วมที่รวมเข้ามาเร็ว ๆ นี้
 
-<a href="https://github.com/HKUDS/DeepTutor/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=HKUDS/DeepTutor&max=999" alt="ผู้มีส่วนร่วม" />
+<a href="https://github.com/Tangfgjk/EduAgent/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Tangfgjk/EduAgent&max=999" alt="ผู้มีส่วนร่วม" />
 </a>
 
 </div>
 
 <p align="center">
- <a href="https://www.star-history.com/hkuds/deeptutor">
+ <a href="https://www.star-history.com/tangfgjk/eduagent">
   <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" />
-   <img alt="อันดับประวัติดาว" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent" />
+   <img alt="อันดับประวัติดาว" src="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent" />
   </picture>
  </a>
 </p>
@@ -776,7 +748,7 @@ DeepTutor ยังยืนอยู่บนไหล่ของโปรเ�
 ได้รับอนุญาตภายใต้ [Apache License 2.0](../../LICENSE)
 
 <p>
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=HKUDS.DeepTutor&style=for-the-badge&color=00d4ff" alt="จำนวนผู้เข้าชม">
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=Tangfgjk.EduAgent&style=for-the-badge&color=00d4ff" alt="จำนวนผู้เข้าชม">
 </p>
 
 </div>

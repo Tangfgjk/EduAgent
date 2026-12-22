@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import asyncio
 
-from deeptutor.services.config import context_window_detection as detection_module
-from deeptutor.services.config.context_window_detection import (
+from wenjin.services.config import context_window_detection as detection_module
+from wenjin.services.config.context_window_detection import (
     detect_context_window,
 )
-from deeptutor.services.llm.config import LLMConfig
+from wenjin.services.llm.config import LLMConfig
 
 
 def _config(**overrides):
@@ -37,7 +37,7 @@ async def _metadata_none(*_args, **_kwargs):
 
 def test_detect_context_window_prefers_provider_metadata(monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.config.context_window_detection._detect_from_models_endpoint",
+        "wenjin.services.config.context_window_detection._detect_from_models_endpoint",
         _metadata_128k,
     )
     result = asyncio.run(detect_context_window(_config(model="kimi-k2.6")))
@@ -50,7 +50,7 @@ def test_detect_context_window_uses_runtime_default_when_metadata_missing(
     monkeypatch,
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.config.context_window_detection._detect_from_models_endpoint",
+        "wenjin.services.config.context_window_detection._detect_from_models_endpoint",
         _metadata_none,
     )
     result = asyncio.run(detect_context_window(_config(model="unknown-model", max_tokens=5000)))
@@ -63,7 +63,7 @@ def test_detect_context_window_uses_known_model_metadata_when_provider_omits_win
     monkeypatch,
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.config.context_window_detection._detect_from_models_endpoint",
+        "wenjin.services.config.context_window_detection._detect_from_models_endpoint",
         _metadata_none,
     )
     result = asyncio.run(detect_context_window(_config(model="deepseek-v4-flash")))
@@ -76,7 +76,7 @@ def test_detect_context_window_uses_known_minimax_m3_window(
     monkeypatch,
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.config.context_window_detection._detect_from_models_endpoint",
+        "wenjin.services.config.context_window_detection._detect_from_models_endpoint",
         _metadata_none,
     )
     result = asyncio.run(detect_context_window(_config(model="MiniMax-M3")))
@@ -218,7 +218,7 @@ def test_model_aliases_do_not_confuse_quantizations_or_providers():
 
 
 def test_context_fallback_does_not_depend_on_max_output_tokens():
-    from deeptutor.services.llm.context_window import (
+    from wenjin.services.llm.context_window import (
         default_context_window_for_model,
         known_context_window,
     )

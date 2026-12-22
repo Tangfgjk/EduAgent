@@ -184,7 +184,7 @@ export default function SessionList({
                 />
               ) : isPlaceholderSessionTitle(session.title) ? (
                 <span
-                  className={`dt-breathing-text min-w-0 flex-1 truncate text-[13px] italic text-[var(--foreground)] ${active ? "font-medium" : ""}`}
+                  className={`wj-breathing-text min-w-0 flex-1 truncate text-[13px] italic text-[var(--foreground)] ${active ? "font-medium" : ""}`}
                 >
                   {placeholderLabel}
                 </span>
@@ -294,7 +294,7 @@ export default function SessionList({
                         <div className="flex items-center">
                           {isPlaceholderSessionTitle(session.title) ? (
                             <span
-                              className={`dt-breathing-text line-clamp-1 min-w-0 flex-1 text-[12px] italic leading-snug text-[var(--foreground)] ${
+                              className={`wj-breathing-text line-clamp-1 min-w-0 flex-1 text-[12px] italic leading-snug text-[var(--foreground)] ${
                                 active ? "font-medium" : "font-normal"
                               }`}
                             >

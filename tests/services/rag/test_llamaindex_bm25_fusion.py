@@ -5,7 +5,7 @@ from __future__ import annotations
 from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 import pytest
 
-from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
+from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
 
 _TEXTS = (
     "The median is robust to outliers.",

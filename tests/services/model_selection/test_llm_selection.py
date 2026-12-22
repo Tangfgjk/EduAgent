@@ -1,7 +1,7 @@
 import pytest
 
-from deeptutor.services.llm.capabilities import set_catalog_capability_overrides
-from deeptutor.services.model_selection import (
+from wenjin.services.llm.capabilities import set_catalog_capability_overrides
+from wenjin.services.model_selection import (
     LLMSelection,
     apply_llm_selection_to_catalog,
     list_llm_options,

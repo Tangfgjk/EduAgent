@@ -1,11 +1,11 @@
 """xAI Grok provider registration and capability tests."""
 
-from deeptutor.services.llm.capabilities import (
+from wenjin.services.llm.capabilities import (
     supports_response_format,
     supports_tools,
     supports_vision,
 )
-from deeptutor.services.provider_registry import find_by_model, find_by_name
+from wenjin.services.provider_registry import find_by_model, find_by_name
 
 
 def test_xai_provider_spec() -> None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
+from wenjin.services.config.runtime_settings import RuntimeSettingsService
 
 
 def test_llamaindex_defaults_when_absent(tmp_path: Path) -> None:
@@ -108,7 +108,7 @@ def test_llamaindex_unknown_vector_index_falls_back_to_flat(tmp_path: Path) -> N
 
 
 def test_chunk_geometry_preserves_zero_overlap(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import config
+    from wenjin.services.rag.pipelines.llamaindex import config
 
     monkeypatch.setattr(
         config,
@@ -120,7 +120,7 @@ def test_chunk_geometry_preserves_zero_overlap(monkeypatch) -> None:
 
 
 def test_vector_index_config_uses_runtime_settings(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import config
+    from wenjin.services.rag.pipelines.llamaindex import config
 
     monkeypatch.setattr(
         config,
@@ -141,7 +141,7 @@ def test_vector_index_config_uses_runtime_settings(monkeypatch) -> None:
 
 
 def test_image_description_limits_use_runtime_settings(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import config
+    from wenjin.services.rag.pipelines.llamaindex import config
 
     monkeypatch.setattr(
         config,
@@ -156,7 +156,7 @@ def test_image_description_limits_use_runtime_settings(monkeypatch) -> None:
 
 
 def test_retrieval_config_uses_reranker_settings(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import config
+    from wenjin.services.rag.pipelines.llamaindex import config
 
     monkeypatch.setattr(
         config,

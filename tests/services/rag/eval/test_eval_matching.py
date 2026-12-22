@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.rag.eval import (
+from wenjin.services.rag.eval import (
     MatchPolicy,
     MatchResult,
     RelevanceMatcher,
     normalize_text,
     source_text,
 )
-from deeptutor.services.rag.eval.matching import tokenize
+from wenjin.services.rag.eval.matching import tokenize
 
 GOLD = "Transformers stack self-attention layers to model long-range dependencies in sequences."
 GOLD_TOKENS = "alpha beta gamma delta epsilon zeta eta theta"

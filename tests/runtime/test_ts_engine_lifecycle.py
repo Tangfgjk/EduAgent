@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.runtime.ts_engine.client import EngineClient, EngineUnavailableError
+from wenjin.runtime.ts_engine.client import EngineClient, EngineUnavailableError
 
 
 @pytest.mark.asyncio

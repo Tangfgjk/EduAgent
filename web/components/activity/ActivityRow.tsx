@@ -127,7 +127,7 @@ export function ActivityRow({
                   needs a stroke difference to find where the verb ends. The
                   action never truncates; the content trails and ellipsizes. */}
               <span
-                className={`shrink-0 font-medium ${breathing ? "dt-breathing-text" : ""}`}
+                className={`shrink-0 font-medium ${breathing ? "wj-breathing-text" : ""}`}
               >
                 {title}
               </span>
@@ -150,7 +150,7 @@ export function ActivityRow({
                   : clampTitle === 2
                     ? "line-clamp-2"
                     : "block"
-              } ${breathing ? "dt-breathing-text" : ""}`}
+              } ${breathing ? "wj-breathing-text" : ""}`}
             >
               {title}
             </span>
@@ -176,7 +176,7 @@ export function ActivityRow({
           // column, so the detail visibly hangs from its own row. This is the
           // only rule in the stack — level one needs none, since the dots
           // already form an aligned axis.
-          className="dt-detail-in ml-[7px] mr-2 mt-1.5 max-h-[520px] overflow-y-auto border-l border-[var(--border)]/40 pl-[17px] pr-1"
+          className="wj-detail-in ml-[7px] mr-2 mt-1.5 max-h-[520px] overflow-y-auto border-l border-[var(--border)]/40 pl-[17px] pr-1"
         >
           {children}
         </StickyScroll>

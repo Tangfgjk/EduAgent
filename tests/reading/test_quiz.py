@@ -6,13 +6,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading_extensions
-from deeptutor.modules.catalog import manifests
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.extensions import ReadingContext, ReadingExtensionRegistry
-from deeptutor.reading.quiz import ReadingQuizExtension
-from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
-from deeptutor.services.path_service import PathService
+from wenjin.api.routers import reading_extensions
+from wenjin.modules.catalog import manifests
+from wenjin.reading import ReadingStore
+from wenjin.reading.extensions import ReadingContext, ReadingExtensionRegistry
+from wenjin.reading.quiz import ReadingQuizExtension
+from wenjin.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+from wenjin.services.path_service import PathService
 
 
 def _context(selection: str = "") -> ReadingContext:
@@ -54,7 +54,7 @@ async def test_quiz_returns_a_bounded_quiz_without_grounding_metadata(monkeypatc
         calls.append(kwargs)
         return _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     result = await ReadingQuizExtension().run_action("start", _context())
 
     assert result.type == "quiz"
@@ -84,7 +84,7 @@ async def test_quiz_retries_an_empty_model_answer_with_lower_reasoning(monkeypat
         calls.append(kwargs)
         return "" if len(calls) == 1 else _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     result = await ReadingQuizExtension().run_action("start", _context())
 
     assert len(result.payload["questions"]) == 3
@@ -103,7 +103,7 @@ async def test_quiz_stops_after_two_empty_model_answers(monkeypatch):
         calls.append(kwargs)
         return ""
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     with pytest.raises(ValueError, match="invalid JSON"):
         await ReadingQuizExtension().run_action("start", _context())
 
@@ -120,7 +120,7 @@ async def test_quiz_bounds_and_centers_the_verified_context(monkeypatch):
         calls.append(kwargs)
         return _model_response(evidence=selection)
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     await ReadingQuizExtension().run_action(
         "start",
         ReadingContext(
@@ -141,7 +141,7 @@ async def test_missing_visible_text_fails_before_an_llm_call(monkeypatch):
     async def complete(**_kwargs):
         pytest.fail("missing visible text must not invoke the model")
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     with pytest.raises(ValueError, match="requires visible text"):
         await ReadingQuizExtension().run_action(
             "start",
@@ -184,15 +184,15 @@ async def test_invalid_or_ungrounded_model_output_is_rejected(monkeypatch, respo
     async def complete(**_kwargs):
         return response
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     with pytest.raises(ValueError):
         await ReadingQuizExtension().run_action("start", _context())
 
 
 def test_quiz_is_registered_as_a_packaged_extension():
-    group = manifests()["reading"]["entry_points"]["deeptutor.reading_extensions"]
+    group = manifests()["reading"]["entry_points"]["wenjin.reading_extensions"]
 
-    assert group["quiz"] == "deeptutor.reading.quiz:ReadingQuizExtension"
+    assert group["quiz"] == "wenjin.reading.quiz:ReadingQuizExtension"
 
 
 def _client(monkeypatch) -> TestClient:
@@ -208,7 +208,7 @@ def _client(monkeypatch) -> TestClient:
 
 
 def test_quiz_crosses_the_api_boundary_with_stored_text(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text(
@@ -224,7 +224,7 @@ def test_quiz_crosses_the_api_boundary_with_stored_text(monkeypatch, tmp_path):
             return ""
         return _model_response(evidence="verified phrase supports the answer")
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     client = _client(monkeypatch)
     try:
         response = client.post(
@@ -272,9 +272,9 @@ async def test_evidence_matches_across_margin_line_numbers(monkeypatch):
     async def complete(**_kwargs):
         return _model_response(
             evidence="fall short in delivering personalized, guided feedback. "
-            "To bridge this gap, we present DeepTutor"
+            "To bridge this gap, we present Wenjin"
         )
 
-    monkeypatch.setattr("deeptutor.reading.quiz.complete", complete)
+    monkeypatch.setattr("wenjin.reading.quiz.complete", complete)
     result = await ReadingQuizExtension().run_action("start", context)
     assert len(result.payload["questions"]) == 3

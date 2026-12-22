@@ -7,7 +7,7 @@ import { usePartner } from "@/hooks/usePartnerRoster";
 import type { Answerer } from "./answerer";
 
 /**
- * Who is answering, where DeepTutor's orb would be.
+ * Who is answering, where Wenjin's orb would be.
  *
  * A partner shows its own face — its picture when the shared partner list
  * has it, else the emoji and colour the turn itself carries. A connected
@@ -31,7 +31,7 @@ export function AnswererMark({
     <span
       aria-hidden
       data-kind={answerer.kind}
-      className={`dt-answerer-mark${working ? " is-working" : ""}`}
+      className={`wj-answerer-mark${working ? " is-working" : ""}`}
       style={{ width: size, height: size }}
     >
       {answerer.kind === "partner" ? (
@@ -43,7 +43,7 @@ export function AnswererMark({
           size={size}
         />
       ) : (
-        <span className="dt-answerer-tile">
+        <span className="wj-answerer-tile">
           <glyph.Icon size={Math.round(size * 0.66)} />
         </span>
       )}

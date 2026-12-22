@@ -15,10 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.runtime import launcher
-from deeptutor.runtime import process as runtime_process
-from deeptutor.runtime.home import validate_runtime_home
-from deeptutor.services.app_update import UpdateJob, UpdateJobStore, update_store_root
+from wenjin.runtime import launcher
+from wenjin.runtime import process as runtime_process
+from wenjin.runtime.home import validate_runtime_home
+from wenjin.services.app_update import UpdateJob, UpdateJobStore, update_store_root
 
 
 class _FakeTty:
@@ -128,21 +128,21 @@ def test_packaged_web_cache_replaces_next_public_placeholders(tmp_path: Path) ->
 
 def test_runtime_home_rejects_project_data_paths(monkeypatch, tmp_path: Path) -> None:
     package_root = tmp_path / "package"
-    monkeypatch.setattr("deeptutor.runtime.home.PACKAGE_ROOT", package_root)
+    monkeypatch.setattr("wenjin.runtime.home.PACKAGE_ROOT", package_root)
 
-    with pytest.raises(ValueError, match="Invalid DeepTutor runtime home"):
+    with pytest.raises(ValueError, match="Invalid Wenjin runtime home"):
         validate_runtime_home(package_root / "data")
-    with pytest.raises(ValueError, match="Invalid DeepTutor runtime home"):
+    with pytest.raises(ValueError, match="Invalid Wenjin runtime home"):
         validate_runtime_home(package_root / "data" / "user")
 
 
 def test_start_does_not_create_nested_data_tree(monkeypatch, tmp_path: Path) -> None:
     package_root = tmp_path / "package"
     bad_home = package_root / "data" / "user"
-    monkeypatch.setattr("deeptutor.runtime.home.PACKAGE_ROOT", package_root)
+    monkeypatch.setattr("wenjin.runtime.home.PACKAGE_ROOT", package_root)
     monkeypatch.setattr(launcher, "get_runtime_home", lambda _home=None: bad_home)
 
-    with pytest.raises(SystemExit, match="Invalid DeepTutor runtime home"):
+    with pytest.raises(SystemExit, match="Invalid Wenjin runtime home"):
         launcher.start(bad_home)
 
     assert not bad_home.exists()
@@ -151,7 +151,7 @@ def test_start_does_not_create_nested_data_tree(monkeypatch, tmp_path: Path) -> 
 def test_launcher_hands_pending_update_to_worker(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from deeptutor.services import app_update
+    from wenjin.services import app_update
 
     monkeypatch.setattr(app_update, "running_under_systemd_service", lambda: False)
     store = UpdateJobStore(update_store_root(tmp_path))
@@ -175,7 +175,7 @@ def test_launcher_hands_pending_update_to_worker(
 def test_launcher_keeps_systemd_service_running_for_pending_update(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from deeptutor.services import app_update
+    from wenjin.services import app_update
 
     store = UpdateJobStore(update_store_root(tmp_path))
     store.create(current_version="1.6.1", target_version="1.7.0")
@@ -200,7 +200,7 @@ def test_launcher_handoff_failure_still_logged_when_marking_fails(
 ) -> None:
     """A handoff failure must leave a trace even if mark_failed fails too."""
 
-    from deeptutor.services import app_update
+    from wenjin.services import app_update
 
     monkeypatch.setattr(app_update, "running_under_systemd_service", lambda: False)
     store = UpdateJobStore(update_store_root(tmp_path))
@@ -347,10 +347,10 @@ def test_reclaim_requires_same_deployment_and_dead_launcher(tmp_path, monkeypatc
 
     home = tmp_path / "home"
     frontend = home / "web"
-    env = {launcher.DEEPTUTOR_HOME_ENV: str(home), launcher.LAUNCHER_PID_ENV: "4242"}
+    env = {launcher.WENJIN_HOME_ENV: str(home), launcher.LAUNCHER_PID_ENV: "4242"}
     backend = SimpleNamespace(
         pid=100,
-        cmdline=lambda: [sys.executable, "-m", "uvicorn", "deeptutor.api.main:app"],
+        cmdline=lambda: [sys.executable, "-m", "uvicorn", "wenjin.api.main:app"],
         exe=lambda: sys.executable,
         cwd=lambda: str(home),
     )
@@ -386,9 +386,9 @@ def test_reclaim_requires_same_deployment_and_dead_launcher(tmp_path, monkeypatc
     monkeypatch.setattr(launcher, "_is_pid_alive", lambda _pid: True)
     assert inspect() is None
     monkeypatch.setattr(launcher, "_is_pid_alive", lambda _pid: False)
-    env[launcher.DEEPTUTOR_HOME_ENV] = str(tmp_path / "another-install")
+    env[launcher.WENJIN_HOME_ENV] = str(tmp_path / "another-install")
     assert inspect() is None
-    env[launcher.DEEPTUTOR_HOME_ENV] = str(home)
+    env[launcher.WENJIN_HOME_ENV] = str(home)
     env.pop(launcher.LAUNCHER_PID_ENV)
     assert inspect() is None
 
@@ -400,7 +400,7 @@ def test_reclaim_rejects_unverified_backend_identity(tmp_path, monkeypatch, faul
     def environment():
         if fault == "access_denied":
             raise psutil.AccessDenied(101)
-        return {launcher.DEEPTUTOR_HOME_ENV: str(tmp_path), launcher.LAUNCHER_PID_ENV: "4242"}
+        return {launcher.WENJIN_HOME_ENV: str(tmp_path), launcher.LAUNCHER_PID_ENV: "4242"}
 
     process = SimpleNamespace(
         pid=101,
@@ -411,7 +411,7 @@ def test_reclaim_rejects_unverified_backend_identity(tmp_path, monkeypatch, faul
             sys.executable,
             "-m",
             "uvicorn",
-            "foreign.api:app" if fault == "command" else "deeptutor.api.main:app",
+            "foreign.api:app" if fault == "command" else "wenjin.api.main:app",
         ],
         exe=lambda: "/another/python" if fault == "interpreter" else sys.executable,
         cwd=lambda: str(tmp_path / "other") if fault == "cwd" else str(tmp_path),
@@ -481,11 +481,11 @@ def test_noninteractive_restart_recovers_an_actual_orphaned_backend_listener(tmp
     parent_code = (
         "import os,subprocess,sys\n"
         f"os.environ[{launcher.LAUNCHER_PID_ENV!r}]=str(os.getpid())\n"
-        "p=subprocess.Popen([sys.executable,'-m','uvicorn','deeptutor.api.main:app'],stdout=subprocess.DEVNULL)\n"
+        "p=subprocess.Popen([sys.executable,'-m','uvicorn','wenjin.api.main:app'],stdout=subprocess.DEVNULL)\n"
         "print(p.pid,flush=True)\n"
     )
     env = os.environ.copy()
-    env[launcher.DEEPTUTOR_HOME_ENV] = str(tmp_path)
+    env[launcher.WENJIN_HOME_ENV] = str(tmp_path)
     env.pop("PYTHONPATH", None)
     child = psutil.Process(
         int(
@@ -768,7 +768,7 @@ def test_source_production_build_is_reused_until_an_input_changes(
     calls: list[tuple[list[str], Path, str]] = []
 
     def _run(command, cwd, env, **_kwargs):
-        calls.append((list(command), Path(cwd), env["DEEPTUTOR_NEXT_DIST_DIR"]))
+        calls.append((list(command), Path(cwd), env["WENJIN_NEXT_DIST_DIR"]))
         next_env.write_text("// production dist types\n", encoding="utf-8")
         dist = source / launcher.SOURCE_PRODUCTION_DIST_DIR
         (dist / "standalone").mkdir(parents=True, exist_ok=True)
@@ -807,8 +807,8 @@ def test_start_uses_ipv4_loopback_for_frontend_proxy(
     monkeypatch: pytest.MonkeyPatch,
     resolved_backend_port: int,
 ) -> None:
-    from deeptutor.services import config as config_module
-    from deeptutor.services import setup as setup_module
+    from wenjin.services import config as config_module
+    from wenjin.services import setup as setup_module
 
     settings_dir = tmp_path / "data" / "user" / "settings"
     settings = config_module.LaunchSettings(
@@ -838,7 +838,7 @@ def test_start_uses_ipv4_loopback_for_frontend_proxy(
     monkeypatch.setattr(launcher, "resolve_language", lambda: "en")
     monkeypatch.setattr(launcher, "print_banner", lambda **_kwargs: None)
     monkeypatch.setattr(launcher, "_log", lambda _message: None)
-    monkeypatch.setenv("DEEPTUTOR_NEXT_DIST_DIR", ".next-inherited")
+    monkeypatch.setenv("WENJIN_NEXT_DIST_DIR", ".next-inherited")
     monkeypatch.setenv(launcher.DETACHED_WORKER_ENV, "1")
     monkeypatch.setenv(launcher.DETACHED_TOKEN_ENV, "secret-token")
     monkeypatch.setattr(
@@ -879,11 +879,11 @@ def test_start_uses_ipv4_loopback_for_frontend_proxy(
     with pytest.raises(RuntimeError, match="captured launch environment"):
         launcher.start(tmp_path)
 
-    assert captured_envs["frontend"]["DEEPTUTOR_API_BASE_URL"] == (
+    assert captured_envs["frontend"]["WENJIN_API_BASE_URL"] == (
         f"http://127.0.0.1:{resolved_backend_port}"
     )
-    assert "DEEPTUTOR_NEXT_DIST_DIR" not in captured_envs["backend"]
-    assert "DEEPTUTOR_NEXT_DIST_DIR" not in captured_envs["frontend"]
+    assert "WENJIN_NEXT_DIST_DIR" not in captured_envs["backend"]
+    assert "WENJIN_NEXT_DIST_DIR" not in captured_envs["frontend"]
     assert launcher.DETACHED_WORKER_ENV not in captured_envs["backend"]
     assert launcher.DETACHED_TOKEN_ENV not in captured_envs["backend"]
     assert termination_order == ["backend", "frontend"]
@@ -1206,7 +1206,7 @@ def test_terminate_warns_when_both_signal_rounds_fail(
 
     monkeypatch.setattr(launcher, "_send_tree_signal", fake_send)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.runtime.launcher"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.runtime.launcher"):
         launcher._terminate(proc)
 
     assert sent == [signal.SIGTERM, launcher.KILL_SIGNAL]
@@ -1232,7 +1232,7 @@ def test_terminate_warns_on_sigterm_but_accepts_kill_escalation(
 
     monkeypatch.setattr(launcher, "_send_tree_signal", fake_send)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.runtime.launcher"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.runtime.launcher"):
         launcher._terminate(proc)
 
     assert child.exited is True
@@ -1256,7 +1256,7 @@ def test_terminate_skips_absent_or_exited_child(
     exited = _StubbornPopen()
     exited.exited = True
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.runtime.launcher"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.runtime.launcher"):
         launcher._terminate(None)
         launcher._terminate(launcher.ManagedProcess(name="web", process=exited, pgid=None))
 
@@ -1274,7 +1274,7 @@ def test_signal_target_treats_already_gone_target_as_terminated(
 
     monkeypatch.setattr(launcher, "_send_tree_signal", fake_send)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.runtime.launcher"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.runtime.launcher"):
         launcher._signal_target(123, None, signal.SIGTERM, target="port 8000 listener")
 
     assert caplog.records == []
@@ -1293,7 +1293,7 @@ def test_windows_taskkill_failures_surface_but_missing_processes_do_not(
         lambda *args, **kwargs: SimpleNamespace(returncode=codes.pop(0)),
     )
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.runtime.launcher"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.runtime.launcher"):
         for code in (1, 0, 128):
             codes.append(code)
             launcher._signal_target(7, None, signal.SIGTERM, target="backend (pid=7)")
@@ -1318,7 +1318,7 @@ def test_kill_port_listeners_isolates_one_targets_sigterm_failure(
     monkeypatch.setattr(launcher, "_send_tree_signal", fake_send)
     monkeypatch.setattr(launcher, "_port_accepts_connection", lambda port: port in occupied)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.runtime.launcher"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.runtime.launcher"):
         launcher._kill_port_listeners({8000: [(123, "python uvicorn"), (456, "node")]})
 
     assert occupied == set()
@@ -1347,7 +1347,7 @@ def test_kill_port_listeners_reports_kill_round_failures_per_target(
     monkeypatch.setattr(launcher.time, "monotonic", lambda: clock["now"])
     monkeypatch.setattr(launcher.time, "sleep", fake_sleep)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.runtime.launcher"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.runtime.launcher"):
         launcher._kill_port_listeners({8000: [(123, "python uvicorn"), (456, "node")]})
 
     assert (123, signal.SIGTERM) in sent

@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.learning import projects
-from deeptutor.learning.models import (
+from wenjin.learning import projects
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningModule,
     LearningProgress,
     TopicMetadata,
 )
-from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.topic_materials import TopicMaterials, build_topic_materials
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.topic_materials import TopicMaterials, build_topic_materials
 
 
 @pytest.fixture
@@ -76,7 +76,7 @@ def test_traversal_and_missing_upload_are_rejected(store):
 async def test_client_cannot_forge_uploaded_text(store):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers.mastery_path import TopicSourceRequest, _topic_sources
+    from wenjin.api.routers.mastery_path import TopicSourceRequest, _topic_sources
 
     source = await projects.import_file("lesson.md", b"Real text")
     canonical = _topic_sources(
@@ -105,8 +105,8 @@ async def test_topic_only_generation_cached_and_not_mastery(store, monkeypatch):
             return '{"approved":true,"issues":[],"search":""}'
         return "# Chapter\nAn equation expresses equality."
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", complete)
     first = await projects.generate_chapter(store, "p", "m")
     projects.save_location(store, "p", "m", 0.7)
     second = await projects.generate_chapter(store, "p", "m")
@@ -120,7 +120,7 @@ async def test_topic_only_generation_cached_and_not_mastery(store, monkeypatch):
     materials = TopicMaterials()
     projects.append_chapter_materials(materials, state)
     assert materials.source_index()["chapter:m"] == first["content"]
-    from deeptutor.learning.topic_materials import MAX_TOTAL_CHARS, TopicMaterial
+    from wenjin.learning.topic_materials import MAX_TOTAL_CHARS, TopicMaterial
 
     book = TopicMaterial(sid="book", kind="book", name="book", full_text="x" * MAX_TOTAL_CHARS)
     full = TopicMaterials(materials=[book])
@@ -140,8 +140,8 @@ async def test_generation_rejects_outline_edited_while_model_runs(store, monkeyp
         store.mutate("p", edit)
         return "Obsolete chapter"
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", complete)
     with pytest.raises(ValueError, match="大纲已变更"):
         await projects.generate_chapter(store, "p", "m")
     assert not store.load("p").chapter_materials
@@ -153,8 +153,8 @@ async def test_generation_rejects_goal_changed_during_model_call(store, monkeypa
         store.put_topic(TopicMetadata(path_id="p", goal="Different goal"), [])
         return "Obsolete chapter"
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", complete)
     with pytest.raises(ValueError, match="学习目标已更新"):
         await projects.generate_chapter(store, "p", "m")
     assert not store.load("p").chapter_materials
@@ -177,8 +177,8 @@ def stub_model(monkeypatch, responses):
         calls.append(json.loads(kwargs["messages"][1]["content"]))
         return responses.pop(0)
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", complete)
     return calls
 
 
@@ -187,7 +187,7 @@ APPROVED = '{"approved":true,"issues":[],"search":""}'
 
 @pytest.mark.asyncio
 async def test_all_sixteen_files_tail_and_source_revalidation(store, monkeypatch):
-    from deeptutor.learning.chapter_sources import citation, current_materials
+    from wenjin.learning.chapter_sources import citation, current_materials
 
     for i in range(1, 17):
         tail = f"Identify equations. Example {i}." if i in (5, 16) else "unrelated"
@@ -283,8 +283,8 @@ async def test_duplicate_reuses_job_and_late_model_result_is_discarded(store, mo
         await resume.wait()
         return "Proof 【S1】"
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", wait)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", wait)
     first = asyncio.create_task(projects.generate_chapter(store, "p", "m"))
     await asyncio.wait_for(started.wait(), 6)
     duplicate = await projects.generate_chapter(store, "p", "m")
@@ -302,10 +302,10 @@ async def test_duplicate_reuses_job_and_late_model_result_is_discarded(store, mo
 
 @pytest.mark.asyncio
 async def test_diagnosis_question_and_rsi_keep_original_material_version(store):
-    from deeptutor.learning.diagnosis import assessment_context, project_facts
-    from deeptutor.learning.goal_contract import bind_task
-    from deeptutor.learning.models import PendingQuestion
-    from deeptutor.learning.strategy_library import context_valid
+    from wenjin.learning.diagnosis import assessment_context, project_facts
+    from wenjin.learning.goal_contract import bind_task
+    from wenjin.learning.models import PendingQuestion
+    from wenjin.learning.strategy_library import context_valid
 
     source = await projects.import_file("test.txt", b"Equations.")
     projects.attach_upload(store, "p", source.source_id)
@@ -327,7 +327,7 @@ def test_reviewed_project_http_flow(store, monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
     stub_model(monkeypatch, ["A worked example 【S1】", APPROVED])
@@ -359,7 +359,7 @@ def test_reviewed_project_http_flow(store, monkeypatch):
 
 
 def test_stale_classroom_stops_without_retries():
-    from deeptutor.learning.classroom import ClassroomMaterialsChanged, generation_failure
+    from wenjin.learning.classroom import ClassroomMaterialsChanged, generation_failure
 
     job = {"state": "queued_pages", "attempts": 0}
     generation_failure(job, ClassroomMaterialsChanged())
@@ -369,7 +369,7 @@ def test_stale_classroom_stops_without_retries():
 
 @pytest.mark.asyncio
 async def test_material_change_rejects_old_rsi_candidate_without_erasing_evidence(store):
-    from deeptutor.learning.strategy_effects import episodes
+    from wenjin.learning.strategy_effects import episodes
 
     def start(tx):
         tx.progress.evolution = {

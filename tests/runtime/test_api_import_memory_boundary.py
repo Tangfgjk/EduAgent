@@ -12,7 +12,7 @@ def test_api_import_keeps_optional_heavy_dependencies_cold() -> None:
 import json
 import sys
 
-import deeptutor.api.main  # noqa: F401
+import wenjin.api.main  # noqa: F401
 
 heavy_roots = {
     "anthropic",
@@ -30,12 +30,12 @@ heavy_roots = {
 }
 loaded = sorted(name for name in heavy_roots if name in sys.modules)
 heavy_internal = {
-    "deeptutor.agents.chat.agentic_pipeline",
-    "deeptutor.agents.question.coordinator",
-    "deeptutor.book.agents.page_planner",
-    "deeptutor.book.engine",
-    "deeptutor.co_writer.edit_agent",
-    "deeptutor.services.embedding.client",
+    "wenjin.agents.chat.agentic_pipeline",
+    "wenjin.agents.question.coordinator",
+    "wenjin.book.agents.page_planner",
+    "wenjin.book.engine",
+    "wenjin.co_writer.edit_agent",
+    "wenjin.services.embedding.client",
 }
 loaded_internal = sorted(name for name in heavy_internal if name in sys.modules)
 print(json.dumps({"third_party": loaded, "internal": loaded_internal}))

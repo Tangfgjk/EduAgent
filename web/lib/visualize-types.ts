@@ -183,7 +183,7 @@ export function extractVisualizeResult(
 
   return {
     schema_version: String(
-      resultMetadata.schema_version ?? "deeptutor.visualization/legacy",
+      resultMetadata.schema_version ?? "wenjin.visualization/legacy",
     ),
     response: String(resultMetadata.response ?? ""),
     render_type: renderType,

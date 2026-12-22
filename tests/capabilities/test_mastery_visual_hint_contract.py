@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.capabilities.mastery.tools import MasteryQuizTool
-from deeptutor.learning.models import LearningProgress
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.visual_practice import prepare_visual
+from wenjin.capabilities.mastery.tools import MasteryQuizTool
+from wenjin.learning.models import LearningProgress
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.visual_practice import prepare_visual
 
 
 @pytest.fixture
@@ -43,8 +43,8 @@ def visual_source(monkeypatch):
             ],
         )
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_for_rag", resolve)
-    monkeypatch.setattr("deeptutor.services.rag.source_visuals.retrieve_visual", retrieve)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_for_rag", resolve)
+    monkeypatch.setattr("wenjin.services.rag.source_visuals.retrieve_visual", retrieve)
     return calls
 
 
@@ -112,7 +112,7 @@ def test_single_and_group_visual_schema_type_hint_count_or_descriptions():
 async def test_invalid_second_leaf_hints_reject_group_before_building_first_leaf(monkeypatch):
     from unittest.mock import AsyncMock
 
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: object())
     monkeypatch.setattr(tools, "_load_path", lambda *_: LearningProgress(book_id="synthetic"))

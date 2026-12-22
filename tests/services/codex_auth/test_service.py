@@ -12,16 +12,16 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 
-from deeptutor.services.codex_auth import service as service_module
-from deeptutor.services.codex_auth.catalog import CodexModelCatalog
-from deeptutor.services.codex_auth.contracts import (
+from wenjin.services.codex_auth import service as service_module
+from wenjin.services.codex_auth.catalog import CodexModelCatalog
+from wenjin.services.codex_auth.contracts import (
     CatalogSnapshot,
     CodexAuthError,
     CodexCredentials,
     CodexModel,
 )
-from deeptutor.services.codex_auth.oauth import OAuthCallbackResult
-from deeptutor.services.codex_auth.service import (
+from wenjin.services.codex_auth.oauth import OAuthCallbackResult
+from wenjin.services.codex_auth.service import (
     CODEX_PROFILE_ID,
     MANAGED_BY,
     CodexOAuthService,
@@ -31,9 +31,9 @@ from deeptutor.services.codex_auth.service import (
     ssh_forward_command,
     sync_codex_catalog,
 )
-from deeptutor.services.codex_auth.storage import CodexCredentialStore
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
+from wenjin.services.codex_auth.storage import CodexCredentialStore
+from wenjin.services.config.model_catalog import ModelCatalogService
+from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
 
 
 def test_each_user_gets_their_own_codex_credential_root(
@@ -48,9 +48,9 @@ def test_each_user_gets_their_own_codex_credential_root(
     pre-existing login is relocated from, so pinning it would leave this
     guarantee unguarded.
     """
-    from deeptutor.multi_user import paths as paths_module
-    from deeptutor.multi_user.context import reset_current_user, set_current_user
-    from deeptutor.multi_user.models import CurrentUser, UserScope
+    from wenjin.multi_user import paths as paths_module
+    from wenjin.multi_user.context import reset_current_user, set_current_user
+    from wenjin.multi_user.models import CurrentUser, UserScope
 
     admin_root = (tmp_path / "data").resolve()
     monkeypatch.setattr(paths_module, "ADMIN_WORKSPACE_ROOT", admin_root)
@@ -84,9 +84,9 @@ def test_partner_turn_inherits_its_owner_codex_login(
     Before #711 the credential store followed the partner scope to
     ``data/partners/<id>/workspace/user``, found nothing, and failed in 0s.
     """
-    from deeptutor.multi_user import paths as paths_module
-    from deeptutor.multi_user.context import reset_current_user, set_current_user
-    from deeptutor.services.partners.scope import partner_user
+    from wenjin.multi_user import paths as paths_module
+    from wenjin.multi_user.context import reset_current_user, set_current_user
+    from wenjin.services.partners.scope import partner_user
 
     admin_root = (tmp_path / "data").resolve()
     monkeypatch.setattr(paths_module, "ADMIN_WORKSPACE_ROOT", admin_root)
@@ -1637,7 +1637,7 @@ async def test_revoke_failure_logs_warning_without_token_content(
         502,
     )
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.services.codex_auth.service"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.services.codex_auth.service"):
         status = await service.logout()
 
     assert status["connection"] == "disconnected"
@@ -1645,7 +1645,7 @@ async def test_revoke_failure_logs_warning_without_token_content(
     warnings = [
         record
         for record in caplog.records
-        if record.name == "deeptutor.services.codex_auth.service"
+        if record.name == "wenjin.services.codex_auth.service"
         and record.levelno >= logging.WARNING
     ]
     assert warnings, "a failed token revocation during logout must be logged"

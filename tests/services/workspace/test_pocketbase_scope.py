@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.session.pocketbase_store import PocketBaseSessionStore
-from deeptutor.services.session.scope import pocketbase_scope
-from deeptutor.services.workspace.context import workspace_context
 from tests.services.session.test_pocketbase_isolation import fake_pb as fake_pb
 from tests.services.workspace.test_data_scope import account as account
+from wenjin.services.session.pocketbase_store import PocketBaseSessionStore
+from wenjin.services.session.scope import pocketbase_scope
+from wenjin.services.workspace.context import workspace_context
 
 
 @pytest.mark.asyncio
@@ -47,10 +47,10 @@ async def test_provider_store_keeps_captured_workspace_after_switch(account, fak
 
 @pytest.mark.asyncio
 async def test_pocketbase_migration_rebinds_verified_rows(account, fake_pb, monkeypatch):
-    from deeptutor.services.workspace.data_migration import migrate_data
+    from wenjin.services.workspace.data_migration import migrate_data
 
     monkeypatch.setattr(
-        "deeptutor.services.workspace.data_migration._backend", lambda: "pocketbase"
+        "wenjin.services.workspace.data_migration._backend", lambda: "pocketbase"
     )
     target = account.create_workspace("Target")["workspace_id"]
     store = PocketBaseSessionStore()
@@ -66,11 +66,11 @@ async def test_pocketbase_migration_rebinds_verified_rows(account, fake_pb, monk
 
 @pytest.mark.asyncio
 async def test_pocketbase_migration_keeps_local_quiz_store(account, fake_pb, monkeypatch):
-    from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.services.workspace.data_migration import migrate_data
+    from wenjin.services.session import get_sqlite_session_store
+    from wenjin.services.workspace.data_migration import migrate_data
 
     monkeypatch.setattr(
-        "deeptutor.services.workspace.data_migration._backend", lambda: "pocketbase"
+        "wenjin.services.workspace.data_migration._backend", lambda: "pocketbase"
     )
     target = account.create_workspace("Quiz target")["workspace_id"]
     with workspace_context():

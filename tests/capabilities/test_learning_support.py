@@ -3,12 +3,12 @@ import time
 
 import pytest
 
-from deeptutor.learning import evolution
-from deeptutor.learning import learning_support as support
-from deeptutor.learning import strategy_effects as effects
-from deeptutor.learning.diagnosis import _digest, assessment_context
-from deeptutor.learning.goal_models import GoalContract
-from deeptutor.learning.models import (
+from wenjin.learning import evolution
+from wenjin.learning import learning_support as support
+from wenjin.learning import strategy_effects as effects
+from wenjin.learning.diagnosis import _digest, assessment_context
+from wenjin.learning.goal_models import GoalContract
+from wenjin.learning.models import (
     KnowledgePoint,
     LearnerProfile,
     LearningEvidence,
@@ -17,7 +17,7 @@ from deeptutor.learning.models import (
     PendingQuestion,
     QuizAttempt,
 )
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.storage import LearningStore
 
 
 def progress():
@@ -362,7 +362,7 @@ def test_owner_isolation_for_portrait_and_support_choices(store, tmp_path):
 
 @pytest.mark.asyncio
 async def test_strategy_delivery_tool_refuses_fabricated_public_quote(store, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     evolution.set_consent(store, "p", True)
     monkeypatch.setattr(tools, "_new_service", lambda: type("Service", (), {"store": store})())
@@ -423,13 +423,13 @@ def test_support_and_strategy_consent_roundtrip_in_postgres(store):
 
     from psycopg import sql
 
-    from deeptutor.services.storage.postgres_adapter import connect_raw, schema_name
-    from deeptutor.services.storage.postgres_migration import migrate
+    from wenjin.services.storage.postgres_adapter import connect_raw, schema_name
+    from wenjin.services.storage.postgres_migration import migrate
 
     migrate(store.db_path)
     try:
         with patch(
-            "deeptutor.services.storage.postgres_adapter.enabled",
+            "wenjin.services.storage.postgres_adapter.enabled",
             side_effect=lambda p: Path(p).resolve() == store.db_path.resolve(),
         ):
             pg = LearningStore(store.db_path.parent)
@@ -458,7 +458,7 @@ async def test_portrait_routes_guard_revisions_and_only_accept_student_choices(s
     from fastapi import FastAPI
     import httpx
 
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
     app = FastAPI()
@@ -550,11 +550,11 @@ def test_support_tools_are_in_real_module_manifest_and_native_mounts():
     import json
     from pathlib import Path
 
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.capabilities.mastery.tools import MASTERY_TOOL_NAMES
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.capabilities.mastery.tools import MASTERY_TOOL_NAMES
 
     manifest = json.loads(
-        Path("deeptutor/modules/manifests/mastery.json").read_text(encoding="utf-8")
+        Path("wenjin/modules/manifests/mastery.json").read_text(encoding="utf-8")
     )
     for name in ("mastery_support_plan", "mastery_strategy_candidate", "mastery_strategy_delivery"):
         assert name in MASTERY_TOOL_NAMES and name in MasteryLoopCapability.owned_tools
@@ -565,7 +565,7 @@ def test_support_tools_are_in_real_module_manifest_and_native_mounts():
 
 @pytest.mark.asyncio
 async def test_native_restore_quote_must_come_from_current_learner_message(store, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: type("Service", (), {"store": store})())
     tool = tools.MasterySupportPlanTool()
@@ -693,7 +693,7 @@ def test_deployed_constraint_change_blocks_delivery_before_next_evaluation():
 def test_goal_change_restores_faded_support_even_if_wall_clock_moves_back(store, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.learning import goal_contract as goals
+    from wenjin.learning import goal_contract as goals
 
     p = store.load("p")
     ids = [add(p, "a", 100, session="one"), add(p, "b", 200, session="two")]

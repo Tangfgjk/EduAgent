@@ -8,9 +8,9 @@ grant, and an exclusive knowledge capability suppresses generic MCP tools.
 
 from __future__ import annotations
 
-from deeptutor.runtime.providers.allowlist import Allowlist
-from deeptutor.runtime.providers.authorize import authorize_mcp_tools
-from deeptutor.runtime.providers.scope import ToolScope
+from wenjin.runtime.providers.allowlist import Allowlist
+from wenjin.runtime.providers.authorize import authorize_mcp_tools
+from wenjin.runtime.providers.scope import ToolScope
 
 ADMIN_GRANT = Allowlist.unrestricted()
 GRANTED = Allowlist.of(["mcp_gh_search"])

@@ -5,7 +5,7 @@ import asyncio
 import httpx
 import pytest
 
-from deeptutor.services.web_source import crawler, robots
+from wenjin.services.web_source import crawler, robots
 
 
 @pytest.fixture
@@ -26,14 +26,14 @@ def test_specific_agent_groups_merge_and_support_wildcards_queries_and_escaped_p
     policy = robots.parse_robots_txt("""
 User-agent: *
 Disallow: /
-User-agent: DeepTutor
+User-agent: Wenjin
 Disallow: /docs/*?private=*
 Disallow: /caf%C3%A9
 Allow: /docs/open$
 Crawl-delay: nan
 User-agent: OtherBot
 Disallow: /
-User-agent: deeptutor
+User-agent: wenjin
 Disallow: /docs/open
 Allow: /docs/open
 Disallow: /%7Eprivate
@@ -168,7 +168,7 @@ def test_absurd_crawl_delay_is_ignored_not_honored() -> None:
 User-agent: *
 Disallow: /private
 Crawl-delay: 1000000
-User-agent: deeptutor
+User-agent: wenjin
 Crawl-delay: 45
 """
     )

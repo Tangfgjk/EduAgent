@@ -22,9 +22,9 @@ import pytest
 
 def _llamaindex_modules() -> tuple[Any, Any, Any]:
     """Import the pipeline modules lazily, matching sibling test files."""
-    from deeptutor.services.rag.pipelines.llamaindex import pipeline as pipeline_module
-    from deeptutor.services.rag.pipelines.llamaindex import storage as storage_module
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.services.rag.pipelines.llamaindex import pipeline as pipeline_module
+    from wenjin.services.rag.pipelines.llamaindex import storage as storage_module
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     return pipeline_module, storage_module, LlamaIndexPipeline
 
@@ -182,7 +182,7 @@ async def test_different_kb_workers_keep_independent_progress(
 ) -> None:
     """A second KB must not displace the first one's heartbeat (#1478)."""
     pipeline_module, _, _ = _llamaindex_modules()
-    from deeptutor.services.rag.pipelines.llamaindex.embedding_adapter import (
+    from wenjin.services.rag.pipelines.llamaindex.embedding_adapter import (
         _task_progress_callback,
         set_progress_callback,
     )

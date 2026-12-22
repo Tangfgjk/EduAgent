@@ -12,8 +12,8 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from deeptutor.services.memory import paths
-from deeptutor.services.memory.evaluation import (
+from wenjin.services.memory import paths
+from wenjin.services.memory.evaluation import (
     AdapterResult,
     CaseInput,
     Evidence,
@@ -24,8 +24,8 @@ from deeptutor.services.memory.evaluation import (
     pack_evidence,
     score_answer,
 )
-from deeptutor.services.memory.store import MemoryStore
-from deeptutor.services.path_service import PathService
+from wenjin.services.memory.store import MemoryStore
+from wenjin.services.path_service import PathService
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "memory_evaluation" / "cases.jsonl"
 

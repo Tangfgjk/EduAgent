@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from deeptutor.services.notebook.service import NotebookManager, RecordType
+from wenjin.services.notebook.service import NotebookManager, RecordType
 
 
 def test_add_record_accepts_enum_record_type(tmp_path) -> None:
@@ -130,7 +130,7 @@ def test_damaged_notebook_is_reported_not_hidden(tmp_path) -> None:
     """A file that exists but does not parse must never look like a deletion."""
     import pytest
 
-    from deeptutor.services.notebook.service import NotebookCorruptedError
+    from wenjin.services.notebook.service import NotebookCorruptedError
 
     manager = NotebookManager(base_dir=str(tmp_path))
     (tmp_path / "broken01.json").write_text("{ not json", encoding="utf-8")
@@ -156,7 +156,7 @@ def test_index_rebuild_reports_unreadable_files_instead_of_silence(tmp_path, cap
     (tmp_path / "broken01.json").write_text("{ not json", encoding="utf-8")
     manager.index_file.write_text("not json at all", encoding="utf-8")
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.services.notebook.service"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.services.notebook.service"):
         entries = manager._rebuild_index_entries()
 
     assert good_id in {row["id"] for row in entries}

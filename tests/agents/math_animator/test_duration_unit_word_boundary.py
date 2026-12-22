@@ -2,7 +2,7 @@
 
 import pytest
 
-from deeptutor.agents.math_animator.duration_utils import parse_target_duration_seconds
+from wenjin.agents.math_animator.duration_utils import parse_target_duration_seconds
 
 
 @pytest.mark.parametrize(

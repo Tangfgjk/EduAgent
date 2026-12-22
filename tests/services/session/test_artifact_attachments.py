@@ -7,8 +7,8 @@ import zipfile
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.services.session.artifact_attachments import (
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.services.session.artifact_attachments import (
     _resolve_artifact_path,
     artifact_attachments,
     fill_preview_text,
@@ -186,7 +186,7 @@ def _write_minimal_pptx(path: Path, text: str) -> None:
 class TestFillPreviewText:
     @pytest.mark.asyncio
     async def test_pptx_gets_preview_text(self, tmp_path, monkeypatch) -> None:
-        from deeptutor.services.session import artifact_attachments as module
+        from wenjin.services.session import artifact_attachments as module
 
         # Workspace snapshots are physically stored by hash without an
         # extension; format routing must use the attachment's logical name.
@@ -203,7 +203,7 @@ class TestFillPreviewText:
     async def test_browser_renderable_formats_skipped(self, tmp_path, monkeypatch) -> None:
         # .docx/.xlsx/.pdf render client-side; extracting them would only cost
         # IO and database size.
-        from deeptutor.services.session import artifact_attachments as module
+        from wenjin.services.session import artifact_attachments as module
 
         calls: list[str] = []
         monkeypatch.setattr(module, "_resolve_artifact_path", lambda url: calls.append(url) or None)
@@ -221,7 +221,7 @@ class TestFillPreviewText:
 
     @pytest.mark.asyncio
     async def test_unreadable_artifact_leaves_record_intact(self, tmp_path, monkeypatch) -> None:
-        from deeptutor.services.session import artifact_attachments as module
+        from wenjin.services.session import artifact_attachments as module
 
         missing = tmp_path / "gone.pptx"
         monkeypatch.setattr(module, "_resolve_artifact_path", lambda url: missing)

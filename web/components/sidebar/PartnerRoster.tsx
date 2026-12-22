@@ -38,8 +38,8 @@ export function PartnerRoster({
     const viewport = strip.clientWidth
     const maxScroll = strip.scrollWidth - viewport
     const fade = rosterFade({ viewport, scrollLeft: strip.scrollLeft, maxScroll, zone: ZONE })
-    strip.style.setProperty('--dt-roster-fade-l', `${fade.left.toFixed(1)}px`)
-    strip.style.setProperty('--dt-roster-fade-r', `${fade.right.toFixed(1)}px`)
+    strip.style.setProperty('--wj-roster-fade-l', `${fade.left.toFixed(1)}px`)
+    strip.style.setProperty('--wj-roster-fade-r', `${fade.right.toFixed(1)}px`)
     for (const item of strip.children) {
       if (!(item instanceof HTMLElement)) continue
       const lens = rosterLens({
@@ -51,7 +51,7 @@ export function PartnerRoster({
       })
       item.style.transform = lens.depth ? `translate3d(${lens.dx.toFixed(2)}px, 0, 0) scale(${lens.scale.toFixed(3)})` : ''
       item.style.opacity = lens.opacity < 1 ? lens.opacity.toFixed(3) : ''
-      item.style.setProperty('--dt-roster-label', lens.label.toFixed(3))
+      item.style.setProperty('--wj-roster-label', lens.label.toFixed(3))
       item.dataset.depth = lens.depth.toFixed(3)
     }
   }, [])
@@ -138,7 +138,7 @@ export function PartnerRoster({
   return (
     <div
       ref={stripRef}
-      className="dt-partner-roster"
+      className="wj-partner-roster"
       onScroll={schedule}
       onPointerDown={onPointerDown}
       onClickCapture={event => {
@@ -158,7 +158,7 @@ export function PartnerRoster({
             prefetch={false}
             draggable={false}
             aria-label={partner.name}
-            className="dt-partner-roster-item"
+            className="wj-partner-roster-item"
             aria-current={activeHref === href ? 'page' : undefined}
             onFocus={event => bringForward(event.currentTarget, 'smooth')}
             onClick={event => {

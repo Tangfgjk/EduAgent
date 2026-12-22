@@ -9,17 +9,17 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.path_service import PathService
+from wenjin.services.auth import TokenPayload
+from wenjin.services.path_service import PathService
 
 OutputAppFactory = Callable[[dict[str, TokenPayload | None], bool], tuple[TestClient, Path, Path]]
 
 
 @pytest.fixture
 def output_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> OutputAppFactory:
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.api.routers import outputs
-    from deeptutor.multi_user import paths as multi_user_paths
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.api.routers import outputs
+    from wenjin.multi_user import paths as multi_user_paths
 
     admin_root = tmp_path / "data"
     users_root = admin_root / "users"
@@ -61,7 +61,7 @@ def test_authenticated_user_downloads_own_output(output_app, headers, cookie) ->
 
     with client:
         if cookie:
-            client.cookies.set("dt_token", "alice-token")
+            client.cookies.set("wj_token", "alice-token")
         response = client.get(f"/files/outputs/{relative_path}", headers=headers)
 
     assert response.status_code == 200
@@ -81,11 +81,11 @@ def test_same_output_url_is_isolated_between_users(output_app) -> None:
     _write_output(users_root / "u_bob", relative_path, b"bob document")
 
     with client:
-        client.cookies.set("dt_token", "alice-token")
+        client.cookies.set("wj_token", "alice-token")
         alice = client.get(f"/files/outputs/{relative_path}")
-        client.cookies.set("dt_token", "bob-token")
+        client.cookies.set("wj_token", "bob-token")
         bob = client.get(f"/files/outputs/{relative_path}")
-        client.cookies.set("dt_token", "carol-token")
+        client.cookies.set("wj_token", "carol-token")
         carol = client.get(f"/files/outputs/{relative_path}")
 
     assert alice.content == b"alice document"
@@ -127,7 +127,7 @@ def test_authenticated_user_downloads_visible_partner_output(output_app, monkeyp
     alice = TokenPayload(username="alice", role="user", user_id="u_alice")
     client, admin_root, _users_root = output_app({"alice-token": alice})
 
-    from deeptutor.api.routers import outputs
+    from wenjin.api.routers import outputs
 
     partner_root = admin_root / "partners" / "math-bot" / "workspace"
     _write_output(partner_root, relative_path, b"\x89PNG\r\n\x1a\npartner image")
@@ -138,7 +138,7 @@ def test_authenticated_user_downloads_visible_partner_output(output_app, monkeyp
     )
 
     with client:
-        client.cookies.set("dt_token", "alice-token")
+        client.cookies.set("wj_token", "alice-token")
         response = client.get(f"/files/outputs/{relative_path}")
 
     assert response.status_code == 200
@@ -190,7 +190,7 @@ def test_private_suffix_is_rejected(output_app) -> None:
     _write_output(users_root / "u_alice", relative_path, b'{"secret": true}')
 
     with client:
-        client.cookies.set("dt_token", "alice-token")
+        client.cookies.set("wj_token", "alice-token")
         response = client.get(f"/files/outputs/{relative_path}")
 
     assert response.status_code == 404
@@ -203,7 +203,7 @@ def test_path_traversal_is_rejected(output_app) -> None:
     _write_output(users_root / "u_alice", "secret.pdf", b"outside public allowlist")
 
     with client:
-        client.cookies.set("dt_token", "alice-token")
+        client.cookies.set("wj_token", "alice-token")
         response = client.get("/files/outputs/%2E%2E/secret.pdf")
 
     assert response.status_code == 404
@@ -221,7 +221,7 @@ def test_symlink_outside_user_root_is_rejected(output_app, tmp_path: Path) -> No
     link.symlink_to(external)
 
     with client:
-        client.cookies.set("dt_token", "alice-token")
+        client.cookies.set("wj_token", "alice-token")
         response = client.get(f"/files/outputs/{relative_path}")
 
     assert response.status_code == 404

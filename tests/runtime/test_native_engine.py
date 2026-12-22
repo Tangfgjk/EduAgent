@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 
-from deeptutor.runtime.ts_engine.client import EngineClient
+from wenjin.runtime.ts_engine.client import EngineClient
 
 pytestmark = pytest.mark.skipif(
     shutil.which("node") is None
@@ -226,7 +226,7 @@ async def test_native_model_and_tools_keep_concurrent_owner_context(native):
 
 @pytest.mark.asyncio
 async def test_native_cancel_and_worker_loss_never_replay(native):
-    from deeptutor.services.llm.exceptions import LLMProviderTransportError
+    from wenjin.services.llm.exceptions import LLMProviderTransportError
 
     task = asyncio.create_task(
         native.client.run_native(Port(), payload(native.endpoint, "stall-fixture"))
@@ -256,11 +256,11 @@ async def test_native_cancel_and_worker_loss_never_replay(native):
 async def test_native_history_uses_selected_branch_and_advances_summary_only_for_summarized_rows(
     native, monkeypatch
 ):
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.session import context_builder as module
-    import deeptutor.services.session.native_history as bridge
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.session import context_builder as module
+    import wenjin.services.session.native_history as bridge
 
-    monkeypatch.setenv("DEEPTUTOR_CHAT_ENGINE", "typescript-native")
+    monkeypatch.setenv("WENJIN_CHAT_ENGINE", "typescript-native")
     monkeypatch.setattr(bridge, "get_engine_client", lambda: native.client)
     monkeypatch.setattr(
         module,
@@ -304,8 +304,8 @@ async def test_native_history_uses_selected_branch_and_advances_summary_only_for
 def test_unsupported_providers_are_routed_before_native_effects(monkeypatch):
     from dataclasses import replace
 
-    from deeptutor.runtime.ts_engine.config import compatibility_reason
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.runtime.ts_engine.config import compatibility_reason
+    from wenjin.services.llm.config import LLMConfig
 
     for name in (
         "HTTP_PROXY",
@@ -319,7 +319,7 @@ def test_unsupported_providers_are_routed_before_native_effects(monkeypatch):
     ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(
-        "deeptutor.services.config.load_system_settings", lambda: {"disable_ssl_verify": False}
+        "wenjin.services.config.load_system_settings", lambda: {"disable_ssl_verify": False}
     )
 
     config = LLMConfig(
@@ -337,7 +337,7 @@ def test_unsupported_providers_are_routed_before_native_effects(monkeypatch):
     assert compatibility_reason(config) == "custom proxy or certificate configuration"
     monkeypatch.delenv("HTTPS_PROXY")
     monkeypatch.setattr(
-        "deeptutor.services.config.load_system_settings", lambda: {"disable_ssl_verify": True}
+        "wenjin.services.config.load_system_settings", lambda: {"disable_ssl_verify": True}
     )
     assert compatibility_reason(config) == "custom TLS configuration"
 
@@ -346,24 +346,24 @@ def test_unsupported_providers_are_routed_before_native_effects(monkeypatch):
 async def test_source_investigation_uses_shared_ts_loop_and_never_publishes_answer(
     native, monkeypatch
 ):
-    from deeptutor.capabilities.explore_context import explorer as module
-    from deeptutor.capabilities.explore_context.capability import _load_prompts
-    from deeptutor.core.context import UnifiedContext
-    from deeptutor.core.stream import StreamEventType
-    from deeptutor.runtime.stream_bus import StreamBus
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.tools.builtin import ReadSourceTool
+    from wenjin.capabilities.explore_context import explorer as module
+    from wenjin.capabilities.explore_context.capability import _load_prompts
+    from wenjin.core.context import UnifiedContext
+    from wenjin.core.stream import StreamEventType
+    from wenjin.runtime.stream_bus import StreamBus
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.tools.builtin import ReadSourceTool
 
     cfg = LLMConfig(
         model="gpt-4o-mini",
         api_key="fixture",
         base_url=native.endpoint.removesuffix("/chat/completions"),
     )
-    monkeypatch.setenv("DEEPTUTOR_CHAT_ENGINE", "typescript-native")
+    monkeypatch.setenv("WENJIN_CHAT_ENGINE", "typescript-native")
     monkeypatch.setattr(module, "get_llm_config", lambda: cfg)
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.config.compatibility_reason", lambda _: "")
+    monkeypatch.setattr("wenjin.runtime.ts_engine.config.compatibility_reason", lambda _: "")
     monkeypatch.setattr(
-        "deeptutor.capabilities.explore_context.native.get_engine_client", lambda: native.client
+        "wenjin.capabilities.explore_context.native.get_engine_client", lambda: native.client
     )
     source_tool = ReadSourceTool()
     registry = SimpleNamespace(
@@ -401,11 +401,11 @@ async def test_source_investigation_uses_shared_ts_loop_and_never_publishes_answ
 
 @pytest.mark.asyncio
 async def test_native_service_stream_shares_worker_and_preserves_outcome(native, monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.llm.provider_core.typescript_provider import TypeScriptProvider
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.llm.provider_core.typescript_provider import TypeScriptProvider
 
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.get_engine_client", lambda: native.client)
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.config.compatibility_reason", lambda _: "")
+    monkeypatch.setattr("wenjin.runtime.ts_engine.get_engine_client", lambda: native.client)
+    monkeypatch.setattr("wenjin.runtime.ts_engine.config.compatibility_reason", lambda _: "")
     provider = TypeScriptProvider(
         LLMConfig(
             model="gpt-4o-mini",
@@ -440,11 +440,11 @@ async def test_native_service_stream_shares_worker_and_preserves_outcome(native,
 
 @pytest.mark.asyncio
 async def test_native_service_cancellation_does_not_retry(native, monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.llm.provider_core.typescript_provider import TypeScriptProvider
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.llm.provider_core.typescript_provider import TypeScriptProvider
 
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.get_engine_client", lambda: native.client)
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.config.compatibility_reason", lambda _: "")
+    monkeypatch.setattr("wenjin.runtime.ts_engine.get_engine_client", lambda: native.client)
+    monkeypatch.setattr("wenjin.runtime.ts_engine.config.compatibility_reason", lambda _: "")
     provider = TypeScriptProvider(
         LLMConfig(
             model="gpt-4o-mini",
@@ -473,9 +473,9 @@ async def test_native_service_cancellation_does_not_retry(native, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_native_service_selects_rich_request_compatibility_before_effects(monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.llm.provider_core.base import LLMResponse
-    from deeptutor.services.llm.provider_core.typescript_provider import TypeScriptProvider
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.llm.provider_core.base import LLMResponse
+    from wenjin.services.llm.provider_core.typescript_provider import TypeScriptProvider
 
     cfg = LLMConfig(model="gpt-4o-mini", api_key="fixture", base_url="http://fixture/v1")
     fallback = SimpleNamespace(
@@ -488,7 +488,7 @@ async def test_native_service_selects_rich_request_compatibility_before_effects(
         assert kwargs == {"configure_env": False, "native_enabled": False}
         return fallback
 
-    monkeypatch.setattr("deeptutor.services.llm.provider_factory._build_runtime_provider", build)
+    monkeypatch.setattr("wenjin.services.llm.provider_factory._build_runtime_provider", build)
     provider = TypeScriptProvider(cfg)
     response = await provider.chat_stream_with_retry(
         messages=[
@@ -506,12 +506,12 @@ async def test_native_service_selects_rich_request_compatibility_before_effects(
 
 
 def test_native_service_factory_selects_without_importing_sdk(monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.llm.provider_core.typescript_provider import TypeScriptProvider
-    from deeptutor.services.llm.provider_factory import _build_runtime_provider
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.llm.provider_core.typescript_provider import TypeScriptProvider
+    from wenjin.services.llm.provider_factory import _build_runtime_provider
 
-    monkeypatch.setenv("DEEPTUTOR_CHAT_ENGINE", "typescript-native")
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.config.compatibility_reason", lambda _: "")
+    monkeypatch.setenv("WENJIN_CHAT_ENGINE", "typescript-native")
+    monkeypatch.setattr("wenjin.runtime.ts_engine.config.compatibility_reason", lambda _: "")
     cfg = LLMConfig(model="gpt-4o-mini", api_key="fixture", base_url="http://fixture/v1")
     assert isinstance(_build_runtime_provider(cfg), TypeScriptProvider)
 
@@ -521,16 +521,16 @@ def test_embedding_config_import_does_not_load_execution_sdks(tmp_path):
     import subprocess
     import sys
 
-    env = {**os.environ, "DEEPTUTOR_HOME": str(tmp_path)}
+    env = {**os.environ, "WENJIN_HOME": str(tmp_path)}
     subprocess.run(
         [
             sys.executable,
             "-c",
             (
-                "import sys; from deeptutor.services.embedding import get_embedding_config; "
+                "import sys; from wenjin.services.embedding import get_embedding_config; "
                 "assert callable(get_embedding_config); "
                 "assert 'openai' not in sys.modules; "
-                "assert 'deeptutor.services.embedding.client' not in sys.modules"
+                "assert 'wenjin.services.embedding.client' not in sys.modules"
             ),
         ],
         check=True,
@@ -541,12 +541,12 @@ def test_embedding_config_import_does_not_load_execution_sdks(tmp_path):
 
 
 def test_partner_memory_admission_uses_assigned_relationship_scopes(monkeypatch, tmp_path):
-    from deeptutor.agents.loop.native_memory import memory_roots
+    from wenjin.agents.loop.native_memory import memory_roots
 
     shared = SimpleNamespace(get_memory_dir=lambda: tmp_path / "assigned-human")
     own = SimpleNamespace(get_memory_dir=lambda: tmp_path / "relationship")
     monkeypatch.setattr(
-        "deeptutor.services.partners.interaction.get_partner_turn_context",
+        "wenjin.services.partners.interaction.get_partner_turn_context",
         lambda: SimpleNamespace(shared_memory=shared, own_memory=own),
     )
     assert memory_roots("partner_read") == [
@@ -557,12 +557,12 @@ def test_partner_memory_admission_uses_assigned_relationship_scopes(monkeypatch,
 
 @pytest.mark.asyncio
 async def test_native_service_factory_nonstream_completion(native, monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.llm.factory import complete_with_config
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.llm.factory import complete_with_config
 
-    monkeypatch.setenv("DEEPTUTOR_CHAT_ENGINE", "typescript-native")
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.get_engine_client", lambda: native.client)
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.config.compatibility_reason", lambda _: "")
+    monkeypatch.setenv("WENJIN_CHAT_ENGINE", "typescript-native")
+    monkeypatch.setattr("wenjin.runtime.ts_engine.get_engine_client", lambda: native.client)
+    monkeypatch.setattr("wenjin.runtime.ts_engine.config.compatibility_reason", lambda _: "")
     cfg = LLMConfig(
         model="gpt-4o-mini",
         api_key="fixture",
@@ -575,11 +575,11 @@ async def test_native_service_factory_nonstream_completion(native, monkeypatch):
 
 
 def test_model_tool_admission_resolves_prompts_and_keeps_custom_augmentation(monkeypatch):
-    from deeptutor.agents.loop.native_tools import tool_runtime
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.agents.loop.native_tools import tool_runtime
+    from wenjin.services.llm.config import LLMConfig
 
-    monkeypatch.setattr("deeptutor.runtime.ts_engine.config.compatibility_reason", lambda _: "")
-    monkeypatch.setattr("deeptutor.services.config.get_agent_params", lambda _name: {})
+    monkeypatch.setattr("wenjin.runtime.ts_engine.config.compatibility_reason", lambda _: "")
+    monkeypatch.setattr("wenjin.services.config.get_agent_params", lambda _name: {})
     cfg = LLMConfig(model="gpt-4o-mini", api_key="fixture", base_url="http://fixture/v1")
     pipeline = SimpleNamespace(
         llm_config=cfg,

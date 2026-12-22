@@ -10,9 +10,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import voice as voice_router
-from deeptutor.services.voice import VoiceProviderError
-from deeptutor.services.voice.base import VoiceProviderTimeout
+from wenjin.api.routers import voice as voice_router
+from wenjin.services.voice import VoiceProviderError
+from wenjin.services.voice.base import VoiceProviderTimeout
 
 
 @pytest.fixture()
@@ -151,9 +151,9 @@ def test_stt_rejects_empty_upload(client: TestClient) -> None:
 def test_voice_capabilities_reports_readiness_without_credentials(client, monkeypatch):
     def missing(**kwargs):
         raise ValueError("not configured")
-    monkeypatch.setattr("deeptutor.services.config.provider_runtime.resolve_tts_runtime_config", missing)
-    monkeypatch.setattr("deeptutor.services.config.provider_runtime.resolve_stt_runtime_config", missing)
-    monkeypatch.setattr("deeptutor.services.voice.local.available", lambda kind: kind == "tts")
+    monkeypatch.setattr("wenjin.services.config.provider_runtime.resolve_tts_runtime_config", missing)
+    monkeypatch.setattr("wenjin.services.config.provider_runtime.resolve_stt_runtime_config", missing)
+    monkeypatch.setattr("wenjin.services.voice.local.available", lambda kind: kind == "tts")
     response=client.get("/api/voice/capabilities")
     assert response.status_code == 200
     assert response.json() == {"tts": {"configured": False,"local": True,"available": True},

@@ -27,7 +27,7 @@ export default function NoteMath({
   )
   return (
     <span
-      className={display ? 'dt-note-formula display' : 'dt-note-formula'}
+      className={display ? 'wj-note-formula display' : 'wj-note-formula'}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   )

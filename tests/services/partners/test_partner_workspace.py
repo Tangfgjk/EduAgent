@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from deeptutor.services.partners.workspace import (
+from wenjin.services.partners.workspace import (
     ensure_partner_workspace,
     list_assets,
     provision_assets,
@@ -138,11 +138,11 @@ class TestProvisioning:
         assert types == {"knowledge_base", "skill", "notebook"}
 
     def test_builtin_skill_copies_from_package(self, partners_root):
-        # skill-creator ships inside the package (deeptutor/skills/builtin);
+        # skill-creator ships inside the package (wenjin/skills/builtin);
         # provisioning must fall back to it when the user workspace has no
         # skill of that name. Regression: builtin picks from the wizard's
         # default-all selection used to fail with "not accessible".
-        from deeptutor.services.skill.service import BUILTIN_SKILLS_ROOT
+        from wenjin.services.skill.service import BUILTIN_SKILLS_ROOT
 
         builtin_names = [
             entry.name for entry in BUILTIN_SKILLS_ROOT.iterdir() if (entry / "SKILL.md").exists()
@@ -167,7 +167,7 @@ class TestProvisioning:
         # A connected/pointer KB (Obsidian vault, linked index, ...) has no
         # `<kb>/` folder on disk by design, so provisioning it must not
         # attempt a copytree. Regression for #1259.
-        from deeptutor.knowledge.manager import KnowledgeBaseManager
+        from wenjin.knowledge.manager import KnowledgeBaseManager
 
         admin_root = partners_root.parent
         _seed_admin_connected_kb(admin_root)

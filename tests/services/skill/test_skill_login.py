@@ -8,7 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from deeptutor_cli.skill_login import (
+from wenjin_cli.skill_login import (
     hub_origin_from_base,
     oauth_start_url,
     run_login,
@@ -17,8 +17,8 @@ from deeptutor_cli.skill_login import (
 
 def test_hub_origin_from_base() -> None:
     assert (
-        hub_origin_from_base("https://eduhub.deeptutor.info/api/v1")
-        == "https://eduhub.deeptutor.info"
+        hub_origin_from_base("https://eduhub.wenjin.info/api/v1")
+        == "https://eduhub.wenjin.info"
     )
     assert hub_origin_from_base("https://x.test/api/") == "https://x.test"
     assert hub_origin_from_base("https://x.test") == "https://x.test"

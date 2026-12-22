@@ -15,7 +15,7 @@ def command(kind, root, env):
             sys.executable,
             "-m",
             "uvicorn",
-            "deeptutor.api.main:app",
+            "wenjin.api.main:app",
             "--host",
             "127.0.0.1",
             "--port",
@@ -35,8 +35,8 @@ def command(kind, root, env):
         args = [node, str(server)]
     if not 1024 <= port <= 65535:
         raise ValueError("Choose an unprivileged port between 1024 and 65535")
-    env.setdefault("DEEPTUTOR_HOME", str(root))
-    env.setdefault("DEEPTUTOR_API_BASE_URL", "http://127.0.0.1:" + env.get("BACKEND_PORT", "8001"))
+    env.setdefault("WENJIN_HOME", str(root))
+    env.setdefault("WENJIN_API_BASE_URL", "http://127.0.0.1:" + env.get("BACKEND_PORT", "8001"))
     return args
 
 

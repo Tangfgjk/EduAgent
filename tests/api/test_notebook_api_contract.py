@@ -17,10 +17,10 @@ pytest.importorskip("fastapi")
 
 FastAPI = pytest.importorskip("fastapi").FastAPI
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
-notebook_router = pytest.importorskip("deeptutor.api.routers.question_notebook").router
+notebook_router = pytest.importorskip("wenjin.api.routers.question_notebook").router
 
-from deeptutor.core.assessment import ASSESSMENT_SOURCES
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.core.assessment import ASSESSMENT_SOURCES
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 PREFIX = "/api/question-notebook"
 
@@ -44,7 +44,7 @@ def _build_app(store: SQLiteSessionStore) -> FastAPI:
 def store(tmp_path: Path, monkeypatch) -> SQLiteSessionStore:
     instance = SQLiteSessionStore(db_path=tmp_path / "notebook-contract.db")
     monkeypatch.setattr(
-        "deeptutor.api.routers.question_notebook.get_sqlite_session_store",
+        "wenjin.api.routers.question_notebook.get_sqlite_session_store",
         lambda: instance,
     )
     return instance

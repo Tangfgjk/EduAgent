@@ -8,13 +8,13 @@ resolve to the human who owns the partner (#711), while workspace-keyed assets
 
 from __future__ import annotations
 
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.paths import (
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.paths import (
     get_admin_path_service,
     get_current_path_service,
     get_owner_path_service,
 )
-from deeptutor.services.partners.scope import (
+from wenjin.services.partners.scope import (
     is_partner_user_id,
     partner_user,
     partner_user_id,
@@ -52,9 +52,9 @@ def test_no_active_scope_falls_back_to_the_current_path_service(mu_isolated_root
 
 
 def test_copilot_partner_uses_owner_secret_not_workspace(mu_isolated_root, monkeypatch):
-    from deeptutor.services.github_copilot_storage import get_github_copilot_storage
+    from wenjin.services.github_copilot_storage import get_github_copilot_storage
 
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(mu_isolated_root))
+    monkeypatch.setenv("WENJIN_HOME", str(mu_isolated_root))
     owner_path = get_github_copilot_storage().credentials_path
     token = set_current_user(partner_user("ada"))
     try:

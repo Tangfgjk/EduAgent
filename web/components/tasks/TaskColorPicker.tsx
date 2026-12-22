@@ -54,7 +54,7 @@ export default function TaskColorPicker({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen(value => !value)}
-        className={`dt-page-action inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40 ${open ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'}`}
+        className={`wj-page-action inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-40 ${open ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'}`}
       >
         <Palette size={15} strokeWidth={1.7} />
         {t('tasks.colors')}

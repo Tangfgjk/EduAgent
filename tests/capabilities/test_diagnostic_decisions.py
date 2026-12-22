@@ -4,10 +4,10 @@ import copy
 
 import pytest
 
-from deeptutor.learning.diagnosis import assessment_context
-from deeptutor.learning.goal_contract import bind_task
-from deeptutor.learning.goal_models import GoalContract
-from deeptutor.learning.models import (
+from wenjin.learning.diagnosis import assessment_context
+from wenjin.learning.goal_contract import bind_task
+from wenjin.learning.goal_models import GoalContract
+from wenjin.learning.models import (
     KnowledgePoint,
     LearnerProfile,
     LearningEvidence,
@@ -16,10 +16,10 @@ from deeptutor.learning.models import (
     PendingQuestion,
     QuizAttempt,
 )
-from deeptutor.learning.policy import is_assessed_mastered, next_objective
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.wenjin import objective_evidence, teaching_decision
+from wenjin.learning.policy import is_assessed_mastered, next_objective
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.wenjin import objective_evidence, teaching_decision
 
 
 def state():
@@ -179,7 +179,7 @@ def test_prerequisite_is_optional_and_only_from_explicit_graph():
 
 
 def test_rsi_does_not_count_unknown_legacy_success():
-    from deeptutor.learning.evolution import metrics
+    from wenjin.learning.evolution import metrics
 
     p = state()
     p.quiz_attempts = [
@@ -233,7 +233,7 @@ def test_replaced_invalid_task_does_not_trap_next_ability():
 async def test_status_tool_exposes_same_normalized_decision(tmp_path, monkeypatch):
     import json
 
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     p = state()
     p.quiz_attempts = [QuizAttempt(question_id="q", knowledge_point_id="k", is_correct=True)]

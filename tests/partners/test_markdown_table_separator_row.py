@@ -1,6 +1,6 @@
 """All-empty markdown table rows are not separators."""
 
-from deeptutor.partners.helpers import is_markdown_table_separator_row
+from wenjin.partners.helpers import is_markdown_table_separator_row
 
 
 def test_empty_row_is_not_separator() -> None:

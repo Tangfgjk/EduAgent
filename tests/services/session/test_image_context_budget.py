@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock
 
-from deeptutor.services.llm.image_replay import deduplicate_user_images
-from deeptutor.services.session.context_builder import ContextBuilder, count_tokens
-from deeptutor.services.session.model_history import replay_history, summary_snapshot
+from wenjin.services.llm.image_replay import deduplicate_user_images
+from wenjin.services.session.context_builder import ContextBuilder, count_tokens
+from wenjin.services.session.model_history import replay_history, summary_snapshot
 
 CONFIG = SimpleNamespace(model="test", context_window=272000, max_tokens=4096, binding="openai")
 IMAGE_ALLOWANCE = 4096
@@ -139,7 +139,7 @@ class ImageTokenTests(unittest.TestCase):
 
     def test_budget_diagnostics_distinguish_raw_and_projected_replay(self):
         rows = rows_with_parts([distinct_image(1), distinct_image(1)])
-        with self.assertLogs("deeptutor.services.session.context_builder", level="DEBUG") as logs:
+        with self.assertLogs("wenjin.services.session.context_builder", level="DEBUG") as logs:
             effective = self.builder._model_tokens(rows)
 
         raw_tokens = logs.records[0].args[0]

@@ -3,8 +3,8 @@ import json
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.api.routers import settings
-from deeptutor.services.settings.page_customization import (
+from wenjin.api.routers import settings
+from wenjin.services.settings.page_customization import (
     ChatPageCustomization,
     LearningPageCustomization,
 )
@@ -57,7 +57,7 @@ def test_customization_rejects_invalid_or_unbounded_input(payload):
 
 
 def test_learner_can_edit_personal_pages_but_not_runtime():
-    from deeptutor.api.routers.auth import _learning_surface_for_path
+    from wenjin.api.routers.auth import _learning_surface_for_path
 
     for method, path in [
         ("GET", "/api/settings/page-customization"),
@@ -78,7 +78,7 @@ async def test_legacy_health_url_uses_readiness_handler():
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
 
-    from deeptutor.api.main import app, health_ready
+    from wenjin.api.main import app, health_ready
 
     routes = {
         route.path: route
@@ -101,8 +101,8 @@ async def test_reading_only_learner_can_customize_pages_without_chat_access(monk
 
     from starlette.requests import Request
 
-    from deeptutor.api.routers.auth import require_learning_surface
-    from deeptutor.multi_user import learning_access
+    from wenjin.api.routers.auth import require_learning_surface
+    from wenjin.multi_user import learning_access
 
     def deny_surface(*args, **kwargs):
         raise AssertionError("Personal page choices must not require a chat grant")

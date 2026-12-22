@@ -4,15 +4,15 @@ import json
 import os
 from pathlib import Path
 
-import psycopg
 from backup_wenjin_release import inventory, sha256
+import psycopg
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     args = parser.parse_args()
-    root = Path(os.environ.get("DEEPTUTOR_HOME", Path(__file__).resolve().parents[1])).resolve()
+    root = Path(os.environ.get("WENJIN_HOME", Path(__file__).resolve().parents[1])).resolve()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     config = json.loads((root / "data/system/postgres/connection.json").read_text())
     with psycopg.connect(**config) as connection:

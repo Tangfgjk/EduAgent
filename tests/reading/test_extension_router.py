@@ -9,22 +9,22 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading_extensions
-from deeptutor.learning.storage import LearningStore
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.extensions import (
+from wenjin.api.routers import reading_extensions
+from wenjin.learning.storage import LearningStore
+from wenjin.reading import ReadingStore
+from wenjin.reading.extensions import (
     ReadingAction,
     ReadingExtensionManifest,
     ReadingExtensionRegistry,
     ReadingExtensionResult,
 )
-from deeptutor.reading.models import ReadingPosition
-from deeptutor.services.path_service import PathService
+from wenjin.reading.models import ReadingPosition
+from wenjin.services.path_service import PathService
 
 
 @pytest.fixture
 def material(monkeypatch, tmp_path: Path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Visible passage with a verified phrase.", encoding="utf-8")
@@ -143,7 +143,7 @@ def test_selection_requirement_rejects_unverified_text(material, monkeypatch):
 def test_selection_matches_across_line_breaks_the_text_layer_dropped(monkeypatch, tmp_path):
     # Margin line numbers: extracted onto their own lines, but the browser's
     # selection glues each one to the word before it.
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "paper.txt"
     source.write_text(
@@ -333,7 +333,7 @@ def test_sync_reading_failure_does_not_disable_retry(material, monkeypatch):
 
 
 def test_language_model_errors_are_reported_distinctly(material, monkeypatch):
-    from deeptutor.services.llm.exceptions import LLMAuthenticationError
+    from wenjin.services.llm.exceptions import LLMAuthenticationError
 
     def run(*_args):
         raise LLMAuthenticationError("Invalid API key")

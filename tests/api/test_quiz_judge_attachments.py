@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.api.routers.quiz_judge import _build_multimodal_user_content
-from deeptutor.services.storage.attachment_store import LocalDiskAttachmentStore
+from wenjin.api.routers.quiz_judge import _build_multimodal_user_content
+from wenjin.services.storage.attachment_store import LocalDiskAttachmentStore
 
 
 @pytest.mark.asyncio
@@ -26,7 +26,7 @@ async def test_saved_answer_image_is_materialized(
     )
     if legacy:
         url = url.replace("/files/attachments/", "/api/attachments/")
-    monkeypatch.setattr("deeptutor.services.storage.get_attachment_store", lambda: store)
+    monkeypatch.setattr("wenjin.services.storage.get_attachment_store", lambda: store)
     content = await _build_multimodal_user_content(
         text="Judge this answer",
         image_records=[{"url": url, "filename": filename, "mime_type": "image/png"}],

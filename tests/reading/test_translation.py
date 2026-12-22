@@ -6,12 +6,12 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading_extensions
-from deeptutor.modules.catalog import manifests
-from deeptutor.reading import ReadingStore
-from deeptutor.reading.extensions import ReadingContext, ReadingExtensionRegistry
-from deeptutor.reading.translation import TranslationExtension
-from deeptutor.services.path_service import PathService
+from wenjin.api.routers import reading_extensions
+from wenjin.modules.catalog import manifests
+from wenjin.reading import ReadingStore
+from wenjin.reading.extensions import ReadingContext, ReadingExtensionRegistry
+from wenjin.reading.translation import TranslationExtension
+from wenjin.services.path_service import PathService
 
 
 def _context(
@@ -48,7 +48,7 @@ async def test_translation_returns_a_bounded_card(monkeypatch):
         calls.append(kwargs)
         return _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.translation.complete", complete)
+    monkeypatch.setattr("wenjin.reading.translation.complete", complete)
     result = await TranslationExtension().run_action("translate_en", _context())
 
     assert result.type == "card"
@@ -73,7 +73,7 @@ async def test_translation_targets_the_requested_language_not_the_ui_locale(monk
         calls.append(kwargs)
         return _model_response("zh")
 
-    monkeypatch.setattr("deeptutor.reading.translation.complete", complete)
+    monkeypatch.setattr("wenjin.reading.translation.complete", complete)
     result = await TranslationExtension().run_action(
         "translate_zh",
         _context(locale="en"),
@@ -94,7 +94,7 @@ async def test_translation_bounds_long_context(monkeypatch):
         calls.append(kwargs)
         return _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.translation.complete", complete)
+    monkeypatch.setattr("wenjin.reading.translation.complete", complete)
     await TranslationExtension().run_action(
         "translate_en",
         ReadingContext(
@@ -115,7 +115,7 @@ async def test_missing_selection_fails_before_an_llm_call(monkeypatch):
     async def complete(**_kwargs):
         pytest.fail("missing selection must not invoke the model")
 
-    monkeypatch.setattr("deeptutor.reading.translation.complete", complete)
+    monkeypatch.setattr("wenjin.reading.translation.complete", complete)
     with pytest.raises(ValueError, match="requires selected text"):
         await TranslationExtension().run_action("translate_en", _context(""))
 
@@ -167,15 +167,15 @@ async def test_invalid_or_wrong_language_model_output_is_rejected(monkeypatch, r
     async def complete(**_kwargs):
         return response
 
-    monkeypatch.setattr("deeptutor.reading.translation.complete", complete)
+    monkeypatch.setattr("wenjin.reading.translation.complete", complete)
     with pytest.raises(ValueError):
         await TranslationExtension().run_action("translate_en", _context())
 
 
 def test_translation_is_registered_as_a_packaged_extension():
-    group = manifests()["reading"]["entry_points"]["deeptutor.reading_extensions"]
+    group = manifests()["reading"]["entry_points"]["wenjin.reading_extensions"]
 
-    assert group["translation"] == "deeptutor.reading.translation:TranslationExtension"
+    assert group["translation"] == "wenjin.reading.translation:TranslationExtension"
 
 
 def _client(monkeypatch) -> TestClient:
@@ -191,7 +191,7 @@ def _client(monkeypatch) -> TestClient:
 
 
 def test_translation_crosses_the_api_boundary_with_stored_unit_text(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Stored passage with a verified phrase.", encoding="utf-8")
@@ -202,7 +202,7 @@ def test_translation_crosses_the_api_boundary_with_stored_unit_text(monkeypatch,
         captured.update(kwargs)
         return _model_response()
 
-    monkeypatch.setattr("deeptutor.reading.translation.complete", complete)
+    monkeypatch.setattr("wenjin.reading.translation.complete", complete)
     client = _client(monkeypatch)
     try:
         response = client.post(
@@ -226,7 +226,7 @@ def test_translation_crosses_the_api_boundary_with_stored_unit_text(monkeypatch,
 
 
 def test_forged_translation_selection_is_rejected_before_the_llm(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     source = tmp_path / "source.txt"
     source.write_text("Stored passage with a verified phrase.", encoding="utf-8")
@@ -235,7 +235,7 @@ def test_forged_translation_selection_is_rejected_before_the_llm(monkeypatch, tm
     async def complete(**_kwargs):
         pytest.fail("a forged selection must not invoke the model")
 
-    monkeypatch.setattr("deeptutor.reading.translation.complete", complete)
+    monkeypatch.setattr("wenjin.reading.translation.complete", complete)
     client = _client(monkeypatch)
     try:
         response = client.post(

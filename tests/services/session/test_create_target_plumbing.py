@@ -17,10 +17,10 @@ from unittest.mock import patch
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
-from deeptutor.services.skill.service import SkillService
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.services.skill.service import SkillService
 
 
 async def _noop_async(*_args, **_kwargs):
@@ -60,23 +60,23 @@ def _configure_runtime(monkeypatch: pytest.MonkeyPatch, captured: dict, tmp_path
             )
 
     monkeypatch.setattr(
-        "deeptutor.services.config.runtime_settings.load_system_settings",
+        "wenjin.services.config.runtime_settings.load_system_settings",
         lambda: {"capability_routing_enabled": False},
     )
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", FakeContextBuilder
+        "wenjin.services.session.context_builder.ContextBuilder", FakeContextBuilder
     )
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr("wenjin.runtime.orchestrator.ChatOrchestrator", FakeOrchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "wenjin.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_l3_concat=lambda: "", emit=_noop_async),
     )
     monkeypatch.setattr(
-        "deeptutor.services.skill.get_skill_service",
+        "wenjin.services.skill.get_skill_service",
         lambda: SkillService(root=tmp_path / "skills", builtin_root=None),
     )
-    monkeypatch.setattr("deeptutor.services.persona.get_persona_service", _fake_persona_service)
+    monkeypatch.setattr("wenjin.services.persona.get_persona_service", _fake_persona_service)
 
 
 async def _run_turn(runtime: TurnRuntimeManager, payload: dict) -> tuple[dict, dict]:

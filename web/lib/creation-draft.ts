@@ -11,7 +11,7 @@ export interface CreationDraftReference {
 }
 
 /** Versioned payload emitted by the Chat engine's `propose_creation` tool —
- *  see `deeptutor/services/creations/drafts.py` `CreationDraft.to_dict()`. */
+ *  see `wenjin/services/creations/drafts.py` `CreationDraft.to_dict()`. */
 export interface CreationDraftData {
   draft_id: string;
   owner_id: string;

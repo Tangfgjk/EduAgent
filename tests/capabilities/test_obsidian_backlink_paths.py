@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.obsidian.tools import ObsidianBacklinksTool
+from wenjin.capabilities.obsidian.tools import ObsidianBacklinksTool
 
 
 @pytest.mark.asyncio

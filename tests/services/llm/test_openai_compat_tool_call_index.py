@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from deeptutor.services.llm.provider_core.openai_compat_provider import (
+from wenjin.services.llm.provider_core.openai_compat_provider import (
     OpenAICompatProvider,
     _accumulate_streamed_tool_call,
 )

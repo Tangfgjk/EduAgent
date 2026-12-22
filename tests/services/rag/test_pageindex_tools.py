@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.rag.pipelines.pageindex import tools as tools_mod
-from deeptutor.services.rag.pipelines.pageindex import validate_pageindex_oss_selection
-from deeptutor.services.rag.pipelines.pageindex.storage import CLOUD_PROVIDER, OSS_PROVIDER
-from deeptutor.services.rag.pipelines.pageindex.tools import (
+from wenjin.services.rag.pipelines.pageindex import tools as tools_mod
+from wenjin.services.rag.pipelines.pageindex import validate_pageindex_oss_selection
+from wenjin.services.rag.pipelines.pageindex.storage import CLOUD_PROVIDER, OSS_PROVIDER
+from wenjin.services.rag.pipelines.pageindex.tools import (
     PageIndexSDKTool,
     pageindex_sources_from_text,
 )
@@ -142,11 +142,11 @@ def test_structure_or_failure_does_not_invent_page_sources() -> None:
 
 def _patch_selection(monkeypatch, providers: dict[str, str]) -> None:
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb",
+        "wenjin.multi_user.knowledge_access.resolve_kb",
         lambda name, **_kwargs: SimpleNamespace(base_dir="/kb", name=name),
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.provider_binding.resolve_bound_provider",
+        "wenjin.services.rag.provider_binding.resolve_bound_provider",
         lambda _base, name: providers[name],
     )
 

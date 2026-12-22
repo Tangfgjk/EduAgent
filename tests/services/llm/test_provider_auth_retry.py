@@ -8,8 +8,8 @@ import httpx
 from openai import AsyncOpenAI
 import pytest
 
-from deeptutor.services.codebuddy_credentials import CodeBuddyCredentials
-from deeptutor.services.llm.provider_core import codebuddy_http_provider as codebuddy
+from wenjin.services.codebuddy_credentials import CodeBuddyCredentials
+from wenjin.services.llm.provider_core import codebuddy_http_provider as codebuddy
 
 
 @pytest.mark.asyncio

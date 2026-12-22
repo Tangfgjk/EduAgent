@@ -3,9 +3,9 @@
 """Refresh embedded figures for already-ingested reading materials (PDF only).
 
 Usage — always run with the project venv's python. The system python has none
-of the ``deeptutor`` dependencies installed, so it fails at import time:
+of the ``wenjin`` dependencies installed, so it fails at import time:
 
-    cd /d/DeepTutor
+    cd /d/Wenjin
     ./venv/Scripts/python.exe scripts/reading_refresh_figures.py --dry-run --all
     ./venv/Scripts/python.exe scripts/reading_refresh_figures.py --dry-run --material 66ca25db46bf8a41
     ./venv/Scripts/python.exe scripts/reading_refresh_figures.py --all --yes
@@ -35,8 +35,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from deeptutor.reading.refresh import pdf_materials, refresh_materials  # noqa: E402
-from deeptutor.reading.store import ReadingStore  # noqa: E402
+from wenjin.reading.refresh import pdf_materials, refresh_materials  # noqa: E402
+from wenjin.reading.store import ReadingStore  # noqa: E402
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -80,7 +80,7 @@ def _build_parser() -> argparse.ArgumentParser:
 def _captions_enabled() -> bool:
     """Config default for captioning, tolerating the module not existing yet."""
     try:
-        from deeptutor.reading.captions import captions_enabled
+        from wenjin.reading.captions import captions_enabled
     except ImportError:
         print(
             "note: captioning module unavailable; defaulting to --no-caption",

@@ -526,7 +526,7 @@ export function TextUnitView({
         data-reader-unit={locator}
         onMouseUp={handlePointerUp}
         onScroll={handleContainerScroll}
-        className="dt-reader-scroll flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8"
+        className="wj-reader-scroll flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8"
       >
         {loading ? (
           <div className="flex items-center gap-2 text-[12px] text-[var(--muted-foreground)]">

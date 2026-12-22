@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.blocks._prompts import get_book_prompt, load_book_prompts
+from wenjin.book.blocks._prompts import get_book_prompt, load_book_prompts
 
 VISUAL_BLOCKS = ("figure", "interactive", "animation")
 LANGUAGES = ("en", "zh")

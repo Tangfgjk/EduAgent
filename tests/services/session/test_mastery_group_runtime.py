@@ -5,10 +5,10 @@ from types import SimpleNamespace
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.turn_request import MasteryCardAnswer
-from deeptutor.services.session.turns.learning_adapter import LearningTurnAdapter
+from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+from wenjin.core.context import UnifiedContext
+from wenjin.core.turn_request import MasteryCardAnswer
+from wenjin.services.session.turns.learning_adapter import LearningTurnAdapter
 
 
 def test_card_contract_keeps_independent_group_answers():
@@ -73,7 +73,7 @@ async def test_runtime_forwards_group_map_not_display_summary(monkeypatch):
         published.append(event)
         return {}
 
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
+    monkeypatch.setattr("wenjin.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
     adapter = LearningTurnAdapter()
     adapter._publish_live_event = publish
     result = await adapter._grade_submitted_card_answer(
@@ -98,7 +98,7 @@ async def test_commit_keeps_group_map_in_the_native_answer_record(monkeypatch):
     def record(self, path_id, answer, **kwargs):
         calls.append((path_id, answer, kwargs))
 
-    monkeypatch.setattr("deeptutor.learning.service.LearningService.record_question_answer", record)
+    monkeypatch.setattr("wenjin.learning.service.LearningService.record_question_answer", record)
     await LearningTurnAdapter()._commit_mastery_card_answer(
         path_id="path",
         session_id="session",
@@ -189,7 +189,7 @@ async def test_rejected_group_answer_emits_card_recovery_event(monkeypatch, grou
         published.append(event)
         return {}
 
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
+    monkeypatch.setattr("wenjin.capabilities.mastery.tools.MasteryGradeTool.execute", grade)
     adapter = LearningTurnAdapter()
     adapter._publish_live_event = publish
     result = await adapter._grade_submitted_card_answer(

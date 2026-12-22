@@ -14,18 +14,18 @@ import re
 
 import pytest
 
-from deeptutor.book.export import _LABELS as BOOK_EXPORT_LABELS
-from deeptutor.book.overview_copy import _COPY as BOOK_OVERVIEW_COPY
-from deeptutor.runtime.banner import LABELS, labels_for
-from deeptutor.services.config.launch_settings import (
+from wenjin.book.export import _LABELS as BOOK_EXPORT_LABELS
+from wenjin.book.overview_copy import _COPY as BOOK_OVERVIEW_COPY
+from wenjin.runtime.banner import LABELS, labels_for
+from wenjin.services.config.launch_settings import (
     _normalize_language as _launch_language,
 )
-from deeptutor.services.config.settings_spec import _LANGUAGE_CHOICES
-from deeptutor.services.i18n import _MESSAGES as BACKEND_MESSAGES
-from deeptutor.services.i18n import _parse_language
-from deeptutor.services.i18n import t as backend_t
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import (
+from wenjin.services.config.settings_spec import _LANGUAGE_CHOICES
+from wenjin.services.i18n import _MESSAGES as BACKEND_MESSAGES
+from wenjin.services.i18n import _parse_language
+from wenjin.services.i18n import t as backend_t
+from wenjin.services.prompt.language import language_directive, language_label
+from wenjin.services.settings.interface_settings import (
     _normalize_language,
     _normalize_response_language,
 )
@@ -78,7 +78,7 @@ def test_book_overview_and_export_speak_french() -> None:
 def test_quiz_judge_speaks_french() -> None:
     """The judge whitelist is derived from its prompts, so pin the prompt."""
     tree = ast.parse(
-        (WEB.parent / "deeptutor/api/routers/quiz_judge.py").read_text(encoding="utf-8")
+        (WEB.parent / "wenjin/api/routers/quiz_judge.py").read_text(encoding="utf-8")
     )
     prompts = next(
         ast.literal_eval(node.value)

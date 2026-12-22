@@ -212,5 +212,5 @@ it('keeps a recovery draft on conflict instead of overwriting a newer page', asy
     () => expect(screen.getByRole('alert')).toHaveTextContent('This page changed elsewhere'),
     { timeout: 3000 }
   )
-  expect(localStorage.getItem(`deeptutor.notes.draft:local:${page.id}`)).toContain('Unsaved')
+  expect(localStorage.getItem(`wenjin.notes.draft:local:${page.id}`)).toContain('Unsaved')
 })

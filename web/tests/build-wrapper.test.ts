@@ -125,7 +125,7 @@ test("the build wrapper restores every generated checked-in input", () => {
   );
   assert.match(
     source,
-    /DEEPTUTOR_NEXT_TSCONFIG:\s*path\.basename\(buildTsconfigPath\)/,
+    /WENJIN_NEXT_TSCONFIG:\s*path\.basename\(buildTsconfigPath\)/,
     "Next must consume the process-local build config rather than shared tsconfig.json",
   );
   assert.match(
@@ -136,7 +136,7 @@ test("the build wrapper restores every generated checked-in input", () => {
 });
 
 test("a standalone build carries client chunks and public assets with a custom dist directory", () => {
-  const fixture = mkdtempSync(path.join(tmpdir(), "deeptutor-standalone-"));
+  const fixture = mkdtempSync(path.join(tmpdir(), "wenjin-standalone-"));
   const distDir = ".next-standalone-repro";
   const distRoot = path.join(fixture, distDir);
   const standalone = path.join(distRoot, "standalone");
@@ -187,5 +187,5 @@ test("the standalone bundle is rooted where the Python launcher expects it", () 
   const source = read("next.config.js");
   assert.match(source, /output:\s*"standalone"/);
   assert.match(source, /outputFileTracingRoot:\s*__dirname/);
-  assert.match(source, /tsconfigPath:\s*process\.env\.DEEPTUTOR_NEXT_TSCONFIG/);
+  assert.match(source, /tsconfigPath:\s*process\.env\.WENJIN_NEXT_TSCONFIG/);
 });

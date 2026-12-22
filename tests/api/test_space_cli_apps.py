@@ -15,17 +15,17 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import space_cli_apps
-from deeptutor.services.cli_apps.models import AppRuntime, InstallKind
-from deeptutor.services.cli_apps.paths import abi_stamp
-from deeptutor.services.cli_apps.state import InstalledApp, record_install
+from wenjin.api.routers import space_cli_apps
+from wenjin.services.cli_apps.models import AppRuntime, InstallKind
+from wenjin.services.cli_apps.paths import abi_stamp
+from wenjin.services.cli_apps.state import InstalledApp, record_install
 
 REAL_APP = "blender"
 
 
 @pytest.fixture(autouse=True)
 def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    from deeptutor.multi_user import paths
+    from wenjin.multi_user import paths
 
     admin_root = (tmp_path / "data").resolve()
     monkeypatch.setattr(paths, "ADMIN_WORKSPACE_ROOT", admin_root)
@@ -194,7 +194,7 @@ def test_one_accounts_preference_does_not_reach_another(
 def test_installing_and_removing_require_an_administrator() -> None:
     """Asserted on the routes themselves: installing runs a third-party setup.py
     in the application container, and that gate is the feature's whole premise."""
-    from deeptutor.api.routers.auth import require_admin
+    from wenjin.api.routers.auth import require_admin
 
     gated = {
         (route.path, method)
@@ -220,7 +220,7 @@ def test_installing_something_not_in_the_catalog_is_a_404(client: TestClient) ->
 def test_a_failed_install_answers_with_its_log(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.cli_apps.installer import InstallOutcome
+    from wenjin.services.cli_apps.installer import InstallOutcome
 
     async def _fail(entry: Any) -> InstallOutcome:
         return InstallOutcome(
@@ -231,7 +231,7 @@ def test_a_failed_install_answers_with_its_log(
             log="$ pip install ...\nERROR: No matching distribution",
         )
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer.install_app", _fail)
+    monkeypatch.setattr("wenjin.services.cli_apps.installer.install_app", _fail)
     response = client.post(f"/api/space/cli-apps/catalog/{REAL_APP}/install")
 
     assert response.status_code == 400

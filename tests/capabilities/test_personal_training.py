@@ -1,5 +1,5 @@
-from deeptutor.learning.bkt import BKTParameters
-from deeptutor.learning.personal_training import fit_rows, score
+from wenjin.learning.bkt import BKTParameters
+from wenjin.learning.personal_training import fit_rows, score
 
 
 def test_insufficient_records_do_not_fit():
@@ -29,9 +29,9 @@ def test_fit_is_finite_and_does_not_claim_activation():
 
 
 def test_unconfigured_personal_model_keeps_default_diagnosis(tmp_path, monkeypatch):
-    from deeptutor.learning.personal_training import active_parameters
+    from wenjin.learning.personal_training import active_parameters
 
-    monkeypatch.setattr("deeptutor.runtime.home.get_runtime_home", lambda: tmp_path)
+    monkeypatch.setattr("wenjin.runtime.home.get_runtime_home", lambda: tmp_path)
     assert active_parameters(object(), "p", "k", "scope") is None
 
 

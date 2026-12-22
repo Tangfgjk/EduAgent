@@ -10,13 +10,13 @@ import asyncio
 
 import pytest
 
-from deeptutor.book.compiler import systemic_failure_reason
-from deeptutor.book.engine import (
+from wenjin.book.compiler import systemic_failure_reason
+from wenjin.book.engine import (
     CONSECUTIVE_PAGE_FAILURE_LIMIT,
     BookEngine,
     _BookRuntime,
 )
-from deeptutor.book.models import (
+from wenjin.book.models import (
     Block,
     BlockStatus,
     BlockType,
@@ -225,7 +225,7 @@ async def test_compile_is_rejected_while_book_is_paused() -> None:
         {"load_book": lambda _self, book_id: Book(id=book_id, status=BookStatus.PAUSED)},
     )()
 
-    from deeptutor.book.engine import BookPausedError
+    from wenjin.book.engine import BookPausedError
 
     with pytest.raises(BookPausedError):
         await engine.compile_page(book_id="bk", page_id="pg_1")
@@ -293,7 +293,7 @@ async def test_manual_pause_persists_before_cancelling_and_resets_transient_page
 
 def test_book_ids_cannot_escape_the_workspace() -> None:
     """Ids arrive in request bodies and become directory names."""
-    from deeptutor.book.storage import _safe_book_id
+    from wenjin.book.storage import _safe_book_id
 
     assert _safe_book_id("bk_7c5634d091") == "bk_7c5634d091"
 

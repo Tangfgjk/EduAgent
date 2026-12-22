@@ -7,18 +7,18 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.learning import (
+from tests.capabilities.test_learning_support import add, episode, experiment, progress
+from wenjin.learning import (
     evolution,
     strategy_effects,
 )
-from deeptutor.learning import (
+from wenjin.learning import (
     longitudinal as history,
 )
-from deeptutor.learning import (
+from wenjin.learning import (
     strategy_library as library,
 )
-from deeptutor.learning.storage import LearningStore
-from tests.capabilities.test_learning_support import add, episode, experiment, progress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.fixture
@@ -388,9 +388,9 @@ def test_promotion_and_rollback_preserve_exact_skill_and_not_causal():
 
 
 def test_http_contract_rejects_owner_and_tool_is_registered(store, monkeypatch):
-    from deeptutor.api.routers import mastery_path
-    from deeptutor.capabilities.mastery.strategy_library_tool import MasteryStrategyLibraryTool
-    from deeptutor.capabilities.mastery.tools import MASTERY_TOOL_NAMES, MASTERY_TOOL_TYPES
+    from wenjin.api.routers import mastery_path
+    from wenjin.capabilities.mastery.strategy_library_tool import MasteryStrategyLibraryTool
+    from wenjin.capabilities.mastery.tools import MASTERY_TOOL_NAMES, MASTERY_TOOL_TYPES
 
     assert (
         "mastery_strategy_library" in MASTERY_TOOL_NAMES
@@ -419,13 +419,13 @@ def test_postgres_snapshots_and_skill_versions_are_durable_without_touching_sqli
 
     from psycopg import sql
 
-    from deeptutor.services.storage.postgres_adapter import connect_raw, schema_name
-    from deeptutor.services.storage.postgres_migration import migrate
+    from wenjin.services.storage.postgres_adapter import connect_raw, schema_name
+    from wenjin.services.storage.postgres_migration import migrate
 
     migrate(store.db_path)
     try:
         with patch(
-            "deeptutor.services.storage.postgres_adapter.enabled",
+            "wenjin.services.storage.postgres_adapter.enabled",
             side_effect=lambda p: Path(p).resolve() == store.db_path.resolve(),
         ):
             saved(store)

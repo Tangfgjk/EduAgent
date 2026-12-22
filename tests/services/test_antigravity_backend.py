@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.subagent.antigravity import AntigravityBackend
-from deeptutor.services.subagent.config import BackendConfig
+from wenjin.services.subagent.antigravity import AntigravityBackend
+from wenjin.services.subagent.config import BackendConfig
 
 
 def _stream(*events: dict[str, Any], exit_code: str = "0"):
@@ -30,7 +30,7 @@ def _stream(*events: dict[str, Any], exit_code: str = "0"):
 
 async def _consult(backend: AntigravityBackend, monkeypatch, *events, exit_code: str = "0"):
     monkeypatch.setattr(
-        "deeptutor.services.subagent.antigravity.stream_process_lines",
+        "wenjin.services.subagent.antigravity.stream_process_lines",
         _stream(*events, exit_code=exit_code),
     )
     seen: list[Any] = []
@@ -226,7 +226,7 @@ async def test_non_json_stdout_becomes_a_log_line_not_a_crash(monkeypatch) -> No
         )
         yield "exit", "0"
 
-    monkeypatch.setattr("deeptutor.services.subagent.antigravity.stream_process_lines", _fake)
+    monkeypatch.setattr("wenjin.services.subagent.antigravity.stream_process_lines", _fake)
     seen: list[Any] = []
 
     async def on_event(event):
@@ -242,7 +242,7 @@ async def test_non_json_stdout_becomes_a_log_line_not_a_crash(monkeypatch) -> No
 
 
 def test_backend_is_registered_as_a_local_cli() -> None:
-    from deeptutor.services.subagent import get_backend
+    from wenjin.services.subagent import get_backend
 
     backend = get_backend("antigravity")
 
@@ -252,14 +252,14 @@ def test_backend_is_registered_as_a_local_cli() -> None:
 
 
 def test_gemini_cli_is_retired_from_the_subagent_registry() -> None:
-    from deeptutor.services.subagent import get_backend
+    from wenjin.services.subagent import get_backend
 
     assert get_backend("gemini") is None
 
 
 @pytest.mark.asyncio
 async def test_options_expose_the_effort_flag_and_free_text_models() -> None:
-    from deeptutor.services.subagent.models import sync_backend_options
+    from wenjin.services.subagent.models import sync_backend_options
 
     options = await sync_backend_options("antigravity")
 
@@ -274,7 +274,7 @@ def test_missing_cli_detail_says_something_the_status_chip_does_not() -> None:
     A bare status chip leaves the operator to work out installation details on
     their own, so backend-specific guidance should replace it.
     """
-    from deeptutor.services.subagent.process import not_found_detail
+    from wenjin.services.subagent.process import not_found_detail
 
     assert not_found_detail("not installed", "go install it") == "go install it"
     assert not_found_detail("", "go install it") == "go install it"

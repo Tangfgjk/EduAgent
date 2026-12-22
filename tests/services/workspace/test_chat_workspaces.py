@@ -6,21 +6,21 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
-from deeptutor.services.workspace import ContentWorkspaceService, WorkspaceError
+from wenjin.services.path_service import PathService
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.services.workspace import ContentWorkspaceService, WorkspaceError
 
 
 @pytest.fixture
 def service(tmp_path, monkeypatch):
-    from deeptutor.services.workspace import service as module
+    from wenjin.services.workspace import service as module
 
     paths = PathService(workspace_root=tmp_path / "runtime")
     paths.ensure_all_directories()
     monkeypatch.setattr(module, "get_path_service", lambda: paths)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ALLOWED_ROOTS", raising=False)
     return ContentWorkspaceService()
 
 
@@ -87,8 +87,8 @@ def test_registry_serializes_concurrent_registration(service):
 
 
 def test_registry_is_owner_scoped_even_with_shared_storage(service, tmp_path):
-    from deeptutor.multi_user.context import reset_current_user, set_current_user
-    from deeptutor.multi_user.models import CurrentUser, UserScope
+    from wenjin.multi_user.context import reset_current_user, set_current_user
+    from wenjin.multi_user.models import CurrentUser, UserScope
 
     row = service.create_workspace("Owner")
     token = set_current_user(
@@ -173,14 +173,14 @@ def test_deployed_session_roots_are_shared_with_existing_runner_but_hidden_from_
 ):
     deployment = tmp_path / "shared"
     deployment.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(deployment))
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(deployment))
     private = service.session_binding("one")
     named = service.create_workspace("Named")
     assert private.root.is_relative_to(deployment / "outputs")
     assert Path(named["path"]).is_relative_to(deployment / "outputs")
     (private.root / "private.txt").write_text("hidden", encoding="utf-8")
     visible = service.list_entries(service.current_binding(), ".", depth=5, limit=1000)
-    assert not any(".deeptutor" in str(row) for row in visible)
+    assert not any(".wenjin" in str(row) for row in visible)
 
 
 @pytest.mark.asyncio
@@ -209,7 +209,7 @@ async def test_move_and_unbind_persist_and_running_turn_cannot_be_moved(
 ):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import sessions as router
+    from wenjin.api.routers import sessions as router
 
     store = SQLiteSessionStore(tmp_path / "moves.sqlite3")
     monkeypatch.setattr(router, "get_session_store", lambda: store)
@@ -263,7 +263,7 @@ def test_root_and_individual_migrations_preserve_files_ids_and_artifact_urls(ser
 
 
 def test_failed_migration_preserves_source_and_binding(service, tmp_path, monkeypatch):
-    from deeptutor.services.workspace import migration
+    from wenjin.services.workspace import migration
 
     workspace = service.create_workspace("Keep")
     source = Path(workspace["path"])
@@ -361,7 +361,7 @@ def test_system_workspace_snapshot_is_allowlisted_and_skills_are_retained(servic
 
 
 def test_skill_service_follows_system_workspace_migration(service, tmp_path):
-    from deeptutor.services.skill.service import get_skill_service
+    from wenjin.services.skill.service import get_skill_service
 
     old_service = get_skill_service()
     skill = old_service.root / "workspace-test"

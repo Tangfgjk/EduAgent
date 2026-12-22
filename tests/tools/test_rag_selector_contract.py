@@ -16,8 +16,8 @@ from types import SimpleNamespace
 import pymupdf
 import pytest
 
-from deeptutor.services.llm.provider_core.openai_responses.converters import convert_tools
-from deeptutor.tools.builtin import RAGTool
+from wenjin.services.llm.provider_core.openai_responses.converters import convert_tools
+from wenjin.tools.builtin import RAGTool
 
 
 @pytest.fixture
@@ -46,8 +46,8 @@ def rag_calls(kb: Path, monkeypatch: pytest.MonkeyPatch):
         calls["resolve_for_rag"].append(kb_name)
         return SimpleNamespace(base_dir=kb.parent, name=kb.name)
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_for_rag", fake_resolve)
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", fake_rag_search)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_for_rag", fake_resolve)
+    monkeypatch.setattr("wenjin.tools.rag_tool.rag_search", fake_rag_search)
     return calls
 
 

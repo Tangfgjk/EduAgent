@@ -1,6 +1,6 @@
 # 第二步：任务、作品与按需学习闭环
 
-代码目录：`C:/Users/21709/Desktop/DeepTutor/DeepTutor`。在原有章节、陪学、资料、课堂、我教 AI、诊断与独立核查之上新增项目内工作台，不引入内置学科单元，不要求上传资料。第三步长期画像、跨周期策略效果验证与完整 RSI 技能库不在本次交付范围。
+代码目录：`C:/Users/21709/Desktop/Wenjin/Wenjin`。在原有章节、陪学、资料、课堂、我教 AI、诊断与独立核查之上新增项目内工作台，不引入内置学科单元，不要求上传资料。第三步长期画像、跨周期策略效果验证与完整 RSI 技能库不在本次交付范围。
 
 ## 使用路径
 
@@ -14,7 +14,7 @@
 6. 自行标记阶段完成、暂停、继续、完成任务或归档。个人能力在独立与延迟表现中确认，作品完成不自动授予掌握资格。
 
 验收入口（登录已有账号）：
-http://127.0.0.1:3782/learning/projects/topic_073c84b3913c431d8cabe74110b4e525/inquiry?dt_workspace=
+http://127.0.0.1:3782/learning/projects/topic_073c84b3913c431d8cabe74110b4e525/inquiry?wj_workspace=
 
 ## 智能体与证据边界
 
@@ -50,11 +50,11 @@ http://127.0.0.1:3782/learning/projects/topic_073c84b3913c431d8cabe74110b4e525/i
 
 ## 关键代码
 
-- `deeptutor/learning/inquiry_models.py`：任务、契约、版本、评审数据模型。
-- `deeptutor/learning/inquiry.py`：事务、版本约束、帮助暴露与活动接续。
-- `deeptutor/learning/inquiry_verification.py`：有界数值规则核对。
-- `deeptutor/learning/inquiry_jobs.py`：持久化任务和模型评审。
-- `deeptutor/capabilities/mastery/inquiry_tools.py`：智能体工具接口。
+- `wenjin/learning/inquiry_models.py`：任务、契约、版本、评审数据模型。
+- `wenjin/learning/inquiry.py`：事务、版本约束、帮助暴露与活动接续。
+- `wenjin/learning/inquiry_verification.py`：有界数值规则核对。
+- `wenjin/learning/inquiry_jobs.py`：持久化任务和模型评审。
+- `wenjin/capabilities/mastery/inquiry_tools.py`：智能体工具接口。
 - `web/components/learning/InquiryWorkspace.tsx`、`InquiryContractEditor.tsx`：工作台及任务编辑。
 - `CONTEXT.md`：本轮核心领域术语及事实边界。
 

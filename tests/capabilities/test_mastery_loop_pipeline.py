@@ -11,11 +11,11 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.capabilities.mastery.loop import NATIVE_LOOP_FLAG, MasteryLoopCapability
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.capabilities.mastery.tools import MASTERY_TOOL_NAMES
-from deeptutor.core.context import UnifiedContext
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.capabilities.mastery.loop import NATIVE_LOOP_FLAG, MasteryLoopCapability
+from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+from wenjin.capabilities.mastery.tools import MASTERY_TOOL_NAMES
+from wenjin.core.context import UnifiedContext
 
 
 class _FakeRegistry:
@@ -26,7 +26,7 @@ class _FakeRegistry:
 @pytest.fixture(autouse=True)
 def _stub_registry(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_tool_registry",
+        "wenjin.agents.loop.pipeline.get_tool_registry",
         lambda: _FakeRegistry(),
     )
 
@@ -44,14 +44,14 @@ def _mastery_context() -> UnifiedContext:
 @pytest.mark.parametrize(
     ("language", "tutor_phrase", "chat_phrase"),
     [
-        ("zh", "掌握式导师", "你是 DeepTutor"),
-        ("en", "mastery tutor", "You are DeepTutor"),
+        ("zh", "掌握式导师", "你是 Wenjin"),
+        ("en", "mastery tutor", "You are Wenjin"),
     ],
 )
 def test_tutor_identity_replaces_chat_identity(
     language: str, tutor_phrase: str, chat_phrase: str
 ) -> None:
-    """The prompt opens as a tutor, not as DeepTutor-behaving-like-a-tutor."""
+    """The prompt opens as a tutor, not as Wenjin-behaving-like-a-tutor."""
     prompt = MasteryLoopPipeline(language=language)._build_system_prompt([], _mastery_context())
 
     assert tutor_phrase in prompt
@@ -103,12 +103,12 @@ def test_tool_surface_matches_chat_plus_the_mastery_tools(
         composed.append(kwargs)
         return []
 
-    monkeypatch.setattr("deeptutor.agents.loop.pipeline.compose_enabled_tools", _record)
+    monkeypatch.setattr("wenjin.agents.loop.pipeline.compose_enabled_tools", _record)
     # The baseline has to be a plain chat turn. Setup's first-run offer joins a
     # turn on its own once the install has a blocking gap and the intro has not
     # been shown, both read from real settings — so on an unconfigured machine
     # the "chat" side of this comparison silently grew setup's tools.
-    monkeypatch.setattr("deeptutor.capabilities.setup.binding._intro_pending", lambda _c: False)
+    monkeypatch.setattr("wenjin.capabilities.setup.binding._intro_pending", lambda _c: False)
 
     chat_context = UnifiedContext(metadata={})
     AgenticChatPipeline(language="en")._compose_enabled_tools(chat_context)
@@ -120,7 +120,7 @@ def test_tool_surface_matches_chat_plus_the_mastery_tools(
     # carries and the chat turn does not. Every mastery tool is mounted in every
     # mode on purpose — a mode can change inside a turn and a turn's schemas
     # cannot, so the mode is enforced when a tool runs (see
-    # ``deeptutor.capabilities.mastery.mode``), not by withholding it here.
+    # ``wenjin.capabilities.mastery.mode``), not by withholding it here.
     assert set(mastery_call["capability_owned"]) >= {*MASTERY_TOOL_NAMES, "read_source"}
     assert not chat_call["capability_owned"]
 
@@ -142,10 +142,10 @@ def test_engine_copy_is_inherited_not_restated() -> None:
 
 
 def test_automatic_deepseek_tutoring_uses_fast_effort_without_mutating_user_config(monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.services.llm.config import LLMConfig
 
     config = LLMConfig(model="deepseek-v4-pro", api_key="test-only", binding="deepseek", provider_name="deepseek")
-    monkeypatch.setattr("deeptutor.agents.loop.pipeline.get_llm_config", lambda: config)
+    monkeypatch.setattr("wenjin.agents.loop.pipeline.get_llm_config", lambda: config)
     pipeline = MasteryLoopPipeline(language="zh")
     assert pipeline.reasoning_effort == "none"
     assert pipeline._client_config.reasoning_effort == "none"
@@ -153,26 +153,26 @@ def test_automatic_deepseek_tutoring_uses_fast_effort_without_mutating_user_conf
 
 
 def test_tutoring_keeps_explicit_reasoning_preference(monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.services.llm.config import LLMConfig
 
     config = LLMConfig(model="deepseek-v4-pro", api_key="test-only", binding="deepseek", provider_name="deepseek", reasoning_effort="high")
-    monkeypatch.setattr("deeptutor.agents.loop.pipeline.get_llm_config", lambda: config)
+    monkeypatch.setattr("wenjin.agents.loop.pipeline.get_llm_config", lambda: config)
     pipeline = MasteryLoopPipeline(language="zh")
     assert pipeline.reasoning_effort == pipeline._client_config.reasoning_effort == "high"
 
 
 def test_tutoring_reasoning_default_can_use_native_provider_behavior(monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.services.llm.config import LLMConfig
 
     config = LLMConfig(model="deepseek-v4-pro", api_key="test-only", binding="deepseek", provider_name="deepseek")
-    monkeypatch.setattr("deeptutor.agents.loop.pipeline.get_llm_config", lambda: config)
+    monkeypatch.setattr("wenjin.agents.loop.pipeline.get_llm_config", lambda: config)
     monkeypatch.setenv("WENJIN_MASTERY_REASONING_EFFORT", "native")
     assert MasteryLoopPipeline(language="zh").reasoning_effort is None
 
 
 def test_tutoring_scope_covers_nested_calls_and_resets(monkeypatch):
-    from deeptutor.services.llm import config as configs
-    from deeptutor.services.model_selection import runtime
+    from wenjin.services.llm import config as configs
+    from wenjin.services.model_selection import runtime
 
     config = configs.LLMConfig(model="deepseek-v4-pro", api_key="test-only", binding="deepseek", provider_name="deepseek")
     monkeypatch.setattr(runtime, "resolve_llm_config_for_selection", lambda _selection: config)

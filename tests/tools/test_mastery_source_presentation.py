@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pymupdf
 import pytest
 
-from deeptutor.tools.builtin import RAGTool
+from wenjin.tools.builtin import RAGTool
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def source_kb(tmp_path, monkeypatch):
         doc.new_page().insert_text((72, 72), "Original source page")
         doc.save(kb / "raw" / "manual.pdf")
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_for_rag",
+        "wenjin.multi_user.knowledge_access.resolve_for_rag",
         lambda _: SimpleNamespace(base_dir=kb.parent, name=kb.name),
     )
     return kb
@@ -86,10 +86,10 @@ def test_mastery_explicit_presentation_uses_authorized_view_only(source_kb):
 
 @pytest.mark.asyncio
 async def test_real_mastery_rag_dispatch_does_not_replay_private_passages(source_kb):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
-    from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
-    from deeptutor.runtime.stream_bus import StreamBus
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
+    from wenjin.runtime.agentic.tool_dispatch import dispatch_tool_calls
+    from wenjin.runtime.stream_bus import StreamBus
 
     class Registry:
         def get(self, name):
@@ -146,7 +146,7 @@ def test_mastery_semantic_result_metadata_and_progress_remain_private(monkeypatc
         assert "presentation" not in kwargs
         return {"answer": "SECRET_SOLUTION", "sources": [{"text": "SECRET_SOLUTION"}]}
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", search)
+    monkeypatch.setattr("wenjin.tools.rag_tool.rag_search", search)
     result = asyncio.run(
         RAGTool().execute(
             query="Question",
@@ -161,7 +161,7 @@ def test_mastery_semantic_result_metadata_and_progress_remain_private(monkeypatc
 
 
 def test_pending_presentation_denial_preserves_private_evidence(source_kb):
-    from deeptutor.learning.service import MasteryInteractionError
+    from wenjin.learning.service import MasteryInteractionError
 
     async def deny(sources, purpose):
         raise MasteryInteractionError("An unanswered question uses this page.")

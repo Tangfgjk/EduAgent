@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 @pytest.mark.asyncio
@@ -54,7 +54,7 @@ async def test_admission_replacement_race_has_one_winner(tmp_path):
 async def test_replacement_cannot_cross_workspace_or_session(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.services.workspace import context
+    from wenjin.services.workspace import context
 
     scope = {"id": "one"}
     monkeypatch.setattr(

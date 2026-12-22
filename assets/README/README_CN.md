@@ -1,15 +1,14 @@
 <div align="center">
 
-<p align="center"><img src="../../assets/figs/logo/color-full.png" alt="DeepTutor" width="480"></p>
-<h1 align="center">DeepTutor：终身个性化辅导</h1>
+<p align="center"><img src="../../assets/figs/logo/color-full.png" alt="Wenjin" width="480"></p>
+<h1 align="center">Wenjin：终身个性化辅导</h1>
 
 <p align="center">
-  <a href="https://deeptutor.info" target="_blank"><img alt="文档 — deeptutor.info" src="https://img.shields.io/badge/Docs-deeptutor.info%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>&nbsp;
-  <a href="https://deeptutor.info/collaborate/" target="_blank"><img alt="合作 — 与我们携手" src="https://img.shields.io/badge/Collaborate-work%20with%20us%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>
+  <a href="https://wenjin.info" target="_blank"><img alt="文档 — wenjin.info" src="https://img.shields.io/badge/Docs-wenjin.info%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>&nbsp;
+  <a href="https://wenjin.info/collaborate/" target="_blank"><img alt="合作 — 与我们携手" src="https://img.shields.io/badge/Collaborate-work%20with%20us%20%E2%86%97-0A0A0A?style=for-the-badge&labelColor=F5F5F4" height="36"></a>
 </p>
 
 <p align="center">
-<a href="https://www.star-history.com/hkuds/deeptutor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending&amp;theme=dark" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending" /><img alt="GitHub 今日热门仓库" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;type=trending" height="55" /></picture></a>&#32;<a href="https://trendshift.io/repositories/17099"><img src="https://trendshift.io/api/badge/trendshift/repositories/17099/daily" alt="HKUDS/DeepTutor | Trendshift" width="250" height="55"></a>&#32;<a href="https://www.star-history.com/hkuds/deeptutor"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&amp;theme=dark"><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor"><img alt="Star History 排名" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" width="185" height="55"></picture></a>
 </p>
 
 <p align="center">
@@ -30,32 +29,27 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square)](../../LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/HKUDS/DeepTutor?style=flat-square&color=brightgreen)](https://github.com/HKUDS/DeepTutor/releases)
-[![arXiv](https://img.shields.io/badge/arXiv-2604.26962-b31b1b?style=flat-square&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2604.26962)
+[![GitHub release](https://img.shields.io/github/v/release/Tangfgjk/EduAgent?style=flat-square&color=brightgreen)](https://github.com/Tangfgjk/EduAgent/releases)
 
-[![Discord](https://img.shields.io/badge/Discord-Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/eRsjPgMU4t)
 [![Feishu](https://img.shields.io/badge/Feishu-Group-00D4AA?style=flat-square&logo=feishu&logoColor=white)](../../Communication.md)
-[![WeChat](https://img.shields.io/badge/WeChat-Group-07C160?style=flat-square&logo=wechat&logoColor=white)](https://github.com/HKUDS/DeepTutor/issues/78)
 
-[核心功能](#-核心功能) · [快速开始](#-快速开始) · [功能探索](#-探索-deeptutor) · [CLI 命令行](#️-deeptutor-cli--智能体原生界面) · [生态系统](#-生态系统--eduhub-与技能社区) · [社区](#-社区)
+[核心功能](#-核心功能) · [快速开始](#-快速开始) · [功能探索](#-探索-wenjin) · [CLI 命令行](#️-wenjin-cli--智能体原生界面) · [生态系统](#-生态系统--eduhub-与技能社区) · [社区](#-社区)
 
 </div>
 
 ---
 
-> 🤝 **欢迎各种形式的贡献！** 在 [`Roadmap`](https://github.com/HKUDS/DeepTutor/issues/498) 为路线图议题投票或提出新建议，并参阅[贡献指南](../../CONTRIBUTING.md)，了解分支策略、编码规范及参与方式。
+> 🤝 **欢迎各种形式的贡献！** 在 [`Roadmap`](https://github.com/Tangfgjk/EduAgent/issues/498) 为路线图议题投票或提出新建议，并参阅[贡献指南](../../CONTRIBUTING.md)，了解分支策略、编码规范及参与方式。
 
 ### 📰 新闻动态
 
-- **2026-10-28** 🚀 **DeepTutor v1.7.0** 正式发布！全新外观、更流畅的导航，以及协作更顺畅的学习工具。
-- **2026-05-22** 🌐 官方文档站点上线 [**deeptutor.info**](https://deeptutor.info/) — 指南、参考文档与能力演示一站汇聚。
-- **2026-04-10** 📄 论文已发布于 arXiv — 阅读[预印本](https://arxiv.org/abs/2604.26962)，了解 DeepTutor 的设计理念与背后的思考。
-- **2026-01-01** 🎊 新年快乐！加入我们的 [Discord](https://discord.gg/eRsjPgMU4t)、[微信群](https://github.com/HKUDS/DeepTutor/issues/78) 或 [Discussions](https://github.com/HKUDS/DeepTutor/discussions) — 一起塑造 DeepTutor 的未来。
-- **2025-12-29** 🎓 DeepTutor 正式发布！
+- **2026-10-28** 🚀 **Wenjin v1.7.0** 正式发布！全新外观、更流畅的导航，以及协作更顺畅的学习工具。
+- **2026-05-22** 🌐 官方文档站点上线 [**wenjin.info**](https://wenjin.info/) — 指南、参考文档与能力演示一站汇聚。
+- **2025-12-29** 🎓 Wenjin 正式发布！
 
 ## ✨ 核心功能
 
-DeepTutor 是一个智能体原生的学习工作区，将辅导、研究、创作和练习连接在一个可扩展的系统中。
+Wenjin 是一个智能体原生的学习工作区，将辅导、研究、创作和练习连接在一个可扩展的系统中。
 
 - **一个运行时，多种学习模式** — Chat、Quiz、Research、Visualize、Solve、Mastery Path、Reading 等共享会话上下文，同时保留为特定用途打造的工作流。
 - **互联的学习工作区** — 主页、学习和资源将 Chat、Books、Reading、Practice、Task Board、Calendar 与学习笔记本连接起来，共享素材、进度和学习上下文。
@@ -68,20 +62,20 @@ DeepTutor 是一个智能体原生的学习工作区，将辅导、研究、创�
 
 ## 🚀 快速开始
 
-选择适合你使用 DeepTutor 方式的安装路径。终端安装方式共享同一个运行时主目录：私有设置位于启动目录下的 `data/user/settings/`；如果显式设置了 `DEEPTUTOR_HOME` / `deeptutor start --home`，则位于其指定位置。启动应用后，在 **Settings → Providers** 和 **Language models** 中配置提供商和模型。
+选择适合你使用 Wenjin 方式的安装路径。终端安装方式共享同一个运行时主目录：私有设置位于启动目录下的 `data/user/settings/`；如果显式设置了 `WENJIN_HOME` / `wenjin start --home`，则位于其指定位置。启动应用后，在 **Settings → Providers** 和 **Language models** 中配置提供商和模型。
 
 <details>
 <summary><b>桌面版 — macOS 和 Windows（预览版）</b></summary>
 
-**Open DeepTutor** 捆绑了 Python、Node.js 和完整的学习工作区，无需使用终端或单独安装运行时。桌面预览版已在 `dev` 分支提供；**v1.7.0 Release 不包含桌面安装程序**。
+**Wenjin Desktop** 捆绑了 Python、Node.js 和完整的学习工作区，无需使用终端或单独安装运行时。桌面预览版已在 `dev` 分支提供；**v1.7.0 Release 不包含桌面安装程序**。
 
-打开一次成功的 [Desktop Release 工作流运行](https://github.com/HKUDS/DeepTutor/actions/workflows/desktop-release.yml?query=branch%3Adev)，滚动到 **Artifacts**，下载与你的设备匹配的目标版本。需要登录 GitHub，且构建产物会在七天后过期。
+打开一次成功的 [Desktop Release 工作流运行](https://github.com/Tangfgjk/EduAgent/actions/workflows/desktop-release.yml?query=branch%3Adev)，滚动到 **Artifacts**，下载与你的设备匹配的目标版本。需要登录 GitHub，且构建产物会在七天后过期。
 
 | 你的电脑 | 下载目标 | 安装方式 |
 | --- | --- | --- |
-| **搭载 Apple Silicon 的 Mac** | `macos-arm64` | 打开 DMG，将 **Open DeepTutor** 拖入 **Applications**。 |
-| **搭载 Intel 的 Mac** | `macos-x64` | 打开 DMG，将 **Open DeepTutor** 拖入 **Applications**。 |
-| **Windows x64** | `windows-x64` | 运行 Setup `.exe`，或解压便携版 ZIP 并启动 `Open DeepTutor.exe`。 |
+| **搭载 Apple Silicon 的 Mac** | `macos-arm64` | 打开 DMG，将 **Wenjin Desktop** 拖入 **Applications**。 |
+| **搭载 Intel 的 Mac** | `macos-x64` | 打开 DMG，将 **Wenjin Desktop** 拖入 **Applications**。 |
+| **Windows x64** | `windows-x64` | 运行 Setup `.exe`，或解压便携版 ZIP 并启动 `Wenjin Desktop.exe`。 |
 
 Windows 预览版未签名，可能会显示 SmartScreen 警告。签名、本地数据和源码构建的说明请参阅[桌面版指南](../../apps/desktop/README.md)。
 
@@ -93,31 +87,31 @@ Windows 预览版未签名，可能会显示 SmartScreen 警告。签名、本�
 无需安装 Python 或 Node.js，即可运行完整 Web 应用：
 
 ```bash
-docker run --rm --name deeptutor \
+docker run --rm --name wenjin \
   -p 127.0.0.1:3782:3782 \
-  -v deeptutor-data:/app/data \
-  ghcr.io/hkuds/deeptutor:latest
+  -v wenjin-data:/app/data \
+  ghcr.io/tangfgjk/wenjin:latest
 ```
 
-打开 [http://127.0.0.1:3782](http://127.0.0.1:3782)。命名卷会保留设置和本地数据；Web 应用只需开放 `3782` 端口。宿主机工作区、本地模型服务、反向代理和生产部署的说明请参阅 [Docker 指南](https://docs.deeptutor.info/get-started/docker/)。
+打开 [http://127.0.0.1:3782](http://127.0.0.1:3782)。命名卷会保留设置和本地数据；Web 应用只需开放 `3782` 端口。宿主机工作区、本地模型服务、反向代理和生产部署的说明请参阅 [Docker 指南](https://docs.wenjin.info/get-started/docker/)。
 
 </details>
 
 <details>
 <summary><b>PyPI — 完整 Web 应用与 CLI</b></summary>
 
-使用 **Python 3.11–3.14** 和 **Node.js 20.9+**。在 1.7.0 模块化版本中，`deeptutor[full]` 安装 Web 应用和 CLI；单独的 `deeptutor` 安装核心聊天和 SDK。
+使用 **Python 3.11–3.14** 和 **Node.js 20.9+**。在 1.7.0 模块化版本中，`wenjin[full]` 安装 Web 应用和 CLI；单独的 `wenjin` 安装核心聊天和 SDK。
 
 ```bash
-mkdir -p my-deeptutor && cd my-deeptutor
-python -m pip install -U "deeptutor[full]"
-deeptutor init     # ports + LLM provider + optional embedding/search
-deeptutor start    # starts backend + frontend
+mkdir -p my-wenjin && cd my-wenjin
+python -m pip install -U "wenjin[full]"
+wenjin init     # ports + LLM provider + optional embedding/search
+wenjin start    # starts backend + frontend
 ```
 
 打开终端打印的 URL，默认为 [http://127.0.0.1:3782](http://127.0.0.1:3782)。按 `Ctrl+C` 可同时停止两项服务。
 
-**从 1.6.15 或更早版本升级：** 停止 DeepTutor，备份运行时主目录，并在安装新软件包家族之前卸载旧版 `deeptutor-cli` 软件包。保留相同的 `DEEPTUTOR_HOME`，然后运行 `python -m pip check` 和 `deeptutor module list`。确切的升级命令请参阅 [PyPI 与迁移指南](https://docs.deeptutor.info/get-started/pypi/)。
+**从 1.6.15 或更早版本升级：** 停止 Wenjin，备份运行时主目录，并在安装新软件包家族之前卸载旧版 `wenjin-cli` 软件包。保留相同的 `WENJIN_HOME`，然后运行 `python -m pip check` 和 `wenjin module list`。确切的升级命令请参阅 [PyPI 与迁移指南](https://docs.wenjin.info/get-started/pypi/)。
 
 </details>
 
@@ -127,18 +121,18 @@ deeptutor start    # starts backend + frontend
 使用 **Python 3.11–3.14** 和 **Node.js 22 LTS**，以匹配 CI 和 Docker 环境。
 
 ```bash
-git clone --branch dev https://github.com/HKUDS/DeepTutor.git
-cd DeepTutor
+git clone --branch dev https://github.com/Tangfgjk/EduAgent.git
+cd Wenjin
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements/full.txt
 python -m pip install -e . --no-deps
 ( cd web && npm ci --legacy-peer-deps )
-deeptutor init
-deeptutor start --dev
+wenjin init
+wenjin start --dev
 ```
 
-使用不带 `--dev` 的 `deeptutor start` 可运行生产构建。可选依赖从仓库根目录安装，例如 `python scripts/install_extras.py dev,partners,math-animator`。Conda、额外依赖和故障排查请参阅[源码安装指南](https://docs.deeptutor.info/get-started/from-source/)；如需让可使用终端的智能体执行并验证配置，请参阅[智能体配置指南](../../docs-for-dev/AGENT_SETUP.md)。
+使用不带 `--dev` 的 `wenjin start` 可运行生产构建。可选依赖从仓库根目录安装，例如 `python scripts/install_extras.py dev,partners,math-animator`。Conda、额外依赖和故障排查请参阅[源码安装指南](https://docs.wenjin.info/get-started/from-source/)；如需让可使用终端的智能体执行并验证配置，请参阅[智能体配置指南](../../docs-for-dev/AGENT_SETUP.md)。
 
 </details>
 
@@ -148,24 +142,24 @@ deeptutor start --dev
 如需最小化终端安装，请使用核心 wheel；无需 Node.js 或 Web 前端：
 
 ```bash
-mkdir -p my-deeptutor && cd my-deeptutor
-python -m pip install -U deeptutor
-deeptutor init --cli
-deeptutor chat
+mkdir -p my-wenjin && cd my-wenjin
+python -m pip install -U wenjin
+wenjin init --cli
+wenjin chat
 ```
 
-核心包包含 Chat、Ask Questions、CLI 和 SDK；其他能力与管理命令需要对应的功能模块。当前 `dev` 源码安装和可选依赖的说明请参阅[仅 CLI 指南](https://docs.deeptutor.info/get-started/cli-only/)。下方的 [CLI 参考](#️-deeptutor-cli--智能体原生界面)介绍了单次运行和机器可读输出。
+核心包包含 Chat、Ask Questions、CLI 和 SDK；其他能力与管理命令需要对应的功能模块。当前 `dev` 源码安装和可选依赖的说明请参阅[仅 CLI 指南](https://docs.wenjin.info/get-started/cli-only/)。下方的 [CLI 参考](#️-wenjin-cli--智能体原生界面)介绍了单次运行和机器可读输出。
 
 </details>
 
-**工作区与高级配置：** 请参阅[内容工作区](../../docs-for-dev/workspaces.md)、[本地数据持久化](../../docs-for-dev/DATA_STORAGE.md)、[容器化与沙箱部署](../../docs-for-dev/CONTAINERIZATION.md)、[配置参考](https://docs.deeptutor.info/get-started/pypi/#config-files-under-datausersettings)和[故障排查](https://docs.deeptutor.info/get-started/troubleshooting/)。
+**工作区与高级配置：** 请参阅[内容工作区](../../docs-for-dev/workspaces.md)、[本地数据持久化](../../docs-for-dev/DATA_STORAGE.md)、[容器化与沙箱部署](../../docs-for-dev/CONTAINERIZATION.md)、[配置参考](https://docs.wenjin.info/get-started/pypi/#config-files-under-datausersettings)和[故障排查](https://docs.wenjin.info/get-started/troubleshooting/)。
 
-## 📖 探索 DeepTutor
+## 📖 探索 Wenjin
 
 先为每个学科或项目建立一个**工作区**。主页、学习和资源会随当前工作区变化；Partners 和个性化则可跨工作区使用。
 
 <div align="center">
-<img src="../../assets/figs/web-dev/overview.png" alt="DeepTutor 主页与工作区导航" width="900">
+<img src="../../assets/figs/web-dev/overview.png" alt="Wenjin 主页与工作区导航" width="900">
 </div>
 
 | 区域 | 范围 | 包含内容 |
@@ -180,7 +174,7 @@ deeptutor chat
 <summary><b>🏗️ 系统架构</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/system/system-architecture.svg" alt="DeepTutor 系统架构" width="900">
+<img src="../../assets/figs/system/system-architecture.svg" alt="Wenjin 系统架构" width="900">
 </div>
 
 </details>
@@ -196,13 +190,13 @@ deeptutor chat
 Chat 是默认能力，也是大多数工作的起点。单个对话线程可以正常交流、调用工具、基于选定知识库进行检索、读取附件、生成图像、调用子智能体、写入笔记本记录，并在多轮对话中保持相同的上下文。
 
 <div align="center">
-<img src="../../assets/figs/web-dev/chat.png" alt="DeepTutor 聊天工作区" width="900">
+<img src="../../assets/figs/web-dev/chat.png" alt="Wenjin 聊天工作区" width="900">
 </div>
 
 导师会按需调用工具，也可以暂停并提出澄清问题。右上角的**自定义页面**用于选择可见的模式，以及技能、MCP、Partners、偏好和语音输入控件。在**起始提示**下，可添加、编辑或移除解释、解题、练习、规划和研究的标题与提示。保存会应用账号偏好；取消会放弃编辑，恢复默认值则还原最初的选择。
 
 <div align="center">
-<img src="../../assets/figs/system/chat-agent-loop.svg" alt="DeepTutor 聊天智能体循环" width="900">
+<img src="../../assets/figs/system/chat-agent-loop.svg" alt="Wenjin 聊天智能体循环" width="900">
 </div>
 
 用户可切换的工具有 `brainstorm`、`web_search`、`paper_search`、`zotero_search`、`reason` 和 `geogebra_analysis` — 配置了对应生成模型后还有 `imagegen` 和 `videogen`。上下文工具如 `rag`、`kb_files`、`knowledge_frontier`、`read_source`、`read_memory`、`write_memory`、`read_skill`、`load_tools`、`exec`、`web_fetch`、`ask_user`、`list_favorites`、`save_favorite`、`write_note`、`search_notes`、`question_bank`、`github`、`consult_subagent`、`workspace_list`、`workspace_read`、`workspace_search`、`workspace_present` 和 `workspace_export` 会在当前轮次具备相应上下文时自动挂载。
@@ -231,7 +225,7 @@ Chat 是默认能力，也是大多数工作的起点。单个对话线程可以
 
 学习笔记本的前身是 Co-Writer，它在当前工作区内将你的写作组织为页面、子页面和内容块。你可以导入 Word 文档、编排页面树，并将收藏夹中的原始记录作为证据插入。页面始终显示保存状态，可导出为 Markdown 或 Word；交互内容在 Word 中会转为静态内容。
 
-**将闪卡导出到 Anki。** 笔记本页面可以包含 Flash Cards。在含有闪卡的页面上，打开页面菜单并选择 **Export flashcards (Anki)**。在笔记本复习队列中，选择 **Export all for Anki**。在 Anki 中，使用 **File → Import** 并选择下载的 `.txt` 文件。卡片会进入名为 `DeepTutor::<note title>` 的牌组，保留正反面字段、标签和数学公式。重新导入同一文件会更新现有卡片，而不会重复创建。DeepTutor 自己的复习计划不包含在内。
+**将闪卡导出到 Anki。** 笔记本页面可以包含 Flash Cards。在含有闪卡的页面上，打开页面菜单并选择 **Export flashcards (Anki)**。在笔记本复习队列中，选择 **Export all for Anki**。在 Anki 中，使用 **File → Import** 并选择下载的 `.txt` 文件。卡片会进入名为 `Wenjin::<note title>` 的牌组，保留正反面字段、标签和数学公式。重新导入同一文件会更新现有卡片，而不会重复创建。Wenjin 自己的复习计划不包含在内。
 
 <div align="center">
 <img src="../../assets/figs/web-dev/notebook-detail.png" alt="学习笔记本块编辑器与 Dito" width="900">
@@ -263,7 +257,7 @@ Chat 是默认能力，也是大多数工作的起点。单个对话线程可以
 <summary><b>📖 Book — 从你的素材生成活书</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/books.png" alt="DeepTutor 书籍库" width="900">
+<img src="../../assets/figs/web-dev/books.png" alt="Wenjin 书籍库" width="900">
 </div>
 
 Book 将选定的来源转化为交互式**活书** — 不是静态 PDF，而是由类型化块构建的阅读环境。书籍可以从知识库、收藏夹、题库或聊天历史开始创建；创建流程会在内容生成前提出章节大纲，让你审查结构，而不是被动接受一次性的盲目输出。
@@ -276,7 +270,7 @@ Book 将选定的来源转化为交互式**活书** — 不是静态 PDF，而�
 <img src="../../assets/figs/web-dev/book-widget.png" alt="Book 交互式组件块" width="31%">
 </p>
 
-每章会编译为可编辑的类型化块 — 文本、标注、测验、闪卡、时间轴、代码、图形、交互式 HTML、动画、概念图、深度解析和用户笔记 — 并拥有自己的 Page Chat。你可以插入、移动、重新生成、改写或切换块类型；选中的段落会进入可审核的学习摘录收件箱。即使管理员将书籍共享为只读或协作编辑，每位读者的学习进度、书签、测验作答、学习摘录和 Page Chat 仍保持私有；共享书籍只能由管理员删除。任何书籍都可导出为 Markdown，长时间编译可暂停并恢复，`deeptutor book health` 会标记来源漂移，`deeptutor book refresh-fingerprints` 会刷新来源基线。
+每章会编译为可编辑的类型化块 — 文本、标注、测验、闪卡、时间轴、代码、图形、交互式 HTML、动画、概念图、深度解析和用户笔记 — 并拥有自己的 Page Chat。你可以插入、移动、重新生成、改写或切换块类型；选中的段落会进入可审核的学习摘录收件箱。即使管理员将书籍共享为只读或协作编辑，每位读者的学习进度、书签、测验作答、学习摘录和 Page Chat 仍保持私有；共享书籍只能由管理员删除。任何书籍都可导出为 Markdown，长时间编译可暂停并恢复，`wenjin book health` 会标记来源漂移，`wenjin book refresh-fingerprints` 会刷新来源基线。
 
 </details>
 
@@ -291,7 +285,7 @@ Book 将选定的来源转化为交互式**活书** — 不是静态 PDF，而�
 <summary><b>📚 知识中心 — 多引擎 RAG 知识库</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/knowledge.png" alt="DeepTutor 知识中心" width="900">
+<img src="../../assets/figs/web-dev/knowledge.png" alt="Wenjin 知识中心" width="900">
 </div>
 
 知识库是 RAG 背后的文档集合 — 为 Chat 对话、学习笔记本编辑、Book 生成和 Partner 对话提供依据。其独特之处在于**检索引擎的选择**：**LlamaIndex**（默认，混合向量 + BM25，可选交叉编码器重排序及 exact-flat 或 HNSW FAISS 索引）、**PageIndex**（支持页面级引用的推理检索，托管或自托管 OSS）、**GraphRAG** 和 **LightRAG**（知识图谱检索）、**LightRAG Server**（将检索卸载至你通过 HTTP 连接的外部 LightRAG 实例）、**WeKnora**（从你的自托管部署中的知识库检索，无需本地索引或复制文档）、**Tencent IMA**（在 IMA 中维护的知识库 — 通过其 OpenAPI 进行检索、浏览并写回）、**MarginNote 4**（你的 MN4 学习数据 — 文档、摘录、脑图卡片及其相互链接 — 由该应用的插件推送进来，并通过专用工具进行导航）、**Kiwix**（通过 HTTP 提供的可搜索 ZIM 归档，无需本地索引），或直接在原位读写的链接 **Obsidian** vault。每个 KB 绑定到单一引擎。
@@ -304,11 +298,11 @@ Book 将选定的来源转化为交互式**活书** — 不是静态 PDF，而�
 
 创建 KB 时，可以选择**新建**（上传文档并构建索引）、**链接已有**（原位复用索引），或**连接 Kiwix**（按需搜索一个通过服务提供的 ZIM 归档）。创建时可选择其存储工作区；已有知识库可在预览后移至其他工作区，同时保留资源分配和已保存的引用。知识库还可以追踪 **GitHub 仓库**（仓库、分支和 glob 匹配模式）或**文档站点 URL**（限制爬取深度和页面数量，默认每 24 小时重新同步一次）；同步时会通过内容哈希差异识别新增、变更和移除的内容，让你关注的文档保持最新，无需重新上传，**链接文件夹**也会在同步时拾取新增或变更的本地文件。重新索引会写入新的平铺 `version-N` 目录并保留旧版本，因此重建过程中现有索引不会被破坏。即使知识库处于 **error** 状态，也可以单独移除其中一份文档 — 无需完整地删除重建，就能丢弃解析失败的文件。文档解析 — 纯文本、MinerU、Docling、Tika、markitdown、PyMuPDF4LLM 或 LiteParse — 以及可选的图像描述模型均在 **Settings → Knowledge & documents** 中选择，本地模型下载默认关闭。Docling 也可以以 **remote** 模式运行，对接 Docling Serve 服务器（无需本地安装或模型），可在该页面中配置（`mode=remote`、服务器 Base URL 和可选的 API Key），或通过 `DOCLING_MODE` / `DOCLING_API_BASE_URL` / `DOCLING_API_TOKEN` 环境变量配置。Tika 仅支持远程模式，需指向该页面中配置的 Apache Tika 服务器。CLI 通过 `list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete`、来源添加/移除命令、`list-sources` 和 `sync` 管理完整生命周期。
 
-内置的 LightRAG 引擎通过 `pip install 'deeptutor[rag-lightrag]'` 安装。该额外依赖包含受支持的 LightRAG SDK，但不会安装 MinerU。如需结构化解析，请在文档解析中单独选择 MinerU，并配置其云端模式或安装当前的本地 CLI。MinerU 支持 PDF、常见的光栅图像、DOCX、PPTX 和 XLSX；旧版 `magic-pdf` 命令仍仅支持 PDF。纯文本及其他解析引擎均不需要 MinerU。
+内置的 LightRAG 引擎通过 `pip install 'wenjin[rag-lightrag]'` 安装。该额外依赖包含受支持的 LightRAG SDK，但不会安装 MinerU。如需结构化解析，请在文档解析中单独选择 MinerU，并配置其云端模式或安装当前的本地 CLI。MinerU 支持 PDF、常见的光栅图像、DOCX、PPTX 和 XLSX；旧版 `magic-pdf` 命令仍仅支持 PDF。纯文本及其他解析引擎均不需要 MinerU。
 
 原生 LightRAG 的查询与增量索引依赖已发布索引所记录的嵌入配置，包括模型、维度和端点身份。如果该配置发生变化，需要恢复原始配置，或使用当前嵌入重建索引；未记录嵌入身份的索引则必须重建。知识库详情页和索引版本视图会显示恢复指引，同时文件仍可正常查看和下载。
 
-**评估知识库。** 有多个引擎可选时，“哪一个在这里检索得最好？”需要通过实测回答，`deeptutor kb eval` 正是为此而设。编写一个 QA 数据集（每行一个 JSON 对象，包含 `query` 和理想检索应返回的 `gold` 段落），然后使用 `deeptutor kb eval <name> --dataset qa.jsonl --top-k 5 [--mode hybrid] [--save baseline.json]` 为知识库评分。每个样例均通过聊天轮次所用的同一路径检索，按排序返回的引用会通过精确文本匹配或词汇重叠与标准段落进行匹配（可用 `--min-ratio` 调整阈值；不评估语义等价），运行结果报告 **Recall@k / Precision@k / nDCG@k / MRR / MAP / Hit@k**。各指标都是对排序结果计算的纯函数，无需模型裁判。使用 `deeptutor kb eval-diff baseline.json candidate.json` 比较已保存的报告，查看各指标和各样例的变化。在 `kb eval` 中使用 `--rewrite off` 或 `--rewrite standalone`，可比较原始查询与改写后的查询；报告会保留查询改写记录。检索失败的样例（如缺少索引或凭证有误）不计分，会单独报告，不会拉低平均值。PageIndex 以推理进行检索，不返回有排序的文本块，因此不在评估范围内。
+**评估知识库。** 有多个引擎可选时，“哪一个在这里检索得最好？”需要通过实测回答，`wenjin kb eval` 正是为此而设。编写一个 QA 数据集（每行一个 JSON 对象，包含 `query` 和理想检索应返回的 `gold` 段落），然后使用 `wenjin kb eval <name> --dataset qa.jsonl --top-k 5 [--mode hybrid] [--save baseline.json]` 为知识库评分。每个样例均通过聊天轮次所用的同一路径检索，按排序返回的引用会通过精确文本匹配或词汇重叠与标准段落进行匹配（可用 `--min-ratio` 调整阈值；不评估语义等价），运行结果报告 **Recall@k / Precision@k / nDCG@k / MRR / MAP / Hit@k**。各指标都是对排序结果计算的纯函数，无需模型裁判。使用 `wenjin kb eval-diff baseline.json candidate.json` 比较已保存的报告，查看各指标和各样例的变化。在 `kb eval` 中使用 `--rewrite off` 或 `--rewrite standalone`，可比较原始查询与改写后的查询；报告会保留查询改写记录。检索失败的样例（如缺少索引或凭证有误）不计分，会单独报告，不会拉低平均值。PageIndex 以推理进行检索，不返回有排序的文本块，因此不在评估范围内。
 
 ```jsonl
 {"query": "Why do transformers scale attention?", "gold": ["Scaling keeps the dot products from growing with the dimension."]}
@@ -335,7 +329,7 @@ Book 将选定的来源转化为交互式**活书** — 不是静态 PDF，而�
 Partners 属于账号，而不是某个学科工作区。每个伴侣都保留自己的身份、指令、模型策略、关系和渠道，同时可以使用私有资料库或现有工作区的资源。
 
 <div align="center">
-<img src="../../assets/figs/web-dev/partners.png" alt="DeepTutor Partners 工作区" width="900">
+<img src="../../assets/figs/web-dev/partners.png" alt="Wenjin Partners 工作区" width="900">
 </div>
 
 <details>
@@ -344,7 +338,7 @@ Partners 属于账号，而不是某个学科工作区。每个伴侣都保留�
 每条入站的 Web 或 IM 消息都会成为一次普通的 `ChatOrchestrator` 对话轮次 — Partner 就是“一个有个性和电话号码的聊天”。其 `SOUL.md`、模型选择、工具策略和资料库在创建后仍可编辑。私有 Partner 工作区会复制分配的知识库、技能和收藏夹集合；绑定工作区则共享其当前文件和资源。两种模式下，灵魂、对话和关系记忆都保持独立。
 
 <div align="center">
-<img src="../../assets/figs/system/partners-architecture.png" alt="DeepTutor Partners 架构" width="900">
+<img src="../../assets/figs/system/partners-architecture.png" alt="Wenjin Partners 架构" width="900">
 </div>
 
 **Partner Groups** 将两个或更多 Partners 带入同一个共享对话，提供独立席位、可选择的讨论与共享记忆模式，以及持久历史。即使伴侣被共享，经过认证的用户仍保留私有的 Partner 会话和关系记忆。
@@ -372,12 +366,12 @@ Partners 属于账号，而不是某个学科工作区。每个伴侣都保留�
 <summary><b>🧑‍🚀 我的智能体 — 调用实时智能体并导入历史记录</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/agents.png" alt="DeepTutor 我的智能体工作区" width="900">
+<img src="../../assets/figs/web-dev/agents.png" alt="Wenjin 我的智能体工作区" width="900">
 </div>
 
-**连接实时智能体** — Claude Code、Codex、Grok CLI、Antigravity、Kimi、opencode、MiMo Code、Hermes Agent、OpenClaw、DeepSeek Harness 或 Partner — 并在 Chat 轮次中调用。DeepTutor 会运行所选智能体，通过 `consult_subagent` 将其工作流式传输到 Activity 面板；Agent 芯片或 `@` 可让连接持续附着在会话上。本地智能体运行框架使用自己的认证、工作目录和会话存储。
+**连接实时智能体** — Claude Code、Codex、Grok CLI、Antigravity、Kimi、opencode、MiMo Code、Hermes Agent、OpenClaw、DeepSeek Harness 或 Partner — 并在 Chat 轮次中调用。Wenjin 会运行所选智能体，通过 `consult_subagent` 将其工作流式传输到 Activity 面板；Agent 芯片或 `@` 可让连接持续附着在会话上。本地智能体运行框架使用自己的认证、工作目录和会话存储。
 
-**导入过往对话** — 将 ChatGPT、Claude Code 和 Codex 的历史记录导入为可搜索、可续聊的引用。ChatGPT 使用官方导出的 `conversations.json`；Claude 历史按项目或工作目录选择，Codex 历史按日期选择。通过 `+` → 我的智能体引用导入的对话，而不会将其变成 DeepTutor 自己的口吻。
+**导入过往对话** — 将 ChatGPT、Claude Code 和 Codex 的历史记录导入为可搜索、可续聊的引用。ChatGPT 使用官方导出的 `conversations.json`；Claude 历史按项目或工作目录选择，Codex 历史按日期选择。通过 `+` → 我的智能体引用导入的对话，而不会将其变成 Wenjin 自己的口吻。
 
 </details>
 
@@ -398,13 +392,13 @@ Partners 属于账号，而不是某个学科工作区。每个伴侣都保留�
 <summary><b>🧠 Memory — 可审计的个性化记忆</b></summary>
 
 <div align="center">
-<img src="../../assets/figs/web-dev/memory.png" alt="DeepTutor 记忆概览" width="900">
+<img src="../../assets/figs/web-dev/memory.png" alt="Wenjin 记忆概览" width="900">
 </div>
 
 Memory 是一个基于文件、三层结构的系统，你可以读取、整理和审计它 — 刻意设计为*非*隐藏的向量库。**L1** 是工作区镜像加仅追加的事件追踪（`trace/<surface>/<date>.jsonl`）；**L2** 是按表面整理的事实（`L2/<surface>.md`），包含对 L1 实体的引用；**L3** 是跨表面的综合（`L3/<profile|recent|scope|preferences>.md`），记录参与综合的 L2 表面层。
 
 <div align="center">
-<img src="../../assets/figs/web-dev/memory-graph.png" alt="DeepTutor 记忆图谱" width="900">
+<img src="../../assets/figs/web-dev/memory-graph.png" alt="Wenjin 记忆图谱" width="900">
 </div>
 
 Memory Graph 展示整个金字塔 — L3 综合位于中心，L2 在中间圆环，L1 追踪在外圈 — 并显示精确的 L2 → L1 证据边和 L3 → 参与表面层链接。Memory 在 `chat`、`notebook`、`quiz`、`kb`、`book`、partner 和 `cowriter` 表面进行追踪；整合器的更新 / 审计 / 去重预算可在 **Settings → Memory** 中调整。
@@ -430,14 +424,14 @@ Settings 是操作控制面板，首页**通用**用于设置界面与模型输�
 Settings → Learning & conversation 下的 **Video Learning** 为 Reading 配置 YouTube 字幕和 Invidious 访问。使用 Invidious 时，请设置由管理员管理的后端 API 来源（例如 `http://127.0.0.1:3000`）和浏览器可访问的公开来源，测试连接后选择 Invidious 并保存。Reading 添加素材对话框中的 **Browse Invidious** 可搜索视频，并访问已连接的订阅和播放列表。YouTube 播放使用官方隐私增强型播放器；字幕缺失时会明确显示，并限制导师可用的证据，但不会阻止原生播放。在源码仓库中，运行 `python scripts/install_extras.py video-learning` 可使用默认的 YouTube 字幕加载器。已有 Watching 链接会迁移到 Reading，保留对话历史、兼容的转录、笔记和进度；新的时间戳笔记会保存为 Reading 批注。Bilibili 使用独立的播放和字幕路径。
 
 <div align="center">
-<img src="../../assets/figs/web-dev/appearance.png" alt="DeepTutor 外观设置与主题" width="900">
+<img src="../../assets/figs/web-dev/appearance.png" alt="Wenjin 外观设置与主题" width="900">
 </div>
 
-大多数部分采用草稿-应用流程，因此你可以在提交前测试提供商配置。你也可以直接在 Chat 中开口：助手会读取当前配置、应用变更，并告知是否需要重启或重新索引 — 在提交前先探测新模型，因此它不会把自己切换到不可达的配置上。API Key 永远不会经过模型 — 它会为你打开对应的表单来输入。开箱即提供四种主题 — Default、Cream、Dark 和 Glass。项目根目录的 `.env` 文件被刻意忽略；运行时配置存储在 `data/user/settings/*.json` 下，除非 `DEEPTUTOR_HOME` 或 `deeptutor start --home` 将应用指向其他位置。
+大多数部分采用草稿-应用流程，因此你可以在提交前测试提供商配置。你也可以直接在 Chat 中开口：助手会读取当前配置、应用变更，并告知是否需要重启或重新索引 — 在提交前先探测新模型，因此它不会把自己切换到不可达的配置上。API Key 永远不会经过模型 — 它会为你打开对应的表单来输入。开箱即提供四种主题 — Default、Cream、Dark 和 Glass。项目根目录的 `.env` 文件被刻意忽略；运行时配置存储在 `data/user/settings/*.json` 下，除非 `WENJIN_HOME` 或 `wenjin start --home` 将应用指向其他位置。
 
-**OpenAI Codex OAuth（实验性）。** 在 **Settings → Providers** 下添加 **OpenAI Codex**，会打开基于你自己 ChatGPT 订阅运行的浏览器登录，因此无需 `OPENAI_API_KEY`。令牌仅保存在 `data/system/user-secrets/<owner>/private/openai-codex/` 中 — 在多容器 Compose 部署中，位于 exec 沙箱可触及的所有目录树之外 — DeepTutor 绝不会读取或修改你的 `~/.codex` CLI 登录状态。模型列表来自该账号的实时目录；登录会发布模型配置，但只有尚未配置任何 LLM 时，它才会成为活跃模型。令牌只授权一个人的订阅，无法通过用户授权共享，因此每个账号都需自行登录 — 普通用户也不例外：他们的登录卡片位于 **Providers** 下，产生的模型、目录和退出登录操作均只对该账号私有。
+**OpenAI Codex OAuth（实验性）。** 在 **Settings → Providers** 下添加 **OpenAI Codex**，会打开基于你自己 ChatGPT 订阅运行的浏览器登录，因此无需 `OPENAI_API_KEY`。令牌仅保存在 `data/system/user-secrets/<owner>/private/openai-codex/` 中 — 在多容器 Compose 部署中，位于 exec 沙箱可触及的所有目录树之外 — Wenjin 绝不会读取或修改你的 `~/.codex` CLI 登录状态。模型列表来自该账号的实时目录；登录会发布模型配置，但只有尚未配置任何 LLM 时，它才会成为活跃模型。令牌只授权一个人的订阅，无法通过用户授权共享，因此每个账号都需自行登录 — 普通用户也不例外：他们的登录卡片位于 **Providers** 下，产生的模型、目录和退出登录操作均只对该账号私有。
 
-在登录和**刷新模型**时，DeepTutor 会从官方 npm 注册表读取最新的稳定版 `@openai/codex` 版本号，并将其用作目录请求的 `client_version`。这仅是元数据操作：它不会安装、下载或升级 Codex CLI，该 npm 请求也不携带任何 OAuth 凭证。发现过程有三秒的时限和 64 KiB 的响应大小上限。如果失败，DeepTutor 会使用该账号上次成功获取的版本号，若没有缓存则使用内置的回退版本。只有成功解析的实时目录才会保存新版本号；验证器绝不会在不同版本或不同凭证世代之间被复用。版本被拒绝或目录结构不兼容时，允许用上一个版本重试一次；认证失败、限流和 TLS 失败不会被当作版本问题重试。手动刷新失败时会报告错误，而不会把旧的缓存目录当作刷新结果呈现。
+在登录和**刷新模型**时，Wenjin 会从官方 npm 注册表读取最新的稳定版 `@openai/codex` 版本号，并将其用作目录请求的 `client_version`。这仅是元数据操作：它不会安装、下载或升级 Codex CLI，该 npm 请求也不携带任何 OAuth 凭证。发现过程有三秒的时限和 64 KiB 的响应大小上限。如果失败，Wenjin 会使用该账号上次成功获取的版本号，若没有缓存则使用内置的回退版本。只有成功解析的实时目录才会保存新版本号；验证器绝不会在不同版本或不同凭证世代之间被复用。版本被拒绝或目录结构不兼容时，允许用上一个版本重试一次；认证失败、限流和 TLS 失败不会被当作版本问题重试。手动刷新失败时会报告错误，而不会把旧的缓存目录当作刷新结果呈现。
 
 成功的版本历史记录能在同账号令牌续期和目录认证错误之后继续保留，但不会让已失效的模型数据或 ETag 重新变得可用。退出登录会清除该账号的本地缓存，包括版本历史记录。普通的状态读取和推理调用不会查询 npm。目录中出现的新条目不会替换你已经选定的模型，也不会重启学习会话；出现在目录中并不代表已建立完整的推理协议兼容性。目前没有后台版本自动更新器，也没有用户可设置的版本选项。
 
@@ -449,13 +443,13 @@ Settings → Learning & conversation 下的 **Video Learning** 为 Reading 配�
 ssh -N -L 1455:127.0.0.1:3782 <ssh-user>@<server-host>
 ```
 
-若 DeepTutor 显示 fallback callback 端口 `1457`，则使用：
+若 Wenjin 显示 fallback callback 端口 `1457`，则使用：
 
 ```bash
 ssh -N -L 1457:127.0.0.1:3782 <ssh-user>@<server-host>
 ```
 
-只运行与实际 callback 端口对应的其中一条命令，不能两条都运行。`3782` 只是示例 Web 端口：它是 DeepTutor 配置并作为 `callback_forward_port` 显示的 frontend/container 端口，不保证 SSH 主机的 `127.0.0.1` 正在监听同一端口。若 Docker/Podman 映射到不同宿主机端口，或反向代理监听不同端口，只替换 SSH 命令右侧的目标端口（上例中的 `3782`）为 SSH 主机 `127.0.0.1` 实际监听的 Web 端口；左侧 callback 端口仍保持 `1455` 或 `1457`。`<server-host>` 是该 loopback 监听端口所在的 SSH 主机；若浏览器域名指向反向代理或负载均衡器，请替换为正确的 SSH 前端主机。
+只运行与实际 callback 端口对应的其中一条命令，不能两条都运行。`3782` 只是示例 Web 端口：它是 Wenjin 配置并作为 `callback_forward_port` 显示的 frontend/container 端口，不保证 SSH 主机的 `127.0.0.1` 正在监听同一端口。若 Docker/Podman 映射到不同宿主机端口，或反向代理监听不同端口，只替换 SSH 命令右侧的目标端口（上例中的 `3782`）为 SSH 主机 `127.0.0.1` 实际监听的 Web 端口；左侧 callback 端口仍保持 `1455` 或 `1457`。`<server-host>` 是该 loopback 监听端口所在的 SSH 主机；若浏览器域名指向反向代理或负载均衡器，请替换为正确的 SSH 前端主机。
 
 CLI 会先打印隧道命令，随后立即尝试打开浏览器。远程部署时，请保持授权页打开但不要完成授权，在另一终端建立所显示的隧道，然后再继续授权。
 
@@ -467,12 +461,12 @@ CLI 会先打印隧道命令，随后立即尝试打开浏览器。远程部署�
 
 ### 🛠️ 管理与共享部署
 
-上述五个区域介绍了面向学习者的工作区。以下部署控制项面向为多个用户托管 DeepTutor 的管理员。
+上述五个区域介绍了面向学习者的工作区。以下部署控制项面向为多个用户托管 Wenjin 的管理员。
 
 <details>
 <summary><b>👥 多用户 — 共享部署</b> · 可选认证、按用户隔离的工作区</summary>
 
-认证默认**关闭** — DeepTutor 以单用户模式运行。开启后，单个 `data/` 目录树可同时托管管理员工作区、隔离的用户工作区和 Partner 工作区：
+认证默认**关闭** — Wenjin 以单用户模式运行。开启后，单个 `data/` 目录树可同时托管管理员工作区、隔离的用户工作区和 Partner 工作区：
 
 ```text
 data/
@@ -485,7 +479,7 @@ data/
 
 **第一个注册用户成为管理员**，拥有模型目录、提供商凭证、共享知识库、技能、共享书籍主副本和用户授权的管理权。由管理员创建的本地用户可选择 Standard、Learner 或 Custom。Learner 会锁定学习能力与素材策略，加入自适应档案，并支持带有效期和每日限额、可撤销的设备凭证；获授权的监护人可以查看报告、批准素材和重置凭证。其他用户拥有隔离工作区，以及受作用域约束的模型、知识库、技能、Partners 和共享书籍访问权，但不会获得原始 API Key。如果 `auth.json` 已包含 `username` + `password_hash`，该账号就是管理员：`/register` 会保持关闭，而从 `/admin/users` 创建的账号始终为 `role=user`，直至你将其提升。
 
-**启用方式：** 在 `data/user/settings/auth.json` 中开启认证，重启 `deeptutor start`，在 `/register` 注册第一个管理员，然后从 `/admin/users` 添加用户，并通过授权分配模型、知识库、技能、Partner、工具/MCP/CLI 应用策略和代码执行权限；在每个用户的 **Book access** 面板中配置共享书籍。
+**启用方式：** 在 `data/user/settings/auth.json` 中开启认证，重启 `wenjin start`，在 `/register` 注册第一个管理员，然后从 `/admin/users` 添加用户，并通过授权分配模型、知识库、技能、Partner、工具/MCP/CLI 应用策略和代码执行权限；在每个用户的 **Book access** 面板中配置共享书籍。
 
 对于拆分私有/公开来源的部署，将 `auth.private_login_hosts`（或 `AUTH_PRIVATE_LOGIN_HOSTS`）设为可以展示密码登录与注册的私有前端主机列表。前端会把收到的 HTTP `Host` 作为其前端主机断言转发给后端。请通过反向代理保留浏览器原始的 `Host`，并让公开入口拒绝声称是私有主机的请求；不要暴露一个会接受任意 `Host` 值的裸 Next.js 端口。HTTP `Host` 可以被直连客户端伪造，因此私有主机的授权依赖于这道入口边界。后端默认只接受来自 loopback 的前端主机断言。如果 Web 前端是从另一个容器或主机连接过来的，请在后端进程上将 `AUTH_TRUSTED_FRONTEND_PROXY_IPS` 设为该前端代理的精确 IP 地址（多个时用逗号分隔）。这会替换默认值；如果也需要本地前端连接，请加入 `127.0.0.1,::1`。保持后端 API 只对该前端代理私有，不要在此列表中包含笼统的客户端网段。当 `private_login_hosts` 非空时，私有来源上已认证的用户可以打开 **Profile → Public device sign-in**，为某个 HTTPS 公开来源创建一条短时有效、绑定主机的配对链接。公开的 `/handoff` 页面会在一次 POST 请求体中用一次性代码换取一张同样短时有效的 JWE 票据，消费该票据一次，并获得正常的 HttpOnly 会话 Cookie。
 
@@ -493,21 +487,21 @@ data/
 
 </details>
 
-## ⌨️ DeepTutor CLI — 智能体原生界面
+## ⌨️ Wenjin CLI — 智能体原生界面
 
-一个 `deeptutor` 可执行文件，两种使用方式：供习惯在终端中工作的人使用的交互式 **REPL**，以及供将 DeepTutor 作为工具来驱动的其他智能体使用的结构化 **JSON** 输出。两种方式共享相同的能力、工具和知识库。
+一个 `wenjin` 可执行文件，两种使用方式：供习惯在终端中工作的人使用的交互式 **REPL**，以及供将 Wenjin 作为工具来驱动的其他智能体使用的结构化 **JSON** 输出。两种方式共享相同的能力、工具和知识库。
 
 <details>
 <summary><b>自己驱动</b></summary>
 
-`deeptutor chat` 打开交互式 REPL，并通过 `--capability` 选择模式；`deeptutor run <capability> "<message>"` 将能力作为第一个位置参数，并在执行一个轮次后退出。两者均接受 `--tool`、`--kb`、`--config`，以及用于选择已注册工作区的 `--workspace`。
+`wenjin chat` 打开交互式 REPL，并通过 `--capability` 选择模式；`wenjin run <capability> "<message>"` 将能力作为第一个位置参数，并在执行一个轮次后退出。两者均接受 `--tool`、`--kb`、`--config`，以及用于选择已注册工作区的 `--workspace`。
 
 ```bash
-deeptutor chat                                              # interactive REPL
-deeptutor chat --capability deep_solve --kb my-kb
-deeptutor run chat "Explain the Fourier transform" --kb textbook
-deeptutor run chat "Find recent work beyond this material" --kb textbook
-deeptutor run deep_research "Survey 2026 papers on RAG" \
+wenjin chat                                              # interactive REPL
+wenjin chat --capability deep_solve --kb my-kb
+wenjin run chat "Explain the Fourier transform" --kb textbook
+wenjin run chat "Find recent work beyond this material" --kb textbook
+wenjin run deep_research "Survey 2026 papers on RAG" \
   --config mode=report --config depth=standard
 ```
 
@@ -518,20 +512,20 @@ deeptutor run deep_research "Survey 2026 papers on RAG" \
 <details>
 <summary><b>让智能体驱动</b></summary>
 
-DeepTutor 专为*被其他智能体操作*而设计。在任何 `run` 命令中添加 `--format json`，每个轮次将流式输出 **NDJSON — 每行一个事件**（`content`、`tool_call`、`tool_result`、`done` 等），每行带有其 `session_id` 标记。运行是无头安全的：无 TTY 时，`ask_user` 暂停会以空回复自动解决，而不是挂起。
+Wenjin 专为*被其他智能体操作*而设计。在任何 `run` 命令中添加 `--format json`，每个轮次将流式输出 **NDJSON — 每行一个事件**（`content`、`tool_call`、`tool_result`、`done` 等），每行带有其 `session_id` 标记。运行是无头安全的：无 TTY 时，`ask_user` 暂停会以空回复自动解决，而不是挂起。
 
 ```bash
 # One shot, machine-readable
-deeptutor run deep_solve "Find d/dx[sin(x^2)]" --tool reason --format json
+wenjin run deep_solve "Find d/dx[sin(x^2)]" --tool reason --format json
 
 # Chain turns in one stateful session — capture the id, reuse it
-SID=$(deeptutor run deep_research "Survey 2026 papers on RAG" \
+SID=$(wenjin run deep_research "Survey 2026 papers on RAG" \
   --config mode=report --config depth=standard --format json \
   | jq -r 'select(.type=="done").session_id')
-deeptutor run deep_question "Quiz me on that survey" --session "$SID" --format json
+wenjin run deep_question "Quiz me on that survey" --session "$SID" --format json
 ```
 
-仓库根目录附带 [`SKILL.md`](../../SKILL.md) — 一份简洁的 CLI 交接文档。请明确要求你的智能体阅读它；其[智能体配置指南](../../docs-for-dev/AGENT_SETUP.md)涵盖安装与配置。你也可以将 `deeptutor run` 包装为 LangChain / AutoGen 循环中的工具。完整示例：[Agent Handoff](https://deeptutor.info/docs/cli/agent-handoff/)。
+仓库根目录附带 [`SKILL.md`](../../SKILL.md) — 一份简洁的 CLI 交接文档。请明确要求你的智能体阅读它；其[智能体配置指南](../../docs-for-dev/AGENT_SETUP.md)涵盖安装与配置。你也可以将 `wenjin run` 包装为 LangChain / AutoGen 循环中的工具。完整示例：[Agent Handoff](https://wenjin.info/docs/cli/agent-handoff/)。
 
 </details>
 
@@ -541,14 +535,14 @@ deeptutor run deep_question "Quiz me on that survey" --session "$SID" --format j
 设置 `enable_visual_review=true` 可检查渲染帧是否存在重叠、可读性和构图问题，然后将检测到的问题反馈到现有的代码修复循环：
 
 ```bash
-deeptutor run math_animator "Animate a sine wave" --config enable_visual_review=true
-deeptutor run visualize "Animate a sine wave" \
+wenjin run math_animator "Animate a sine wave" --config enable_visual_review=true
+wenjin run visualize "Animate a sine wave" \
   --config render_mode=manim_video --config enable_visual_review=true
 ```
 
 该选项默认为 `false`。它也适用于 `math_animator` 的 `output_mode=image` 和 `visualize` 的 `render_mode=manim_image`。其他可视化工具（包括通用 `auto` 循环）会忽略它。仍需安装 Manim 的可选依赖。
 
-对于 SDK 轮次，在发送给 `DeepTutorApp.start_turn()` 的 `TurnRequest` 中传入 `config={"enable_visual_review": True}`。API 客户端使用相同的 `config` 对象，并传入 JSON `true`。对于书籍动画块，在动画 `Block` 上设置 `params={"enable_visual_review": True}`。
+对于 SDK 轮次，在发送给 `WenjinApp.start_turn()` 的 `TurnRequest` 中传入 `config={"enable_visual_review": True}`。API 客户端使用相同的 `config` 对象，并传入 JSON `true`。对于书籍动画块，在动画 `Block` 上设置 `params={"enable_visual_review": True}`。
 
 审查会增加视觉模型调用，还可能增加修复调用和重新渲染，从而提高成本和延迟。它沿用现有的四次重试上限，审查超时为 120 秒，修复超时为 180 秒。如果没有可用帧，或配置的审查模型无法检查图像，则会跳过审查并给出摘要。所有重试后审查仍未成功时，会返回最佳可用渲染及其失败的审查结果；审查超时则沿用现有的渲染错误/重试路径。能力结果会公开 `render.visual_review`；书籍块在 `metadata.visual_review` 中保留相同的审查数据（未运行审查时为 `null`）。
 
@@ -561,34 +555,34 @@ deeptutor run visualize "Animate a sine wave" \
 
 | 命令 | 说明 |
 |:---|:---|
-| `deeptutor init [--non-interactive] [--home PATH]` | 运行配置向导，或无需提示地创建缺失的默认配置 |
-| `deeptutor doctor [--online]` | 检查运行时是否已准备好启动会话；`--online` 还会探测已配置的模型提供商，`--format json` 打印报告 |
-| `deeptutor start [--home PATH] [--dev] [--detach] [--no-browser]` | 同时启动后端 + 前端；可选择后台运行或禁止自动打开浏览器 |
-| `deeptutor stop [--home PATH]` | 停止通过 `--detach` 启动的启动器 |
-| `deeptutor serve [--port PORT]` | 仅启动 FastAPI 后端 |
-| `deeptutor module list/install/uninstall/enable/disable` | 查看模块，并在 DeepTutor 停止后进行变更；源码仓库支持启用/禁用 |
-| `deeptutor workspace show/set/reset` | 查看、选择或还原当前用户的内容工作区 |
-| `deeptutor run <capability> <message>` | 运行单次能力对话（`chat`、`ask_questions`、`deep_solve`、`deep_question`、`deep_research`、`visualize`、`math_animator`、`video_lesson`、`mastery_path`、`immersive_reading`、`audio_overview`）；添加 `--format json` 可获得 NDJSON 输出 |
-| `deeptutor chat` | 交互式 REPL，支持能力、工具、知识库、笔记本和历史控制 |
-| `deeptutor partner list/create/start/stop` | 管理 IM 连接的 Partners |
-| `deeptutor kb list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete/list-sources/sync` | 管理知识库、连接 Kiwix 归档、评估并比较检索运行结果，并同步已注册的 GitHub/Web 来源（包含来源添加/移除命令） |
-| `deeptutor skill search/install/list/remove/login/logout/publish/update` | 管理技能、从 Hub 安装并发布自己的技能（默认 `eduhub:<slug>`，详见生态系统） |
-| `deeptutor memory show/clear` | 查看 L2/L3 记忆文档或清除 L1/全部记忆 |
-| `deeptutor session list/show/open/rename/delete` | 管理共享会话 |
-| `deeptutor notebook list/create/show/add-md/replace-md/remove-record` | 从 Markdown 文件管理笔记本 |
-| `deeptutor book list/health/refresh-fingerprints` | 查看书籍并刷新来源指纹 |
-| `deeptutor plugin list/info/state/search/show/install/approve/enable/disable/rollback/uninstall` | 查看工具与能力；管理经过审核的插件包及其权限审批 |
-| `deeptutor config show [--home PATH]` | 显示已解析的运行时配置，并隐去凭证 |
-| `deeptutor config providers` | 以 JSON 列出配置时支持的提供商及其默认值 |
-| `deeptutor config apply FILE [--check] [--home PATH]` | 无需提示地应用配置 JSON，或只验证而不写入设置 |
-| `deeptutor provider login <provider>` | 提供商认证（`openai-codex` OAuth 登录；`github-copilot` GitHub 设备登录；`codebuddy` 验证 CodeBuddy SDK 认证并在需要时启动登录） |
+| `wenjin init [--non-interactive] [--home PATH]` | 运行配置向导，或无需提示地创建缺失的默认配置 |
+| `wenjin doctor [--online]` | 检查运行时是否已准备好启动会话；`--online` 还会探测已配置的模型提供商，`--format json` 打印报告 |
+| `wenjin start [--home PATH] [--dev] [--detach] [--no-browser]` | 同时启动后端 + 前端；可选择后台运行或禁止自动打开浏览器 |
+| `wenjin stop [--home PATH]` | 停止通过 `--detach` 启动的启动器 |
+| `wenjin serve [--port PORT]` | 仅启动 FastAPI 后端 |
+| `wenjin module list/install/uninstall/enable/disable` | 查看模块，并在 Wenjin 停止后进行变更；源码仓库支持启用/禁用 |
+| `wenjin workspace show/set/reset` | 查看、选择或还原当前用户的内容工作区 |
+| `wenjin run <capability> <message>` | 运行单次能力对话（`chat`、`ask_questions`、`deep_solve`、`deep_question`、`deep_research`、`visualize`、`math_animator`、`video_lesson`、`mastery_path`、`immersive_reading`、`audio_overview`）；添加 `--format json` 可获得 NDJSON 输出 |
+| `wenjin chat` | 交互式 REPL，支持能力、工具、知识库、笔记本和历史控制 |
+| `wenjin partner list/create/start/stop` | 管理 IM 连接的 Partners |
+| `wenjin kb list/info/create/connect-kiwix/add/search/eval/eval-diff/set-default/delete/list-sources/sync` | 管理知识库、连接 Kiwix 归档、评估并比较检索运行结果，并同步已注册的 GitHub/Web 来源（包含来源添加/移除命令） |
+| `wenjin skill search/install/list/remove/login/logout/publish/update` | 管理技能、从 Hub 安装并发布自己的技能（默认 `eduhub:<slug>`，详见生态系统） |
+| `wenjin memory show/clear` | 查看 L2/L3 记忆文档或清除 L1/全部记忆 |
+| `wenjin session list/show/open/rename/delete` | 管理共享会话 |
+| `wenjin notebook list/create/show/add-md/replace-md/remove-record` | 从 Markdown 文件管理笔记本 |
+| `wenjin book list/health/refresh-fingerprints` | 查看书籍并刷新来源指纹 |
+| `wenjin plugin list/info/state/search/show/install/approve/enable/disable/rollback/uninstall` | 查看工具与能力；管理经过审核的插件包及其权限审批 |
+| `wenjin config show [--home PATH]` | 显示已解析的运行时配置，并隐去凭证 |
+| `wenjin config providers` | 以 JSON 列出配置时支持的提供商及其默认值 |
+| `wenjin config apply FILE [--check] [--home PATH]` | 无需提示地应用配置 JSON，或只验证而不写入设置 |
+| `wenjin provider login <provider>` | 提供商认证（`openai-codex` OAuth 登录；`github-copilot` GitHub 设备登录；`codebuddy` 验证 CodeBuddy SDK 认证并在需要时启动登录） |
 
-GitHub Copilot 凭证属于已登录的 DeepTutor 所有者，仅保存在
+GitHub Copilot 凭证属于已登录的 Wenjin 所有者，仅保存在
 `<runtime-home>/data/system/user-secrets/<owner-id>/private/github-copilot/credentials.v1.json`，
 位于沙箱工作区之外。CLI/管理员的 Partners 使用管理员凭证；
 其他用户需单独登录，Copilot 配置不能通过模型授权共享。
 外部 nanobot/Copilot 令牌文件绝不会被导入：升级后，请重新运行
-`deeptutor provider login github-copilot`。
+`wenjin provider login github-copilot`。
 
 登录会使用当前发现的模型验证推理；`init` 验证所选模型，
 失败时中止且不保存配置草稿。仅成功完成 GitHub
@@ -603,27 +597,27 @@ Copilot 专属的 Responses 兼容处理在分发请求时应用，不会改写�
 <details>
 <summary><b>仅 CLI 发行版</b></summary>
 
-核心 wheel 提供 CLI 和 SDK；`deeptutor-cli` 是兼容性元包。源码会提供所有已纳入仓库的模块，因此使用 CLI 时，请安装这些模块的 Python 依赖并跳过前端配置：
+核心 wheel 提供 CLI 和 SDK；`wenjin-cli` 是兼容性元包。源码会提供所有已纳入仓库的模块，因此使用 CLI 时，请安装这些模块的 Python 依赖并跳过前端配置：
 
 ```bash
 python -m pip install -r requirements/full.txt
 python -m pip install -e . --no-deps
 ```
 
-如需最小化安装，请使用核心 wheel。可选发行包提供工具、能力、API 路由、后台服务和导航。模块共享同一个 Python 环境，并且必须与核心版本一致。`deeptutor[full]` 会在安装时选择常用应用模块；之后仍可移除单个功能。
+如需最小化安装，请使用核心 wheel。可选发行包提供工具、能力、API 路由、后台服务和导航。模块共享同一个 Python 环境，并且必须与核心版本一致。`wenjin[full]` 会在安装时选择常用应用模块；之后仍可移除单个功能。
 
-停止 DeepTutor（在其终端中按 `Ctrl+C`），然后使用相同的 Python 环境和 `DEEPTUTOR_HOME`：
+停止 Wenjin（在其终端中按 `Ctrl+C`），然后使用相同的 Python 环境和 `WENJIN_HOME`：
 
 ```bash
-deeptutor module list                       # installed / enabled / ready
-deeptutor module disable research           # hide and deactivate; keep code
-deeptutor module enable research            # restore it and required modules
+wenjin module list                       # installed / enabled / ready
+wenjin module disable research           # hide and deactivate; keep code
+wenjin module enable research            # restore it and required modules
 
 # Package installations only; source checkouts use enable / disable:
-deeptutor module install solve              # install the matching module and dependencies
-deeptutor module uninstall solve --dry-run  # inspect the plan and dependency blockers
-deeptutor module uninstall solve            # remove only this module's distribution
-deeptutor chat                              # restart the CLI; use start for an installed Web app
+wenjin module install solve              # install the matching module and dependencies
+wenjin module uninstall solve --dry-run  # inspect the plan and dependency blockers
+wenjin module uninstall solve            # remove only this module's distribution
+wenjin chat                              # restart the CLI; use start for an installed Web app
 ```
 
 例如：`solve`、`research`、`questions`、`knowledge`、`parsing`、`reading`、`mastery`、`books`、`memory`、`notebook` 和 `partners`。存在依赖方时会阻止移除；核心无法通过模块命令移除。禁用或卸载会保留设置、对话、知识库和生成文件。共享的第三方依赖也会保留。
@@ -636,31 +630,31 @@ deeptutor chat                              # restart the CLI; use start for an 
 
 ## 🧩 生态系统 — EduHub 与技能社区
 
-DeepTutor 技能使用开放的 **Agent-Skills** 格式 — 一个包含 `SKILL.md` 剧本（YAML frontmatter + Markdown）和可选参考文件的文件夹。该格式与 DeepTutor 无关，因此任何支持该格式的注册表都可以成为你的技能库来源。DeepTutor 内置了 **[EduHub](https://eduhub.deeptutor.info/)** — 我们自己的教育技能注册表 — 作为默认 Hub。
+Wenjin 技能使用开放的 **Agent-Skills** 格式 — 一个包含 `SKILL.md` 剧本（YAML frontmatter + Markdown）和可选参考文件的文件夹。该格式与 Wenjin 无关，因此任何支持该格式的注册表都可以成为你的技能库来源。Wenjin 内置了 **[EduHub](https://eduhub.wenjin.info/)** — 我们自己的教育技能注册表 — 作为默认 Hub。
 
 <details>
-<summary><b>EduHub — DeepTutor 的技能生态</b></summary>
+<summary><b>EduHub — Wenjin 的技能生态</b></summary>
 
-[**EduHub**](https://eduhub.deeptutor.info/) 是 DeepTutor 为分享教学导向的智能体技能而创建的社区 Hub — 苏格拉底式导师、闪卡生成器、作文反馈、考试蓝图、概念讲解器等。它内置于 DeepTutor，无需任何配置：裸 slug 或 `eduhub:` 前缀均可解析到它。
+[**EduHub**](https://eduhub.wenjin.info/) 是 Wenjin 为分享教学导向的智能体技能而创建的社区 Hub — 苏格拉底式导师、闪卡生成器、作文反馈、考试蓝图、概念讲解器等。它内置于 Wenjin，无需任何配置：裸 slug 或 `eduhub:` 前缀均可解析到它。
 
 **查找与安装** — 在浏览器中，打开 **Personalization → Skills → Import from EduHub**，浏览目录并将技能直接下载到你的库中。从终端：
 
 ```bash
-deeptutor skill search "socratic tutor"               # search EduHub (the default hub)
-deeptutor skill install socratic-tutor                # fetch → verify → register
-deeptutor skill install eduhub:socratic-tutor@1.2.0   # pin a hub and a version
-deeptutor skill list                                  # local skills with their hub provenance
+wenjin skill search "socratic tutor"               # search EduHub (the default hub)
+wenjin skill install socratic-tutor                # fetch → verify → register
+wenjin skill install eduhub:socratic-tutor@1.2.0   # pin a hub and a version
+wenjin skill list                                  # local skills with their hub provenance
 ```
 
 **发布自己的技能** — 打包一个 `SKILL.md` 并分享给社区：
 
 ```bash
-deeptutor skill login                                 # browser sign-in to EduHub
-deeptutor skill publish ./my-skill                    # interactive: pick a track + tags, then upload
-deeptutor skill update                                # roll back or release a new version
+wenjin skill login                                 # browser sign-in to EduHub
+wenjin skill publish ./my-skill                    # interactive: pick a track + tags, then upload
+wenjin skill update                                # roll back or release a new version
 ```
 
-EduHub 也是一个独立的、ClawHub 兼容的注册表，因此非 DeepTutor 的智能体（Claude Code、Codex 等）可以通过 `eduhub` CLI 直接使用它 — `npx eduhub install socratic-tutor`。
+EduHub 也是一个独立的、ClawHub 兼容的注册表，因此非 Wenjin 的智能体（Claude Code、Codex 等）可以通过 `eduhub` CLI 直接使用它 — `npx eduhub install socratic-tutor`。
 
 </details>
 
@@ -671,7 +665,7 @@ EduHub 也是一个独立的、ClawHub 兼容的注册表，因此非 DeepTutor 
 
 - 首先检查注册表的**安全验证结果** — 被标记的包将被拒绝，除非你传入 `--allow-unverified`；
 - 压缩包会经过路径穿越、条目数量、大小、压缩比、后缀和符号链接检查后进行防御性解压；可执行权限位会被移除，但仍允许无扩展名文件；
-- frontmatter 会被规范化为 DeepTutor 的 schema，并**去除** `always:`，因此下载的技能永远无法强制将自己注入每个系统提示；
+- frontmatter 会被规范化为 Wenjin 的 schema，并**去除** `always:`，因此下载的技能永远无法强制将自己注入每个系统提示；
 - 来源信息 — Hub、版本、验证结果和安装时间 — 被写入 `.hub-lock.json` 以供审计和更新。
 
 在多用户部署中，浏览器导入会进入经过认证的调用者技能层，而 CLI 和管理控制台安装则以所有者/管理员工作区为目标；在获得授权之前，管理员技能对普通用户保持隐藏且只读。
@@ -681,12 +675,12 @@ EduHub 也是一个独立的、ClawHub 兼容的注册表，因此非 DeepTutor 
 <details>
 <summary><b>同样兼容 ClawHub</b></summary>
 
-因为 DeepTutor 支持开放的 Agent-Skills 格式，**[ClawHub](https://clawhub.ai/)** 也是一等来源 — 它与 EduHub 并列内置。使用 Hub 前缀选择：
+因为 Wenjin 支持开放的 Agent-Skills 格式，**[ClawHub](https://clawhub.ai/)** 也是一等来源 — 它与 EduHub 并列内置。使用 Hub 前缀选择：
 
 ```bash
-deeptutor skill search "git release notes" --hub clawhub
-deeptutor skill install clawhub:git-release-notes@1.0.1
-deeptutor skill install clawhub:udiedrichsen/stock-analysis
+wenjin skill search "git release notes" --hub clawhub
+wenjin skill install clawhub:git-release-notes@1.0.1
+wenjin skill install clawhub:udiedrichsen/stock-analysis
 ```
 
 当多个发布者共用同一个 slug 时，搜索结果会列出每个发布者及其完整限定的安装引用（`clawhub:<ownerHandle>/<slug>`）。
@@ -708,65 +702,43 @@ deeptutor skill install clawhub:udiedrichsen/stock-analysis
 </p>
 
 <p align="center">
-  使用优惠码 <b><code>DEEPTUTOR20</code></b> — 首次订阅 <a href="https://developer.pageindex.ai/">PageIndex</a> 立减 $20！
+  使用优惠码 <b><code>WENJIN20</code></b> — 首次订阅 <a href="https://developer.pageindex.ai/">PageIndex</a> 立减 $20！
 </p>
 
 ## 🌐 社区
 
 ### 🔗 维护者
 
-<table>
-  <tr>
-    <td align="center"><a href="https://github.com/pancacake"><img src="https://avatars.githubusercontent.com/u/150592536?v=4&s=80" width="80" height="80" alt="Bingxi Zhao"><br><strong>Bingxi Zhao</strong></a></td>
-    <td align="center"><a href="https://github.com/TyrionH-is-coding"><img src="https://avatars.githubusercontent.com/u/275607548?v=4&s=80" width="80" height="80" alt="Xingyu Hou"><br><strong>Xingyu Hou</strong></a></td>
-    <td align="center"><a href="https://github.com/zzhtx258"><img src="https://avatars.githubusercontent.com/u/175302980?v=4&s=80" width="80" height="80" alt="Jiahao Zhang"><br><strong>Jiahao Zhang</strong></a></td>
-  </tr>
-</table>
+### 📮 Contact
 
-### 📮 联系方式
+Wenjin (桂子问津) is maintained at [Tangfgjk/EduAgent](https://github.com/Tangfgjk/EduAgent). Feel free to open an issue or discussion for feedback, ideas, or collaboration.
 
-DeepTutor 是一个由 [HKUDS](https://github.com/HKUDS) 团队中的 [Bingxi Zhao](https://github.com/pancacake) 主导的开源项目，以**完全开源的形式**持续迭代，与社区共同构建。迄今为止，我们**没有**任何形式的付费在线产品。欢迎通过 **bingxizhao39@gmail.com** 联系我们，探讨想法或合作。
+### 🙏 Appreciation
 
-### 🙏 致谢
-
-衷心感谢香港大学数据智能实验室主任 [**Chao Huang**](https://sites.google.com/view/chaoh) 的大力支持，以及 HKUDS 实验室同学们的热心相助 — 特别是 [**Jiahao Zhang**](https://github.com/zzhtx258)、[**Zirui Guo**](https://github.com/LarFii) 和 [**Xubin Ren**](https://github.com/Re-bin)。我们也对**开源社区**深表感激：你们的 Star、Issue、Pull Request 和讨论，每天都在塑造 DeepTutor。
-
-DeepTutor 也站在众多优秀开源项目的肩膀上，它们给予了我们工具和灵感：
-
-| 项目 | 角色 / 启发 |
-|:---|:---|
-| [**LlamaIndex**](https://github.com/run-llama/llama_index) | RAG 流水线和文档索引基础 |
-| [**nanobot**](https://github.com/HKUDS/nanobot) | 驱动原版 TutorBot 的超轻量智能体引擎 *(HKUDS)* |
-| [**LightRAG**](https://github.com/HKUDS/LightRAG) | 简单快速的 RAG *(HKUDS)* |
-| [**AutoAgent**](https://github.com/HKUDS/AutoAgent) | 零代码智能体框架 *(HKUDS)* |
-| [**AI-Researcher**](https://github.com/HKUDS/AI-Researcher) | 自动化研究流水线 *(HKUDS)* |
-| [**OpenClaw**](https://github.com/openclaw/openclaw) | 支撑 ClawHub 的开放智能体网关与技能生态 |
-| [**Codex**](https://github.com/openai/codex) | 启发我们 CLI 工作流的智能体原生编程 CLI |
-| [**Claude Code**](https://github.com/anthropics/claude-code) | 启发 DeepTutor 智能体循环的智能体编程 CLI |
-| [**ManimCat**](https://github.com/Wing900/ManimCat) | Math Animator 的 AI 驱动数学动画生成 |
+We are deeply grateful to the open-source community for the tools and libraries that power Wenjin.
 
 ### 🗺️ 路线图与贡献
 
-我们希望 DeepTutor 持续迭代与进步 — 并最终成为我们回馈开源社区的礼物。我们的[**路线图**](https://github.com/HKUDS/DeepTutor/issues/498)持续更新；欢迎在那里为议题投票或提出新想法。如果你想贡献，请查看[**贡献指南**](../../CONTRIBUTING.md)，了解分支策略、编码规范及参与方式。
+我们希望 Wenjin 持续迭代与进步 — 并最终成为我们回馈开源社区的礼物。我们的[**路线图**](https://github.com/Tangfgjk/EduAgent/issues/498)持续更新；欢迎在那里为议题投票或提出新想法。如果你想贡献，请查看[**贡献指南**](../../CONTRIBUTING.md)，了解分支策略、编码规范及参与方式。
 
 <div align="center">
 
-我们希望 DeepTutor 成为送给社区的一份礼物。🎁
+我们希望 Wenjin 成为送给社区的一份礼物。🎁
 
 最近整合的贡献请参阅[开发分支贡献者名单](../../CONTRIBUTORS.md)。
 
-<a href="https://github.com/HKUDS/DeepTutor/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=HKUDS/DeepTutor&max=999" alt="贡献者" />
+<a href="https://github.com/Tangfgjk/EduAgent/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Tangfgjk/EduAgent&max=999" alt="贡献者" />
 </a>
 
 </div>
 
 <p align="center">
- <a href="https://www.star-history.com/hkuds/deeptutor">
+ <a href="https://www.star-history.com/tangfgjk/eduagent">
   <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" />
-   <img alt="Star History 排名" src="https://api.star-history.com/badge?repo=HKUDS/DeepTutor" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent" />
+   <img alt="Star History 排名" src="https://api.star-history.com/badge?repo=Tangfgjk/EduAgent" />
   </picture>
  </a>
 </p>
@@ -776,7 +748,7 @@ DeepTutor 也站在众多优秀开源项目的肩膀上，它们给予了我们�
 基于 [Apache License 2.0](../../LICENSE) 许可证。
 
 <p>
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=HKUDS.DeepTutor&style=for-the-badge&color=00d4ff" alt="访问量">
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=Tangfgjk.EduAgent&style=for-the-badge&color=00d4ff" alt="访问量">
 </p>
 
 </div>

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.tools.exec_tool import ExecTool
+from wenjin.tools.exec_tool import ExecTool
 
 
 def test_exec_prompt_does_not_recommend_posix_filters_as_portable_commands() -> None:

@@ -14,9 +14,9 @@ from types import SimpleNamespace
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.api.routers.auth import SetRoleRequest
-from deeptutor.multi_user.context import user_from_token_payload
-from deeptutor.multi_user.models import VALID_ROLES, normalize_role
+from wenjin.api.routers.auth import SetRoleRequest
+from wenjin.multi_user.context import user_from_token_payload
+from wenjin.multi_user.models import VALID_ROLES, normalize_role
 
 # ---------------------------------------------------------------- models
 
@@ -44,8 +44,8 @@ def test_normalize_role_honors_custom_default():
 
 
 def test_set_role_accepts_legal_roles_and_readback_preserves_them(seed_user):
-    from deeptutor.multi_user.identity import load_users
-    from deeptutor.services.auth import set_role
+    from wenjin.multi_user.identity import load_users
+    from wenjin.services.auth import set_role
 
     seed_user("alice", "password1234")
     seed_user("bob", "password1234")
@@ -58,8 +58,8 @@ def test_set_role_accepts_legal_roles_and_readback_preserves_them(seed_user):
 
 
 def test_set_role_rejects_unknown_roles(mu_isolated_root):
-    from deeptutor.multi_user.identity import load_users
-    from deeptutor.services.auth import set_role
+    from wenjin.multi_user.identity import load_users
+    from wenjin.services.auth import set_role
 
     with pytest.raises(ValueError):
         set_role("alice", "superadmin")
@@ -68,8 +68,8 @@ def test_set_role_rejects_unknown_roles(mu_isolated_root):
 
 @pytest.mark.parametrize("role", ["teacher", "student"])
 def test_set_role_accepts_new_roles_and_round_trips(seed_user, role):
-    from deeptutor.multi_user.identity import load_users
-    from deeptutor.services.auth import set_role
+    from wenjin.multi_user.identity import load_users
+    from wenjin.services.auth import set_role
 
     seed_user("carol", "password1234")
     assert set_role("carol", role) is True
@@ -79,7 +79,7 @@ def test_set_role_accepts_new_roles_and_round_trips(seed_user, role):
 
 
 def test_corrupted_stored_role_degrades_to_user_on_load(mu_isolated_root):
-    from deeptutor.multi_user import identity
+    from wenjin.multi_user import identity
 
     identity.USERS_FILE.parent.mkdir(parents=True, exist_ok=True)
     # "bob" is a non-first account, so its canonical default is "user"; the

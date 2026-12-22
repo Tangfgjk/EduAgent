@@ -1,1 +1,1 @@
-"""Minimal dependency-free DeepTutor plugin worker."""
+"""Minimal dependency-free Wenjin plugin worker."""

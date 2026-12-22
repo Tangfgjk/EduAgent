@@ -1,4 +1,4 @@
-"""Lifecycle edge cases for ``deeptutor.runtime.launcher``.
+"""Lifecycle edge cases for ``wenjin.runtime.launcher``.
 
 Covers the tree-termination path (``_terminate`` / ``_send_tree_signal``),
 port-listener cleanup (``_kill_port_listeners``) and marker-file corruption
@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.runtime import launcher
+from wenjin.runtime import launcher
 
 
 class _FakeProcess:
@@ -273,7 +273,7 @@ def test_packaged_web_cache_rebuilds_when_marker_is_corrupt(tmp_path: Path) -> N
     cache.mkdir(parents=True)
     (cache / "server.js").write_text("stale build", encoding="utf-8")
     (cache / "orphan.txt").write_text("stale orphan", encoding="utf-8")
-    marker = cache / ".deeptutor-web-runtime.json"
+    marker = cache / ".wenjin-web-runtime.json"
     marker.write_text("{not valid json", encoding="utf-8")
 
     result = launcher._copy_packaged_web_if_needed(

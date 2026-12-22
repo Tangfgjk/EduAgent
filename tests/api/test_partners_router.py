@@ -24,7 +24,7 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture
 def isolated_root(tmp_path, monkeypatch) -> Path:
-    from deeptutor.multi_user import paths
+    from wenjin.multi_user import paths
 
     project_root = tmp_path
     admin_root = (project_root / "data").resolve()
@@ -39,11 +39,11 @@ def isolated_root(tmp_path, monkeypatch) -> Path:
 
 @pytest.fixture
 def client(isolated_root, monkeypatch) -> TestClient:
-    from deeptutor.api.routers import auth as auth_module
-    import deeptutor.api.routers.partners as partners_router_mod
-    from deeptutor.multi_user.context import reset_current_user, set_current_user
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    from deeptutor.services.partners.manager import PartnerManager
+    from wenjin.api.routers import auth as auth_module
+    import wenjin.api.routers.partners as partners_router_mod
+    from wenjin.multi_user.context import reset_current_user, set_current_user
+    from wenjin.multi_user.models import CurrentUser, UserScope
+    from wenjin.services.partners.manager import PartnerManager
 
     # This fixture mounts the router into a fresh app with a synthetic owner.
     # Explicitly disable auth so the deployment's global setting cannot leak in.
@@ -88,7 +88,7 @@ def _create(client: TestClient, **overrides):
 
 class TestCreate:
     def test_workspace_binding_is_persisted_and_can_be_cleared(self, client):
-        from deeptutor.services.workspace import get_content_workspace_service
+        from wenjin.services.workspace import get_content_workspace_service
 
         workspace = get_content_workspace_service().create_workspace("Partner research")
         workspace_id = workspace["workspace_id"]
@@ -112,7 +112,7 @@ class TestCreate:
         assert client.get("/api/partners/ada").json()["workspace_id"] == ""
 
     def test_rejects_unavailable_system_and_archived_workspaces_before_creation(self, client):
-        from deeptutor.services.workspace import get_content_workspace_service
+        from wenjin.services.workspace import get_content_workspace_service
 
         service = get_content_workspace_service()
         archived = service.create_workspace("Archived")
@@ -122,7 +122,7 @@ class TestCreate:
             assert client.get("/api/partners/ada").status_code == 404
 
     def test_rejects_assets_that_would_be_unused_by_shared_workspace(self, client):
-        from deeptutor.services.workspace import get_content_workspace_service
+        from wenjin.services.workspace import get_content_workspace_service
 
         row = get_content_workspace_service().create_workspace("Shared")
         result = _create(client, workspace_id=row["workspace_id"], assets={"skills": ["pdf"]})
@@ -154,7 +154,7 @@ class TestCreate:
         assert client.get("/api/partners/bob").json()["mcp_tools"] is None
 
     def test_chat_draft_confirmation_uses_the_same_creation_transaction(self, client):
-        from deeptutor.services.partners.drafts import PartnerDraftStore
+        from wenjin.services.partners.drafts import PartnerDraftStore
 
         draft = PartnerDraftStore().create(
             {
@@ -190,8 +190,8 @@ class TestChannelOnboarding:
     def _install_feishu_manager(self, monkeypatch) -> None:
         from urllib.parse import parse_qs
 
-        from deeptutor.api.routers import partners as router_mod
-        from deeptutor.services.partners.channel_onboarding import (
+        from wenjin.api.routers import partners as router_mod
+        from wenjin.services.partners.channel_onboarding import (
             ChannelOnboardingManager,
         )
 
@@ -265,7 +265,7 @@ class TestChannelOnboarding:
     def test_channel_runtime_qr_output_is_available_to_the_webui(self, client):
         from types import SimpleNamespace
 
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         assert _create(client).status_code == 200
         manager = router_mod.get_partner_manager()
@@ -358,10 +358,10 @@ class TestChannelOnboarding:
         not discriminate at all: ``require_auth`` alone answers 401, so a route
         that had lost its partner gate would still look protected.
         """
-        from deeptutor.api import main as api_main
-        from deeptutor.api.routers import auth as auth_module
-        from deeptutor.api.routers import partners as partners_module
-        from deeptutor.services import auth as auth_service
+        from wenjin.api import main as api_main
+        from wenjin.api.routers import auth as auth_module
+        from wenjin.api.routers import partners as partners_module
+        from wenjin.services import auth as auth_service
 
         assert any(
             route.path == "/{partner_id}/channel-onboarding/start"
@@ -406,7 +406,7 @@ class TestChannelOnboarding:
         ``routes``, not the mounted app's: the FastAPI 0.141 nesting change
         that rules out asserting against ``api_main.app`` does not touch this.
         """
-        from deeptutor.api.routers import partners as partners_module
+        from wenjin.api.routers import partners as partners_module
 
         # Writing or reading channel credentials is configuration, so these
         # must be manage-gated specifically; use rights are not enough.
@@ -501,7 +501,7 @@ class TestConfigAndSoul:
         # A tool the admin turned off in Settings → Chat → Tools must not
         # appear in the partner Mind picker — the two surfaces share one pool.
         # (``client`` already activates the ``isolated_root`` path isolation.)
-        from deeptutor.multi_user.paths import get_admin_path_service
+        from wenjin.multi_user.paths import get_admin_path_service
 
         path = get_admin_path_service().get_settings_file("interface")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -713,7 +713,7 @@ class TestHistory:
         ).status_code == 404
 
     def test_history_pages_reach_the_beginning_with_stable_cursor(self, client):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         _create(client)
         store = router_mod.get_partner_manager().session_store("ada")
@@ -754,9 +754,9 @@ class TestHistory:
 
 class TestWebContinuity:
     def test_websocket_admission_and_stale_selection_frames(self, client, monkeypatch):
-        from deeptutor.api.routers import partners as router_mod
-        from deeptutor.multi_user.models import LOCAL_ADMIN_ID
-        from deeptutor.services.partners.web_continuity import set_web_continuity
+        from wenjin.api.routers import partners as router_mod
+        from wenjin.multi_user.models import LOCAL_ADMIN_ID
+        from wenjin.services.partners.web_continuity import set_web_continuity
 
         with client:
             _create(client, start=False)
@@ -788,7 +788,7 @@ class TestWebContinuity:
                 assert socket.receive_json() == {"type": "done"}
 
     def test_http_send_rejects_stale_selected_key(self, client, monkeypatch):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         seen: list[str] = []
         with client:
@@ -818,7 +818,7 @@ class TestWebContinuity:
         assert seen == ["valid"]
 
     def test_legacy_colon_key_is_canonical_across_pointer_and_session_list(self, client):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         _create(client)
         store = router_mod.get_partner_manager().session_store("ada")
@@ -838,7 +838,7 @@ class TestWebContinuity:
         assert deleted.json()["active_session_key"] not in {None, "web_abc"}
 
     def test_busy_turn_prevents_lifecycle_and_pointer_move(self, client):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         _create(client)
         mgr = router_mod.get_partner_manager()
@@ -877,7 +877,7 @@ class TestWebContinuity:
         assert client.get("/api/partners/ada/web-continuity").json()["session_key"] == "web-active"
 
     def test_invalid_branch_target_does_not_archive_source(self, client):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         _create(client)
         store = router_mod.get_partner_manager().session_store("ada")
@@ -891,7 +891,7 @@ class TestWebContinuity:
         assert summary["archived"] is False
 
     def test_opt_in_is_per_account_even_for_admins(self, client, monkeypatch):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         _create(client)
         assert client.get("/api/partners/ada/web-continuity").json() == {
@@ -931,7 +931,7 @@ class TestWebContinuity:
         }
 
     def test_lifecycle_keeps_enabled_selection_valid(self, client):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         _create(client)
         store = router_mod.get_partner_manager().session_store("ada")
@@ -983,7 +983,7 @@ class TestChatAttachments:
     def test_web_chat_lazily_starts_partner_without_enabling_boot_start(
         self, client, monkeypatch, isolated_root
     ):
-        from deeptutor.api.routers import partners as router_mod
+        from wenjin.api.routers import partners as router_mod
 
         with client:
             assert _create(client, start=False).status_code == 200
@@ -1005,7 +1005,7 @@ class TestChatAttachments:
         assert data["auto_start"] is False
 
     def test_code_redeem_list_and_unlink_roundtrip(self, client):
-        from deeptutor.services.partners.links import redeem_link_code
+        from wenjin.services.partners.links import redeem_link_code
 
         assert _create(client).status_code == 200
         issued = client.post("/api/partners/ada/links/code")
@@ -1038,7 +1038,7 @@ class TestChatAttachments:
         assert data["auto_start"] is False
 
     def test_materialize_partner_attachment_writes_partner_media(self, isolated_root):
-        from deeptutor.api.routers.partners import (
+        from wenjin.api.routers.partners import (
             ChatAttachmentRequest,
             _materialize_partner_attachments,
         )
@@ -1064,18 +1064,18 @@ class TestChatAttachments:
 
 @pytest.mark.asyncio
 async def test_legacy_consultation_lookup_requires_unique_visible_registry_match(monkeypatch):
-    from deeptutor.api.routers import partners as router
-    from deeptutor.services.subagent import sessions
+    from wenjin.api.routers import partners as router
+    from wenjin.services.subagent import sessions
 
     monkeypatch.setattr(
         router, "visible_partners", lambda: [{"partner_id": "frank", "name": "Frank"}]
     )
     monkeypatch.setattr(
-        sessions, "get_session", lambda key: "dt-native" if key == "chat::partner:frank" else None
+        sessions, "get_session", lambda key: "wj-native" if key == "chat::partner:frank" else None
     )
     assert await router.get_partner_consultation_session("chat", "Frank") == {
         "partner_id": "frank",
-        "session_key": "dt-native",
+        "session_key": "wj-native",
     }
     assert await router.get_partner_consultation_session("other-chat", "Frank") is None
     monkeypatch.setattr(router, "visible_partners", lambda: [])
@@ -1085,5 +1085,5 @@ async def test_legacy_consultation_lookup_requires_unique_visible_registry_match
         "visible_partners",
         lambda: [{"partner_id": "one", "name": "Frank"}, {"partner_id": "two", "name": "Frank"}],
     )
-    monkeypatch.setattr(sessions, "get_session", lambda key: "dt-native")
+    monkeypatch.setattr(sessions, "get_session", lambda key: "wj-native")
     assert await router.get_partner_consultation_session("chat", "Frank") is None

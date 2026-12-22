@@ -111,6 +111,6 @@ SQLite 在原有题目写入时自动收集错题，不要求每个来源单独�
 
 ## Implementation and verification
 
-- [deeptutor/services/practice/](../deeptutor/services/practice/)
-- [deeptutor/api/routers/practice.py](../deeptutor/api/routers/practice.py)
+- [wenjin/services/practice/](../wenjin/services/practice/)
+- [wenjin/api/routers/practice.py](../wenjin/api/routers/practice.py)
 - [tests/api/test_practice.py](../tests/api/test_practice.py)

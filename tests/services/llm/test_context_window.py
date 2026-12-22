@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.services.llm.context_window import (
+from wenjin.services.llm.context_window import (
     DEFAULT_CONTEXT_WINDOW_FALLBACK,
     LARGE_CONTEXT_MODEL_DEFAULT,
     looks_like_large_context_model,

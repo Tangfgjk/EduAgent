@@ -4,12 +4,12 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from deeptutor.agents.math_animator.agents.code_generator_agent import (
+from wenjin.agents.math_animator.agents.code_generator_agent import (
     CodeGeneratorAgent,
     GeneratedCodeOutputError,
 )
-from deeptutor.agents.math_animator.models import ConceptAnalysis, SceneDesign
-from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+from wenjin.agents.math_animator.models import ConceptAnalysis, SceneDesign
+from wenjin.services.llm.reasoning_params import RETRY_REASONING_EFFORT
 
 
 def _agent(monkeypatch: pytest.MonkeyPatch, responses: list[str]) -> CodeGeneratorAgent:
@@ -41,7 +41,7 @@ async def test_code_generation_retries_empty_or_reasoning_only_output(
         sleeps.append(delay)
 
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.agents.code_generator_agent.asyncio.sleep",
+        "wenjin.agents.math_animator.agents.code_generator_agent.asyncio.sleep",
         fake_sleep,
     )
     agent = _agent(
@@ -70,7 +70,7 @@ async def test_code_generation_fails_clearly_after_structured_retries(
         return None
 
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.agents.code_generator_agent.asyncio.sleep",
+        "wenjin.agents.math_animator.agents.code_generator_agent.asyncio.sleep",
         fake_sleep,
     )
     responses = ["{}"] * (retries + 1)
@@ -104,7 +104,7 @@ async def test_truncated_generation_grows_the_budget_and_asks_for_less_reasoning
         return None
 
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.agents.code_generator_agent.asyncio.sleep",
+        "wenjin.agents.math_animator.agents.code_generator_agent.asyncio.sleep",
         fake_sleep,
     )
     agent = _agent(monkeypatch, [])

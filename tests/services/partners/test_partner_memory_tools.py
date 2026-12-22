@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.paths import get_admin_path_service, user_context
-from deeptutor.partners.config.paths import get_partner_sessions_dir, get_partner_workspace
-from deeptutor.services.partners.scope import partner_user
-from deeptutor.services.partners.sessions import PartnerSessionStore
-from deeptutor.tools.partner_memory import (
+from wenjin.multi_user.paths import get_admin_path_service, user_context
+from wenjin.partners.config.paths import get_partner_sessions_dir, get_partner_workspace
+from wenjin.services.partners.scope import partner_user
+from wenjin.services.partners.sessions import PartnerSessionStore
+from wenjin.tools.partner_memory import (
     PartnerMemorizeTool,
     PartnerReadTool,
     PartnerSearchTool,
@@ -32,7 +32,7 @@ def _run(coro):
 @pytest.fixture(autouse=True)
 def _fresh_memory_singleton(monkeypatch):
     """Each test gets a fresh MemoryStore so its write locks don't leak."""
-    from deeptutor.services.memory import store
+    from wenjin.services.memory import store
 
     monkeypatch.setattr(store, "_singleton", None)
 
@@ -92,13 +92,13 @@ def test_read_own_does_not_leak_into_owner(partners_root: Path) -> None:
 
 
 def test_assigned_users_get_private_relationship_memory(partners_root: Path) -> None:
-    from deeptutor.multi_user.models import CurrentUser
-    from deeptutor.multi_user.paths import get_current_path_service, scope_for_user
-    from deeptutor.partners.config.paths import (
+    from wenjin.multi_user.models import CurrentUser
+    from wenjin.multi_user.paths import get_current_path_service, scope_for_user
+    from wenjin.partners.config.paths import (
         get_partner_user_sessions_dir,
         get_partner_user_workspace,
     )
-    from deeptutor.services.partners.interaction import (
+    from wenjin.services.partners.interaction import (
         build_partner_turn_context,
         partner_turn_context,
     )

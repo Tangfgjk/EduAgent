@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.rag.index_versioning import EmbeddingSignature
+from wenjin.services.rag.index_versioning import EmbeddingSignature
 
 
 def _signature() -> EmbeddingSignature:
@@ -22,9 +22,9 @@ def _signature() -> EmbeddingSignature:
 async def test_reindex_receipt_excludes_a_file_skipped_by_parsing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import pipeline as pipeline_module
-    from deeptutor.services.rag.pipelines.llamaindex import storage as storage_module
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.services.rag.pipelines.llamaindex import pipeline as pipeline_module
+    from wenjin.services.rag.pipelines.llamaindex import storage as storage_module
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     raw_dir = tmp_path / "kb" / "raw"
     raw_dir.mkdir(parents=True)
@@ -62,8 +62,8 @@ async def test_incremental_add_migrates_matching_legacy_index_to_flat_version(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import storage as storage_module
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.services.rag.pipelines.llamaindex import storage as storage_module
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     sig = _signature()
     kb_dir = tmp_path / "kb"
@@ -134,8 +134,8 @@ async def test_incremental_add_migrates_matching_legacy_index_to_flat_version(
 def test_hybrid_retriever_uses_official_query_fusion_when_bm25_available(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
-    from deeptutor.services.rag.pipelines.llamaindex.config import RetrievalConfig
+    from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
+    from wenjin.services.rag.pipelines.llamaindex.config import RetrievalConfig
 
     captured: dict[str, object] = {}
 
@@ -179,8 +179,8 @@ def test_hybrid_retriever_uses_official_query_fusion_when_bm25_available(
 def test_hybrid_retriever_falls_back_to_vector_when_bm25_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
-    from deeptutor.services.rag.pipelines.llamaindex.config import RetrievalConfig
+    from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
+    from wenjin.services.rag.pipelines.llamaindex.config import RetrievalConfig
 
     calls: list[int] = []
 
@@ -205,7 +205,7 @@ def test_hybrid_retriever_falls_back_to_vector_when_bm25_missing(
 def test_bm25_retriever_overrides_persisted_top_k(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
+    from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
 
     persist_dir = tmp_path / retriever_module.BM25_PERSIST_DIRNAME
     persist_dir.mkdir()
@@ -229,7 +229,7 @@ def test_bm25_retriever_overrides_persisted_top_k(
 def test_bm25_persistence_drops_stale_sidecar_on_rebuild_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
+    from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
 
     persist_dir = tmp_path / retriever_module.BM25_PERSIST_DIRNAME
     persist_dir.mkdir()
@@ -247,9 +247,9 @@ def test_bm25_persistence_drops_stale_sidecar_on_rebuild_failure(
 
 
 def test_retrieval_config_reads_profile_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import config as config_module
+    from wenjin.services.rag.pipelines.llamaindex import config as config_module
 
-    monkeypatch.setenv("DEEPTUTOR_RAG_RETRIEVAL_PROFILE", " vector ")
+    monkeypatch.setenv("WENJIN_RAG_RETRIEVAL_PROFILE", " vector ")
 
     config = config_module.retrieval_config_from_env()
 
@@ -261,7 +261,7 @@ def test_retrieval_config_reads_profile_from_env(monkeypatch: pytest.MonkeyPatch
 
 
 def test_bm25_available_reflects_the_import_check(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
+    from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
 
     monkeypatch.setattr(retriever_module, "_import_bm25_retriever", lambda: object)
     assert retriever_module.bm25_available() is True
@@ -273,7 +273,7 @@ def test_bm25_available_reflects_the_import_check(monkeypatch: pytest.MonkeyPatc
 def test_effective_profile_degrades_hybrid_to_vector_without_bm25(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
+    from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
 
     monkeypatch.setattr(retriever_module, "_import_bm25_retriever", lambda: None)
     assert retriever_module.effective_retrieval_profile("hybrid") == "vector"
@@ -289,8 +289,8 @@ def test_hybrid_fallback_to_vector_warns_instead_of_staying_silent(
 ) -> None:
     import logging
 
-    from deeptutor.services.rag.pipelines.llamaindex import retrievers as retriever_module
-    from deeptutor.services.rag.pipelines.llamaindex.config import RetrievalConfig
+    from wenjin.services.rag.pipelines.llamaindex import retrievers as retriever_module
+    from wenjin.services.rag.pipelines.llamaindex.config import RetrievalConfig
 
     class _FakeIndex:
         def as_retriever(self, similarity_top_k: int):

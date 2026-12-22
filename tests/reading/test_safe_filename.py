@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.reading.store import _safe_filename
+from wenjin.reading.store import _safe_filename
 
 
 def test_long_name_keeps_its_extension() -> None:

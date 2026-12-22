@@ -7,11 +7,11 @@ import json
 import httpx
 import pytest
 
-from deeptutor.services.config.provider_runtime import STT_PROVIDERS, TTS_PROVIDERS
-from deeptutor.services.voice.adapters.mistral import MistralSTTAdapter, MistralTTSAdapter
-from deeptutor.services.voice.adapters.xai import XaiSTTAdapter, XaiTTSAdapter
-from deeptutor.services.voice.config import STTConfig, TTSConfig
-from deeptutor.services.voice.options import voice_options
+from wenjin.services.config.provider_runtime import STT_PROVIDERS, TTS_PROVIDERS
+from wenjin.services.voice.adapters.mistral import MistralSTTAdapter, MistralTTSAdapter
+from wenjin.services.voice.adapters.xai import XaiSTTAdapter, XaiTTSAdapter
+from wenjin.services.voice.config import STTConfig, TTSConfig
+from wenjin.services.voice.options import voice_options
 
 
 def transport(monkeypatch, handler):
@@ -174,7 +174,7 @@ async def test_mistral_stt_transcribes_directly_without_remote_upload(monkeypatc
 
 @pytest.mark.asyncio
 async def test_mistral_error_does_not_echo_upstream_body(monkeypatch):
-    from deeptutor.services.voice.base import VoiceProviderHTTPError
+    from wenjin.services.voice.base import VoiceProviderHTTPError
 
     transport(monkeypatch, lambda request: httpx.Response(401, text="secret-recording-content"))
     with pytest.raises(VoiceProviderHTTPError) as caught:

@@ -16,14 +16,14 @@ describe('notebook format previews', () => {
   })
   it('shows a linked page title and keeps the three task layouts distinct', () => {
     const { container, rerender } = render(<NoteBlockPreview kind="pageLink" title="My research" />)
-    expect(container.querySelector('.dt-note-preview-page-link')?.textContent).toBe('My research')
+    expect(container.querySelector('.wj-note-preview-page-link')?.textContent).toBe('My research')
     rerender(<NoteBlockPreview kind="task_table" />)
     expect(container.querySelector('table')).not.toBeNull()
     rerender(<NoteBlockPreview kind="task_board" />)
     expect(container.querySelectorAll('article')).toHaveLength(2)
     expect(container.querySelector('table')).toBeNull()
     rerender(<NoteBlockPreview kind="task_list" />)
-    expect(container.querySelectorAll('.dt-note-preview-checkbox')).toHaveLength(2)
+    expect(container.querySelectorAll('.wj-note-preview-checkbox')).toHaveLength(2)
   })
   it('keeps inline formulas inline and isolates invalid or untrusted TeX', () => {
     const { container, rerender } = render(

@@ -595,16 +595,16 @@ export function MasteryStudy({
       {/* 「精通之路 / the path / the waypoint」 and the session's controls go
           up into the page bar; without one this row keeps them, with its own
           way back to the path. */}
-      <header className="dt-study-head flex h-[56px] shrink-0 items-center gap-1 bg-[var(--background)] px-3 sm:px-4">
+      <header className="wj-study-head flex h-[56px] shrink-0 items-center gap-1 bg-[var(--background)] px-3 sm:px-4">
         {locationInBar ? (
           <PageBarSlot name="instance">
             <MasteryPathCrumb id={pathId} label={displayName} bare />
             {sessionMode === "study" ? (
               <>
-                <span aria-hidden className="dt-crumb-sep">
+                <span aria-hidden className="wj-crumb-sep">
                   /
                 </span>
-                <span className="dt-crumb-tail">{waypoint.name}</span>
+                <span className="wj-crumb-tail">{waypoint.name}</span>
               </>
             ) : null}
           </PageBarSlot>
@@ -756,7 +756,7 @@ export function MasteryStudy({
                     someone scrolled halfway down, not by someone looking at a
                     blank screen. */}
                 {MODE_PRESENTATION[sessionMode].noteKey && (
-                  <p className="mb-6 rounded-xl bg-[rgb(var(--dt-ink,55_53_47)/0.035)] px-3.5 py-2.5 text-[12px] leading-5 text-[var(--muted-foreground)]">
+                  <p className="mb-6 rounded-xl bg-[rgb(var(--wj-ink,55_53_47)/0.035)] px-3.5 py-2.5 text-[12px] leading-5 text-[var(--muted-foreground)]">
                     {t(MODE_PRESENTATION[sessionMode].noteKey)}
                   </p>
                 )}
@@ -811,7 +811,7 @@ export function MasteryStudy({
                             type="button"
                             onClick={() => startFromPrompt(label)}
                             disabled={state.isStreaming || sessionLoading}
-                            className="group rounded-[14px] bg-[rgb(var(--dt-ink,55_53_47)/0.03)] p-4 text-left transition hover:-translate-y-0.5 hover:bg-[rgb(var(--dt-ink,55_53_47)/0.055)] disabled:opacity-50"
+                            className="group rounded-[14px] bg-[rgb(var(--wj-ink,55_53_47)/0.03)] p-4 text-left transition hover:-translate-y-0.5 hover:bg-[rgb(var(--wj-ink,55_53_47)/0.055)] disabled:opacity-50"
                           >
                             <Icon className="h-4 w-4 text-[var(--primary)]" />
                             <span className="mt-3 block text-xs font-medium leading-5 text-[var(--foreground)]">

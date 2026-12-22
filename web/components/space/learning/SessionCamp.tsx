@@ -40,8 +40,8 @@ export function SessionCamp({
     // dozens of sessions. It takes whatever height is left in the column and
     // scrolls inside, so a long history can never push the rest of the
     // dashboard off screen.
-    <aside className="dt-panel lg:flex-1">
-      <div className="dt-panel-head">
+    <aside className="wj-panel lg:flex-1">
+      <div className="wj-panel-head">
         <div className="flex w-full items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <h2>{t("Mastery sessions")}</h2>
@@ -58,14 +58,14 @@ export function SessionCamp({
           <button
             type="button"
             onClick={() => openStudy()}
-            className="dt-quiet-button is-icon -mr-2 h-7 w-7"
+            className="wj-quiet-button is-icon -mr-2 h-7 w-7"
             aria-label={t("Start a new learning session")}
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
-      <div className="dt-panel-body flex-1 overflow-y-auto">
+      <div className="wj-panel-body flex-1 overflow-y-auto">
         {loading ? (
           <div className="flex min-h-28 items-center justify-center text-[var(--muted-foreground)]">
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -100,7 +100,7 @@ export function SessionCamp({
                   key={session.session_id}
                   type="button"
                   onClick={() => openStudy(session.session_id)}
-                  className="dt-panel-row group"
+                  className="wj-panel-row group"
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${
@@ -137,7 +137,7 @@ export function SessionCamp({
             <button
               type="button"
               onClick={() => openStudy()}
-              className="dt-panel-row mt-1 text-[12.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              className="wj-panel-row mt-1 text-[12.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
             >
               <Plus className="h-3.5 w-3.5" />
               {t("Start from a fresh angle")}

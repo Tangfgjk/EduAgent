@@ -76,47 +76,47 @@ export default function NoteInsertMenu({
   return (
     <div
       ref={root}
-      className={`dt-note-insert-menu preview-${previewSide}`}
+      className={`wj-note-insert-menu preview-${previewSide}`}
       onMouseLeave={() => setHover(null)}
     >
-      <div className="dt-note-menu-hint">
+      <div className="wj-note-menu-hint">
         <Search size={13} />
         {t('Type to filter blocks')}
       </div>
       <div
         ref={list}
         id="bn-suggestion-menu"
-        className="dt-note-menu-items"
+        className="wj-note-menu-items"
         role="listbox"
         aria-label={t('Insert block')}
       >
         {!items.length && (
-          <p className="dt-note-hint">
+          <p className="wj-note-hint">
             {t(loadingState === 'loaded' ? 'No matching blocks' : 'Loading…')}
           </p>
         )}
         {items.map((item, i) => (
           <div key={`${item.title}-${i}`}>
             {(i === 0 || item.group !== items[i - 1].group) && (
-              <div className="dt-note-menu-group">{item.group || t('Pages')}</div>
+              <div className="wj-note-menu-group">{item.group || t('Pages')}</div>
             )}
             <button
               role="option"
               id={`bn-suggestion-menu-item-${i}`}
               aria-selected={i === index}
-              aria-describedby={item.subtext ? `dt-note-menu-description-${i}` : undefined}
+              aria-describedby={item.subtext ? `wj-note-menu-description-${i}` : undefined}
               data-index={i}
               className={i === index ? 'selected' : ''}
               onMouseEnter={() => setHover({ index: i, signature })}
               onMouseDown={e => e.preventDefault()}
               onClick={() => onItemClick?.(item)}
             >
-              <span className="dt-note-menu-icon">{item.icon || <FileText size={19} />}</span>
+              <span className="wj-note-menu-icon">{item.icon || <FileText size={19} />}</span>
               <span>{item.title}</span>
               {item.shortcut && <kbd>{item.shortcut}</kbd>}
             </button>
             {item.subtext && (
-              <span className="sr-only" id={`dt-note-menu-description-${i}`}>
+              <span className="sr-only" id={`wj-note-menu-description-${i}`}>
                 {item.subtext}
               </span>
             )}
@@ -134,8 +134,8 @@ export default function NoteInsertMenu({
         </span>
       </footer>
       {selected && (
-        <aside className={`dt-note-menu-preview ${previewSide}`} aria-hidden="true">
-          <div className="dt-note-preview-example" data-preview-kind={selected.preview}>
+        <aside className={`wj-note-menu-preview ${previewSide}`} aria-hidden="true">
+          <div className="wj-note-preview-example" data-preview-kind={selected.preview}>
             <NoteBlockPreview kind={selected.preview} title={selected.previewTitle} />
           </div>
           <strong>{selected.title}</strong>

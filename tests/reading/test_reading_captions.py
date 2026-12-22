@@ -14,9 +14,9 @@ import random
 from PIL import Image as PILImage
 import pytest
 
-from deeptutor.reading import captions as captions_module
-from deeptutor.reading.models import ReadingError
-from deeptutor.reading.store import ReadingStore
+from wenjin.reading import captions as captions_module
+from wenjin.reading.models import ReadingError
+from wenjin.reading.store import ReadingStore
 
 _MATERIAL_ID = "a" * 16
 
@@ -104,8 +104,8 @@ async def test_existing_captions_are_skipped(
 async def test_missing_captions_reuse_cache_but_force_refreshes(store, monkeypatch, tmp_path):
     from types import SimpleNamespace
 
-    from deeptutor.services.llm import image_caption_cache
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.services.llm import image_caption_cache
+    from wenjin.services.llm.config import LLMConfig
 
     stub = _StubClient()
     stub.config = LLMConfig(model="vision-test", api_key="test-key")

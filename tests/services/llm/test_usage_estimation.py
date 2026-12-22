@@ -6,8 +6,8 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from deeptutor.services.llm import metrics
-from deeptutor.services.llm.usage_estimation import (
+from wenjin.services.llm import metrics
+from wenjin.services.llm.usage_estimation import (
     ESTIMATED_IMAGE_TOKENS,
     estimate_prompt_tokens,
 )
@@ -91,7 +91,7 @@ def test_image_looking_text_and_tool_arguments_are_not_removed():
 
 @pytest.mark.parametrize("reported", [False, True])
 def test_meter_uses_bounded_fallback_but_provider_usage_wins(tmp_path, monkeypatch, reported):
-    from deeptutor.services.llm import usage_ledger
+    from wenjin.services.llm import usage_ledger
 
     monkeypatch.setattr(usage_ledger, "ledger_path", lambda: tmp_path / "usage.sqlite3")
     collector = metrics.TurnUsage(session_id="synthetic", turn_id="turn")
@@ -123,7 +123,7 @@ def test_meter_uses_bounded_fallback_but_provider_usage_wins(tmp_path, monkeypat
 
 @pytest.mark.asyncio
 async def test_stream_without_usage_aggregates_calls_once(tmp_path, monkeypatch):
-    from deeptutor.services.llm import usage_ledger
+    from wenjin.services.llm import usage_ledger
 
     monkeypatch.setattr(usage_ledger, "ledger_path", lambda: tmp_path / "usage.sqlite3")
     messages = [{"role": "user", "content": [image_part("A" * 5000, "chat")]}]

@@ -6,20 +6,20 @@ import asyncio
 
 import pytest
 
-from deeptutor.capabilities.reading.capability import ReadingCapability
-from deeptutor.capabilities.reading.tools import (
+from wenjin.capabilities.reading.capability import ReadingCapability
+from wenjin.capabilities.reading.tools import (
     BINDING_KWARG,
     WORKSPACE_KWARG,
     ReadingListTabsTool,
     ReadingSwitchTabTool,
     ReadMaterialTool,
 )
-from deeptutor.multi_user.grants import save_grant
-from deeptutor.reading import ReadingCatalogStore, ReadingStore
-from deeptutor.reading.references import resolve_reading_sources
-from deeptutor.services.session.source_inventory import build_inventory, render_manifest
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.multi_user.grants import save_grant
+from wenjin.reading import ReadingCatalogStore, ReadingStore
+from wenjin.reading.references import resolve_reading_sources
+from wenjin.services.session.source_inventory import build_inventory, render_manifest
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
 
 
 def _grant(user_id: str, material_ids: list[str]) -> None:

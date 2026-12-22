@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.overview_copy import (
+from wenjin.book.overview_copy import (
     _COPY,
     REQUIRED_KEYS,
     missing_languages,

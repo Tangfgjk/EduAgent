@@ -87,6 +87,6 @@ export default function useNoteBlockDrag<B extends BlockSchema, I extends Inline
       if (current?.moved) menu?.unfreezeMenu()
     },
     cancel,
-    indicator: drop && createPortal(<div className="dt-note-drop-line" style={{ left: drop.x, top: drop.y, width: drop.width }} />, document.body),
+    indicator: drop && createPortal(<div className="wj-note-drop-line" style={{ left: drop.x, top: drop.y, width: drop.width }} />, document.body),
   }
 }

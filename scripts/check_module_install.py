@@ -23,25 +23,25 @@ def main():
     )
     args = parser.parse_args()
     wheelhouse = args.wheelhouse.resolve()
-    with tempfile.TemporaryDirectory(prefix="deeptutor-module-check-") as directory:
+    with tempfile.TemporaryDirectory(prefix="wenjin-module-check-") as directory:
         scratch = Path(directory)
         environment = scratch / "venv"
         venv.create(environment, with_pip=True)
         python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         home = scratch / "home"
-        env = {**os.environ, "DEEPTUTOR_HOME": str(home)}
+        env = {**os.environ, "WENJIN_HOME": str(home)}
         env.pop("PYTHONPATH", None)
 
         def run(*argv):
             subprocess.run([str(python), *map(str, argv)], cwd=scratch, env=env, check=True)
 
-        core = list(wheelhouse.glob("deeptutor-*-py3-none-any.whl"))
+        core = list(wheelhouse.glob("wenjin-*-py3-none-any.whl"))
         if len(core) != 1:
             raise ValueError("Wheelhouse must contain exactly one core version")
         run("-m", "pip", "install", core[0])
 
         def module(action, name="solve"):
-            run("-m", "deeptutor_cli", "module", action, name, "--wheelhouse", wheelhouse)
+            run("-m", "wenjin_cli", "module", action, name, "--wheelhouse", wheelhouse)
 
         def smoke(capability="chat"):
             run(
@@ -56,7 +56,7 @@ def main():
         run(
             "-c",
             """
-from deeptutor.runtime.home import get_runtime_home
+from wenjin.runtime.home import get_runtime_home
 from docx import Document
 from openpyxl import Workbook, load_workbook
 root = get_runtime_home()
@@ -97,21 +97,21 @@ assert load_workbook(root / "core.xlsx").active["A1"].value == "Core spreadsheet
                 """
 import asyncio
 from datetime import datetime, timedelta, timezone
-from deeptutor.modules.catalog import installed
+from wenjin.modules.catalog import installed
 assert not installed("knowledge") and not installed("mastery")
-from deeptutor.runtime.home import get_runtime_home
-from deeptutor.services.parsing import get_parse_service
+from wenjin.runtime.home import get_runtime_home
+from wenjin.services.parsing import get_parse_service
 source = get_runtime_home() / "isolated-parser.txt"
 source.write_text("Parsing independently of knowledge.")
 for _ in range(2):
     assert "independently" in get_parse_service().parse(source, engine="text_only").markdown
-from deeptutor.agents.research.pipeline import ResearchPipeline
-from deeptutor.tools.research_tools import _client
+from wenjin.agents.research.pipeline import ResearchPipeline
+from wenjin.tools.research_tools import _client
 assert _client() is not None
 pipeline = ResearchPipeline.__new__(ResearchPipeline)
 pipeline.kb_name = None
 asyncio.run(pipeline._prepare_pageindex_tools())
-from deeptutor.services.calendar import layers
+from wenjin.services.calendar import layers
 layers.owner_key = lambda: "chat:fixture"
 start = datetime.now(timezone.utc)
 assert not layers.read_layers("fixture", start, start + timedelta(days=7), "UTC").reviews
@@ -125,7 +125,7 @@ assert not layers.read_layers("fixture", start, start + timedelta(days=7), "UTC"
             run(
                 "-c",
                 """
-from deeptutor.runtime.home import get_runtime_home
+from wenjin.runtime.home import get_runtime_home
 from docx import Document
 from openpyxl import load_workbook
 root = get_runtime_home()

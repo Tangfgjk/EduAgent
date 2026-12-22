@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from deeptutor.services.mcp.secrets import (
+from wenjin.services.mcp.secrets import (
     configured_fields,
     delete_secrets,
     resolve_references,
@@ -20,7 +20,7 @@ from deeptutor.services.mcp.secrets import (
 
 @pytest.fixture
 def system_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    from deeptutor.multi_user import paths
+    from wenjin.multi_user import paths
 
     root = (tmp_path / "data" / "system").resolve()
     monkeypatch.setattr(paths, "SYSTEM_ROOT", root)

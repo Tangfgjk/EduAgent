@@ -12,18 +12,18 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.services.codex_auth.catalog import CodexModelCatalog, parse_models_response
-from deeptutor.services.codex_auth.constants import (
+from wenjin.services.codex_auth.catalog import CodexModelCatalog, parse_models_response
+from wenjin.services.codex_auth.constants import (
     CODEX_CLIENT_VERSION,
     CODEX_MAX_CATALOG_BYTES,
     CODEX_MAX_MODELS,
 )
-from deeptutor.services.codex_auth.contracts import (
+from wenjin.services.codex_auth.contracts import (
     CatalogSnapshot,
     CodexAuthError,
     CodexCredentials,
 )
-from deeptutor.services.codex_auth.storage import CodexCredentialStore
+from wenjin.services.codex_auth.storage import CodexCredentialStore
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "models-response.json"
 
@@ -191,7 +191,7 @@ async def test_late_catalog_response_does_not_restore_cache_after_logout(
                         sys.executable,
                         "-c",
                         "import sys; from pathlib import Path; "
-                        "from deeptutor.services.codex_auth.storage import CodexCredentialStore; "
+                        "from wenjin.services.codex_auth.storage import CodexCredentialStore; "
                         "CodexCredentialStore(Path(sys.argv[1])).clear_credentials("
                         "expected_generation=int(sys.argv[2]))",
                         str(tmp_path),

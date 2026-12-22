@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "web",
+  "distribution": "wenjin-web",
+  "requires": [
+    "server"
+  ],
+  "optional": [],
+  "paths": [
+    "wenjin_web"
+  ],
+  "capabilities": {},
+  "loops": {},
+  "tools": {},
+  "routes": [],
+  "commands": [],
+  "navigation": [],
+  "services": [],
+  "requirements": [],
+  "executables": []
+}

@@ -12,8 +12,8 @@
 repos:
   - repo: local
     hooks:
-      - id: deeptutor-repo-hygiene
-        name: DeepTutor repository hygiene
+      - id: wenjin-repo-hygiene
+        name: Wenjin repository hygiene
         entry: python3 scripts/check_repo_hygiene.py
         language: system
         pass_filenames: false
@@ -115,7 +115,7 @@ repos:
       - id: mypy
         args: [--ignore-missing-imports, --no-error-summary, --no-strict-optional]
         # Separate distribution build roots each have their own setup module.
-        exclude: ^(tests/|scripts/|packaging/[^/]+/setup\.py$|deeptutor/agents/|deeptutor/services/rag/|deeptutor/api/routers/)
+        exclude: ^(tests/|scripts/|packaging/[^/]+/setup\.py$|wenjin/agents/|wenjin/services/rag/|wenjin/api/routers/)
         additional_dependencies:
           - types-PyYAML
           - types-requests

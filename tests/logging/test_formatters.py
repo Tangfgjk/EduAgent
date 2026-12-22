@@ -11,12 +11,12 @@ from __future__ import annotations
 import logging
 import sys
 
-from deeptutor.logging.formatters import ConsoleFormatter
+from wenjin.logging.formatters import ConsoleFormatter
 
 
 def _make_record(msg: str, exc_info=None) -> logging.LogRecord:
     return logging.LogRecord(
-        name="deeptutor.test.formatter",
+        name="wenjin.test.formatter",
         level=logging.ERROR,
         pathname=__file__,
         lineno=1,

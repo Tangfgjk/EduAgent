@@ -8,7 +8,7 @@ from rich.console import Console
 
 
 def test_gemini_embedding_fallback_prefers_stable_embedding2() -> None:
-    from deeptutor_cli.init_wizard import EMBEDDING_FALLBACK_MODELS
+    from wenjin_cli.init_wizard import EMBEDDING_FALLBACK_MODELS
 
     # Embedding 2 leads, but 001 stays offered: it is still a current model and
     # dropping it left the offline wizard with a single choice.
@@ -19,7 +19,7 @@ def test_gemini_embedding_fallback_prefers_stable_embedding2() -> None:
 
 
 def test_github_copilot_is_featured_with_prefixed_fallback_models() -> None:
-    from deeptutor_cli.init_wizard import FEATURED_LLM_PROVIDERS, LLM_FALLBACK_MODELS
+    from wenjin_cli.init_wizard import FEATURED_LLM_PROVIDERS, LLM_FALLBACK_MODELS
 
     assert "github_copilot" in FEATURED_LLM_PROVIDERS
     assert LLM_FALLBACK_MODELS["github_copilot"][0] == "github-copilot/gpt-4.1"
@@ -32,10 +32,10 @@ def test_github_copilot_init_logs_in_and_uses_live_models(
 ) -> None:
     import typer
 
-    from deeptutor.runtime.banner import labels_for
-    from deeptutor.services import github_copilot_auth
-    from deeptutor.services.llm.provider_core import github_copilot_provider
-    from deeptutor_cli import init_cmd
+    from wenjin.runtime.banner import labels_for
+    from wenjin.services import github_copilot_auth
+    from wenjin.services.llm.provider_core import github_copilot_provider
+    from wenjin_cli import init_cmd
 
     probes = []
 
@@ -106,8 +106,8 @@ def test_github_copilot_init_logs_in_and_uses_live_models(
 
 
 def test_embedding_setup_preserves_saved_endpoint_for_same_provider() -> None:
-    from deeptutor.services.config.provider_runtime import EMBEDDING_PROVIDERS
-    from deeptutor_cli.init_cmd import _embedding_default_endpoint
+    from wenjin.services.config.provider_runtime import EMBEDDING_PROVIDERS
+    from wenjin_cli.init_cmd import _embedding_default_endpoint
 
     saved = "https://proxy.example.com/google/v1/embeddings"
     endpoint = _embedding_default_endpoint(
@@ -128,7 +128,7 @@ def test_embedding_setup_preserves_saved_endpoint_for_same_provider() -> None:
 
 
 def test_gemini_native_embedding_endpoint_derives_native_models_url() -> None:
-    from deeptutor_cli.init_wizard import _derive_embedding_models_url
+    from wenjin_cli.init_wizard import _derive_embedding_models_url
 
     assert (
         _derive_embedding_models_url(
@@ -143,7 +143,7 @@ def test_gemini_native_embedding_endpoint_derives_native_models_url() -> None:
 
 
 def test_gemini_models_url_preserves_custom_gateway_path_prefix() -> None:
-    from deeptutor_cli.init_wizard import _derive_embedding_models_url
+    from wenjin_cli.init_wizard import _derive_embedding_models_url
 
     assert (
         _derive_embedding_models_url(
@@ -203,7 +203,7 @@ class _FakeClient:
 
 
 def test_fetch_gemini_models_uses_auth_matching_endpoint_host(monkeypatch) -> None:
-    from deeptutor_cli import init_wizard
+    from wenjin_cli import init_wizard
 
     _FakeClient.captured = []
     monkeypatch.setattr(init_wizard.httpx, "Client", _FakeClient)
@@ -242,7 +242,7 @@ def test_fetch_gemini_models_uses_auth_matching_endpoint_host(monkeypatch) -> No
 
 
 def test_review_panel_redacts_embedding_endpoint_query_key() -> None:
-    from deeptutor_cli.init_wizard import EmbeddingChoice, render_review_panel
+    from wenjin_cli.init_wizard import EmbeddingChoice, render_review_panel
 
     output = StringIO()
     console = Console(file=output, force_terminal=False, width=160)
@@ -272,7 +272,7 @@ def test_review_panel_redacts_embedding_endpoint_query_key() -> None:
 
 
 def test_probe_embedding_uses_gemini_native_request_shape(monkeypatch) -> None:
-    from deeptutor_cli import init_wizard
+    from wenjin_cli import init_wizard
 
     _FakeClient.captured = []
     monkeypatch.setattr(init_wizard.httpx, "Client", _FakeClient)
@@ -304,7 +304,7 @@ def test_probe_embedding_uses_gemini_native_request_shape(monkeypatch) -> None:
 
 
 def test_probe_embedding_detects_native_custom_url_with_query(monkeypatch) -> None:
-    from deeptutor_cli import init_wizard
+    from wenjin_cli import init_wizard
 
     _FakeClient.captured = []
     monkeypatch.setattr(init_wizard.httpx, "Client", _FakeClient)
@@ -332,7 +332,7 @@ def test_probe_embedding_detects_native_custom_url_with_query(monkeypatch) -> No
 
 
 def test_probe_llm_gives_reasoning_models_a_safe_output_budget(monkeypatch) -> None:
-    from deeptutor_cli import init_wizard
+    from wenjin_cli import init_wizard
 
     _FakeClient.captured = []
     monkeypatch.setattr(init_wizard.httpx, "Client", _FakeClient)
@@ -352,7 +352,7 @@ def test_probe_llm_gives_reasoning_models_a_safe_output_budget(monkeypatch) -> N
 
 
 def test_probe_llm_keeps_max_tokens_for_legacy_chat_models(monkeypatch) -> None:
-    from deeptutor_cli import init_wizard
+    from wenjin_cli import init_wizard
 
     _FakeClient.captured = []
     monkeypatch.setattr(init_wizard.httpx, "Client", _FakeClient)
@@ -370,7 +370,7 @@ def test_probe_llm_keeps_max_tokens_for_legacy_chat_models(monkeypatch) -> None:
 
 
 def test_probe_llm_keeps_anthropic_native_max_tokens(monkeypatch) -> None:
-    from deeptutor_cli import init_wizard
+    from wenjin_cli import init_wizard
 
     _FakeClient.captured = []
     monkeypatch.setattr(init_wizard.httpx, "Client", _FakeClient)
@@ -390,14 +390,14 @@ def test_probe_llm_keeps_anthropic_native_max_tokens(monkeypatch) -> None:
 def test_wizard_search_providers_match_the_backend_spec_table() -> None:
     """The wizard's own table may add CLI-only detail, never disagree.
 
-    ``deeptutor_cli.init_wizard.SEARCH_PROVIDERS`` carries what only the wizard
+    ``wenjin_cli.init_wizard.SEARCH_PROVIDERS`` carries what only the wizard
     needs (env var names, a default SearXNG URL, one-line hints), but the set of
     providers and which credentials each one needs come from
     ``SEARCH_PROVIDERS`` in the backend spec table. When those drift, the wizard
     writes a profile the runtime then rejects or silently downgrades.
     """
-    from deeptutor.services.config.provider_runtime import SEARCH_PROVIDERS as BACKEND
-    from deeptutor_cli.init_wizard import SEARCH_PROVIDERS as WIZARD
+    from wenjin.services.config.provider_runtime import SEARCH_PROVIDERS as BACKEND
+    from wenjin_cli.init_wizard import SEARCH_PROVIDERS as WIZARD
 
     wizard = {spec.name: spec for spec in WIZARD}
     assert set(wizard) == set(BACKEND)

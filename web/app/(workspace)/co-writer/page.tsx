@@ -61,11 +61,11 @@ function PageCard({
   const menu = useMenuPopover<HTMLDivElement>(open, setOpen);
   const title = page.title || t("Untitled");
   return (
-    <article className={`dt-notes-card ${page.cover ? "has-cover" : ""} ${open ? "is-menu-open" : ""}`}>
-      <Link href={`/co-writer/${page.id}`} className="dt-notes-card-link" aria-label={title}>
-        {page.cover ? <div className="dt-notes-card-cover" style={{ background: page.cover }} /> : null}
-        <div className="dt-notes-card-body">
-          <span className="dt-notes-card-icon" aria-hidden>
+    <article className={`wj-notes-card ${page.cover ? "has-cover" : ""} ${open ? "is-menu-open" : ""}`}>
+      <Link href={`/co-writer/${page.id}`} className="wj-notes-card-link" aria-label={title}>
+        {page.cover ? <div className="wj-notes-card-cover" style={{ background: page.cover }} /> : null}
+        <div className="wj-notes-card-body">
+          <span className="wj-notes-card-icon" aria-hidden>
             {page.icon || <FileText size={18} strokeWidth={1.6} />}
           </span>
           <h3>{title}</h3>
@@ -84,9 +84,9 @@ function PageCard({
           </footer>
         </div>
       </Link>
-      <div ref={menu} className="dt-notes-card-menu">
+      <div ref={menu} className="wj-notes-card-menu">
         <button
-          className="dt-note-icon-button"
+          className="wj-note-icon-button"
           aria-label={t("Page actions for {{page}}", { page: title })}
           aria-haspopup="menu"
           aria-expanded={open}
@@ -96,10 +96,10 @@ function PageCard({
           <MoreHorizontal size={16} strokeWidth={1.7} />
         </button>
         {open && (
-          <div className="dt-popover dt-notes-card-popover" role="menu">
+          <div className="wj-popover wj-notes-card-popover" role="menu">
             <button
               role="menuitem"
-              className="dt-menu-item"
+              className="wj-menu-item"
               onClick={() => {
                 setOpen(false);
                 onPin();
@@ -108,17 +108,17 @@ function PageCard({
               {page.pinned ? <PinOff size={14} /> : <Pin size={14} />}
               {t(page.pinned ? "Unpin" : "Pin to top")}
             </button>
-            <div className="dt-menu-divider" />
+            <div className="wj-menu-divider" />
             {confirming ? (
               <>
-                <p className="dt-notes-confirm">
+                <p className="wj-notes-confirm">
                   {childCount > 0
                     ? t("Delete this page? Its subpages move up one level.")
                     : t("Delete this page? This cannot be undone.")}
                 </p>
                 <button
                   role="menuitem"
-                  className="dt-menu-item is-danger"
+                  className="wj-menu-item is-danger"
                   onClick={() => {
                     setOpen(false);
                     onDelete();
@@ -129,7 +129,7 @@ function PageCard({
                 </button>
               </>
             ) : (
-              <button role="menuitem" className="dt-menu-item is-danger" onClick={() => setConfirming(true)}>
+              <button role="menuitem" className="wj-menu-item is-danger" onClick={() => setConfirming(true)}>
                 <Trash2 size={14} />
                 {t("Delete")}
               </button>
@@ -297,16 +297,16 @@ export default function CoWriterHomePage() {
         }
       />
 
-      {error ? <div className="dt-notes-error" role="alert">{error}</div> : null}
+      {error ? <div className="wj-notes-error" role="alert">{error}</div> : null}
 
       {loading ? (
-        <div className="dt-notes-skeleton" aria-busy="true" aria-label={t("Loading pages…")}>
+        <div className="wj-notes-skeleton" aria-busy="true" aria-label={t("Loading pages…")}>
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} />
           ))}
         </div>
       ) : pages.length === 0 ? (
-        <div className="dt-notes-empty">
+        <div className="wj-notes-empty">
           <span aria-hidden>📓</span>
           <h2>{t("Your notebook is empty")}</h2>
           <p>{t("Start a page for a topic, a lecture or a paper. Dito can help you write and turn it into practice.")}</p>
@@ -333,8 +333,8 @@ export default function CoWriterHomePage() {
         </div>
       ) : (
         <>
-          <div className="dt-notes-toolbar">
-            <label className="dt-notes-search">
+          <div className="wj-notes-toolbar">
+            <label className="wj-notes-search">
               <Search size={14} strokeWidth={1.8} aria-hidden />
               <input
                 type="search"
@@ -344,23 +344,23 @@ export default function CoWriterHomePage() {
                 aria-label={t("Search pages")}
               />
             </label>
-            <span className="dt-notes-count">
+            <span className="wj-notes-count">
               {t("{{count}} pages", { count: pages.length })}
             </span>
           </div>
           {!visible.length && (
-            <p className="dt-notes-none">{t("No pages match “{{query}}”.", { query: query.trim() })}</p>
+            <p className="wj-notes-none">{t("No pages match “{{query}}”.", { query: query.trim() })}</p>
           )}
           {!!pinned.length && (
-            <section className="dt-notes-section" aria-label={t("Pinned pages")}>
+            <section className="wj-notes-section" aria-label={t("Pinned pages")}>
               <h2>{t("Pinned pages")}</h2>
-              <div className="dt-notes-grid">{pinned.map(card)}</div>
+              <div className="wj-notes-grid">{pinned.map(card)}</div>
             </section>
           )}
           {!!rest.length && (
-            <section className="dt-notes-section" aria-label={t(needle ? "Results" : "Recently edited")}>
+            <section className="wj-notes-section" aria-label={t(needle ? "Results" : "Recently edited")}>
               {(pinned.length > 0 || needle) && <h2>{t(needle ? "Results" : "Recently edited")}</h2>}
-              <div className="dt-notes-grid">{rest.map(card)}</div>
+              <div className="wj-notes-grid">{rest.map(card)}</div>
             </section>
           )}
         </>

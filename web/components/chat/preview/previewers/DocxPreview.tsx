@@ -127,7 +127,7 @@ export default function DocxPreview({ url }: { url: string }) {
         // docx-preview injects its own page-shaped layout (white pages on a
         // grey deck); the wrapper is fitted after render so narrow side
         // panels do not clip the page.
-        <div ref={containerRef} className="dt-docx-host min-w-full py-4" />
+        <div ref={containerRef} className="wj-docx-host min-w-full py-4" />
       )}
     </div>
   );

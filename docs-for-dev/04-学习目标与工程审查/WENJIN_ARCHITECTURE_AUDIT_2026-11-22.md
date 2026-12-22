@@ -1,7 +1,7 @@
 # 桂子问津架构与工程质量审查
 
 审查日期：2026-11-22（Asia/Shanghai）  
-代码目录：`C:\Users\21709\Desktop\DeepTutor\DeepTutor`  
+代码目录：`C:\Users\21709\Desktop\Wenjin\Wenjin`  
 分支：`V23-20261118-Deploy`；HEAD：`b7f82529c`。审查包含当前已修改、未提交和未跟踪的代码，不能将结果理解为该提交本身的验收结果。
 
 ## 1. 结论与范围
@@ -71,7 +71,7 @@ JSX elements cannot have multiple attributes with the same name.
 
 ### F2 / P1：课堂答题与诊断证据不是一次原子提交
 
-位置：`deeptutor/learning/classroom.py:532–606`，重点 `599–606`。
+位置：`wenjin/learning/classroom.py:532–606`，重点 `599–606`。
 
 `answer()` 在课堂记录事务中，通过 `store.mutate()` 另行提交学习证据，然后才保存课堂答案。证据按固定 ID 去重；重试时界面结果却依据本次传入的选项重新计算。
 
@@ -88,7 +88,7 @@ JSX elements cannot have multiple attributes with the same name.
 
 ### F3 / P1：策略评估可把每个难度层都更差的候选策略晋升
 
-位置：`deeptutor/learning/strategy_effects.py:68–98、170–188、226–235`。
+位置：`wenjin/learning/strategy_effects.py:68–98、170–188、226–235`。
 
 当前仅检查双方是否存在相同“知识点/题型/能力”层，然后直接汇总命中数，没有控制各层样本比例。
 
@@ -108,7 +108,7 @@ JSX elements cannot have multiple attributes with the same name.
 
 ### F4 / P2：RSI 约束哈希与回归门禁没有验证真实教学行为
 
-位置：`deeptutor/learning/evolution.py:13–15、50–61`。
+位置：`wenjin/learning/evolution.py:13–15、50–61`。
 
 当前约束哈希来自固定标签字符串；`regression_check()` 检查模板名、是否含 `expected_answer`、是否含 `Wait`，以及哈希是否非空。
 
@@ -120,7 +120,7 @@ JSX elements cannot have multiple attributes with the same name.
 
 ### F5 / P2：项目改名会改变训练数据资格
 
-位置：`deeptutor/learning/diagnostic_datasets.py:30–40`。
+位置：`wenjin/learning/diagnostic_datasets.py:30–40`。
 
 是否模拟数据取决于项目名称是否含“验收”“模拟”“synthetic”“test fixture”。本次相同观察记录在内存夹具中，仅改项目名称，训练合格数就从 0 变为 1。
 
@@ -150,8 +150,8 @@ JSX elements cannot have multiple attributes with the same name.
 
 ### 前端失败要分别处理
 
-- `attachment-processing-status.spec.tsx`：仍断言 `Uploaded to DeepTutor`，实际品牌已更新，属于旧断言。
-- `chat-streaming-status.spec.tsx`：两个用例仍断言 `DeepTutor Exploring`，与当前品牌不一致。
+- `attachment-processing-status.spec.tsx`：仍断言 `Uploaded to Wenjin`，实际品牌已更新，属于旧断言。
+- `chat-streaming-status.spec.tsx`：两个用例仍断言 `Wenjin Exploring`，与当前品牌不一致。
 - `sidebar-lazy-history.spec.tsx`：仍按英文 `Settings` 查菜单，与当前显示不一致，应修正语言环境和预期。
 - `project-practice.spec.tsx`：嵌入新的检查组件后缺少 App Router 测试上下文，报 `expected app router to be mounted`；本身不足以证明真实页面路由失效。
 - `settings-unified-draft.spec.tsx`：完整并行测试中超时，单 worker 复跑通过；需查稳定性，不能直接宣布设置保存功能损坏。

@@ -11,14 +11,14 @@
 | 内容 | 存放方式 |
 | --- | --- |
 | 默认工作区的数据 | 保留历史 `data/user/workspace/`、`data/user/chat_history.db` 等路径；多用户使用各自的数据根目录。 |
-| 自建工作区的数据 | 工作区文件夹内的 `.deeptutor/data/`，包括独立会话数据库、学习资料、进度和缓存。 |
+| 自建工作区的数据 | 工作区文件夹内的 `.wenjin/data/`，包括独立会话数据库、学习资料、进度和缓存。 |
 | 聊天上传附件 | 所选工作区的 `chat/attachments/<会话 ID>/`，可通过工作区文件搜索发现；旧附件在继续该会话时迁入。显式配置 `CHAT_ATTACHMENT_DIR` 的默认工作区仍使用指定目录。 |
 | 便于查看的生成文件 | 工作区文件夹内的 `outputs/`，按功能、会话和轮次组织。 |
 | 设置、凭据、工作区登记信息 | 属于用户账号，切换工作区不改变。 |
 | 记忆 | 仍由账号共享，本次不按工作区隔离。 |
 | 系统工作区 | 脱敏配置快照、Skill 和 MCP 概览，不用于学习会话。 |
 
-模型工具不能通过工作区文件浏览入口读取 `.deeptutor` 内部数据库。管理员明确共享的书籍和知识库继续遵守原有共享权限；个人学习进度按工作区分别保存。管理员迁移共享目录前需先处理相关授权，预览会提示；也可以直接导出副本。
+模型工具不能通过工作区文件浏览入口读取 `.wenjin` 内部数据库。管理员明确共享的书籍和知识库继续遵守原有共享权限；个人学习进度按工作区分别保存。管理员迁移共享目录前需先处理相关授权，预览会提示；也可以直接导出副本。
 
 ## 创建、切换与归档
 
@@ -61,20 +61,20 @@
 ## CLI 与 Python SDK
 
 ```bash
-deeptutor run chat "解释傅里叶变换" --workspace ws_...
-deeptutor chat --workspace ws_...
+wenjin run chat "解释傅里叶变换" --workspace ws_...
+wenjin chat --workspace ws_...
 ```
 
 CLI 不指定 `--workspace` 时使用默认工作区。
 
 ```python
-from deeptutor.app import DeepTutorApp
+from wenjin.app import WenjinApp
 
-app = DeepTutorApp(workspace_id="ws_...")
+app = WenjinApp(workspace_id="ws_...")
 sessions = await app.list_sessions()
 ```
 
-也可使用 `deeptutor.services.workspace.context.workspace_context(workspace_id)` 包裹 SDK 或服务调用。HTTP 使用 `dt_workspace` 查询参数或 `X-DeepTutor-Workspace` 请求头；WebSocket 建立连接时固定范围。自建工作区必须已登记且属于当前账号。
+也可使用 `wenjin.services.workspace.context.workspace_context(workspace_id)` 包裹 SDK 或服务调用。HTTP 使用 `wj_workspace` 查询参数或 `X-Wenjin-Workspace` 请求头；WebSocket 建立连接时固定范围。自建工作区必须已登记且属于当前账号。
 
 
 ## 分配 Skills、MCP 和知识库
@@ -87,9 +87,9 @@ sessions = await app.list_sessions()
 
 知识中心集中显示账户及各未归档工作区的知识库，并标注来源；新建资源默认进入账户资源库。删除资源前会列出引用它的工作区。资源删除或失去访问权限后不会自动启用其他资源，分配设置中会提示失效条目。移动工作区文件夹保留其资源引用；若迁移整个知识库数据到另一工作区，须先解除相关分配，或选择导出副本。
 
-工作区分配控制 DeepTutor 暴露和调用哪些 MCP 服务。外部服务自身的文件、数据库和远程账号权限仍由该服务配置决定；分配不会自动改变其进程、根目录或远程授权。
+工作区分配控制 Wenjin 暴露和调用哪些 MCP 服务。外部服务自身的文件、数据库和远程账号权限仍由该服务配置决定；分配不会自动改变其进程、根目录或远程授权。
 
 ## Implementation and verification
 
-- [deeptutor/services/workspace/](../deeptutor/services/workspace/)
-- [deeptutor/services/partners/workspace_binding.py](../deeptutor/services/partners/workspace_binding.py)
+- [wenjin/services/workspace/](../wenjin/services/workspace/)
+- [wenjin/services/partners/workspace_binding.py](../wenjin/services/partners/workspace_binding.py)

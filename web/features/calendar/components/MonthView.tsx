@@ -199,15 +199,15 @@ export function MonthView({
   }
 
   return (
-    <div className="dt-cal-month">
-      <div className="dt-cal-month-head">
+    <div className="wj-cal-month">
+      <div className="wj-cal-month-head">
         {weeks[0]?.map(day => (
           <div key={day.getDay()}>{formatWeekday(day, locale)}</div>
         ))}
       </div>
       <div
         ref={bodyRef}
-        className="dt-cal-month-body"
+        className="wj-cal-month-body"
         style={{ gridTemplateRows: `repeat(${weeks.length}, minmax(0, 1fr))` }}
       >
         {weeks.map(week => (
@@ -334,7 +334,7 @@ function MonthWeek({
       : null
 
   return (
-    <div className="dt-cal-week">
+    <div className="wj-cal-week">
       {week.map((day, index) => {
         const key = keys[index]
         const footprint = footprints.get(key)
@@ -342,7 +342,7 @@ function MonthWeek({
           <div
             key={key}
             data-cal-day={key}
-            className="dt-cal-cell"
+            className="wj-cal-cell"
             data-outside={day.getMonth() !== month || undefined}
             data-today={key === todayKey || undefined}
             data-drop={dropDay === key || undefined}
@@ -356,8 +356,8 @@ function MonthWeek({
             }}
             onDrop={event => onTaskDrop(event, key)}
           >
-            <div className="dt-cal-cell-head">
-              <button type="button" className="dt-cal-cell-date" onClick={() => onOpenDay(day)}>
+            <div className="wj-cal-cell-head">
+              <button type="button" className="wj-cal-cell-date" onClick={() => onOpenDay(day)}>
                 {day.getDate() === 1
                   ? formatDate(day, weekLocale, {
                       month: 'short',
@@ -370,7 +370,7 @@ function MonthWeek({
             {layout.overflowing[index] && (
               <button
                 type="button"
-                className="dt-cal-more"
+                className="wj-cal-more"
                 style={{ top: HEAD + (lanes - 1) * LANE }}
                 onClick={event => {
                   const dayItems = layout.perDay[index]
@@ -391,7 +391,7 @@ function MonthWeek({
       })}
       {ghostSpan && (
         <div
-          className="dt-cal-ghost dt-cal-ghost-span"
+          className="wj-cal-ghost wj-cal-ghost-span"
           style={laneStyle(ghostSpan.first, ghostSpan.last, 0)}
         />
       )}

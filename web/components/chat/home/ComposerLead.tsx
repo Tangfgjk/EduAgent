@@ -65,7 +65,7 @@ export function ComposerLead({
       ref={ref}
       role="group"
       aria-label={t("composer.lead.label")}
-      className="dt-composer-lead"
+      className="wj-composer-lead"
       data-hidden={hidden || undefined}
     >
       {shown.map((token, index) => (
@@ -75,22 +75,22 @@ export function ComposerLead({
             onClick={token.onRemove}
             aria-label={`${t("Remove")} ${token.kind} · ${token.label}`}
             data-armed={(armed && !rest.length && index === shown.length - 1) || undefined}
-            className="dt-lead-token"
+            className="wj-lead-token"
           >
-            <span aria-hidden className="dt-lead-icon">
+            <span aria-hidden className="wj-lead-icon">
               <token.icon size={15} strokeWidth={1.8} />
               <X size={14} strokeWidth={2.2} />
             </span>
             {token.prefix ? (
-              <span className="dt-lead-prefix">{token.prefix}</span>
+              <span className="wj-lead-prefix">{token.prefix}</span>
             ) : null}
-            <span className="dt-lead-label">{token.label}</span>
+            <span className="wj-lead-label">{token.label}</span>
           </button>
         </Tooltip>
       ))}
       {rest.length > 0 && (
         <Tooltip label={rest.map((token) => token.label).join(" · ")} side="top">
-          <span tabIndex={0} className="dt-lead-more" data-armed={armed || undefined}>
+          <span tabIndex={0} className="wj-lead-more" data-armed={armed || undefined}>
             +{rest.length}
           </span>
         </Tooltip>

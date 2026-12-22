@@ -6,9 +6,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import video_learning
-from deeptutor.video_learning import service
-from deeptutor.video_learning.marks import (
+from wenjin.api.routers import video_learning
+from wenjin.video_learning import service
+from wenjin.video_learning.marks import (
     create_mark,
     delete_mark,
     heuristic_suggestions,
@@ -125,7 +125,7 @@ async def test_suggestions_fall_back_without_llm_and_do_not_persist(
     async def unavailable(*_args: object, **_kwargs: object) -> str:
         raise RuntimeError("llm unavailable")
 
-    monkeypatch.setattr("deeptutor.services.llm.complete", unavailable)
+    monkeypatch.setattr("wenjin.services.llm.complete", unavailable)
     suggestions = await suggest_marks(material, 20)
     assert suggestions
     assert all("mark_id" not in row for row in suggestions)
@@ -196,7 +196,7 @@ def test_router_suggestions_are_ephemeral(client_and_store, monkeypatch) -> None
     async def fake_complete(*_args: object, **_kwargs: object) -> str:
         return '[{"kind":"review","start_seconds":40,"end_seconds":55,"quote":"invented quote"}]'
 
-    monkeypatch.setattr("deeptutor.services.llm.complete", fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.complete", fake_complete)
     response = client.post(
         f"/api/video-learning/materials/{material['material_id']}/mark-suggestions",
         json={"time_seconds": 42},

@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.knowledge.initializer import KnowledgeBaseInitializer
-from deeptutor.knowledge.staging import stage_source
+from wenjin.knowledge.initializer import KnowledgeBaseInitializer
+from wenjin.knowledge.staging import stage_source
 
 
 def _initializer(tmp_path: Path) -> KnowledgeBaseInitializer:

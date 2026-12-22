@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 def ownership_prefixes():
     return tuple(
         (prefix, module["id"])
-        for path in (ROOT / "deeptutor/modules/manifests").glob("*.json")
+        for path in (ROOT / "wenjin/modules/manifests").glob("*.json")
         for module in [json.loads(path.read_text(encoding="utf-8"))]
         for prefix in module["paths"]
     )

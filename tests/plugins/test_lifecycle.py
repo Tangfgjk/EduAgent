@@ -8,18 +8,18 @@ import zipfile
 
 import pytest
 
-from deeptutor.plugins.lifecycle import (
+from wenjin.plugins.lifecycle import (
     LifecycleResult,
     PluginLifecycleError,
     PluginLifecycleManager,
 )
-from deeptutor.plugins.manifest import parse_manifest
-from deeptutor.plugins.registry import PluginRegistry
+from wenjin.plugins.manifest import parse_manifest
+from wenjin.plugins.registry import PluginRegistry
 
 
 def _raw_manifest(version: str = "1.0.0") -> dict:
     return {
-        "schema_version": "deeptutor.plugin/v1",
+        "schema_version": "wenjin.plugin/v1",
         "id": "org.author.example",
         "name": "Example Plugin",
         "version": version,
@@ -28,7 +28,7 @@ def _raw_manifest(version: str = "1.0.0") -> dict:
         "license": "Apache-2.0",
         "homepage": "https://example.com",
         "source_url": "https://example.com/source",
-        "compatibility": {"deeptutor": ">=1.6,<3", "api": {"tool": "1"}},
+        "compatibility": {"wenjin": ">=1.6,<3", "api": {"tool": "1"}},
         "permissions": {"network": []},
         "dependencies": ["helper==2.0"],
         "extensions": [
@@ -40,7 +40,7 @@ def _raw_manifest(version: str = "1.0.0") -> dict:
 def _wheel(tmp_path: Path, version: str) -> Path:
     path = tmp_path / f"example-plugin-{version}-py3-none-any.whl"
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("example_plugin/deeptutor.plugin.json", json.dumps(_raw_manifest(version)))
+        archive.writestr("example_plugin/wenjin.plugin.json", json.dumps(_raw_manifest(version)))
         archive.writestr(
             "example_plugin-1.dist-info/METADATA", f"Name: example-plugin\nVersion: {version}\n"
         )
@@ -51,7 +51,7 @@ def _manager(tmp_path: Path, *, fail_install: bool = False) -> PluginLifecycleMa
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
 
     def runner(argv: list[str], *, env=None) -> tuple[int, str]:

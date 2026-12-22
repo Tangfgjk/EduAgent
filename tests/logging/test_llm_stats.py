@@ -1,7 +1,7 @@
 import pytest
 
-from deeptutor.logging.stats.llm_stats import MODEL_PRICING, get_pricing
-from deeptutor.runtime.agentic.usage import UsageTracker
+from wenjin.logging.stats.llm_stats import MODEL_PRICING, get_pricing
+from wenjin.runtime.agentic.usage import UsageTracker
 
 
 @pytest.mark.parametrize(

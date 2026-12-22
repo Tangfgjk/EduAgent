@@ -3,14 +3,14 @@ import time
 
 import pytest
 
-from deeptutor.learning import teach_ai as teach
-from deeptutor.learning.models import (
+from wenjin.learning import teach_ai as teach
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningModule,
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.fixture
@@ -279,18 +279,18 @@ def test_teaching_does_not_replace_pending_native_check(store, model):
 
 
 def test_structured_model_call_retries_once_with_reasoning_budget_recovery(monkeypatch):
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.llm.reasoning_params import RETRY_REASONING_EFFORT
 
     config = LLMConfig(model="test", api_key="", reasoning_effort="high")
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: config)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: config)
     calls = []
 
     async def complete(**kwargs):
         calls.append(kwargs)
         return "" if len(calls) == 1 else '{"message":"能给个例子吗？"}'
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", complete)
     raw, model = asyncio.run(teach.model_reply("student", {"objective": "方程"}))
     assert raw == {"message": "能给个例子吗？"} and model == "test"
     assert len(calls) == 2 and calls[1]["config"].reasoning_effort == RETRY_REASONING_EFFORT
@@ -298,7 +298,7 @@ def test_structured_model_call_retries_once_with_reasoning_budget_recovery(monke
 
 
 def test_diagnostic_catalogue_exposes_teaching_only_as_non_training_activity(store, model):
-    from deeptutor.learning.diagnostic_datasets import catalogue
+    from wenjin.learning.diagnostic_datasets import catalogue
 
     session = teach.create(store, "p", "k")
     asyncio.run(
@@ -318,13 +318,13 @@ def test_teaching_report_roundtrip_in_postgres_without_writing_source_sqlite(sto
 
     from psycopg import sql
 
-    from deeptutor.services.storage.postgres_adapter import connect_raw, schema_name
-    from deeptutor.services.storage.postgres_migration import migrate
+    from wenjin.services.storage.postgres_adapter import connect_raw, schema_name
+    from wenjin.services.storage.postgres_migration import migrate
 
     migrate(store.db_path)
     try:
         with patch(
-            "deeptutor.services.storage.postgres_adapter.enabled",
+            "wenjin.services.storage.postgres_adapter.enabled",
             side_effect=lambda p: Path(p).resolve() == store.db_path.resolve(),
         ):
             pg = LearningStore(store.db_path.parent)

@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.multi_user.paths import user_context
-from deeptutor.reading.catalog_models import IngestionStatus, SourceKind
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.models import ReadingError
-from deeptutor.reading.store import ReadingStore
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.multi_user.paths import user_context
+from wenjin.reading.catalog_models import IngestionStatus, SourceKind
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.reading.models import ReadingError
+from wenjin.reading.store import ReadingStore
 
 
 @pytest.fixture

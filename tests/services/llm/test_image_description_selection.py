@@ -5,10 +5,10 @@ import os
 
 import pytest
 
-from deeptutor.services.config.model_catalog import ModelCatalogService
-from deeptutor.services.llm import image_description as mod
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.model_selection.llm import LLMSelection
+from wenjin.services.config.model_catalog import ModelCatalogService
+from wenjin.services.llm import image_description as mod
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.model_selection.llm import LLMSelection
 
 
 @pytest.fixture
@@ -96,7 +96,7 @@ def test_deleted_selection_does_not_silently_charge_main_model(monkeypatch, sele
 
 @pytest.mark.asyncio
 async def test_reading_captions_use_selected_model(monkeypatch, tmp_path, selected):
-    from deeptutor.reading import captions
+    from wenjin.reading import captions
 
     image = tmp_path / "figure.png"
     image.write_bytes(b"synthetic image")
@@ -128,7 +128,7 @@ async def test_reading_captions_use_selected_model(monkeypatch, tmp_path, select
 async def test_llamaindex_image_descriptions_use_selected_model(monkeypatch, tmp_path, selected):
     from types import SimpleNamespace
 
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader
+    from wenjin.services.rag.pipelines.llamaindex import document_loader
 
     image = tmp_path / "figure.png"
     image.write_bytes(b"synthetic image")

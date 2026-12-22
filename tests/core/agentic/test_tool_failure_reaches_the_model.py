@@ -20,15 +20,15 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.runtime.agentic.tool_dispatch import (
+from wenjin.core.context import UnifiedContext
+from wenjin.core.tool_protocol import ToolResult
+from wenjin.runtime.agentic.tool_dispatch import (
     dispatch_tool_calls,
     tool_error_message_factory,
 )
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.runtime.stream_bus import StreamBus
 
-# What ``deeptutor/services/embedding/adapters/ollama.py`` actually raises.
+# What ``wenjin/services/embedding/adapters/ollama.py`` actually raises.
 OLLAMA_DOWN = ConnectionError(
     "Cannot connect to Ollama at http://localhost:11434. "
     "Make sure Ollama is running. Start it with: ollama serve"

@@ -6,13 +6,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.services.session.context_builder import ContextBuilder, _ContextSummaryAgent
-from deeptutor.services.session.model_history import (
+from wenjin.services.session.context_builder import ContextBuilder, _ContextSummaryAgent
+from wenjin.services.session.model_history import (
     complete_tool_results,
     normalize_model_turn,
     replay_history,
 )
-from deeptutor.services.session.provider_response_state import redact_private_message_metadata
+from wenjin.services.session.provider_response_state import redact_private_message_metadata
 
 
 def turn_record(text="tool evidence"):
@@ -97,7 +97,7 @@ def test_replay_replaces_only_marked_runtime_snapshots_and_keeps_dialogue():
 def test_legacy_mastery_suffix_is_removed_but_literal_user_quote_is_preserved():
     import json
 
-    from deeptutor.services.session.model_history import _MASTERY_SNAPSHOT_NOTICE
+    from wenjin.services.session.model_history import _MASTERY_SNAPSHOT_NOTICE
 
     suffix = _MASTERY_SNAPSHOT_NOTICE + json.dumps({"path_id": "p", "map": {"name": "Course"}})
     record = turn_record()
@@ -194,7 +194,7 @@ async def test_compaction_preserves_whole_tool_turns_and_reuses_the_old_prefix()
 
 @pytest.mark.asyncio
 async def test_summary_instruction_is_appended_after_original_messages_and_tools(monkeypatch):
-    monkeypatch.setattr("deeptutor.agents.base_agent.get_agent_params", lambda _module: {})
+    monkeypatch.setattr("wenjin.agents.base_agent.get_agent_params", lambda _module: {})
     captured = {}
 
     async def stream(_self, **kwargs):
@@ -302,7 +302,7 @@ async def test_budget_uses_the_replayed_route_and_preserves_stored_signed_state(
 
 @pytest.mark.asyncio
 async def test_branch_replay_and_public_export_are_isolated(tmp_path):
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
     store = SQLiteSessionStore(db_path=tmp_path / "history.db")
     session = await store.create_session()
@@ -343,7 +343,7 @@ async def test_branch_replay_and_public_export_are_isolated(tmp_path):
     ],
 )
 def test_summary_sanitizer_does_not_restore_removed_reasoning(raw, expected):
-    from deeptutor.services.session.context_builder import sanitize_summary
+    from wenjin.services.session.context_builder import sanitize_summary
 
     assert sanitize_summary(raw) == expected
 
@@ -375,7 +375,7 @@ async def test_recompaction_retains_prior_summary_when_history_replay_has_no_sum
 
 @pytest.mark.parametrize("representation", ["direct", "private", "content"])
 def test_completed_turn_replay_drops_thinking_before_a_new_question(representation):
-    from deeptutor.services.llm.provider_core.anthropic_provider import AnthropicProvider
+    from wenjin.services.llm.provider_core.anthropic_provider import AnthropicProvider
 
     record = turn_record()
     # A completed stored turn may end with a tool result. The following user

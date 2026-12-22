@@ -5,7 +5,7 @@ from llama_index.core.schema import TextNode
 
 
 def test_documents_do_not_bypass_chunking_pipeline(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import ingestion
+    from wenjin.services.rag.pipelines.llamaindex import ingestion
 
     captured: dict[str, object] = {}
 
@@ -34,12 +34,12 @@ def test_documents_do_not_bypass_chunking_pipeline(monkeypatch) -> None:
 def test_progress_disabled_when_stdout_is_not_a_tty(monkeypatch) -> None:
     """tqdm progress bars must be suppressed in headless/server contexts.
 
-    When DeepTutor runs as a server, stdout is a pipe whose read end can
+    When Wenjin runs as a server, stdout is a pipe whose read end can
     close mid-indexing; a tqdm write then raises BrokenPipeError and kills
     document indexing. ``should_show_progress`` must return False for a
     non-interactive stream so no tqdm bar is ever created.
     """
-    from deeptutor.services.rag.pipelines.llamaindex.config import should_show_progress
+    from wenjin.services.rag.pipelines.llamaindex.config import should_show_progress
 
     class _NonTtyStream:
         def isatty(self) -> bool:
@@ -67,7 +67,7 @@ def test_documents_to_nodes_resolves_progress_at_call_time(monkeypatch) -> None:
     regression to a default-argument call cannot pass under pytest's captured,
     non-tty stdout.
     """
-    from deeptutor.services.rag.pipelines.llamaindex import ingestion
+    from wenjin.services.rag.pipelines.llamaindex import ingestion
 
     captured: dict[str, object] = {}
 

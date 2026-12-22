@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { sourceModuleInventory } from './e2e/fixtures/modules'
 
 test('source picker wheel scrolls its parent wizard', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('deeptutor-language', 'en'))
+  await page.addInitScript(() => localStorage.setItem('wenjin-language', 'en'))
   await page.route('**/api/**', route => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/modules') return route.fulfill({ json: sourceModuleInventory })

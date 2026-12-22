@@ -17,16 +17,16 @@ existing import paths.
 The frontend similarly defers settings editors. Preserve anchor/navigation
 activation and authentication single-flight behavior when changing loading.
 Verify with import-boundary tests and frontend route budgets, not only a warm
-process timing. Source owners: [registries](../deeptutor/runtime/registry/),
-[module assembly](../deeptutor/modules/), and [settings](../web/features/settings/).
+process timing. Source owners: [registries](../wenjin/runtime/registry/),
+[module assembly](../wenjin/modules/), and [settings](../web/features/settings/).
 
 ## Short-lived parsing workers
 
 Heavy synchronous extraction can retain native-library memory in a long-lived
 API process even when run in a thread. The
-[isolated-worker boundary](../deeptutor/runtime/isolated_worker.py) launches a
+[isolated-worker boundary](../wenjin/runtime/isolated_worker.py) launches a
 short-lived interpreter through
-[`worker_process.py`](../deeptutor/runtime/worker_process.py), using an internal
+[`worker_process.py`](../wenjin/runtime/worker_process.py), using an internal
 importable callable and private temporary input/result files.
 
 This is trusted internal IPC. Its serialized Python objects are not an API for
@@ -35,7 +35,7 @@ The child process boundary releases its memory on exit, but is not by itself an
 OS security sandbox for untrusted code.
 
 Timeout and cancellation must terminate and join the process tree before
-returning. Concurrency is bounded by `DEEPTUTOR_ISOLATED_WORKERS` (default two);
+returning. Concurrency is bounded by `WENJIN_ISOLATED_WORKERS` (default two);
 call sites can override the default timeout. Keep platform-specific cleanup
 and result/error restoration covered by
 [worker tests](../tests/runtime/test_isolated_worker.py). Parser failures must
@@ -44,7 +44,7 @@ remain distinguishable from empty successful extraction.
 ## Private model history
 
 Display messages and provider-ready model history serve different purposes.
-[`model_history.py`](../deeptutor/services/session/model_history.py) retains a
+[`model_history.py`](../wenjin/services/session/model_history.py) retains a
 versioned private `model_turn` with prepared input, snapshots, model/tool
 messages, replay metadata and request fingerprints. Public session responses
 and exports redact it. Legacy rows without valid model metadata retain their
@@ -75,7 +75,7 @@ opt-in [prompt-cache integration test](../tests/integration/test_prompt_cache.py
 uses synthetic inputs with the configured real provider:
 
 ```bash
-DEEPTUTOR_CACHE_E2E=1 python -m pytest tests/integration/test_prompt_cache.py -q
+WENJIN_CACHE_E2E=1 python -m pytest tests/integration/test_prompt_cache.py -q
 ```
 
 This can incur provider usage. A passing synthetic cache probe is not a

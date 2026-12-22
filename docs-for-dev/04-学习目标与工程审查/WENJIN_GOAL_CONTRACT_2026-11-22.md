@@ -48,8 +48,8 @@
 
 核心入口：
 
-- `deeptutor/learning/goal_models.py`：目标、建议的持久化类型。
-- `deeptutor/learning/goal_contract.py`：确认、建议、版本、能力标准、证据筛选的统一接口。
+- `wenjin/learning/goal_models.py`：目标、建议的持久化类型。
+- `wenjin/learning/goal_contract.py`：确认、建议、版本、能力标准、证据筛选的统一接口。
 - `web/components/learning/GoalContractPanel.tsx`：项目、诊断和学习支持页复用的目标面板。
 - `GET/POST /api/mastery-paths/topics/{project_id}/goal-contract`：已有登录及账号范围内的查询和学生确认接口。
 
@@ -87,13 +87,13 @@
 | Node 测试 | **1334 passed，0 failed** |
 | TypeScript、生成 API 契约、前端依赖边界 | 通过 |
 | 中英文翻译键一致性与翻译审计 | 通过；其他语言回退范围见上文 |
-| Ruff 检查与格式检查 | 通过，覆盖 deeptutor、tests、scripts |
+| Ruff 检查与格式检查 | 通过，覆盖 wenjin、tests、scripts |
 | ESLint | **0 errors，445 warnings**，保留现存警告的真实状态 |
 | 生产构建 | `.next-wenjin-audit` 完整构建通过，未覆盖默认构建目录 |
 | 本机部署预检 | 0 项失败；Python、Node、资源映射、PG 角色、公式、FFmpeg/中文字体均通过 |
 | 实际 HTTP 检查 | 学习页面及抽查的 3 个静态资源 200；未登录请求目标接口 401 |
 
-最终后端命令覆盖 `tests/capabilities`、`deeptutor/learning/tests`、`tests/multi_user`、`tests/services/storage`、`tests/architecture`。为同时执行旧音频测试，本轮仅在测试子进程的 PATH 临时加入项目已安装的真实 FFmpeg 副本；测试结束清理临时目录，没有改用户 PATH、没有跳过音频解码检查。
+最终后端命令覆盖 `tests/capabilities`、`wenjin/learning/tests`、`tests/multi_user`、`tests/services/storage`、`tests/architecture`。为同时执行旧音频测试，本轮仅在测试子进程的 PATH 临时加入项目已安装的真实 FFmpeg 副本；测试结束清理临时目录，没有改用户 PATH、没有跳过音频解码检查。
 
 本机前端已使用独立生产构建在 3782 端口启动，后端为 8001。之后按默认构建目录重新部署时，应先对当前源代码执行正式 build；不要把旧的 `.next` 当作本轮产物。未提交或推送这些修改。
 

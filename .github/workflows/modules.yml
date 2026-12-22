@@ -2,8 +2,8 @@ name: Modular installation
 on:
   pull_request:
     paths:
-      - 'deeptutor/**'
-      - 'deeptutor_cli/**'
+      - 'wenjin/**'
+      - 'wenjin_cli/**'
       - 'pyproject.toml'
       - 'build_support.py'
       - 'setup.py'

@@ -3,18 +3,18 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.workspace.folders import browse_folders
-from deeptutor.services.workspace.models import WorkspaceError
-from deeptutor.services.workspace.service import ContentWorkspaceService
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.workspace.folders import browse_folders
+from wenjin.services.workspace.models import WorkspaceError
+from wenjin.services.workspace.service import ContentWorkspaceService
 
 
 @pytest.fixture
 def browser(monkeypatch, tmp_path):
     root = tmp_path / "src"
     root.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_BROWSER_ROOTS", str(root))
+    monkeypatch.setenv("WENJIN_WORKSPACE_BROWSER_ROOTS", str(root))
     service = ContentWorkspaceService()
     # Even an admin who can register arbitrary folders must stay inside the
     # browser's explicitly configured roots.
@@ -84,7 +84,7 @@ def test_multiple_roots_do_not_expand_a_normal_users_access(tmp_path, monkeypatc
     allowed.mkdir()
     private.mkdir()
     monkeypatch.setenv(
-        "DEEPTUTOR_WORKSPACE_BROWSER_ROOTS", os.pathsep.join(map(str, [allowed, private]))
+        "WENJIN_WORKSPACE_BROWSER_ROOTS", os.pathsep.join(map(str, [allowed, private]))
     )
     service = ContentWorkspaceService()
     monkeypatch.setattr(service, "_allowed_roots", lambda: (allowed,))
@@ -104,7 +104,7 @@ def test_multiple_roots_are_navigable_without_parent_escape(browser, monkeypatch
     second = first.parent / "other-projects"
     second.mkdir()
     monkeypatch.setenv(
-        "DEEPTUTOR_WORKSPACE_BROWSER_ROOTS", os.pathsep.join(map(str, [first, second]))
+        "WENJIN_WORKSPACE_BROWSER_ROOTS", os.pathsep.join(map(str, [first, second]))
     )
     listing = browse_folders(service, str(second))
     assert [row["path"] for row in listing["roots"]] == [str(first), str(second)]

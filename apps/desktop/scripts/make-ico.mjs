@@ -7,7 +7,7 @@ import path from 'node:path';
 // Renders the macOS icon at the Windows sizes and stores them as PNG entries.
 const [input, output] = process.argv.slice(2);
 const sizes = [16, 24, 32, 48, 64, 128, 256];
-const work = await mkdtemp(path.join(os.tmpdir(), 'open-deeptutor-ico-'));
+const work = await mkdtemp(path.join(os.tmpdir(), 'wenjin-desktop-ico-'));
 try {
   const images = [];
   for (const size of sizes) {

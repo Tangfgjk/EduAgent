@@ -9,10 +9,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.feishu import FeishuChannel
-from deeptutor.partners.channels.manager import coalesce_progress_messages
+from wenjin.partners.bus.events import OutboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels.feishu import FeishuChannel
+from wenjin.partners.channels.manager import coalesce_progress_messages
 
 
 def _response(*, ok: bool = True, data: object | None = None) -> SimpleNamespace:

@@ -25,7 +25,7 @@ export function foldIntoOrb(
 ) {
   const from = panel.getBoundingClientRect()
   const ghost = panel.cloneNode(true) as HTMLElement
-  ghost.classList.add('dt-note-fold-ghost')
+  ghost.classList.add('wj-note-fold-ghost')
   ghost.setAttribute('aria-hidden', 'true')
   ghost.inert = true
   Object.assign(ghost.style, {
@@ -91,7 +91,7 @@ export function foldIntoOrb(
         const dy = ty - sy
         // The spark: born where the card collapses, lifted on a short arc.
         const spark = document.createElement('div')
-        spark.className = 'dt-note-fold-spark'
+        spark.className = 'wj-note-fold-spark'
         spark.style.left = `${sx}px`
         spark.style.top = `${sy}px`
         host.appendChild(spark)
@@ -134,7 +134,7 @@ export function foldIntoOrb(
 
 function land(host: HTMLElement, x: number, y: number, orb: HTMLElement | null) {
   const ring = document.createElement('div')
-  ring.className = 'dt-note-fold-ring'
+  ring.className = 'wj-note-fold-ring'
   ring.style.left = `${x}px`
   ring.style.top = `${y}px`
   host.appendChild(ring)

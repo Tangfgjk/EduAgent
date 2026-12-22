@@ -5,7 +5,7 @@ import json
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.learning.models import (
+from wenjin.learning.models import (
     InteractionStatus,
     KnowledgePoint,
     KnowledgeType,
@@ -13,10 +13,10 @@ from deeptutor.learning.models import (
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.pending import public_pending_question
-from deeptutor.learning.question_card import build_question_card
-from deeptutor.learning.service import LearningService, MasteryInteractionError
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.pending import public_pending_question
+from wenjin.learning.question_card import build_question_card
+from wenjin.learning.service import LearningService, MasteryInteractionError
+from wenjin.learning.storage import LearningStore
 
 
 def leaf(question_id="q1", kp_id="kp1", expected="alpha"):
@@ -199,7 +199,7 @@ def test_partial_group_cannot_reuse_a_leaf_from_another_group(service):
 
 @pytest.mark.asyncio
 async def test_partial_grade_tool_and_status_preserve_child_identity(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     synced = []
@@ -275,7 +275,7 @@ def test_group_rejects_duplicated_question_for_same_objective():
 
 @pytest.mark.asyncio
 async def test_quiz_tool_group_and_grade_tool_use_independent_contract(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     synced = []
@@ -308,7 +308,7 @@ async def test_quiz_tool_group_and_grade_tool_use_independent_contract(service, 
 
 @pytest.mark.asyncio
 async def test_replacement_requires_literal_current_learner_request(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     service.register_question("p", leaf("old"))
@@ -444,7 +444,7 @@ def test_unreadable_choice_does_not_mark_any_group_answer_wrong(service):
 
 
 def test_uncertain_visual_leaf_remains_ungraded_without_key_leak(service, monkeypatch):
-    from deeptutor.learning import visual_practice
+    from wenjin.learning import visual_practice
 
     pending = group()
     pending.questions[1].visual_context = {"task": "identification"}
@@ -466,7 +466,7 @@ def test_uncertain_visual_leaf_remains_ungraded_without_key_leak(service, monkey
 
 
 def test_group_definition_keeps_nested_answer_keys_sensitive():
-    from deeptutor.capabilities.mastery.tools import MasteryQuizTool
+    from wenjin.capabilities.mastery.tools import MasteryQuizTool
 
     definition = MasteryQuizTool().get_definition()
     group_param = next(p for p in definition.parameters if p.name == "questions")
@@ -476,7 +476,7 @@ def test_group_definition_keeps_nested_answer_keys_sensitive():
 
 @pytest.mark.asyncio
 async def test_grade_tool_cannot_redirect_stale_id_to_active_group(service, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: service)
     service.register_question("p", group())

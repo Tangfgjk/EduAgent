@@ -11,7 +11,7 @@
 - 实现「AI 多席自动互辩 + 学生随时插话（`cue` / `@席位` / 暂停）」的步进式后台编排与实时推送：每席发言为独立持久化步骤并通过 SSE/降级轮询即时展示；学生任意时刻插话或暂停都会立即吊销旧 `job_token`、丢弃迟到生成并围绕学生新观点推进。
 - 引入双阶段独立审校门控：每轮自动互辩末尾执行 1 步独立轻核查与分歧收束（拦截明显数学/事实错误或越界），结题时执行完整对抗审校生成带共识/分歧标注与引文校验的结论卡。
 - 严格遵守桂子问津证据边界与多用户隔离：圆桌讨论过程与 AI 席位发言永不写入 `learning_evidence`、`quiz_attempts`、个人 BKT 训练集或 RSI 晋升池；结论卡仅引用真实 `human_turn_ids` 和 `chapter_sources` 检索片段，提供一键转入「津津陪学」与「独立核查（`/checks`）」的出口，并在诊断证据中作为只读活动摘要追溯。
-- 在项目工作区新增 `/learning/projects/[pathId]/roundtable` 页面及入口链接，同时在 `deeptutor/api/main.py` 注册持久化后台 Worker。
+- 在项目工作区新增 `/learning/projects/[pathId]/roundtable` 页面及入口链接，同时在 `wenjin/api/main.py` 注册持久化后台 Worker。
 
 ### Out of Scope（本变更明确不做）
 
@@ -29,6 +29,6 @@
 
 ## Impact
 
-- **后端领域与持久化**：新增 `deeptutor/learning/roundtable.py`（模型、PostgreSQL 表 `wenjin_roundtables`、步进 `worker`、审校器与 `handoff`）；修改 `deeptutor/api/main.py`（注册并优雅停机 `roundtable_worker`）、`deeptutor/api/routers/mastery_path.py`（新增圆桌 REST + SSE 路由）、`deeptutor/learning/project_continuity.py`（接入圆桌 `handoff`）、`deeptutor/learning/diagnostic_datasets.py`（新增只读 `roundtable_activity` 视图）。
+- **后端领域与持久化**：新增 `wenjin/learning/roundtable.py`（模型、PostgreSQL 表 `wenjin_roundtables`、步进 `worker`、审校器与 `handoff`）；修改 `wenjin/api/main.py`（注册并优雅停机 `roundtable_worker`）、`wenjin/api/routers/mastery_path.py`（新增圆桌 REST + SSE 路由）、`wenjin/learning/project_continuity.py`（接入圆桌 `handoff`）、`wenjin/learning/diagnostic_datasets.py`（新增只读 `roundtable_activity` 视图）。
 - **前端路由与组件**：新增 `web/app/(workspace)/learning/projects/[pathId]/roundtable/page.tsx` 与 `web/components/learning/Roundtable.tsx`（复用 `web/lib/visible-event-stream.ts` 与 `web/lib/learning-project-api.ts`）；修改 `web/components/learning/LearningProject.tsx`（项目导航与章节菜单挂载入口）。
 - **测试与校验**：新增后端单元/PostgreSQL 集成/双账号隔离测试（`tests/capabilities/test_roundtable.py`、`tests/multi_user/test_roundtable_isolation.py`）与前端组件测试（`web/tests/roundtable.spec.tsx`），同步验证前端契约与路由测试。

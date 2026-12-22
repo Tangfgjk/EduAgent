@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.partners.channels.feishu import _card_aware_ws_client
+from wenjin.partners.channels.feishu import _card_aware_ws_client
 
 
 def _card_frame(ws_module, payload: bytes):

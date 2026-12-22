@@ -25,7 +25,7 @@ import pandas.core.arrays.arrow.extension_types
 module_name = "pandas.core.arrays.arrow.extension_types"
 del sys.modules[module_name]
 
-from deeptutor.services.rag.pipelines.graphrag.pandas_compat import (
+from wenjin.services.rag.pipelines.graphrag.pandas_compat import (
     prepare_pandas_arrow_extensions,
 )
 
@@ -58,7 +58,7 @@ def test_prepare_pandas_arrow_extensions_does_not_hide_unrelated_arrow_errors(
 
     from pyarrow.lib import ArrowKeyError
 
-    from deeptutor.services.rag.pipelines.graphrag import pandas_compat
+    from wenjin.services.rag.pipelines.graphrag import pandas_compat
 
     def raise_unrelated_error(_name: str) -> None:
         raise ArrowKeyError("unrelated Arrow registry failure")

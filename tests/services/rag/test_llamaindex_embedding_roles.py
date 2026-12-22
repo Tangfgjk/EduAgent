@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 
 def test_custom_embedding_passes_query_and_document_roles(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import (
+    from wenjin.services.rag.pipelines.llamaindex import (
         embedding_adapter as embedding_module,
     )
 
@@ -53,7 +53,7 @@ def test_custom_embedding_passes_query_and_document_roles(monkeypatch) -> None:
 def test_index_progress_is_cumulative_across_outer_embedding_groups(monkeypatch) -> None:
     from llama_index.core.schema import TextNode
 
-    from deeptutor.services.rag.pipelines.llamaindex import (
+    from wenjin.services.rag.pipelines.llamaindex import (
         embedding_adapter as embedding_module,
     )
 
@@ -84,7 +84,7 @@ def test_index_progress_is_cumulative_across_outer_embedding_groups(monkeypatch)
 
 
 def test_old_embedding_context_cannot_pick_up_next_jobs_callback(monkeypatch) -> None:
-    from deeptutor.services.rag.pipelines.llamaindex import (
+    from wenjin.services.rag.pipelines.llamaindex import (
         embedding_adapter as embedding_module,
     )
 

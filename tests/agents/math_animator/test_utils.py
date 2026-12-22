@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from deeptutor.agents.math_animator.utils import (
+from wenjin.agents.math_animator.utils import (
     build_repair_error_message,
     describe_unusable_output,
     escalated_max_tokens,
     extract_json_object,
     trim_error_message,
 )
-from deeptutor.services.llm import StreamOutcome
+from wenjin.services.llm import StreamOutcome
 
 
 def test_build_repair_error_message_adds_targeted_3d_point_hint() -> None:

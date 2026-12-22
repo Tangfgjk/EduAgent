@@ -7,13 +7,13 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.services.web_source.repository import (
+from wenjin.knowledge.manager import KnowledgeBaseManager
+from wenjin.services.web_source.repository import (
     SQLiteWebSourceSyncRepository,
     WebSourceSyncJob,
 )
-from deeptutor.services.web_source.scheduler import WebSourceSyncScheduler
-from deeptutor.services.web_source.sync import WebSyncResult
+from wenjin.services.web_source.scheduler import WebSourceSyncScheduler
+from wenjin.services.web_source.sync import WebSyncResult
 
 
 def test_repository_creates_reconciles_and_recovers(tmp_path: Path) -> None:
@@ -87,7 +87,7 @@ async def test_scheduler_marks_success_and_schedules_next_run(tmp_path: Path) ->
     job = repository.list_jobs("local-admin", "kb")[0]
 
     sync = AsyncMock(return_value=WebSyncResult(ok=True))
-    with patch("deeptutor.services.web_source.sync.sync_source", sync):
+    with patch("wenjin.services.web_source.sync.sync_source", sync):
         await scheduler._run_job(job)
 
     persisted = repository.get((job.owner_id, job.kb_name, job.source_id))
@@ -115,7 +115,7 @@ async def test_scheduler_cancelled_run_is_not_marked_successful(tmp_path: Path) 
     job = repository.list_jobs("local-admin", "kb")[0]
 
     sync = AsyncMock(side_effect=asyncio.CancelledError)
-    with patch("deeptutor.services.web_source.sync.sync_source", sync):
+    with patch("wenjin.services.web_source.sync.sync_source", sync):
         with pytest.raises(asyncio.CancelledError):
             await scheduler._run_job(job)
 
@@ -200,7 +200,7 @@ async def test_failed_owner_enumeration_does_not_delete_persisted_job(
 
 @pytest.mark.asyncio
 async def test_scheduler_renews_lease_during_a_long_sync(tmp_path: Path, monkeypatch) -> None:
-    from deeptutor.services.web_source import scheduler as scheduler_module
+    from wenjin.services.web_source import scheduler as scheduler_module
 
     monkeypatch.setattr(scheduler_module, "WEB_SYNC_LEASE_SECONDS", 0.2)
     monkeypatch.setattr(scheduler_module, "WEB_SYNC_LEASE_RENEW_SECONDS", 0.04)
@@ -220,7 +220,7 @@ async def test_scheduler_renews_lease_during_a_long_sync(tmp_path: Path, monkeyp
         await release_sync.wait()
         return WebSyncResult(ok=True)
 
-    with patch("deeptutor.services.web_source.sync.sync_source", slow_sync):
+    with patch("wenjin.services.web_source.sync.sync_source", slow_sync):
         running = asyncio.create_task(scheduler._run_job(job))
         await asyncio.sleep(0.25)
         current = repository.get(repository.key(job))

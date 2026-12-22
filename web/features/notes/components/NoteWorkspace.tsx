@@ -38,7 +38,7 @@ import { inlineText } from '../model/threads'
 import { learningKind } from '../model/learning-kinds'
 const Editor = dynamic(() => import('./NoteEditor'), {
   ssr: false,
-  loading: () => <div className="dt-note-editor-loading" aria-hidden />,
+  loading: () => <div className="wj-note-editor-loading" aria-hidden />,
 })
 const SourcePicker = dynamic(() => import('./NoteSourcePicker'), { ssr: false })
 const FavoritesPicker = dynamic(() => import('./NoteFavoritesPicker'), { ssr: false })
@@ -67,7 +67,7 @@ export default function NoteWorkspace({
   const [outlineOpen, setOutlineOpenState] = useState(true)
   const setOutlineOpen = (open: boolean) => {
     setOutlineOpenState(open)
-    if (owner) browserStorage.writeRaw('local', `deeptutor.notes.outline:${owner}`, String(open))
+    if (owner) browserStorage.writeRaw('local', `wenjin.notes.outline:${owner}`, String(open))
   }
   const [mainEl, setMainEl] = useState<HTMLElement | null>(null)
   // How much margin the page column leaves: room for the open outline, for
@@ -76,7 +76,7 @@ export default function NoteWorkspace({
   const slot = useRef<HTMLDivElement>(null)
   const setTree = (open: boolean) => {
     setTreeOpen(open)
-    if (owner) browserStorage.writeRaw('local', `deeptutor.notes.tree:${owner}`, String(open))
+    if (owner) browserStorage.writeRaw('local', `wenjin.notes.tree:${owner}`, String(open))
   }
   const [sources, setSources] = useState(false)
   const [favorites, setFavorites] = useState(false)
@@ -90,7 +90,7 @@ export default function NoteWorkspace({
   const inflight = useRef<Promise<void> | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const root = useRef<HTMLDivElement>(null)
-  const draftKey = owner ? `deeptutor.notes.draft:${owner}:${docId}` : null
+  const draftKey = owner ? `wenjin.notes.draft:${owner}:${docId}` : null
   const refreshSuggestions = useCallback(() => {
     void getSuggestions(docId)
       .then(r => {
@@ -202,9 +202,9 @@ export default function NoteWorkspace({
         }
         latest.current = doc
         setPage(doc)
-        setTreeOpen(browserStorage.readRaw('local', `deeptutor.notes.tree:${owner}`) === 'true')
+        setTreeOpen(browserStorage.readRaw('local', `wenjin.notes.tree:${owner}`) === 'true')
         setOutlineOpenState(
-          browserStorage.readRaw('local', `deeptutor.notes.outline:${owner}`) !== 'false'
+          browserStorage.readRaw('local', `wenjin.notes.outline:${owner}`) !== 'false'
         )
         refreshPages()
         refreshSuggestions()
@@ -237,11 +237,11 @@ export default function NoteWorkspace({
     const saveBeforeSwitch = (e: Event) => {
       ;(e as CustomEvent<Promise<void>[]>).detail.push(flush())
     }
-    window.addEventListener('deeptutor:before-workspace-switch', saveBeforeSwitch)
+    window.addEventListener('wenjin:before-workspace-switch', saveBeforeSwitch)
     return () => {
       el?.removeEventListener('note-sources', showSources)
       el?.removeEventListener('note-favorites', showFavorites)
-      window.removeEventListener('deeptutor:before-workspace-switch', saveBeforeSwitch)
+      window.removeEventListener('wenjin:before-workspace-switch', saveBeforeSwitch)
     }
   }, [flush])
   const threads = useNoteThreads({
@@ -287,13 +287,13 @@ export default function NoteWorkspace({
   )
   const scrollToBlock = useCallback((blockId: string, flash = true) => {
     const el = root.current?.querySelector<HTMLElement>(
-      `.dt-note-editor .bn-block-outer[data-id="${CSS.escape(blockId)}"]`
+      `.wj-note-editor .bn-block-outer[data-id="${CSS.escape(blockId)}"]`
     )
     if (!el) return
     el.scrollIntoView({ block: 'center', behavior: 'smooth' })
     if (flash)
       el.querySelector('.bn-block-content')?.animate(
-        [{ backgroundColor: 'var(--dt-note-anchor-flash)' }, { backgroundColor: 'transparent' }],
+        [{ backgroundColor: 'var(--wj-note-anchor-flash)' }, { backgroundColor: 'transparent' }],
         { duration: 1400, easing: 'ease-out' }
       )
   }, [])
@@ -367,13 +367,13 @@ export default function NoteWorkspace({
           ? host.querySelector<HTMLElement>(`[data-thread-orb="${CSS.escape(open.sessionId)}"]`)
           : null
         if (orb) return { rect: orb.getBoundingClientRect(), orb }
-        const editorEl = host.querySelector<HTMLElement>('.dt-note-editor')
+        const editorEl = host.querySelector<HTMLElement>('.wj-note-editor')
         const center = editorEl ? blockLineCenter(editorEl, open.blockId) : null
         if (!editorEl || center === null) return null
         const box = editorEl.getBoundingClientRect()
         return {
           rect: new DOMRect(box.right - 31, box.top + center - 4, 8, 8),
-          orb: host.querySelector<HTMLElement>('.dt-note-orbs'),
+          orb: host.querySelector<HTMLElement>('.wj-note-orbs'),
         }
       },
       threads.close
@@ -542,7 +542,7 @@ export default function NoteWorkspace({
   return (
     <div
       ref={root}
-      className="dt-note-workspace"
+      className="wj-note-workspace"
       onClickCapture={event => {
         const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[data-note-source]')
         if (
@@ -589,13 +589,13 @@ export default function NoteWorkspace({
         onExport={format => void exportFile(format)}
       />
       {error && (
-        <div role="alert" className="dt-note-banner is-error">
+        <div role="alert" className="wj-note-banner is-error">
           <span className="flex-1">{error}</span>
-          <button className="dt-note-button" onClick={() => void flush().catch(() => {})}>
+          <button className="wj-note-button" onClick={() => void flush().catch(() => {})}>
             {t('Retry')}
           </button>
           <button
-            className="dt-note-button"
+            className="wj-note-button"
             onClick={() => {
               if (latest.current?.blocks)
                 setRecovery({ title: latest.current.title, blocks: latest.current.blocks })
@@ -613,10 +613,10 @@ export default function NoteWorkspace({
         </div>
       )}
       {recovery && (
-        <div className="dt-note-banner">
+        <div className="wj-note-banner">
           <span className="flex-1">{t('A local draft differs from this page.')}</span>
           <button
-            className="dt-note-button"
+            className="wj-note-button"
             onClick={async () => {
               const doc = await createNote(`${recovery.title} (${t('Recovered draft')})`)
               await saveNote(doc.id, { blocks: recovery.blocks, expected_revision: doc.revision })
@@ -630,7 +630,7 @@ export default function NoteWorkspace({
           </button>
         </div>
       )}
-      <div className="dt-note-body">
+      <div className="wj-note-body">
         {tree && (
           <NotePageTree
             pages={pages}
@@ -641,7 +641,7 @@ export default function NoteWorkspace({
             onCreate={createPage}
           />
         )}
-        <main className="dt-note-main" ref={setMainEl}>
+        <main className="wj-note-main" ref={setMainEl}>
           {page && margin !== 'none' && (
             <NoteOutline
               blocks={page.blocks}
@@ -653,7 +653,7 @@ export default function NoteWorkspace({
             />
           )}
           {page && (
-            <div className="dt-note-document">
+            <div className="wj-note-document">
               <NotePageHead
                 page={page}
                 disabled={mutating}
@@ -693,7 +693,7 @@ export default function NoteWorkspace({
                 onFocusBlock={threads.open && !embedded ? focusBlock : undefined}
               />
               {!!backlinks.length && (
-                <section className="dt-note-backlinks" aria-label={t('Linked from')}>
+                <section className="wj-note-backlinks" aria-label={t('Linked from')}>
                   <h2>{t('Linked from')}</h2>
                   {backlinks.map(p => (
                     <Link key={p.id} href={`/co-writer/${p.id}`} onClick={e => navigate(e, p.id)}>
@@ -707,7 +707,7 @@ export default function NoteWorkspace({
           )}
         </main>
         {threads.open && owner && Companion && (
-          <div ref={slot} className="dt-note-companion-slot">
+          <div ref={slot} className="wj-note-companion-slot">
             <Companion
               key={threads.open.key}
               pageId={docId}

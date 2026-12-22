@@ -25,7 +25,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 if FastAPI is not None and TestClient is not None:
-    subagents_module = importlib.import_module("deeptutor.api.routers.subagents")
+    subagents_module = importlib.import_module("wenjin.api.routers.subagents")
 else:  # pragma: no cover
     subagents_module = None
 
@@ -70,16 +70,16 @@ def client(monkeypatch, tmp_path):
         "list_backend_kinds",
         lambda: ["claude_code", "codex", "grok", "hermes_remote", "partner"],
     )
-    monkeypatch.setattr("deeptutor.services.rag.linked_kb.assert_path_allowed", lambda p: Path(p))
+    monkeypatch.setattr("wenjin.services.rag.linked_kb.assert_path_allowed", lambda p: Path(p))
     # Isolate settings persistence to a temp file — the PUT path otherwise
     # writes the developer's real data/user/settings/subagent.json.
     monkeypatch.setattr(
-        "deeptutor.services.subagent.config._settings_path",
+        "wenjin.services.subagent.config._settings_path",
         lambda: tmp_path / "subagent.json",
     )
 
     async def fake_detect():
-        from deeptutor.services.subagent.types import DetectResult
+        from wenjin.services.subagent.types import DetectResult
 
         return [
             DetectResult("claude_code", "Claude Code", available=True, version="2.x"),
@@ -127,7 +127,7 @@ def test_connections_stay_in_account_library_inside_workspace(client, monkeypatc
         raise AssertionError("connected agents must not use the workspace KB store")
 
     monkeypatch.setattr(subagents_module, "current_kb_manager", fail_current_manager, raising=False)
-    from deeptutor.services.workspace.context import WorkspaceScope, workspace_context
+    from wenjin.services.workspace.context import WorkspaceScope, workspace_context
 
     scope = WorkspaceScope("ws-research", tmp_path, tmp_path / "workspace")
     with workspace_context(scope):
@@ -197,8 +197,8 @@ def test_disconnect_unknown_is_404(client):
 
 
 def test_backend_options_endpoint_shape(client, monkeypatch):
-    from deeptutor.services.subagent import models as models_mod
-    from deeptutor.services.subagent.models import BackendOptions, ModelOption
+    from wenjin.services.subagent import models as models_mod
+    from wenjin.services.subagent.models import BackendOptions, ModelOption
 
     async def fake_options():
         return [
@@ -235,8 +235,8 @@ def test_message_connection_streams_and_persists(client, monkeypatch, tmp_path):
         json={"name": "MyClaude", "agent_kind": "claude_code"},
     )
 
-    from deeptutor.services.subagent import sessions as sess
-    from deeptutor.services.subagent.types import ConsultResult, SubagentEvent
+    from wenjin.services.subagent import sessions as sess
+    from wenjin.services.subagent.types import ConsultResult, SubagentEvent
 
     monkeypatch.setattr(sess, "_path", lambda: tmp_path / "sessions.json")
 
@@ -249,7 +249,7 @@ def test_message_connection_streams_and_persists(client, monkeypatch, tmp_path):
             await on_event(SubagentEvent(kind="text", text="hi", meta={"merge_id": "txt:m:0"}))
             return ConsultResult(final_text="hi", session_id="sess-9", success=True, event_count=1)
 
-    monkeypatch.setattr("deeptutor.services.subagent.get_backend", lambda kind: _FakeBackend())
+    monkeypatch.setattr("wenjin.services.subagent.get_backend", lambda kind: _FakeBackend())
 
     res = client.post(
         "/api/subagents/connections/MyClaude/message",
@@ -278,8 +278,8 @@ def test_message_connection_unknown_is_404(client):
 
 
 def test_backend_sync_endpoint(client, monkeypatch):
-    from deeptutor.services.subagent import models as models_mod
-    from deeptutor.services.subagent.models import BackendOptions, ModelOption
+    from wenjin.services.subagent import models as models_mod
+    from wenjin.services.subagent.models import BackendOptions, ModelOption
 
     async def fake_sync(kind):
         return BackendOptions(

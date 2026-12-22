@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.services.session._turn_runtime_shared import (
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.services.session._turn_runtime_shared import (
     _selection_source_excerpt,
     _side_chat_transcript,
 )
-from deeptutor.services.session.turn_runtime import (
+from wenjin.services.session.turn_runtime import (
     _assemble_persisted_answer,
     _clip_text,
     _extract_followup_question_context,

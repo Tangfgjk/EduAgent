@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.rag.pipelines.lightrag import engine
+from wenjin.services.rag.pipelines.lightrag import engine
 
-_ENGINE_LOGGER = "deeptutor.services.rag.pipelines.lightrag.engine"
+_ENGINE_LOGGER = "wenjin.services.rag.pipelines.lightrag.engine"
 
 
 def _hash_workspace(path: Path) -> str:
     identity = str(path.resolve()).encode("utf-8")
-    return f"deeptutor_{hashlib.sha256(identity).hexdigest()[:16]}"
+    return f"wenjin_{hashlib.sha256(identity).hexdigest()[:16]}"
 
 
 def test_corrupt_meta_json_warns_and_falls_back(
@@ -38,7 +38,7 @@ def test_unreadable_meta_json_warns_and_falls_back(
 ) -> None:
     meta = tmp_path / "meta.json"
     meta.write_text(
-        json.dumps({"provider": "lightrag", "workspace": "deeptutor_abc"}), encoding="utf-8"
+        json.dumps({"provider": "lightrag", "workspace": "wenjin_abc"}), encoding="utf-8"
     )
     read_text = Path.read_text
 
@@ -68,7 +68,7 @@ def test_missing_meta_json_stays_silent(tmp_path: Path, caplog: pytest.LogCaptur
 def test_valid_meta_json_returns_published_name(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    published = "deeptutor_" + "ab" * 8
+    published = "wenjin_" + "ab" * 8
     (tmp_path / "meta.json").write_text(
         json.dumps({"provider": "lightrag", "workspace": published}),
         encoding="utf-8",

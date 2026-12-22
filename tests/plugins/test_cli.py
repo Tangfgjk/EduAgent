@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import typer
 from typer.testing import CliRunner
 
-import deeptutor.plugins.catalog as plugin_catalog
-import deeptutor.plugins.registry as plugin_registry
-from deeptutor_cli.plugin import register
+import wenjin.plugins.catalog as plugin_catalog
+import wenjin.plugins.registry as plugin_registry
+from wenjin_cli.plugin import register
 
 
 def _plugin_cli(monkeypatch) -> typer.Typer:
@@ -96,7 +96,7 @@ def test_plugin_show_outputs_package_metadata(monkeypatch) -> None:
                 to_dict=lambda: {
                     "id": plugin_id,
                     "status": "enabled",
-                    "manifest": {"schema_version": "deeptutor.plugin/v1"},
+                    "manifest": {"schema_version": "wenjin.plugin/v1"},
                 }
             )
         ),
@@ -106,7 +106,7 @@ def test_plugin_show_outputs_package_metadata(monkeypatch) -> None:
     result = CliRunner().invoke(app, ["show", "org.author.example"])
 
     assert result.exit_code == 0, result.output
-    assert '"schema_version": "deeptutor.plugin/v1"' in result.output
+    assert '"schema_version": "wenjin.plugin/v1"' in result.output
 
 
 def test_plugin_approve_writes_permission_state(monkeypatch) -> None:
@@ -144,7 +144,7 @@ def test_plugin_install_reports_reviewed_wheel(monkeypatch) -> None:
                 venv_path=Path("/tmp/plugins/org.author.example/versions/1.0.0/venv"),
             )
 
-    monkeypatch.setattr("deeptutor.plugins.lifecycle.PluginLifecycleManager", FakeManager)
+    monkeypatch.setattr("wenjin.plugins.lifecycle.PluginLifecycleManager", FakeManager)
     app = _plugin_cli(monkeypatch)
 
     result = CliRunner().invoke(
@@ -194,7 +194,7 @@ def test_plugin_install_uses_reviewed_catalog_pin(monkeypatch) -> None:
                 ),
             )
 
-    monkeypatch.setattr("deeptutor.plugins.distribution.CatalogInstallManager", FakeCatalogManager)
+    monkeypatch.setattr("wenjin.plugins.distribution.CatalogInstallManager", FakeCatalogManager)
     app = _plugin_cli(monkeypatch)
 
     result = CliRunner().invoke(
@@ -228,7 +228,7 @@ def test_plugin_catalog_install_rejects_local_digest_override(monkeypatch) -> No
         def __init__(self) -> None:
             raise AssertionError("remote catalog install must not accept a digest override")
 
-    monkeypatch.setattr("deeptutor.plugins.distribution.CatalogInstallManager", UnexpectedManager)
+    monkeypatch.setattr("wenjin.plugins.distribution.CatalogInstallManager", UnexpectedManager)
     app = _plugin_cli(monkeypatch)
 
     result = CliRunner().invoke(app, ["install", "org.author.example", "--sha256", "0" * 64])
@@ -259,7 +259,7 @@ def test_plugin_rollback_and_uninstall_use_managed_lifecycle(monkeypatch) -> Non
                 venv_path=Path("/tmp/plugins/org.author.example"),
             )
 
-    monkeypatch.setattr("deeptutor.plugins.lifecycle.PluginLifecycleManager", FakeManager)
+    monkeypatch.setattr("wenjin.plugins.lifecycle.PluginLifecycleManager", FakeManager)
     app = _plugin_cli(monkeypatch)
 
     rollback = CliRunner().invoke(app, ["rollback", "org.author.example"])

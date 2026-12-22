@@ -5,21 +5,21 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor.services.path_service import PathService
-from deeptutor_cli.main import app
+from wenjin.services.path_service import PathService
+from wenjin_cli.main import app
 
 runner = CliRunner()
 
 
 @pytest.fixture
 def workspace_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PathService:
-    from deeptutor.services.workspace import service as service_module
+    from wenjin.services.workspace import service as service_module
 
     paths = PathService(workspace_root=tmp_path / "runtime")
     paths.ensure_all_directories()
     monkeypatch.setattr(service_module, "get_path_service", lambda: paths)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ALLOWED_ROOTS", raising=False)
     return paths
 
 

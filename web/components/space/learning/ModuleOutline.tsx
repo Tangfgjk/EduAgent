@@ -109,10 +109,10 @@ export function ModuleOutline({
       aria-label={t("Topic outline")}
     >
       {topic.map.modules.map((module, moduleIndex) => (
-        <div key={module.id} className="dt-outline-module">
+        <div key={module.id} className="wj-outline-module">
           <div>
             <header>
-              <div className="dt-outline-module-head">
+              <div className="wj-outline-module-head">
                 <span>{t("Module {{n}}", { n: moduleIndex + 1 })}</span>
                 {module.name.trim() !== topicName.trim() ? (
                   <h2>{module.name}</h2>
@@ -143,7 +143,7 @@ export function ModuleOutline({
                       type="button"
                       onClick={() => onSelect(selected ? null : point.id)}
                       aria-pressed={selected}
-                      className="dt-panel-row"
+                      className="wj-panel-row"
                     >
                       <StatusMark point={point} />
                       <span
@@ -242,7 +242,7 @@ function ObjectiveDrawer({
   };
 
   return (
-    <aside className="dt-outline-drawer">
+    <aside className="wj-outline-drawer">
       {!report ? (
         <div className="flex min-h-32 items-center justify-center text-[var(--muted-foreground)]">
           {error ? error : <Loader2 className="h-5 w-5 animate-spin" />}

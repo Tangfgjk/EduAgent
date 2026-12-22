@@ -21,17 +21,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.agents.research.data_structures import DynamicTopicQueue, ToolTrace
-from deeptutor.agents.research.pipeline import (
+from wenjin.agents.research.data_structures import DynamicTopicQueue, ToolTrace
+from wenjin.agents.research.pipeline import (
     LABEL_FINISH,
     ResearchedBlock,
     ResearchPipeline,
     _BlockLoopHost,
 )
-from deeptutor.agents.research.utils.citation_manager import CitationManager
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.agentic.tool_dispatch import DispatchOutcome
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.agents.research.utils.citation_manager import CitationManager
+from wenjin.core.context import UnifiedContext
+from wenjin.runtime.agentic.tool_dispatch import DispatchOutcome
+from wenjin.runtime.stream_bus import StreamBus
 
 OBSIDIAN_TOOLS = ("obsidian_search", "obsidian_read", "obsidian_list")
 ALL_TOOLS = frozenset(
@@ -90,7 +90,7 @@ def _bind_kb(
             return {"name": str(ref), "type": "obsidian", "vault_path": obsidian_path}
         return None
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_kb_metadata", fake)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_kb_metadata", fake)
     return calls
 
 
@@ -109,12 +109,12 @@ def _make_pipeline(
         api_version = None
         extra_headers = {}
 
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.get_tool_registry", lambda: registry)
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.user_has_memory", lambda: False)
-    monkeypatch.setattr("deeptutor.agents.research.pipeline.user_has_notebooks", lambda: False)
+    monkeypatch.setattr("wenjin.agents.research.pipeline.get_llm_config", lambda: _FakeLLM())
+    monkeypatch.setattr("wenjin.agents.research.pipeline.get_tool_registry", lambda: registry)
+    monkeypatch.setattr("wenjin.agents.research.pipeline.user_has_memory", lambda: False)
+    monkeypatch.setattr("wenjin.agents.research.pipeline.user_has_notebooks", lambda: False)
     monkeypatch.setattr(
-        "deeptutor.agents.research.pipeline.exec_capability_available", lambda: False
+        "wenjin.agents.research.pipeline.exec_capability_available", lambda: False
     )
     return ResearchPipeline(
         language="en",
@@ -195,10 +195,10 @@ def test_init_unresolvable_reference_stays_non_obsidian(monkeypatch: pytest.Monk
 def test_init_does_not_trigger_rag_usage_audit(monkeypatch: pytest.MonkeyPatch) -> None:
     """Construction resolves KB metadata as a pure read — ``log_usage`` for
     ``rag_query`` must never fire (only ``resolve_for_rag`` audits)."""
-    from deeptutor.multi_user import audit
+    from wenjin.multi_user import audit
 
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_metadata",
+        "wenjin.multi_user.knowledge_access.resolve_kb_metadata",
         lambda ref: {"name": ref, "type": "obsidian", "vault_path": "/v"},
     )
     audit_calls: list[tuple] = []

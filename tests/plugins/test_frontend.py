@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.plugins.frontend import (
+from wenjin.plugins.frontend import (
     FrontendPageError,
     parse_frontend_page_manifest,
     resolve_frontend_page_asset,
@@ -16,7 +16,7 @@ from deeptutor.plugins.frontend import (
 
 def _page() -> dict:
     return {
-        "schema_version": "deeptutor.plugin-frontend-page/v1",
+        "schema_version": "wenjin.plugin-frontend-page/v1",
         "entry": "index.html",
         "assets": ["app.js", "index.html"],
     }
@@ -58,7 +58,7 @@ def test_frontend_asset_resolution_serves_only_declared_regular_files(
     with pytest.raises(FrontendPageError, match="not declared"):
         resolve_frontend_page_asset(page, root, "secret.txt")
     with pytest.raises(FrontendPageError, match="not declared"):
-        resolve_frontend_page_asset(page, root, "../deeptutor.plugin.json")
+        resolve_frontend_page_asset(page, root, "../wenjin.plugin.json")
 
 
 def test_frontend_asset_resolution_rejects_symlinks(tmp_path: Path) -> None:

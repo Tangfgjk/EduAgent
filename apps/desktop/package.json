@@ -1,9 +1,9 @@
 {
-  "name": "open-deeptutor",
-  "productName": "Open DeepTutor",
+  "name": "wenjin-desktop",
+  "productName": "Wenjin Desktop",
   "version": "0.0.0",
   "private": true,
-  "description": "Open DeepTutor for MacOS and Windows: DeepTutor's local runtime in a native window",
+  "description": "Wenjin Desktop for MacOS and Windows: Wenjin's local runtime in a native window",
   "license": "Apache-2.0",
   "type": "module",
   "main": "src/main.mjs",

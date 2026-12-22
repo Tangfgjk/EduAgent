@@ -1,6 +1,6 @@
 """Telegram channel message parsing, chunking and typing lifecycle (coverage gap #17: 418 missing / 30.2%).
 
-Contract suite for ``deeptutor/partners/channels/telegram.py``. Most tests pin
+Contract suite for ``wenjin/partners/channels/telegram.py``. Most tests pin
 currently-correct behavior so future changes cannot regress it; two tests
 encode the desired behavior for real defects that this branch fixes in
 ``telegram.py`` (red-first: they failed before the fix):
@@ -33,9 +33,9 @@ import pytest
 
 pytest.importorskip("telegram")
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.telegram import (
+from wenjin.partners.bus.events import OutboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels.telegram import (
     TELEGRAM_MAX_MESSAGE_LEN,
     TELEGRAM_REPLY_CONTEXT_MAX_LEN,
     TelegramChannel,

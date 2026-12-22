@@ -23,8 +23,8 @@ import { browserStorage } from "@/shared/storage";
  * preference for every composer: putting the tray away is a habit, not a
  * choice made again on each page.
  */
-const FOLD_KEY = "deeptutor.composer-tray";
-const FOLD_EVENT = "deeptutor:composer-tray";
+const FOLD_KEY = "wenjin.composer-tray";
+const FOLD_EVENT = "wenjin:composer-tray";
 
 function readFolded(): boolean {
   return typeof window !== "undefined" && browserStorage.readRaw("local", FOLD_KEY) === "folded";
@@ -63,7 +63,7 @@ function resist(overshoot: number): number {
 
 /** How far the sheet rises to fold, as the stylesheet sets it. */
 function travelOf(element: HTMLElement): number {
-  return parseFloat(getComputedStyle(element).getPropertyValue("--dt-tray-travel")) || 1;
+  return parseFloat(getComputedStyle(element).getPropertyValue("--wj-tray-travel")) || 1;
 }
 
 interface Drag {
@@ -78,7 +78,7 @@ interface Drag {
  * Folding the tray up behind the composer, by its grip.
  *
  * `reveal` runs from 0 (only the lip shows) to 1 (open) and drives the
- * stylesheet through `--dt-tray-reveal`; the layout box never changes, so
+ * stylesheet through `--wj-tray-reveal`; the layout box never changes, so
  * nothing around the composer moves while the sheet does. The sheet follows
  * the pointer, stretches a little past either end, and on release springs
  * to whichever end it was thrown toward. A click on the grip, or anywhere on
@@ -146,7 +146,7 @@ export function useTrayFold(summoned: boolean) {
     swallowClick.current = false;
     if (event.button !== 0) return;
     // The tray's own controls keep their clicks; the rest of the sheet is the handle.
-    if (!away && (event.target as Element).closest(".dt-tray-menu")) return;
+    if (!away && (event.target as Element).closest(".wj-tray-menu")) return;
     release.current?.();
     const sheet = event.currentTarget;
     const pointer = event.pointerId;
@@ -204,7 +204,7 @@ export function useTrayFold(summoned: boolean) {
       return;
     }
     const target = event.target as Element;
-    if (target.closest(".dt-tray-grip") || (away && !target.closest(".dt-tray-menu"))) settle(away);
+    if (target.closest(".wj-tray-grip") || (away && !target.closest(".wj-tray-menu"))) settle(away);
   };
 
   const onGripKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {

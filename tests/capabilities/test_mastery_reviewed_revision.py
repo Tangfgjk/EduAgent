@@ -8,12 +8,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.capabilities.mastery.tools import (
+from wenjin.capabilities.mastery.tools import (
     MasteryReviseTool,
     _plan_module_revision,
     _revise_specs,
 )
-from deeptutor.learning.models import (
+from wenjin.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,
@@ -23,9 +23,9 @@ from deeptutor.learning.models import (
     TopicSource,
     TopicSourceKind,
 )
-from deeptutor.learning.outline_revision import exact_diff
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningConflictError, LearningStore
+from wenjin.learning.outline_revision import exact_diff
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningConflictError, LearningStore
 
 
 @pytest.fixture
@@ -340,7 +340,7 @@ def test_exact_diff_preserves_types_null_removals_and_pointer_escaping():
 async def test_reorder_only_preview_commit_preserves_every_objective_and_pending_question(
     system, monkeypatch
 ):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     store, service = system
     monkeypatch.setattr(tools, "_new_service", lambda: service)
@@ -403,7 +403,7 @@ async def test_reorder_only_preview_commit_preserves_every_objective_and_pending
 async def test_invalid_order_refuses_whole_preview_even_with_valid_content_edit(
     system, monkeypatch, order
 ):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     store, service = system
     monkeypatch.setattr(tools, "_new_service", lambda: service)
@@ -427,7 +427,7 @@ async def test_invalid_order_refuses_whole_preview_even_with_valid_content_edit(
 
 @pytest.mark.asyncio
 async def test_order_requires_review_and_combined_edit_has_exact_diff(system, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     store, service = system
     monkeypatch.setattr(tools, "_new_service", lambda: service)
@@ -458,7 +458,7 @@ async def test_order_requires_review_and_combined_edit_has_exact_diff(system, mo
 async def test_reorder_noop_stale_preview_and_historical_commit_receipt(system, monkeypatch):
     import jsonschema
 
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     store, service = system
     monkeypatch.setattr(tools, "_new_service", lambda: service)
@@ -500,12 +500,12 @@ async def test_runtime_preview_requires_a_later_invocation_and_preserves_legacy_
 ):
     import jsonschema
 
-    from deeptutor.agents.loop.agent_loop import AgentLoop
-    from deeptutor.capabilities.mastery import tools
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-    from deeptutor.core.context import UnifiedContext
-    from deeptutor.runtime.stream_bus import StreamBus
+    from wenjin.agents.loop.agent_loop import AgentLoop
+    from wenjin.capabilities.mastery import tools
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+    from wenjin.core.context import UnifiedContext
+    from wenjin.runtime.stream_bus import StreamBus
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     context = UnifiedContext(
@@ -582,7 +582,7 @@ async def test_runtime_preview_requires_a_later_invocation_and_preserves_legacy_
 
 @pytest.mark.asyncio
 async def test_reviewed_tool_scope_and_commit_cannot_replace_reviewed_payload(system, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     tool = MasteryReviseTool()
@@ -668,7 +668,7 @@ def _outline_bound():
 
 @pytest.mark.asyncio
 async def test_inactive_placeholders_do_not_start_a_preview_as_a_commit(system, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     result = await MasteryReviseTool().execute(
@@ -685,7 +685,7 @@ async def test_inactive_placeholders_do_not_start_a_preview_as_a_commit(system, 
 
 @pytest.mark.asyncio
 async def test_commit_takes_the_preview_id_past_inactive_edit_placeholders(system, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     tool = MasteryReviseTool()
@@ -711,7 +711,7 @@ async def test_commit_takes_the_preview_id_past_inactive_edit_placeholders(syste
 async def test_an_empty_order_alone_is_not_a_silent_no_op(system, monkeypatch):
     """module_order: [] means "unchanged", so a call that carries nothing else still
     has to say what it wants revised."""
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     before = system[0].load("path").version
@@ -724,7 +724,7 @@ async def test_an_empty_order_alone_is_not_a_silent_no_op(system, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_nested_empty_relationships_still_clear_instead_of_vanish(system, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     result = await MasteryReviseTool().execute(
@@ -774,7 +774,7 @@ def test_schema_requires_a_positive_commit_preview_id():
 @pytest.mark.asyncio
 async def test_blank_action_is_read_as_the_omitted_action(system, monkeypatch):
     """#2047 again: a field that must be filled arrives as "" for "not using it"."""
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     result = await MasteryReviseTool().execute(
@@ -801,7 +801,7 @@ async def test_blank_action_is_read_as_the_omitted_action(system, monkeypatch):
 @pytest.mark.asyncio
 async def test_every_shape_of_an_idle_preview_id_is_read_as_absent(system, monkeypatch, idle):
     """The placeholder arrives in whatever type the provider serialises it in."""
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     result = await MasteryReviseTool().execute(
@@ -813,7 +813,7 @@ async def test_every_shape_of_an_idle_preview_id_is_read_as_absent(system, monke
 
 @pytest.mark.asyncio
 async def test_a_zeroed_module_id_does_not_block_a_commit(system, monkeypatch):
-    from deeptutor.capabilities.mastery import tools
+    from wenjin.capabilities.mastery import tools
 
     monkeypatch.setattr(tools, "_new_service", lambda: system[1])
     tool = MasteryReviseTool()

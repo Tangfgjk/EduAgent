@@ -6,8 +6,8 @@ import uuid
 
 import pytest
 
-from deeptutor.runtime.coordination import RedisCoordinator
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.runtime.coordination import RedisCoordinator
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.redis_integration]
 
@@ -19,11 +19,11 @@ async def test_four_workers_complete_one_thousand_turns_without_conflicts(tmp_pa
     lease, event, command, and durable-state failures remain deterministic.
     """
 
-    redis_url = os.environ.get("DEEPTUTOR_TEST_REDIS_URL", "")
+    redis_url = os.environ.get("WENJIN_TEST_REDIS_URL", "")
     if not redis_url:
-        pytest.skip("DEEPTUTOR_TEST_REDIS_URL is not configured")
+        pytest.skip("WENJIN_TEST_REDIS_URL is not configured")
 
-    prefix = f"deeptutor-stress-{uuid.uuid4().hex}"
+    prefix = f"wenjin-stress-{uuid.uuid4().hex}"
     coordinators = [
         RedisCoordinator(
             redis_url,

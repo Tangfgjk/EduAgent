@@ -13,9 +13,9 @@ import json
 import logging
 from pathlib import Path
 
-from deeptutor.api.routers.knowledge import LinkedFolderInfo
-from deeptutor.knowledge import manager as manager_module
-from deeptutor.knowledge.manager import KnowledgeBaseManager
+from wenjin.api.routers.knowledge import LinkedFolderInfo
+from wenjin.knowledge import manager as manager_module
+from wenjin.knowledge.manager import KnowledgeBaseManager
 
 
 def _manager_with_linked_folder(tmp_path: Path) -> tuple[KnowledgeBaseManager, Path, str, Path]:
@@ -117,7 +117,7 @@ def test_update_folder_sync_state_mtime_failure_is_visible_not_fake_synced(
 
     monkeypatch.setattr(manager_module, "Path", _VanishedMidStatPath)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.knowledge.manager"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.knowledge.manager"):
         manager.update_folder_sync_state("kb", folder_id, [str(doc)])
 
     # Visibility: the swallowed failure is now a logged warning naming the file.

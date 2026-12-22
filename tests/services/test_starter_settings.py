@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.settings import starter_settings
+from wenjin.services.settings import starter_settings
 
 
 class _FakePathService:
@@ -96,8 +96,8 @@ def test_only_a_real_boolean_turns_the_hint_off(scoped: Path, given) -> None:
 
 def test_the_service_reads_the_setting(monkeypatch: pytest.MonkeyPatch, scoped: Path) -> None:
     """The knob has to actually reach the material collector."""
-    from deeptutor.services import suggestions
-    import deeptutor.services.path_service as path_service
+    from wenjin.services import suggestions
+    import wenjin.services.path_service as path_service
 
     monkeypatch.setattr(path_service, "get_path_service", lambda: _FakePathService(scoped))
     starter_settings.save_starter_settings({"trace_count": 7})

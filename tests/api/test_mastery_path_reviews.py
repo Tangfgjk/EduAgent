@@ -2,8 +2,8 @@
 
 import time
 
-from deeptutor.api.routers.mastery_path import _review_queue
-from deeptutor.learning.models import (
+from wenjin.api.routers.mastery_path import _review_queue
+from wenjin.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,

@@ -1,4 +1,4 @@
-"""Memory workbench router contract tests (deeptutor/api/routers/memory.py).
+"""Memory workbench router contract tests (wenjin/api/routers/memory.py).
 
 Covers the three contract groups the workbench UI relies on:
 
@@ -30,14 +30,14 @@ pytest.importorskip("fastapi")
 FastAPI = pytest.importorskip("fastapi").FastAPI
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
 
-memory_router = importlib.import_module("deeptutor.api.routers.memory").router
-memory_router_mod = importlib.import_module("deeptutor.api.routers.memory")
-paths_mod = importlib.import_module("deeptutor.services.memory.paths")
-document_mod = importlib.import_module("deeptutor.services.memory.document")
-settings_mod = importlib.import_module("deeptutor.services.memory.settings")
-snap_adapters_mod = importlib.import_module("deeptutor.services.memory.snapshot.adapters")
-snapshot_store = importlib.import_module("deeptutor.services.memory.snapshot.store")
-runs_mod = importlib.import_module("deeptutor.services.memory.consolidator.runs")
+memory_router = importlib.import_module("wenjin.api.routers.memory").router
+memory_router_mod = importlib.import_module("wenjin.api.routers.memory")
+paths_mod = importlib.import_module("wenjin.services.memory.paths")
+document_mod = importlib.import_module("wenjin.services.memory.document")
+settings_mod = importlib.import_module("wenjin.services.memory.settings")
+snap_adapters_mod = importlib.import_module("wenjin.services.memory.snapshot.adapters")
+snapshot_store = importlib.import_module("wenjin.services.memory.snapshot.store")
+runs_mod = importlib.import_module("wenjin.services.memory.consolidator.runs")
 
 ENTRY_ID = "m_01HZK1ABCDEFGHJKMNPQRSTVWX"
 OTHER_ENTRY_ID = "m_01HZK1BCDEFGHJKMNPQRSTVWXY"

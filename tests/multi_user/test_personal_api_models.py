@@ -1,8 +1,8 @@
 import pytest
 
-from deeptutor.multi_user import model_access
-from deeptutor.multi_user import personal_api_models as personal
-from deeptutor.services.config.provider_runtime import resolve_llm_runtime_config
+from wenjin.multi_user import model_access
+from wenjin.multi_user import personal_api_models as personal
+from wenjin.services.config.provider_runtime import resolve_llm_runtime_config
 
 
 def test_private_key_isolation_and_autonomous_resolution(as_user, mu_isolated_root, monkeypatch):
@@ -33,7 +33,7 @@ def test_private_key_isolation_and_autonomous_resolution(as_user, mu_isolated_ro
 
 
 def test_unconfigured_user_never_reads_process_model_cache(as_user, mu_isolated_root, monkeypatch):
-    from deeptutor.services.llm import config
+    from wenjin.services.llm import config
 
     monkeypatch.setattr(model_access, "load_grant", lambda *_: {"models": {"llm": []}})
     monkeypatch.setattr(

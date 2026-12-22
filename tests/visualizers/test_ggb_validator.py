@@ -2,11 +2,11 @@
 
 import json
 
-from deeptutor.tools.vision.ggb_validator import (
+from wenjin.tools.vision.ggb_validator import (
     validate_command,
     validate_ggbscript,
 )
-from deeptutor.visualizers.builtin import bundled_visualizers
+from wenjin.visualizers.builtin import bundled_visualizers
 
 
 class TestTextArity:
@@ -165,7 +165,7 @@ class TestScriptLevel:
 
 class TestEscapedStringArgumentSplitting:
     def test_split_respects_string_ending_in_escaped_backslash(self):
-        from deeptutor.tools.vision.ggb_validator import _split_command_args
+        from wenjin.tools.vision.ggb_validator import _split_command_args
 
         # The string literal "a\\" has value a\ ; the closing quote is real, so
         # the trailing ", B" is a separate argument. A single-char escape check
@@ -173,7 +173,7 @@ class TestEscapedStringArgumentSplitting:
         assert _split_command_args(r'"a\\", B') == [r'"a\\"', "B"]
 
     def test_text_with_escaped_backslash_string_is_not_unterminated(self):
-        from deeptutor.tools.vision.ggb_validator import validate_text_command
+        from wenjin.tools.vision.ggb_validator import validate_text_command
 
         fixed, warnings, errors = validate_text_command(r'Text["a\\", 1, 2]')
 

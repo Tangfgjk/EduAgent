@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.api.routers import mastery_path as router
+from wenjin.api.routers import mastery_path as router
 
 
 @pytest.mark.asyncio
@@ -59,7 +59,7 @@ async def test_legacy_mastery_session_lookup_uses_application_cancellation(monke
     session_store = SimpleNamespace(list_active_turns=list_active_turns)
     turns = SimpleNamespace(cancel_turn_and_wait=AsyncMock(return_value=True))
     monkeypatch.setattr(router, "LearningStore", lambda: learning_store)
-    monkeypatch.setattr("deeptutor.services.session.get_session_store", lambda: session_store)
+    monkeypatch.setattr("wenjin.services.session.get_session_store", lambda: session_store)
     monkeypatch.setattr(router, "_turn_application_service", lambda: turns)
 
     await router._cancel_active_learning_turn("path")

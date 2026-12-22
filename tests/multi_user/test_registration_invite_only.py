@@ -8,7 +8,7 @@ import pytest
 
 
 def test_first_save_user_promotes_to_admin(mu_isolated_root):
-    from deeptutor.multi_user.identity import list_user_info, save_user
+    from wenjin.multi_user.identity import list_user_info, save_user
 
     save_user("alice", "$2b$12$placeholder", role="user")
     users = {u["username"]: u for u in list_user_info()}
@@ -16,7 +16,7 @@ def test_first_save_user_promotes_to_admin(mu_isolated_root):
 
 
 def test_second_save_user_keeps_user_role(mu_isolated_root):
-    from deeptutor.multi_user.identity import list_user_info, save_user
+    from wenjin.multi_user.identity import list_user_info, save_user
 
     save_user("alice", "$2b$12$placeholder", role="user")
     save_user("bob", "$2b$12$placeholder", role="user")
@@ -28,7 +28,7 @@ def test_second_save_user_keeps_user_role(mu_isolated_root):
 def test_concurrent_first_save_only_one_admin(mu_isolated_root):
     """``_USERS_WRITE_LOCK`` must serialise read-modify-write so only one
     concurrent first-time registration can flip the empty-store branch."""
-    from deeptutor.multi_user.identity import list_user_info, save_user
+    from wenjin.multi_user.identity import list_user_info, save_user
 
     def _save(name):
         try:
@@ -48,7 +48,7 @@ def test_concurrent_first_save_only_one_admin(mu_isolated_root):
 
 
 def test_create_only_registration_never_replaces_existing_credentials(mu_isolated_root):
-    from deeptutor.multi_user.identity import load_users, save_user
+    from wenjin.multi_user.identity import load_users, save_user
 
     save_user("admin", "admin-hash", role="admin")
 
@@ -70,8 +70,8 @@ async def test_self_registration_after_admin_exists(mu_isolated_root, monkeypatc
     from fastapi import FastAPI
     import httpx
 
-    from deeptutor.api.routers import auth
-    from deeptutor.multi_user.identity import load_users, save_user
+    from wenjin.api.routers import auth
+    from wenjin.multi_user.identity import load_users, save_user
 
     save_user("admin", "admin-hash", role="admin")
     monkeypatch.setattr(auth, "AUTH_ENABLED", True)

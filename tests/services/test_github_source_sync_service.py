@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.multi_user.context import (
+from wenjin.multi_user.context import (
     get_current_user_or_none,
     reset_current_user,
     set_current_user,
 )
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.github_source.sync_service import GitHubSourceSyncService
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.github_source.sync_service import GitHubSourceSyncService
 
 
 @pytest.mark.asyncio
@@ -44,8 +44,8 @@ async def test_periodic_github_sync_installs_owner_and_restores_ambient(
     async def _sync_source(**_kwargs) -> None:
         assert get_current_user_or_none() == owner
 
-    monkeypatch.setattr("deeptutor.knowledge.manager.KnowledgeBaseManager", _Manager)
-    monkeypatch.setattr("deeptutor.services.github_source.sync.sync_source", _sync_source)
+    monkeypatch.setattr("wenjin.knowledge.manager.KnowledgeBaseManager", _Manager)
+    monkeypatch.setattr("wenjin.services.github_source.sync.sync_source", _sync_source)
     service = GitHubSourceSyncService(base_dir=str(tmp_path / "kbs"), owner=owner)
 
     token = set_current_user(ambient)

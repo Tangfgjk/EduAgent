@@ -305,7 +305,7 @@ export default function SpineEditor({
       <div className="flex-1 overflow-y-auto px-6 py-4">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
           {chapters.map((chapter, idx) => (
-            <div key={chapter.id} className="dt-soft-card group/chapter">
+            <div key={chapter.id} className="wj-soft-card group/chapter">
               <div className="flex items-center justify-between gap-2">
                 <span className="w-6 shrink-0 text-center text-[12px] font-medium tabular-nums text-[var(--muted-foreground)]">
                   {idx + 1}
@@ -323,7 +323,7 @@ export default function SpineEditor({
                     onClick={() => move(idx, -1)}
                     disabled={idx === 0}
                     aria-label={t("Move up")}
-                    className="dt-quiet-button is-icon !size-7 disabled:pointer-events-none disabled:opacity-30"
+                    className="wj-quiet-button is-icon !size-7 disabled:pointer-events-none disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -331,14 +331,14 @@ export default function SpineEditor({
                     onClick={() => move(idx, 1)}
                     disabled={idx === chapters.length - 1}
                     aria-label={t("Move down")}
-                    className="dt-quiet-button is-icon !size-7 disabled:pointer-events-none disabled:opacity-30"
+                    className="wj-quiet-button is-icon !size-7 disabled:pointer-events-none disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={() => remove(idx)}
                     aria-label={t("Remove chapter")}
-                    className="dt-quiet-button is-icon !size-7 hover:!bg-rose-500/10 hover:!text-rose-600"
+                    className="wj-quiet-button is-icon !size-7 hover:!bg-rose-500/10 hover:!text-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -370,7 +370,7 @@ export default function SpineEditor({
                         content_type: e.target.value as ContentType,
                       })
                     }
-                    className="dt-soft-input mt-1 w-full rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-sm text-[var(--foreground)] outline-none"
+                    className="wj-soft-input mt-1 w-full rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-sm text-[var(--foreground)] outline-none"
                   >
                     {CONTENT_TYPE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -395,7 +395,7 @@ export default function SpineEditor({
                       updateChapter(idx, { summary: e.target.value })
                     }
                     placeholder={t("Optional one-line description")}
-                    className="dt-soft-input mt-1 w-full rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-sm text-[var(--foreground)] outline-none"
+                    className="wj-soft-input mt-1 w-full rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-sm text-[var(--foreground)] outline-none"
                   />
                 </label>
               </div>
@@ -413,7 +413,7 @@ export default function SpineEditor({
                     })
                   }
                   rows={3}
-                  className="dt-soft-input mt-1 w-full resize-none rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-sm text-[var(--foreground)] outline-none"
+                  className="wj-soft-input mt-1 w-full resize-none rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-sm text-[var(--foreground)] outline-none"
                 />
               </label>
             </div>
@@ -429,7 +429,7 @@ export default function SpineEditor({
       </div>
 
       <footer className="px-6 pb-4 pt-2">
-        <div className="dt-floating-bar mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
+        <div className="wj-floating-bar mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
           {/* Confirming here starts dozens of model calls. Say so first. */}
           <div className="flex items-center gap-3 text-[11px] text-[var(--muted-foreground)]">
             <span className="inline-flex items-center gap-1">
@@ -465,7 +465,7 @@ export default function SpineEditor({
                   type="button"
                   onClick={() => setTypesOpen((current) => !current)}
                   aria-expanded={typesOpen}
-                  className="dt-quiet-button !h-8 !gap-1.5 !px-2.5 !text-[11.5px] font-medium"
+                  className="wj-quiet-button !h-8 !gap-1.5 !px-2.5 !text-[11.5px] font-medium"
                 >
                   <Blocks className="h-3 w-3" />
                   {blockTypes.length === typeCatalog.length
@@ -480,7 +480,7 @@ export default function SpineEditor({
                   />
                 </button>
                 {typesOpen && (
-                  <div className="dt-detail-in absolute bottom-full right-0 z-40 mb-1.5 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 shadow-lg">
+                  <div className="wj-detail-in absolute bottom-full right-0 z-40 mb-1.5 w-64 rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 shadow-lg">
                     <p className="px-1.5 pb-1.5 text-[11px] leading-snug text-[var(--muted-foreground)]">
                       {t(
                         "Kinds of content the chapters may contain. Each one is a separate model call per chapter.",
@@ -558,7 +558,7 @@ export default function SpineEditor({
                 )}
               </div>
             )}
-            <div className="inline-flex rounded-[9px] bg-[rgb(var(--dt-ink,55_53_47)/0.06)] p-[3px] text-[11px]">
+            <div className="inline-flex rounded-[9px] bg-[rgb(var(--wj-ink,55_53_47)/0.06)] p-[3px] text-[11px]">
               <ScopeOption
                 active={autoCompile}
                 label={t("Generate all chapters")}

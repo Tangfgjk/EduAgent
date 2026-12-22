@@ -5,12 +5,12 @@ import unittest
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor_cli import provider_cmd
-from deeptutor_cli.main import app
+from wenjin_cli import provider_cmd
+from wenjin_cli.main import app
 
 ROOT = Path(__file__).resolve().parents[2]
-PROVIDER_CMD = (ROOT / "deeptutor_cli" / "provider_cmd.py").read_text(encoding="utf-8")
-CLI_README = (ROOT / "deeptutor_cli" / "README.md").read_text(encoding="utf-8")
+PROVIDER_CMD = (ROOT / "wenjin_cli" / "provider_cmd.py").read_text(encoding="utf-8")
+CLI_README = (ROOT / "wenjin_cli" / "README.md").read_text(encoding="utf-8")
 ROOT_README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 
@@ -36,11 +36,11 @@ class ProviderCliDocsContractTest(unittest.TestCase):
             ROOT_README,
         )
         self.assertIn(
-            "deeptutor provider login github-copilot    # 通过 GitHub 设备授权登录 Copilot",
+            "wenjin provider login github-copilot    # 通过 GitHub 设备授权登录 Copilot",
             CLI_README,
         )
         self.assertIn(
-            "deeptutor provider login codebuddy         # 校验 CodeBuddy SDK 登录；未登录时打开登录入口",
+            "wenjin provider login codebuddy         # 校验 CodeBuddy SDK 登录；未登录时打开登录入口",
             CLI_README,
         )
         self.assertNotIn("OAuth login (`openai-codex`, `github-copilot`)", ROOT_README)
@@ -130,8 +130,8 @@ def test_cli_opens_authorize_url_and_waits_for_completion(monkeypatch) -> None:
 
 @pytest.mark.parametrize("outcome", ["success", "error", "exception", "no-models"])
 def test_github_copilot_cli_runs_device_login_and_validates_access(monkeypatch, outcome) -> None:
-    from deeptutor.services import github_copilot_auth
-    from deeptutor.services.llm.provider_core import github_copilot_provider
+    from wenjin.services import github_copilot_auth
+    from wenjin.services.llm.provider_core import github_copilot_provider
 
     events: list[str] = []
 

@@ -8,15 +8,15 @@ from __future__ import annotations
 
 import json
 
-from deeptutor.services.cli_apps import catalog as catalog_module
-from deeptutor.services.cli_apps import load_catalog, search_catalog
-from deeptutor.services.cli_apps.catalog import (
+from wenjin.services.cli_apps import catalog as catalog_module
+from wenjin.services.cli_apps import load_catalog, search_catalog
+from wenjin.services.cli_apps.catalog import (
     CATALOG_PATH,
     catalog_pin,
     category_counts,
     get_entry,
 )
-from deeptutor.services.cli_apps.models import (
+from wenjin.services.cli_apps.models import (
     ENTRY_POINT_RE,
     HARNESS_REPO,
     InstallKind,

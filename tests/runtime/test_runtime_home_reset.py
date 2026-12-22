@@ -7,9 +7,9 @@ import importlib
 import pytest
 
 
-@pytest.mark.parametrize("entrypoint", ["deeptutor_cli.init_cmd", "deeptutor.runtime.launcher"])
+@pytest.mark.parametrize("entrypoint", ["wenjin_cli.init_cmd", "wenjin.runtime.launcher"])
 def test_home_switch_rebinds_existing_account_path_services(tmp_path, monkeypatch, entrypoint):
-    from deeptutor.multi_user import paths
+    from wenjin.multi_user import paths
 
     old_home = tmp_path / "old"
     new_home = tmp_path / "new"
@@ -25,7 +25,7 @@ def test_home_switch_rebinds_existing_account_path_services(tmp_path, monkeypatc
     }.items():
         monkeypatch.setattr(paths, name, value)
     previous = paths.get_admin_path_service()
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(new_home))
+    monkeypatch.setenv("WENJIN_HOME", str(new_home))
 
     importlib.import_module(entrypoint)._reset_runtime_singletons()
 

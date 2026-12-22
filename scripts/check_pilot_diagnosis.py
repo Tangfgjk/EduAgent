@@ -4,8 +4,8 @@ from collections import Counter
 import json
 import math
 
-from deeptutor.learning import math_bank
-from deeptutor.learning.personal_training import connection
+from wenjin.learning import math_bank
+from wenjin.learning.personal_training import connection
 
 
 def inspect_pilot():

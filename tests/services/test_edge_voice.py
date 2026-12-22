@@ -5,10 +5,10 @@ import types
 
 import pytest
 
-from deeptutor.services.config.provider_runtime import TTS_PROVIDERS, resolve_tts_runtime_config
-from deeptutor.services.voice import synthesize_speech
-from deeptutor.services.voice.adapters.edge import edge_rate
-from deeptutor.services.voice.base import VoiceProviderError
+from wenjin.services.config.provider_runtime import TTS_PROVIDERS, resolve_tts_runtime_config
+from wenjin.services.voice import synthesize_speech
+from wenjin.services.voice.adapters.edge import edge_rate
+from wenjin.services.voice.base import VoiceProviderError
 
 
 def catalog(**model):

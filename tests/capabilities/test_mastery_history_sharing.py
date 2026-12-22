@@ -1,8 +1,8 @@
 from copy import deepcopy
 import json
 
-from deeptutor.capabilities.mastery.history import share_mastery_history
-from deeptutor.services.session.model_history import _MASTERY_SNAPSHOT_NOTICE, normalize_model_turn
+from wenjin.capabilities.mastery.history import share_mastery_history
+from wenjin.services.session.model_history import _MASTERY_SNAPSHOT_NOTICE, normalize_model_turn
 
 
 def exchange(call_id, name, payload):
@@ -215,7 +215,7 @@ def test_json_pointer_escaping_resolves_partial_sharing():
 
 
 def test_current_round_projection_is_disposable_and_preserves_changed_state():
-    from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
+    from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
 
     pipeline = MasteryLoopPipeline.__new__(MasteryLoopPipeline)
     state = large_state()

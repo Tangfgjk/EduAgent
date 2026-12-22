@@ -86,21 +86,21 @@ export default function NoteOutline({
   if (!headings.length) return null
   const expanded = (open && roomy) || peek
   return (
-    <div className="dt-note-outline-anchor">
+    <div className="wj-note-outline-anchor">
       <nav
-        className="dt-note-outline"
+        className="wj-note-outline"
         data-expanded={expanded || undefined}
         data-pinned={(open && roomy) || undefined}
         aria-label={t('On this page')}
         onPointerEnter={() => (!open || !roomy ? setPeek(true) : undefined)}
         onPointerLeave={() => setPeek(false)}
       >
-        <div className="dt-note-outline-head">
+        <div className="wj-note-outline-head">
           <span>{t('On this page')}</span>
           {roomy && (
             <Tooltip label={t(open ? 'Fold the outline' : 'Keep the outline open')} side="right">
               <button
-                className="dt-note-icon-button"
+                className="wj-note-icon-button"
                 aria-label={t(open ? 'Fold the outline' : 'Keep the outline open')}
                 aria-pressed={open}
                 onClick={() => {
@@ -127,8 +127,8 @@ export default function NoteOutline({
                   onJump(heading.id)
                 }}
               >
-                <span className="dt-note-outline-mark" aria-hidden />
-                <span className="dt-note-outline-text">{heading.text}</span>
+                <span className="wj-note-outline-mark" aria-hidden />
+                <span className="wj-note-outline-text">{heading.text}</span>
               </button>
             </li>
           ))}

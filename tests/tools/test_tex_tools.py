@@ -1,4 +1,4 @@
-"""Tests for deeptutor.tools.tex_downloader and deeptutor.tools.tex_chunker.
+"""Tests for wenjin.tools.tex_downloader and wenjin.tools.tex_chunker.
 
 Covers the happy paths (download + extract + locate main tex; section/paragraph
 chunking), boundary inputs (empty, oversized, malformed archives, path-traversal
@@ -16,9 +16,9 @@ import zipfile
 import pytest
 import requests
 
-from deeptutor.tools.tex_chunker import TexChunker
-import deeptutor.tools.tex_downloader as tex_downloader_module
-from deeptutor.tools.tex_downloader import (
+from wenjin.tools.tex_chunker import TexChunker
+import wenjin.tools.tex_downloader as tex_downloader_module
+from wenjin.tools.tex_downloader import (
     TexDownloader,
     TexDownloadResult,
     read_tex_file,
@@ -343,7 +343,7 @@ class TestReadTexFile:
 
 def _cl100k_chunker(monkeypatch: pytest.MonkeyPatch) -> TexChunker:
     """Chunker forced onto the cl100k_base fallback, independent of local LLM config."""
-    import deeptutor.tools.tex_chunker as chunker_module
+    import wenjin.tools.tex_chunker as chunker_module
 
     def _raise() -> None:
         raise RuntimeError("no llm config in tests")
@@ -359,7 +359,7 @@ class TestTexChunkerInit:
 
     def test_unsupported_model_falls_back_to_cl100k(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(
-            "deeptutor.tools.tex_chunker.resolve_llm_runtime_config",
+            "wenjin.tools.tex_chunker.resolve_llm_runtime_config",
             lambda: MagicMock(model="definitely-not-a-real-model"),
         )
         chunker = TexChunker(model="definitely-not-a-real-model")
@@ -367,7 +367,7 @@ class TestTexChunkerInit:
 
     def test_supported_model_uses_its_encoding(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(
-            "deeptutor.tools.tex_chunker.resolve_llm_runtime_config",
+            "wenjin.tools.tex_chunker.resolve_llm_runtime_config",
             lambda: MagicMock(model="gpt-4o"),
         )
         chunker = TexChunker(model="gpt-4o")

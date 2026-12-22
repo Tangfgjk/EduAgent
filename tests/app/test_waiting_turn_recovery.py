@@ -18,11 +18,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.app.service import TurnApplicationService
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import TurnRuntimeManager
+from wenjin.app.service import TurnApplicationService
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.runtime.coordination import MemoryCoordinator
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import TurnRuntimeManager
 
 
 class _ContextBuilder:
@@ -78,21 +78,21 @@ def _workspace_root(tmp_path, monkeypatch: pytest.MonkeyPatch):
     """
     root = tmp_path / "workspace"
     root.mkdir()
-    from deeptutor.services.path_service import PathService
+    from wenjin.services.path_service import PathService
 
     # General/unbound sessions use the workspace catalog, not the legacy
     # deployment-folder selector. Isolate that catalog as well.
     paths = PathService(workspace_root=tmp_path / "data")
-    monkeypatch.setattr("deeptutor.services.workspace.service.get_path_service", lambda: paths)
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(root))
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.setattr("wenjin.services.workspace.service.get_path_service", lambda: paths)
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(root))
+    monkeypatch.delenv("WENJIN_WORKSPACE_ALLOWED_ROOTS", raising=False)
 
 
 @pytest.fixture
 def llm_and_context(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
     monkeypatch.setattr(
-        "deeptutor.services.session.context_builder.ContextBuilder", _ContextBuilder
+        "wenjin.services.session.context_builder.ContextBuilder", _ContextBuilder
     )
 
 

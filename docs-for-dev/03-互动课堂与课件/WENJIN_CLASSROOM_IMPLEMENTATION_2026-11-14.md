@@ -6,7 +6,7 @@
 
 已实现图文课堂主链：项目内入口 → 沿用目标/知识点/资料 → 后台生成大纲 → 学生修改标题/目标并确认 → 逐页生成课件/逐步白板/选择题 → 当前页问答 → 作答或明确跳过 → 回顾 → 诊断来源回链。
 
-新增代码：deeptutor/learning/classroom.py，项目mastery-paths课堂API、lifespan worker、Classroom.tsx及项目路由。使用独立PG课堂表、已有账号/工作区scope和模型解析。没有复制OpenMAIC的数据库、账号或整套应用；借鉴其大纲确认、场景和检查点组织，当前未直接移植其第三方渲染包。
+新增代码：wenjin/learning/classroom.py，项目mastery-paths课堂API、lifespan worker、Classroom.tsx及项目路由。使用独立PG课堂表、已有账号/工作区scope和模型解析。没有复制OpenMAIC的数据库、账号或整套应用；借鉴其大纲确认、场景和检查点组织，当前未直接移植其第三方渲染包。
 
 生成每步落库、领取时行锁+租约token、模型超时与有限重试，失去token不能提交旧结果；后台重启可在租约过期后恢复。当前worker串行处理场景，不声称完成多worker容量认证。课程内容为不可变生成结果；仅失败步骤重试，已完成页的可视编辑/再生成尚未开放。
 

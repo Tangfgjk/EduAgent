@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 import httpx
 import pytest
 
-from deeptutor.services.web_source.crawler import (
+from wenjin.services.web_source.crawler import (
     CrawledPage,
     CrawlResult,
     _fetch_page,
@@ -19,7 +19,7 @@ from deeptutor.services.web_source.crawler import (
     _to_filename,
     crawl_and_diff,
 )
-from deeptutor.services.web_source.sync import WebSyncResult, sync_source
+from wenjin.services.web_source.sync import WebSyncResult, sync_source
 
 
 def test_normalise_link_absolute():
@@ -56,8 +56,8 @@ def test_to_filename_root():
 
 def test_to_filename_no_prefix_collision():
     """Full-path filenames must differ across sources with same leaf segment."""
-    en = _to_filename("https://docs.deeptutor.info/docs/intro", "/")
-    zh = _to_filename("https://docs.deeptutor.info/zh-cn/docs/intro", "/zh-cn/")
+    en = _to_filename("https://docs.wenjin.info/docs/intro", "/")
+    zh = _to_filename("https://docs.wenjin.info/zh-cn/docs/intro", "/zh-cn/")
     assert en == "docs/intro.md"
     assert zh == "zh-cn/docs/intro.md"
     assert en != zh
@@ -81,7 +81,7 @@ async def test_fetch_page_blocks_private_redirect_before_request():
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
         with patch(
-            "deeptutor.services.web_source.crawler._is_disallowed_host",
+            "wenjin.services.web_source.crawler._is_disallowed_host",
             side_effect=lambda host: host == "127.0.0.1",
         ):
             result = await _fetch_page("https://docs.example.com/start", client=client)
@@ -91,7 +91,7 @@ async def test_fetch_page_blocks_private_redirect_before_request():
 
 
 def _make_kb(tmp_path: Path, kb_name: str = "kb") -> tuple[str, Path]:
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path / "kbs"))
     kb_dir = manager.base_dir / kb_name
@@ -105,7 +105,7 @@ def _make_kb(tmp_path: Path, kb_name: str = "kb") -> tuple[str, Path]:
 @pytest.mark.asyncio
 async def test_sync_source_first_run(tmp_path: Path):
     base_dir, kb_dir = _make_kb(tmp_path)
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     mgr = KnowledgeBaseManager(base_dir=base_dir)
     source = mgr.add_web_source("kb", "https://example.com/docs/")
@@ -125,11 +125,11 @@ async def test_sync_source_first_run(tmp_path: Path):
     )
 
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
+        "wenjin.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
     ) as mock_crawl:
         mock_crawl.return_value = mock_result
         with patch(
-            "deeptutor.knowledge.add_documents.add_documents", new_callable=AsyncMock
+            "wenjin.knowledge.add_documents.add_documents", new_callable=AsyncMock
         ) as mock_add:
             mock_add.return_value = 2
             result = await sync_source("kb", source, base_dir=base_dir)
@@ -148,7 +148,7 @@ async def test_sync_source_first_run(tmp_path: Path):
 @pytest.mark.asyncio
 async def test_sync_source_unchanged_pages(tmp_path: Path):
     base_dir, kb_dir = _make_kb(tmp_path)
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     mgr = KnowledgeBaseManager(base_dir=base_dir)
     source = mgr.add_web_source("kb", "https://example.com/docs/")
@@ -168,10 +168,10 @@ async def test_sync_source_unchanged_pages(tmp_path: Path):
     )
 
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
+        "wenjin.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
     ) as mock_crawl:
         mock_crawl.return_value = mock_result
-        with patch("deeptutor.knowledge.add_documents.add_documents", new_callable=AsyncMock):
+        with patch("wenjin.knowledge.add_documents.add_documents", new_callable=AsyncMock):
             result = await sync_source("kb", source, base_dir=base_dir)
 
     assert result.ok is True
@@ -182,14 +182,14 @@ async def test_sync_source_unchanged_pages(tmp_path: Path):
 @pytest.mark.asyncio
 async def test_sync_source_records_crawl_failure(tmp_path: Path):
     base_dir, _kb_dir = _make_kb(tmp_path)
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=base_dir)
     source = manager.add_web_source("kb", "https://example.com/docs/")
     result = CrawlResult(errors=["Disallowed host: localhost"])
 
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
+        "wenjin.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
     ) as mock_crawl:
         mock_crawl.return_value = result
         outcome = await sync_source("kb", source, base_dir=base_dir)
@@ -205,7 +205,7 @@ async def test_sync_source_records_crawl_failure(tmp_path: Path):
 @pytest.mark.asyncio
 async def test_sync_source_indexing_failure_keeps_previous_hashes(tmp_path: Path):
     base_dir, _kb_dir = _make_kb(tmp_path)
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=base_dir)
     source = manager.add_web_source("kb", "https://example.com/docs/")
@@ -224,11 +224,11 @@ async def test_sync_source_indexing_failure_keeps_previous_hashes(tmp_path: Path
     )
 
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
+        "wenjin.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
     ) as mock_crawl:
         mock_crawl.return_value = result
         with patch(
-            "deeptutor.knowledge.add_documents.add_documents", new_callable=AsyncMock
+            "wenjin.knowledge.add_documents.add_documents", new_callable=AsyncMock
         ) as mock_add:
             mock_add.side_effect = RuntimeError("index unavailable")
             outcome = await sync_source("kb", source, base_dir=base_dir)
@@ -252,7 +252,7 @@ async def test_sources_with_same_page_path_use_distinct_raw_files(tmp_path: Path
     ]
 
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site",
+        "wenjin.services.web_source.crawler.crawl_docs_site",
         new_callable=AsyncMock,
     ) as mock_crawl:
         mock_crawl.side_effect = crawls
@@ -266,7 +266,7 @@ async def test_sources_with_same_page_path_use_distinct_raw_files(tmp_path: Path
 @pytest.mark.asyncio
 async def test_removed_page_is_purged_before_full_index_rebuild(tmp_path: Path):
     base_dir, kb_dir = _make_kb(tmp_path)
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=base_dir)
     source = manager.add_web_source("kb", "https://example.com/docs/")
@@ -292,12 +292,12 @@ async def test_removed_page_is_purged_before_full_index_rebuild(tmp_path: Path):
         ]
     )
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site",
+        "wenjin.services.web_source.crawler.crawl_docs_site",
         new_callable=AsyncMock,
         return_value=crawl,
     ):
         with patch(
-            "deeptutor.services.rag.service.RAGService.initialize",
+            "wenjin.services.rag.service.RAGService.initialize",
             new_callable=AsyncMock,
             return_value=True,
         ) as rebuild:
@@ -318,7 +318,7 @@ async def test_removed_page_is_purged_before_full_index_rebuild(tmp_path: Path):
 
 def test_extract_navigation_docusaurus():
     """Sidebar links should be extracted before they are stripped."""
-    from deeptutor.services.web_source.html_extractor import extract_navigation
+    from wenjin.services.web_source.html_extractor import extract_navigation
 
     html = """<html><body>
 <nav class="theme-doc-sidebar-menu">
@@ -340,7 +340,7 @@ def test_extract_navigation_docusaurus():
 
 def test_extract_navigation_no_sidebar():
     """Returns empty list when no sidebar is present."""
-    from deeptutor.services.web_source.html_extractor import extract_navigation
+    from wenjin.services.web_source.html_extractor import extract_navigation
 
     html = "<html><body><main><h1>Page</h1></main></body></html>"
     links = extract_navigation(html, "https://example.com/")
@@ -349,7 +349,7 @@ def test_extract_navigation_no_sidebar():
 
 def test_extract_navigation_dedupes():
     """Duplicate URLs should appear only once."""
-    from deeptutor.services.web_source.html_extractor import extract_navigation
+    from wenjin.services.web_source.html_extractor import extract_navigation
 
     html = """<html><body>
 <nav class="sidebar"><ul>
@@ -367,7 +367,7 @@ def test_extract_navigation_dedupes():
 
 def test_extract_headings_basic():
     """ATX headings should be extracted with level and slug."""
-    from deeptutor.services.web_source.html_extractor import extract_headings
+    from wenjin.services.web_source.html_extractor import extract_headings
 
     md = "# Title\n\nSome text\n\n## Section\n\n### Deep\n\n```python\n# not a heading\n```"
     hs = extract_headings(md)
@@ -381,7 +381,7 @@ def test_extract_headings_basic():
 
 def test_infer_navigation_from_urls():
     """When no sidebar is found, URL paths should produce a nav list."""
-    from deeptutor.services.web_source.crawler import CrawledPage, _infer_navigation
+    from wenjin.services.web_source.crawler import CrawledPage, _infer_navigation
 
     pages = [
         CrawledPage("https://docs.example.com/", "Home", "body", "h1"),
@@ -399,7 +399,7 @@ def test_infer_navigation_from_urls():
 
 def test_navigation_tree_building():
     """Flat navigation links should produce a proper tree."""
-    from deeptutor.services.web_source.sync import _flat_to_tree
+    from wenjin.services.web_source.sync import _flat_to_tree
 
     links = [
         {"title": "Root A", "url": "https://x.com/a/", "depth": 0},
@@ -426,7 +426,7 @@ def test_navigation_tree_building():
 
 def test_navigation_manifest_empty():
     """Empty nav links should produce an empty manifest."""
-    from deeptutor.services.web_source.sync import _build_navigation_manifest
+    from wenjin.services.web_source.sync import _build_navigation_manifest
 
     manifest = _build_navigation_manifest([], "", {}, "/")
     assert manifest["kind"] == ""
@@ -437,7 +437,7 @@ def test_navigation_manifest_empty():
 async def test_sync_persists_navigation(tmp_path: Path):
     """sync_source should persist navigation data into metadata."""
     base_dir, kb_dir = _make_kb(tmp_path)
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     mgr = KnowledgeBaseManager(base_dir=base_dir)
     source = mgr.add_web_source("kb", "https://example.com/docs/")
@@ -470,11 +470,11 @@ async def test_sync_persists_navigation(tmp_path: Path):
     )
 
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
+        "wenjin.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
     ) as mock_crawl:
         mock_crawl.return_value = mock_result
         with patch(
-            "deeptutor.knowledge.add_documents.add_documents", new_callable=AsyncMock
+            "wenjin.knowledge.add_documents.add_documents", new_callable=AsyncMock
         ) as mock_add:
             mock_add.return_value = 2
             result = await sync_source("kb", source, base_dir=base_dir)
@@ -494,7 +494,7 @@ async def test_sync_persists_navigation(tmp_path: Path):
 @pytest.mark.asyncio
 async def test_sync_persists_bilingual_pairings(tmp_path: Path):
     base_dir, kb_dir = _make_kb(tmp_path)
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     mgr = KnowledgeBaseManager(base_dir=base_dir)
     source = mgr.add_web_source("kb", "https://example.com/docs/")
@@ -519,11 +519,11 @@ async def test_sync_persists_bilingual_pairings(tmp_path: Path):
     )
 
     with patch(
-        "deeptutor.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
+        "wenjin.services.web_source.crawler.crawl_docs_site", new_callable=AsyncMock
     ) as mock_crawl:
         mock_crawl.return_value = mock_result
         with patch(
-            "deeptutor.knowledge.add_documents.add_documents", new_callable=AsyncMock
+            "wenjin.knowledge.add_documents.add_documents", new_callable=AsyncMock
         ) as mock_add:
             mock_add.return_value = 2
             result = await sync_source("kb", source, base_dir=base_dir)

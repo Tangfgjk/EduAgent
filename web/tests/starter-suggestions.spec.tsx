@@ -19,7 +19,7 @@ it('distinguishes missing learning material from a provider failure and allows r
   fireEvent.click(screen.getByRole('button', { name: 'Suggest what to explore next' }))
   expect(await screen.findByText('Not enough history yet — have a conversation first.')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Suggest what to explore next' })).toBeNull()
-  expect(fetcher.mock.calls[1][0]).toBe('/api/dashboard/suggestions/refresh?dt_workspace=ws_a')
+  expect(fetcher.mock.calls[1][0]).toBe('/api/dashboard/suggestions/refresh?wj_workspace=ws_a')
 })
 
 it('leaves the spinner after a manual request times out', async () => {

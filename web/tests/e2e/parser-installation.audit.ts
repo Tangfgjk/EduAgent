@@ -32,7 +32,7 @@ async function parserSettings(page: Page) {
         readiness: {}, installable: engines.slice(1), mineru: { api_token_set: false }, docling: { api_token_set: false },
       };
     } else if (path.includes("llm/options")) json = { options: [] };
-    else if (path === "/api/settings/readiness") json = { schema_version: "deeptutor.settings-readiness/v2", ok: true, summary: {}, rows: [], notices: [] };
+    else if (path === "/api/settings/readiness") json = { schema_version: "wenjin.settings-readiness/v2", ok: true, summary: {}, rows: [], notices: [] };
     else if (path === "/api/system/status") json = { backend: { status: "online" } };
     return route.fulfill({ json });
   });
@@ -49,7 +49,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       await expect(page.getByRole("heading", { name: "Docker", exact: true })).toBeVisible();
       await expect(page.getByText(`parse-${engine}`, { exact: true })).toBeVisible();
       await expect(page.getByText(`python scripts/install_extras.py parse-${engine}`, { exact: true })).toBeVisible();
-      await expect(page.getByText(`deeptutor module install parser-${engine}`, { exact: true })).toBeVisible();
+      await expect(page.getByText(`wenjin module install parser-${engine}`, { exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Download & install", exact: true })).toHaveCount(0);
     }
     const recheck = page.getByRole("button", { name: "Recheck availability", exact: true });

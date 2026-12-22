@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.prompt.language import (
+from wenjin.services.prompt.language import (
     append_language_directive,
     language_directive,
 )
@@ -45,7 +45,7 @@ def test_the_override_rides_on_the_appended_prompt() -> None:
 def test_chat_renders_the_overridable_directive(language: str, marker: str) -> None:
     """Chat is the surface that carries the carve-out — rendered, not asserted
     on source text, so a refactor that drops the flag fails here."""
-    from deeptutor.agents.loop.prompt_blocks import LoopPromptAssembler, PromptBlock
+    from wenjin.agents.loop.prompt_blocks import LoopPromptAssembler, PromptBlock
 
     assembler = LoopPromptAssembler(prompts={}, language=language)
     rendered = assembler.render([PromptBlock(name="Base", content="body")])
@@ -53,7 +53,7 @@ def test_chat_renders_the_overridable_directive(language: str, marker: str) -> N
 
 
 def test_fixed_session_selector_disables_conversational_override() -> None:
-    from deeptutor.agents.loop.prompt_blocks import LoopPromptAssembler, PromptBlock
+    from wenjin.agents.loop.prompt_blocks import LoopPromptAssembler, PromptBlock
 
     assembler = LoopPromptAssembler(prompts={}, language="fr")
     rendered = assembler.render(
@@ -75,8 +75,8 @@ def test_fixed_session_selector_disables_conversational_override() -> None:
 def test_loop_preserves_requested_output_language_with_english_prompt_assets(
     language: str, label: str
 ) -> None:
-    from deeptutor.agents.loop.pipeline import AgenticLoopPipeline
-    from deeptutor.agents.loop.prompt_blocks import PromptBlock
+    from wenjin.agents.loop.pipeline import AgenticLoopPipeline
+    from wenjin.agents.loop.prompt_blocks import PromptBlock
 
     pipeline = AgenticLoopPipeline(language=language)
     assert pipeline.language == language

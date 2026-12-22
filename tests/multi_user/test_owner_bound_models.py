@@ -10,9 +10,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.multi_user import model_access
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
+from wenjin.multi_user import model_access
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.models import CurrentUser, UserScope
 
 CODEX_PROFILE = "llm-profile-openai-codex-managed"
 
@@ -77,7 +77,7 @@ def test_owner_bound_profile_is_withheld_from_granted_users(tmp_path, monkeypatc
 
 def test_owner_bound_profile_is_not_offered_as_assignable(tmp_path, monkeypatch):
     """Admins must not be shown a grant the server would silently discard."""
-    from deeptutor.api.routers import multi_user as multi_user_router
+    from wenjin.api.routers import multi_user as multi_user_router
 
     monkeypatch.setattr(
         multi_user_router,
@@ -154,7 +154,7 @@ def test_individual_provider_references_keep_subscription_models_private(tmp_pat
 
 
 def test_copilot_binding_blocks_existing_grants_and_assignment(tmp_path, monkeypatch):
-    from deeptutor.api.routers import multi_user as router
+    from wenjin.api.routers import multi_user as router
 
     catalog = _catalog(owner_bound=False)
     catalog["services"]["llm"]["profiles"][0]["binding"] = "github_copilot"

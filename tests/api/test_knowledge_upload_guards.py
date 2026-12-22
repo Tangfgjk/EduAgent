@@ -1,6 +1,6 @@
 """Contract tests for the KB upload/delete route guards.
 
-``deeptutor/api/routers/knowledge.py`` is the data-integrity entry point for
+``wenjin/api/routers/knowledge.py`` is the data-integrity entry point for
 knowledge bases; the happy paths were covered but the guard rails were not.
 Three contracts are locked here, matching the coverage-gap evidence card:
 
@@ -27,24 +27,24 @@ pytest.importorskip("fastapi")
 from fastapi import FastAPI, UploadFile
 from fastapi.testclient import TestClient
 
-from deeptutor.api.utils.task_id_manager import TaskIDManager
-from deeptutor.utils.document_validator import DocumentValidator
+from wenjin.api.utils.task_id_manager import TaskIDManager
+from wenjin.utils.document_validator import DocumentValidator
 
 try:
-    knowledge_router_module = importlib.import_module("deeptutor.api.routers.knowledge")
+    knowledge_router_module = importlib.import_module("wenjin.api.routers.knowledge")
     router = knowledge_router_module.router
 except Exception:  # pragma: no cover - optional heavy imports in lightweight envs
     knowledge_router_module = None
     router = None
 
 pytestmark = pytest.mark.skipif(
-    router is None, reason="deeptutor.api.routers.knowledge could not be imported"
+    router is None, reason="wenjin.api.routers.knowledge could not be imported"
 )
 
 
 @pytest.fixture(autouse=True)
 def _disable_pocketbase(monkeypatch):
-    monkeypatch.setattr("deeptutor.services.pocketbase_client.is_pocketbase_enabled", lambda: False)
+    monkeypatch.setattr("wenjin.services.pocketbase_client.is_pocketbase_enabled", lambda: False)
 
 
 def _build_app() -> FastAPI:
@@ -59,7 +59,7 @@ def _real_manager(monkeypatch, tmp_path: Path):
     The delete/listing contracts below are about actual disk and config
     consistency, so the real manager is used instead of a fake.
     """
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path / "kbs"))
     monkeypatch.setattr(knowledge_router_module, "get_kb_manager", lambda: manager)

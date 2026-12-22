@@ -8,17 +8,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.capabilities.registry import discover_external_loop_capabilities
-from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-import deeptutor.plugins.entry_points as entry_points
-from deeptutor.plugins.registry import PluginRegistry
-from deeptutor.reading.extensions import ReadingExtensionRegistry
-from deeptutor.reading.translation import TranslationExtension
-from deeptutor.runtime.registry.capability_registry import CapabilityRegistry
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.capabilities.registry import discover_external_loop_capabilities
+from wenjin.core.capability_protocol import CapabilityManifest, TurnCapability
+from wenjin.core.context import UnifiedContext
+from wenjin.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+import wenjin.plugins.entry_points as entry_points
+from wenjin.plugins.registry import PluginRegistry
+from wenjin.reading.extensions import ReadingExtensionRegistry
+from wenjin.reading.translation import TranslationExtension
+from wenjin.runtime.registry.capability_registry import CapabilityRegistry
+from wenjin.runtime.registry.tool_registry import ToolRegistry
+from wenjin.runtime.stream_bus import StreamBus
 
 
 class _EchoTool(BaseTool):
@@ -55,7 +55,7 @@ class _DemoLoop:
 
 def _plugin_registry(tmp_path: Path, extensions: list[dict] | None = None) -> PluginRegistry:
     manifest = {
-        "schema_version": "deeptutor.plugin/v1",
+        "schema_version": "wenjin.plugin/v1",
         "id": "org.author.gated",
         "name": "Gated",
         "version": "1.0.0",
@@ -64,7 +64,7 @@ def _plugin_registry(tmp_path: Path, extensions: list[dict] | None = None) -> Pl
         "license": "Apache-2.0",
         "homepage": "https://example.com",
         "source_url": "https://example.com/source",
-        "compatibility": {"deeptutor": ">=1.6,<3", "api": {"tool": "1", "capability": "1"}},
+        "compatibility": {"wenjin": ">=1.6,<3", "api": {"tool": "1", "capability": "1"}},
         "permissions": {"network": []},
         "dependencies": [],
         "extensions": [
@@ -81,8 +81,8 @@ def _plugin_registry(tmp_path: Path, extensions: list[dict] | None = None) -> Pl
     if extensions is not None:
         manifest["extensions"] = extensions
         manifest["compatibility"]["api"] = {extension["type"]: "1" for extension in extensions}
-    package.joinpath("deeptutor.plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
-    file_ref = SimpleNamespace(name="deeptutor.plugin.json", path="deeptutor.plugin.json")
+    package.joinpath("wenjin.plugin.json").write_text(json.dumps(manifest), encoding="utf-8")
+    file_ref = SimpleNamespace(name="wenjin.plugin.json", path="wenjin.plugin.json")
     dist = SimpleNamespace(
         files=[file_ref],
         locate_file=lambda ref: package / ref.path,
@@ -91,15 +91,15 @@ def _plugin_registry(tmp_path: Path, extensions: list[dict] | None = None) -> Pl
     return PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[dist],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
 
 
 def _patch_plugin_registry(monkeypatch, registry: PluginRegistry) -> None:
-    monkeypatch.setattr("deeptutor.plugins.registry.PluginRegistry", lambda: registry)
-    monkeypatch.setattr("deeptutor.plugins.runtime.load_enabled_tools", lambda _registry: ())
+    monkeypatch.setattr("wenjin.plugins.registry.PluginRegistry", lambda: registry)
+    monkeypatch.setattr("wenjin.plugins.runtime.load_enabled_tools", lambda _registry: ())
     monkeypatch.setattr(
-        "deeptutor.plugins.runtime.load_enabled_capabilities",
+        "wenjin.plugins.runtime.load_enabled_capabilities",
         lambda _registry: (),
     )
 
@@ -115,7 +115,7 @@ def _patch_entry_points(monkeypatch, expected_group: str, name: str, loaded) -> 
 def test_tool_entry_point_waits_for_approval(monkeypatch, tmp_path) -> None:
     registry = _plugin_registry(tmp_path)
     _patch_plugin_registry(monkeypatch, registry)
-    _patch_entry_points(monkeypatch, "deeptutor.tools", "declared_tool", _EchoTool)
+    _patch_entry_points(monkeypatch, "wenjin.tools", "declared_tool", _EchoTool)
 
     blocked = ToolRegistry()
     blocked.load_plugins()
@@ -136,7 +136,7 @@ def test_tool_entry_point_waits_for_approval(monkeypatch, tmp_path) -> None:
 async def test_capability_entry_point_waits_for_approval(monkeypatch, tmp_path) -> None:
     registry = _plugin_registry(tmp_path)
     _patch_plugin_registry(monkeypatch, registry)
-    _patch_entry_points(monkeypatch, "deeptutor.extensions", "declared_capability", _EchoCapability)
+    _patch_entry_points(monkeypatch, "wenjin.extensions", "declared_capability", _EchoCapability)
 
     blocked = CapabilityRegistry()
     blocked.load_plugins()
@@ -153,10 +153,10 @@ def test_loop_entry_point_waits_for_approval(monkeypatch, tmp_path) -> None:
         tmp_path,
         [{"type": "loop_capability", "id": "demo_loop", "entry_point": "demo_loop"}],
     )
-    monkeypatch.setattr("deeptutor.plugins.registry.PluginRegistry", lambda: registry)
+    monkeypatch.setattr("wenjin.plugins.registry.PluginRegistry", lambda: registry)
     _patch_entry_points(
         monkeypatch,
-        "deeptutor.loop_capabilities",
+        "wenjin.loop_capabilities",
         "demo_loop",
         _DemoLoop,
     )
@@ -179,10 +179,10 @@ def test_reading_entry_point_waits_for_approval(monkeypatch, tmp_path) -> None:
         tmp_path,
         [{"type": "reading_extension", "id": "translation", "entry_point": "translation"}],
     )
-    monkeypatch.setattr("deeptutor.plugins.registry.PluginRegistry", lambda: registry)
+    monkeypatch.setattr("wenjin.plugins.registry.PluginRegistry", lambda: registry)
     _patch_entry_points(
         monkeypatch,
-        "deeptutor.reading_extensions",
+        "wenjin.reading_extensions",
         "translation",
         TranslationExtension,
     )
@@ -209,9 +209,9 @@ def test_module_entries_do_not_bypass_external_reading_approval(monkeypatch, tmp
             }
         ],
     )
-    monkeypatch.setattr("deeptutor.plugins.registry.PluginRegistry", lambda: registry)
+    monkeypatch.setattr("wenjin.plugins.registry.PluginRegistry", lambda: registry)
     _patch_entry_points(
-        monkeypatch, "deeptutor.reading_extensions", "external_translation", ExternalTranslation
+        monkeypatch, "wenjin.reading_extensions", "external_translation", ExternalTranslation
     )
     blocked = ReadingExtensionRegistry()
     assert blocked.get("read_aloud") is not None

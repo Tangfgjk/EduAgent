@@ -1,8 +1,8 @@
 # Reuse installed Linux speech dependencies and copy the rebuilt frontend artifact.
 FROM guiziwenjin:20261124-voice-base
 WORKDIR /opt/guiziwenjin
-COPY deeptutor/ deeptutor/
-COPY deeptutor_cli/ deeptutor_cli/
+COPY wenjin/ wenjin/
+COPY wenjin_cli/ wenjin_cli/
 COPY scripts/ scripts/
 COPY requirements/ requirements/
 COPY deploy/wenjin/container_entrypoint.py deploy/wenjin/container_entrypoint.py

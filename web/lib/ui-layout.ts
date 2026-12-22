@@ -4,7 +4,7 @@ import { browserStorage } from "@/shared/storage";
  * Which product UI the app renders.
  *
  * - `classic` — the UI as it ships on dev, kept as a frozen snapshot.
- * - `modern`  — the dt-exp redesign, free to keep evolving.
+ * - `modern`  — the wj-exp redesign, free to keep evolving.
  *
  * A browser-local preference: it picks a presentation, never data, so it does
  * not belong in the account's interface.json. `ThemeScript` mirrors it onto
@@ -14,8 +14,8 @@ export type UiLayout = "classic" | "modern";
 
 export const UI_LAYOUTS: readonly UiLayout[] = ["classic", "modern"];
 export const DEFAULT_UI_LAYOUT: UiLayout = "modern";
-export const UI_LAYOUT_STORAGE_KEY = "deeptutor.ui-layout";
-export const UI_LAYOUT_EVENT = "deeptutor:ui-layout";
+export const UI_LAYOUT_STORAGE_KEY = "wenjin.ui-layout";
+export const UI_LAYOUT_EVENT = "wenjin:ui-layout";
 export const UI_LAYOUT_ATTRIBUTE = "data-ui-layout";
 
 export function isUiLayout(value: unknown): value is UiLayout {

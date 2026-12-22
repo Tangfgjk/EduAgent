@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from deeptutor.plugins.registry import _manifest_files
+from wenjin.plugins.registry import _manifest_files
 
 
 def test_non_plugin_wheel_does_not_materialize_its_file_inventory():
@@ -17,11 +17,11 @@ def test_non_plugin_wheel_does_not_materialize_its_file_inventory():
 
 
 def test_manifest_candidate_and_legacy_distribution_still_use_authoritative_files(tmp_path):
-    path = tmp_path / "deeptutor.plugin.json"
+    path = tmp_path / "wenjin.plugin.json"
     path.write_text('{"id":"example"}')
 
     class Distribution:
-        files = [Path("deeptutor.plugin.json")]
+        files = [Path("wenjin.plugin.json")]
 
         def read_text(self, name):
             return self.record
@@ -29,7 +29,7 @@ def test_manifest_candidate_and_legacy_distribution_still_use_authoritative_file
         def locate_file(self, item):
             return tmp_path / item
 
-    for record in [None, "pkg/DEEPTUTOR.PLUGIN.JSON,sha256=abc,123\n"]:
+    for record in [None, "pkg/WENJIN.PLUGIN.JSON,sha256=abc,123\n"]:
         dist = Distribution()
         dist.record = record
         assert _manifest_files(dist) == [(path, {"id": "example"}, "")]

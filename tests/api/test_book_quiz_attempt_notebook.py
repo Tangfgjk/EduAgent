@@ -7,10 +7,10 @@ from fastapi import FastAPI
 import pytest
 from starlette.testclient import TestClient
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.models import Progress
-import deeptutor.services.session as session_package
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.api.routers import book as book_router
+from wenjin.book.models import Progress
+import wenjin.services.session as session_package
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 class _FakeLearningStore:

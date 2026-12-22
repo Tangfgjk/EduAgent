@@ -12,12 +12,12 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from deeptutor.api.routers import video_learning
-from deeptutor.multi_user import paths
-from deeptutor.video_learning import invidious_account as account
-from deeptutor.video_learning import invidious_account_client as account_client
-from deeptutor.video_learning import invidious_account_storage as account_storage
-from deeptutor.video_learning.service import TimedMediaError
+from wenjin.api.routers import video_learning
+from wenjin.multi_user import paths
+from wenjin.video_learning import invidious_account as account
+from wenjin.video_learning import invidious_account_client as account_client
+from wenjin.video_learning import invidious_account_storage as account_storage
+from wenjin.video_learning.service import TimedMediaError
 
 
 @pytest.fixture
@@ -711,7 +711,7 @@ async def test_unauthenticated_callback_clears_credentials_from_destination():
     from starlette.requests import Request
     from starlette.responses import Response
 
-    from deeptutor.api.main import selective_access_log
+    from wenjin.api.main import selective_access_log
 
     request = Request(
         {

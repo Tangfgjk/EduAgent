@@ -10,11 +10,11 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 import pytest
 
-from deeptutor.learning import inquiry
-from deeptutor.learning.inquiry_jobs import CriterionReply, ReviewReply, review_results
-from deeptutor.learning.inquiry_models import InquirySpec
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning import inquiry
+from wenjin.learning.inquiry_jobs import CriterionReply, ReviewReply, review_results
+from wenjin.learning.inquiry_models import InquirySpec
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 def spec(math=True):
@@ -223,7 +223,7 @@ def test_changed_goal_invalidates_review_without_deleting_old_work(store):
     save(store, tid)
     basis = inquiry.review_basis(store.load("p"), tid, 1)
     inquiry.commit_review(store, "p", basis, "review-context-1", review_results(basis, None))
-    from deeptutor.learning.goal_contract import confirm
+    from wenjin.learning.goal_contract import confirm
 
     confirm(
         store,
@@ -283,7 +283,7 @@ def test_task_rules_never_execute_code(store, formula):
 
 
 def test_api_rejects_forged_owner_authority_and_stale_writes(store, monkeypatch):
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
     app = FastAPI()
@@ -304,13 +304,13 @@ def test_api_rejects_forged_owner_authority_and_stale_writes(store, monkeypatch)
 
 
 def test_postgres_workspace_roundtrip_does_not_rewrite_sqlite_origin(store):
-    from deeptutor.services.storage.postgres_adapter import connect_raw, schema_name
-    from deeptutor.services.storage.postgres_migration import migrate
+    from wenjin.services.storage.postgres_adapter import connect_raw, schema_name
+    from wenjin.services.storage.postgres_migration import migrate
 
     migrate(store.db_path)
     try:
         with patch(
-            "deeptutor.services.storage.postgres_adapter.enabled",
+            "wenjin.services.storage.postgres_adapter.enabled",
             side_effect=lambda p: Path(p).resolve() == store.db_path.resolve(),
         ):
             tid = confirmed(store)
@@ -331,8 +331,8 @@ def test_postgres_workspace_roundtrip_does_not_rewrite_sqlite_origin(store):
 
 @pytest.mark.asyncio
 async def test_native_tool_is_registered_and_cannot_confirm(store, monkeypatch):
-    from deeptutor.capabilities.mastery import MASTERY_TOOL_NAMES, MASTERY_TOOL_TYPES, tools
-    from deeptutor.capabilities.mastery.inquiry_tools import MasteryInquiryTool
+    from wenjin.capabilities.mastery import MASTERY_TOOL_NAMES, MASTERY_TOOL_TYPES, tools
+    from wenjin.capabilities.mastery.inquiry_tools import MasteryInquiryTool
 
     assert "mastery_inquiry" in MASTERY_TOOL_NAMES and MasteryInquiryTool in MASTERY_TOOL_TYPES
     monkeypatch.setattr(tools, "_new_service", lambda: SimpleNamespace(store=store))
@@ -352,8 +352,8 @@ async def test_native_tool_is_registered_and_cannot_confirm(store, monkeypatch):
 
 @pytest.mark.parametrize("delivery", ["get", "post"])
 def test_public_ai_artifact_protects_unanswered_independent_question(store, monkeypatch, delivery):
-    from deeptutor.learning.models import PendingQuestion
-    from deeptutor.learning.service import LearningService
+    from wenjin.learning.models import PendingQuestion
+    from wenjin.learning.service import LearningService
 
     tid = confirmed(store)
     inquiry.command(
@@ -382,7 +382,7 @@ def test_public_ai_artifact_protects_unanswered_independent_question(store, monk
         ),
         session_id="s",
     )
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     monkeypatch.setattr(mastery_path, "LearningStore", lambda: store)
     app = FastAPI()
@@ -411,7 +411,7 @@ def test_public_ai_artifact_protects_unanswered_independent_question(store, monk
 
 
 def test_task_artifact_is_bound_to_teach_ai_without_becoming_human_speech(store):
-    from deeptutor.learning.teach_ai import create
+    from wenjin.learning.teach_ai import create
 
     tid = confirmed(store)
     save(store, tid, content="本作品中的方案说明")

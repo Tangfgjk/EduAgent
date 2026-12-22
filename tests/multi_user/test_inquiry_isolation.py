@@ -1,15 +1,15 @@
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.learning.inquiry_models import InquiryCommand
-from deeptutor.learning.models import LearningProgress
-from deeptutor.learning.storage import LearningStore
 from tests.capabilities.test_inquiry_workspace import spec
+from wenjin.learning.inquiry_models import InquiryCommand
+from wenjin.learning.models import LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
 async def test_tasks_artifacts_and_activity_are_private_to_owner(as_user):
-    from deeptutor.api.routers.mastery_path import (
+    from wenjin.api.routers.mastery_path import (
         InquiryActivityRequest,
         inquiry_activity,
         inquiry_command,

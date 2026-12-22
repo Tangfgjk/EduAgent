@@ -15,7 +15,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from deeptutor.agents.question.pipeline import (
+from wenjin.agents.question.pipeline import (
     CALL_KIND_QUIZ_QUESTION,
     STAGE_QUIZZING,
     QuestionPipeline,
@@ -23,9 +23,9 @@ from deeptutor.agents.question.pipeline import (
     QuizPlan,
     QuizTemplate,
 )
-from deeptutor.runtime.agentic import LabeledStepResult
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+from wenjin.runtime.agentic import LabeledStepResult
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.llm.reasoning_params import RETRY_REASONING_EFFORT
 
 # ---------------------------------------------------------------------------
 # Test helpers
@@ -36,7 +36,7 @@ from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
 def _stub_llm_config(monkeypatch) -> None:
     """Pipeline unit tests must not depend on a configured model catalog."""
     monkeypatch.setattr(
-        "deeptutor.agents.question.pipeline.get_llm_config",
+        "wenjin.agents.question.pipeline.get_llm_config",
         lambda: LLMConfig(model="test-model", api_key="test-key"),
     )
 
@@ -134,15 +134,15 @@ def test_a_plan_with_no_templates_fails_and_a_short_one_proceeds(
     error anywhere (#1318). Fewer templates than asked is a smaller quiz, and
     three real questions beat a failure — that case warns and continues.
     """
-    from deeptutor.core.context import UnifiedContext
-    from deeptutor.core.stream import StreamEventType
-    from deeptutor.runtime.stream_bus import StreamBus
+    from wenjin.core.context import UnifiedContext
+    from wenjin.core.stream import StreamEventType
+    from wenjin.runtime.stream_bus import StreamBus
 
     pipeline = _make_pipeline(language)
     bus = StreamBus()
     context = UnifiedContext(user_message="quiz me", session_id="plan-test")
     monkeypatch.setattr(
-        "deeptutor.agents.question.pipeline.build_openai_client", lambda config: object()
+        "wenjin.agents.question.pipeline.build_openai_client", lambda config: object()
     )
     monkeypatch.setattr(pipeline, "_prepare_pageindex_tools", AsyncMock())
     monkeypatch.setattr(pipeline, "_explore", AsyncMock(return_value=("", "exploration")))
@@ -392,11 +392,11 @@ def test_emit_quiz_question_structures_metadata() -> None:
 def tmp_sqlite_store(tmp_path: Path):
     """Spin up an isolated SQLite session store + force the global getter
     to return it for the duration of the test."""
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
     store = SQLiteSessionStore(db_path=tmp_path / "session.db")
     with patch(
-        "deeptutor.services.session.sqlite_store.get_sqlite_session_store",
+        "wenjin.services.session.sqlite_store.get_sqlite_session_store",
         return_value=store,
     ):
         yield store
@@ -406,7 +406,7 @@ def test_history_loader_returns_session_scoped_entries(tmp_sqlite_store) -> None
     """Insert two sessions' worth of quiz answers; loader returns only the
     target session's entries, oldest first, with is_correct=None when the
     learner never answered."""
-    from deeptutor.agents.question.history import load_session_quiz_history
+    from wenjin.agents.question.history import load_session_quiz_history
 
     store = tmp_sqlite_store
 
@@ -486,7 +486,7 @@ def test_history_loader_returns_session_scoped_entries(tmp_sqlite_store) -> None
 
 
 def test_history_loader_returns_empty_for_unknown_session(tmp_sqlite_store) -> None:
-    from deeptutor.agents.question.history import load_session_quiz_history
+    from wenjin.agents.question.history import load_session_quiz_history
 
     entries = asyncio.run(load_session_quiz_history(""))
     assert entries == []
@@ -506,7 +506,7 @@ def test_tool_schemas_populated_when_kb_attached() -> None:
     schemas the LLM receives must include it with the right ``kb_name``
     enum. A regression here means the explore loop runs schema-less and
     the model fakes tool calls in text."""
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.core.context import UnifiedContext
 
     pipeline = QuestionPipeline(
         language="en",
@@ -543,7 +543,7 @@ def test_use_native_tools_false_when_no_tools_resolved() -> None:
     has every tool disabled), ``_use_native_tools`` must return False so
     we don't pass an empty tools array while the prompt still mentions
     tools. Otherwise the model invents calls in text."""
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.core.context import UnifiedContext
 
     pipeline = _make_pipeline()
     pipeline.kb_name = None
@@ -570,8 +570,8 @@ def test_unconfigured_generation_tools_are_not_exposed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Question mode must not advertise media tools that cannot run."""
-    from deeptutor.agents.question import pipeline as pipeline_module
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.agents.question import pipeline as pipeline_module
+    from wenjin.core.context import UnifiedContext
 
     class _CatalogService:
         @staticmethod
@@ -589,7 +589,7 @@ def test_unconfigured_generation_tools_are_not_exposed(
     )
     monkeypatch.setattr(QuestionPipeline, "_pageindex_tool_names", lambda _self: [])
     monkeypatch.setattr(
-        "deeptutor.services.config.model_catalog.get_model_catalog_service",
+        "wenjin.services.config.model_catalog.get_model_catalog_service",
         lambda: _CatalogService(),
     )
 
@@ -686,7 +686,7 @@ def test_run_with_templates_override_skips_explore_and_plan(monkeypatch) -> None
     so we can inspect *which* phases ran without the LLM client touching
     the network.
     """
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.core.context import UnifiedContext
 
     pipeline = QuestionPipeline(language="en")
     ctx = UnifiedContext(
@@ -744,7 +744,7 @@ def test_run_with_templates_override_skips_explore_and_plan(monkeypatch) -> None
     monkeypatch.setattr(pipeline, "_emit_quiz_question", _fake_emit)
     # build_openai_client tries to materialise a real client; stub it.
     monkeypatch.setattr(
-        "deeptutor.agents.question.pipeline.build_openai_client",
+        "wenjin.agents.question.pipeline.build_openai_client",
         lambda config: object(),
     )
 
@@ -904,8 +904,8 @@ def test_runtime_config_overrides_max_iterations_and_summarizer_tokens() -> None
 def test_runtime_config_falls_back_to_defaults_when_missing() -> None:
     """A missing / empty ``exploring`` block must not crash __init__; the
     module-level defaults take over."""
-    from deeptutor.agents.question.pipeline import DEFAULT_MAX_EXPLORE_ITERATIONS
-    from deeptutor.services.config.loader import DEFAULT_QUESTION_PARAMS
+    from wenjin.agents.question.pipeline import DEFAULT_MAX_EXPLORE_ITERATIONS
+    from wenjin.services.config.loader import DEFAULT_QUESTION_PARAMS
 
     pipeline = QuestionPipeline(language="en", runtime_config={})
     assert pipeline.max_explore_iterations == DEFAULT_MAX_EXPLORE_ITERATIONS
@@ -917,7 +917,7 @@ def test_runtime_config_falls_back_to_defaults_when_missing() -> None:
 
 
 def test_build_question_runtime_config_reads_capabilities_section() -> None:
-    from deeptutor.agents.question.request_config import (
+    from wenjin.agents.question.request_config import (
         build_question_runtime_config,
     )
 
@@ -939,7 +939,7 @@ def test_build_question_runtime_config_reads_capabilities_section() -> None:
 
 
 def test_build_question_runtime_config_defaults_when_unconfigured() -> None:
-    from deeptutor.agents.question.request_config import (
+    from wenjin.agents.question.request_config import (
         build_question_runtime_config,
     )
 
@@ -1073,7 +1073,7 @@ def test_parse_exam_paper_to_templates_happy_path(monkeypatch, tmp_path: Path) -
     extractor. Verifies that the JSON payload becomes a list of
     ``QuizTemplate`` with ``source="mimic"`` and the reference fields
     populated."""
-    from deeptutor.agents.question import mimic_source
+    from wenjin.agents.question import mimic_source
 
     parsed_dir = tmp_path / "parsed-001"
     parsed_dir.mkdir()

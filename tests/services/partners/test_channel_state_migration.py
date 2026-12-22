@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from deeptutor.partners.config import paths as partner_paths
-from deeptutor.partners.helpers import ensure_dir
-from deeptutor.services.partners.channel_state_migration import rehome_shared_channel_state
+from wenjin.partners.config import paths as partner_paths
+from wenjin.partners.helpers import ensure_dir
+from wenjin.services.partners.channel_state_migration import rehome_shared_channel_state
 
 
 @pytest.fixture

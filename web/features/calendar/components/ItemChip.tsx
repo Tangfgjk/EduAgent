@@ -81,22 +81,22 @@ export const ItemChip = forwardRef<
       data-done={done || undefined}
       data-cut-before={continuesBefore || undefined}
       data-cut-after={continuesAfter || undefined}
-      className={`dt-cal-chip ${className}`}
+      className={`wj-cal-chip ${className}`}
       style={{ '--ev': item.color, ...style } as CSSProperties}
       {...props}
     >
-      {variant === 'line' && !Icon && <span aria-hidden className="dt-cal-chip-dot" />}
+      {variant === 'line' && !Icon && <span aria-hidden className="wj-cal-chip-dot" />}
       {Icon &&
         createElement(Icon, {
           'aria-hidden': true,
           size: 12,
           strokeWidth: 2,
-          className: 'dt-cal-chip-icon',
+          className: 'wj-cal-chip-icon',
         })}
       {variant === 'line' && showTime && !item.allDay && (
-        <span className="dt-cal-chip-time">{formatTime(item.start, i18n.language)}</span>
+        <span className="wj-cal-chip-time">{formatTime(item.start, i18n.language)}</span>
       )}
-      <span className="dt-cal-chip-title">{itemTitle(item, t)}</span>
+      <span className="wj-cal-chip-title">{itemTitle(item, t)}</span>
     </button>
   )
 })

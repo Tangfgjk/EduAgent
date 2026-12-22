@@ -1,6 +1,6 @@
 import pytest
 
-from deeptutor.services.session._turn_runtime_shared import _selection_is_grounded
+from wenjin.services.session._turn_runtime_shared import _selection_is_grounded
 
 
 def test_selection_grounding_plain_text():

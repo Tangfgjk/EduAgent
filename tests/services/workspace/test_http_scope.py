@@ -6,15 +6,15 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import book, mastery_path, reading, sessions, video_learning, workspace
-from deeptutor.api.routers.auth import _install_request_workspace
-from deeptutor.book.models import Book
-from deeptutor.book.storage import get_book_storage
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.video_learning.service import get_timed_media_store
 from tests.services.workspace.test_data_scope import account as account
+from wenjin.api.routers import book, mastery_path, reading, sessions, video_learning, workspace
+from wenjin.api.routers.auth import _install_request_workspace
+from wenjin.book.models import Book
+from wenjin.book.storage import get_book_storage
+from wenjin.services.session import get_sqlite_session_store
+from wenjin.services.workspace.activity import WorkspaceActivityMiddleware
+from wenjin.services.workspace.context import workspace_context
+from wenjin.video_learning.service import get_timed_media_store
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def test_http_lists_direct_access_and_uploads_are_isolated(account, scoped_clien
     client = scoped_client
     a = account.create_workspace("A")["workspace_id"]
     b = account.create_workspace("B")["workspace_id"]
-    headers = {"X-DeepTutor-Workspace": a}
+    headers = {"X-Wenjin-Workspace": a}
     uploaded = client.post(
         "/api/reading/materials",
         headers=headers,
@@ -73,16 +73,16 @@ def test_http_lists_direct_access_and_uploads_are_isolated(account, scoped_clien
         response = client.get(endpoint, headers=headers)
         assert response.status_code == 200, response.text
         for wid in ("", b):
-            response = client.get(endpoint, headers={"X-DeepTutor-Workspace": wid})
+            response = client.get(endpoint, headers={"X-Wenjin-Workspace": wid})
             assert response.status_code == 404, (endpoint, response.text)
-    assert client.get("/api/reading/materials", headers={"X-DeepTutor-Workspace": b}).json() == []
-    assert client.get("/api/book/books", headers={"X-DeepTutor-Workspace": b}).json()["books"] == []
+    assert client.get("/api/reading/materials", headers={"X-Wenjin-Workspace": b}).json() == []
+    assert client.get("/api/book/books", headers={"X-Wenjin-Workspace": b}).json()["books"] == []
     conflict = client.get(
-        "/api/reading/materials?dt_workspace=" + a, headers={"X-DeepTutor-Workspace": b}
+        "/api/reading/materials?wj_workspace=" + a, headers={"X-Wenjin-Workspace": b}
     )
     assert conflict.status_code == 400
 
 
 def test_recovery_settings_remain_available_with_invalid_active_workspace(account, scoped_client):
-    response = scoped_client.get("/api/settings/workspace/data/operations?dt_workspace=ws_missing")
+    response = scoped_client.get("/api/settings/workspace/data/operations?wj_workspace=ws_missing")
     assert response.status_code == 200, response.text

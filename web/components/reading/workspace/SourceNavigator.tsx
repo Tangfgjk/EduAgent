@@ -209,7 +209,7 @@ export function SourceNavigator({
 
   return (
     <aside
-      className={`dt-reading-navigator min-h-0 min-w-0 flex-col bg-[var(--background)] ${
+      className={`wj-reading-navigator min-h-0 min-w-0 flex-col bg-[var(--background)] ${
         open
           ? "absolute inset-y-0 left-0 z-30 flex w-[min(300px,88vw)] shadow-[18px_0_42px_rgba(0,0,0,.12)] lg:static lg:row-start-2 lg:w-auto lg:shadow-none"
           : "hidden"
@@ -260,7 +260,7 @@ export function SourceNavigator({
         </div>
       ) : (
         <>
-          <label className="mx-2 mt-1 flex h-8 shrink-0 items-center gap-2 rounded-lg bg-[rgb(var(--dt-ink,55_53_47)/0.045)] px-2.5 focus-within:bg-[rgb(var(--dt-ink,55_53_47)/0.06)]">
+          <label className="mx-2 mt-1 flex h-8 shrink-0 items-center gap-2 rounded-lg bg-[rgb(var(--wj-ink,55_53_47)/0.045)] px-2.5 focus-within:bg-[rgb(var(--wj-ink,55_53_47)/0.06)]">
             <Search size={12} className="text-[var(--muted-foreground)]" />
             <input
               value={search}
@@ -422,7 +422,7 @@ export function SourceNavigator({
                       </div>
 
                       {expanded && (
-                        <div className="ml-2 mt-0.5 border-l border-[rgb(var(--dt-ink,55_53_47)/0.08)] pl-1">
+                        <div className="ml-2 mt-0.5 border-l border-[rgb(var(--wj-ink,55_53_47)/0.08)] pl-1">
                           {mediaSource ? (
                             rows.map((row) => (
                               <button
@@ -594,7 +594,7 @@ export function WorkspaceOutlineBranch({
 }) {
   const { t } = useTranslation();
   return (
-    <ul className={depth ? "ml-2 border-l border-[rgb(var(--dt-ink,55_53_47)/0.08)] pl-1" : ""}>
+    <ul className={depth ? "ml-2 border-l border-[rgb(var(--wj-ink,55_53_47)/0.08)] pl-1" : ""}>
       {nodes.map((node) => {
         const key = `${node.row.locator}-${node.row.title}`;
         const active = node.row === activeRow;

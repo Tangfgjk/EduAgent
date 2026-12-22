@@ -8,9 +8,9 @@ import pytest
 
 pymupdf = pytest.importorskip("pymupdf")
 
-from deeptutor.services.parsing.engines.mineru import normalization
-from deeptutor.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
-from deeptutor.services.parsing.engines.mineru.engine import MinerUParser
+from wenjin.services.parsing.engines.mineru import normalization
+from wenjin.services.parsing.engines.mineru.config import MinerUConfig, MinerUError
+from wenjin.services.parsing.engines.mineru.engine import MinerUParser
 
 CFG = MinerUConfig(mode="cloud", normalize_tiny_scans=True, language="en", model_version="vlm")
 
@@ -132,7 +132,7 @@ def test_signature_is_opt_in_and_invalidates_previous_cloud_cache():
 
 
 def test_backend_uploads_copy_and_keeps_configuration(tmp_path, monkeypatch):
-    from deeptutor.services.parsing.engines.mineru import backend, cloud
+    from wenjin.services.parsing.engines.mineru import backend, cloud
 
     source = scan(tmp_path / "scan.pdf")
     calls = []
@@ -155,9 +155,9 @@ def test_backend_uploads_copy_and_keeps_configuration(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_settings_enable_disable_and_legacy_save_preserves_opt_in(tmp_path, monkeypatch):
-    from deeptutor.api.routers import settings
-    from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-    from deeptutor.services.parsing.engines.mineru import config
+    from wenjin.api.routers import settings
+    from wenjin.services.config.runtime_settings import RuntimeSettingsService
+    from wenjin.services.parsing.engines.mineru import config
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     monkeypatch.setattr(settings, "_require_settings_admin", lambda: None)
@@ -184,14 +184,14 @@ async def test_normalization_and_slicing_survive_settings_updates_and_profile_ex
 ):
     from dataclasses import replace
 
-    from deeptutor.api.routers import settings
-    from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-    from deeptutor.services.config.settings_profile import (
+    from wenjin.api.routers import settings
+    from wenjin.services.config.runtime_settings import RuntimeSettingsService
+    from wenjin.services.config.settings_profile import (
         export_settings_profile,
         review_settings_profile_import,
     )
-    from deeptutor.services.parsing.engines.mineru import config
-    from deeptutor.services.parsing.engines.mineru.engine import MinerUParser
+    from wenjin.services.parsing.engines.mineru import config
+    from wenjin.services.parsing.engines.mineru.engine import MinerUParser
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     monkeypatch.setattr(settings, "_require_settings_admin", lambda: None)

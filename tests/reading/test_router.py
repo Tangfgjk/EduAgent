@@ -15,11 +15,11 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import reading
-from deeptutor.learning.storage import LearningStore
-from deeptutor.reading import ReadingCatalogStore, ReadingError, ReadingStore
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session import get_sqlite_session_store
+from wenjin.api.routers import reading
+from wenjin.learning.storage import LearningStore
+from wenjin.reading import ReadingCatalogStore, ReadingError, ReadingStore
+from wenjin.services.path_service import PathService
+from wenjin.services.session import get_sqlite_session_store
 
 pymupdf = pytest.importorskip("pymupdf")
 
@@ -32,7 +32,7 @@ PAGES = [
 
 @pytest.fixture
 def client(monkeypatch, tmp_path: Path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     app = FastAPI()
     app.include_router(reading.router, prefix="/api/reading")
@@ -234,8 +234,8 @@ def test_supported_formats_names_faithful_documents_and_media(client: TestClient
 
 def _stub_media(monkeypatch: pytest.MonkeyPatch, cues_by_chunk) -> None:
     """Drive the media path without ffmpeg or a speech-to-text provider."""
-    from deeptutor.reading import ingestion
-    from deeptutor.services import voice
+    from wenjin.reading import ingestion
+    from wenjin.services import voice
 
     async def chunker(_path: Path):
         return [(0.0, 600.0, b"chunk-one"), (600.0, 900.0, b"chunk-two")]
@@ -260,7 +260,7 @@ def test_local_video_answers_before_transcription_and_plays_immediately(
     no progress could reach the client and a proxy timeout threw away work that
     had already been paid for.
     """
-    from deeptutor.services.voice import TranscriptCue
+    from wenjin.services.voice import TranscriptCue
 
     _stub_media(
         monkeypatch,

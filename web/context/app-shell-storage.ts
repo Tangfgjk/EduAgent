@@ -63,17 +63,17 @@ const RESPONSE_LANGUAGE_ALIASES: Record<string, ResponseLanguage> = {
   "zh-cn": "zh",
 };
 
-export const ACTIVE_SESSION_STORAGE_KEY = "deeptutor.activeSessionId.tab";
-export const LANGUAGE_STORAGE_KEY = "deeptutor-language";
-export const RESPONSE_LANGUAGE_STORAGE_KEY = "deeptutor-response-language";
-export const SIDEBAR_COLLAPSED_STORAGE_KEY = "deeptutor.sidebarCollapsed";
+export const ACTIVE_SESSION_STORAGE_KEY = "wenjin.activeSessionId.tab";
+export const LANGUAGE_STORAGE_KEY = "wenjin-language";
+export const RESPONSE_LANGUAGE_STORAGE_KEY = "wenjin-response-language";
+export const SIDEBAR_COLLAPSED_STORAGE_KEY = "wenjin.sidebarCollapsed";
 export const CHAT_RESPONSE_TIMEOUT_STORAGE_KEY =
-  "deeptutor.chatResponseTimeout";
-export const CODE_BLOCK_THEME_STORAGE_KEY = "deeptutor.code-block-theme";
+  "wenjin.chatResponseTimeout";
+export const CODE_BLOCK_THEME_STORAGE_KEY = "wenjin.code-block-theme";
 export const CODE_BLOCK_SHOW_LINE_NUMBERS_STORAGE_KEY =
-  "deeptutor.code-block-show-line-numbers";
+  "wenjin.code-block-show-line-numbers";
 export const CODE_BLOCK_WRAP_LONG_LINES_STORAGE_KEY =
-  "deeptutor.code-block-wrap-long-lines";
+  "wenjin.code-block-wrap-long-lines";
 
 // Mirror of the per-user ``chat_response_timeout`` UI preference. Cached in
 // localStorage so the chat watchdog (a separate provider from Settings) can
@@ -120,11 +120,11 @@ export function writeStoredChatResponseTimeout(seconds: number): void {
   }
 }
 
-export const ACTIVE_SESSION_EVENT = "deeptutor:active-session";
-export const LANGUAGE_EVENT = "deeptutor:language";
-export const RESPONSE_LANGUAGE_EVENT = "deeptutor:response-language";
-export const SIDEBAR_COLLAPSED_EVENT = "deeptutor:sidebar-collapsed";
-export const CODE_BLOCK_SETTINGS_EVENT = "deeptutor:code-block-settings";
+export const ACTIVE_SESSION_EVENT = "wenjin:active-session";
+export const LANGUAGE_EVENT = "wenjin:language";
+export const RESPONSE_LANGUAGE_EVENT = "wenjin:response-language";
+export const SIDEBAR_COLLAPSED_EVENT = "wenjin:sidebar-collapsed";
+export const CODE_BLOCK_SETTINGS_EVENT = "wenjin:code-block-settings";
 
 export function normalizeLanguage(
   value: string | null | undefined,
@@ -188,7 +188,7 @@ export function writeStoredLanguage(language: AppLanguage): void {
   }
 }
 
-// Older DeepTutor builds saved the English default as a browser preference.
+// Older Wenjin builds saved the English default as a browser preference.
 const WENJIN_LANGUAGE_MIGRATION_KEY = "wenjin-ui-locale-v1";
 
 export function migrateLegacyInterfaceLanguage(): void {
@@ -204,8 +204,8 @@ export function migrateLegacyInterfaceLanguage(): void {
  *
  * The mirror of {@link hasStoredLanguage}, and needed for the same reason but
  * on the other key. The two languages were split later than the interface one,
- * so a browser that predates the split has `deeptutor-language` and no
- * `deeptutor-response-language` — and gating adoption of the server's value on
+ * so a browser that predates the split has `wenjin-language` and no
+ * `wenjin-response-language` — and gating adoption of the server's value on
  * `hasStoredLanguage` alone locks such a browser out of ever picking one up.
  */
 export function hasStoredResponseLanguage(): boolean {

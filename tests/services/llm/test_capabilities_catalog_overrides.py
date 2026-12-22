@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.llm.capabilities import (
+from wenjin.services.llm.capabilities import (
     catalog_capability_override,
     effective_capabilities,
     get_capability,

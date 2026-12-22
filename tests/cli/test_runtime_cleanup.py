@@ -5,10 +5,10 @@ import asyncio
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor.app import container as containers
-from deeptutor.modules.lifecycle import environment_lease
-from deeptutor_cli.common import maybe_run
-from deeptutor_cli.main import app
+from wenjin.app import container as containers
+from wenjin.modules.lifecycle import environment_lease
+from wenjin_cli.common import maybe_run
+from wenjin_cli.main import app
 
 
 @pytest.mark.parametrize("outcome", ["success", "error", "cancel"])

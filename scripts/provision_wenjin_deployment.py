@@ -1,8 +1,8 @@
 """Rotate the restored administrator and create a separate deployment audit account."""
 import json
 import os
-import sys
 from pathlib import Path
+import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 def main():
     if os.name != "posix" or "--apply" not in sys.argv:
         raise RuntimeError("Use --apply on the restored deployment only")
-    from deeptutor.multi_user.identity import get_user, save_user, set_password
-    from deeptutor.services.auth import hash_password
+    from wenjin.multi_user.identity import get_user, save_user, set_password
+    from wenjin.services.auth import hash_password
 
     admin = os.environ.get("WENJIN_DEPLOY_ADMIN_USERNAME", "tzk")
     password = os.environ.get("WENJIN_DEPLOY_ADMIN_PASSWORD", "")

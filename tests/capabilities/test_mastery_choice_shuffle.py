@@ -1,6 +1,6 @@
 """Choice options are shuffled on registration so the correct answer moves.
 
-HKUDS/DeepTutor#1691: models put the correct option first nearly always, and
+Tangfgjk/EduAgent#1691: models put the correct option first nearly always, and
 the registration order is exactly what the card renders, so quiz after quiz
 read A = correct. The shuffle lives in the tool layer, after validation and
 echo stripping; these tests pin the label remapping, its determinism under a
@@ -14,14 +14,14 @@ import random
 
 import pytest
 
-from deeptutor.capabilities.mastery.tools import MasteryQuizTool, _shuffle_choice_options
-from deeptutor.learning.models import (
+from wenjin.capabilities.mastery.tools import MasteryQuizTool, _shuffle_choice_options
+from wenjin.learning.models import (
     KnowledgePoint,
     KnowledgeType,
     LearningModule,
     LearningProgress,
 )
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.storage import LearningStore
 
 
 def _use_store_root(monkeypatch, root: Path) -> None:
@@ -104,7 +104,7 @@ async def test_registration_shuffles_the_card_the_learner_sees(tmp_path, monkeyp
     _use_store_root(monkeypatch, tmp_path)
     real_random_class = random.Random
     monkeypatch.setattr(
-        "deeptutor.capabilities.mastery.tools.random.Random",
+        "wenjin.capabilities.mastery.tools.random.Random",
         lambda *args, **kwargs: real_random_class(7),
     )
     LearningStore().save(_built_path())

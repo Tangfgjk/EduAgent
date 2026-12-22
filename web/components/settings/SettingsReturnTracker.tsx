@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { browserStorage } from "@/shared/storage";
 import { usePathname } from "next/navigation";
 
-export const SETTINGS_RETURN_KEY = "deeptutor:settings-return";
+export const SETTINGS_RETURN_KEY = "wenjin:settings-return";
 
 /** Session-only navigation state; never touches a user's configuration. */
 export default function SettingsReturnTracker() {
@@ -21,7 +21,7 @@ export default function SettingsReturnTracker() {
     // Without the workspace: returning from Settings stays in whichever
     // workspace the tab is in by then, instead of switching back.
     const query = new URLSearchParams(window.location.search);
-    query.delete("dt_workspace");
+    query.delete("wj_workspace");
     query.delete("workspace");
     try {
       browserStorage.writeRaw(

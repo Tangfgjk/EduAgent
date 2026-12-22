@@ -2,9 +2,9 @@
 
 [Handbook](README.md) · [Related guide](CONTAINERIZATION.md)
 
-DeepTutor can screen HTTP requests inside the backend with [fastapi-guard](https://github.com/Guard-Core/fastapi-guard). It is **off by default**. When it is off, the package is never imported and the middleware stack is unchanged. Like any new setting, `system.json` gains the disabled `security_guard` block with its defaults on the next load, and a malformed block is replaced by the defaults.
+Wenjin can screen HTTP requests inside the backend with [fastapi-guard](https://github.com/Guard-Core/fastapi-guard). It is **off by default**. When it is off, the package is never imported and the middleware stack is unchanged. Like any new setting, `system.json` gains the disabled `security_guard` block with its defaults on the next load, and a malformed block is replaced by the defaults.
 
-The guard is an application-layer control. It complements a reverse proxy, WAF or firewall at the edge, and it keeps working when the backend port is reached without one (for example a published `:8001`, `deeptutor serve` on a LAN, or a tunnel).
+The guard is an application-layer control. It complements a reverse proxy, WAF or firewall at the edge, and it keeps working when the backend port is reached without one (for example a published `:8001`, `wenjin serve` on a LAN, or a tunnel).
 
 ## What it does
 
@@ -34,10 +34,10 @@ Two engine behaviours worth knowing, as of fastapi-guard 8.1.1 / guard-core 4.4.
    # Source checkout:
    python scripts/install_extras.py guard
    # Wheel environment with the server already installed:
-   python -m pip install "deeptutor[guard]"
+   python -m pip install "wenjin[guard]"
    ```
 
-   In Docker set `DEEPTUTOR_EXTRAS: "guard"` on the service, the same way as other extras (see [CONTAINERIZATION.md](CONTAINERIZATION.md)).
+   In Docker set `WENJIN_EXTRAS: "guard"` on the service, the same way as other extras (see [CONTAINERIZATION.md](CONTAINERIZATION.md)).
 
 2. Enable it in `data/user/settings/system.json`:
 
@@ -55,7 +55,7 @@ Two engine behaviours worth knowing, as of fastapi-guard 8.1.1 / guard-core 4.4.
    }
    ```
 
-   Outside Docker the same keys can be set as process environment overrides: `DEEPTUTOR_GUARD_ENABLED`, `DEEPTUTOR_GUARD_RATE_LIMIT`, `DEEPTUTOR_GUARD_RATE_LIMIT_WINDOW`, `DEEPTUTOR_GUARD_TRUSTED_PROXIES`, `DEEPTUTOR_GUARD_EXEMPT_IPS`, `DEEPTUTOR_GUARD_WHITELIST` and `DEEPTUTOR_GUARD_BLACKLIST` (comma-separated IPs or CIDR ranges). The Docker entrypoint ignores process environment overrides, so in a container use `system.json`.
+   Outside Docker the same keys can be set as process environment overrides: `WENJIN_GUARD_ENABLED`, `WENJIN_GUARD_RATE_LIMIT`, `WENJIN_GUARD_RATE_LIMIT_WINDOW`, `WENJIN_GUARD_TRUSTED_PROXIES`, `WENJIN_GUARD_EXEMPT_IPS`, `WENJIN_GUARD_WHITELIST` and `WENJIN_GUARD_BLACKLIST` (comma-separated IPs or CIDR ranges). The Docker entrypoint ignores process environment overrides, so in a container use `system.json`.
 
 3. Restart the backend.
 
@@ -69,12 +69,12 @@ The limit counts **every** HTTP request from one client address, including the f
 
 The guard identifies a client by the socket peer of the request. It believes `X-Forwarded-For` only when the peer is listed in `trusted_proxies` (default: loopback only). A request from any other peer has its `X-Forwarded-For` ignored.
 
-Uvicorn can also rewrite the peer from `X-Forwarded-For` (and from `FORWARDED_ALLOW_IPS`) before the application sees it, which would let a client choose its own identity. Every DeepTutor launch path already passes `proxy_headers=False` / `--no-proxy-headers` (`deeptutor/api/run_server.py`, `deeptutor_cli/main.py`, `deeptutor/runtime/launcher.py`, both `Dockerfile` launch lines), so the guard sees the real peer. `tests/api/test_security_guard.py` checks this through `uvicorn.Config(...).load()`.
+Uvicorn can also rewrite the peer from `X-Forwarded-For` (and from `FORWARDED_ALLOW_IPS`) before the application sees it, which would let a client choose its own identity. Every Wenjin launch path already passes `proxy_headers=False` / `--no-proxy-headers` (`wenjin/api/run_server.py`, `wenjin_cli/main.py`, `wenjin/runtime/launcher.py`, both `Dockerfile` launch lines), so the guard sees the real peer. `tests/api/test_security_guard.py` checks this through `uvicorn.Config(...).load()`.
 
 If you start the backend yourself, keep the flag:
 
 ```bash
-python -m uvicorn deeptutor.api.main:app --host 0.0.0.0 --port 8001 --no-proxy-headers
+python -m uvicorn wenjin.api.main:app --host 0.0.0.0 --port 8001 --no-proxy-headers
 ```
 
 If a reverse proxy sits in front of the backend, add its address to `trusted_proxies`; otherwise every client looks like the proxy. The guard warns when it bans a private address because of this.
@@ -87,5 +87,5 @@ Dual-stack binds: with guard-core 4.4.0, a peer reported in IPv4-mapped form (`:
 
 ## Implementation and verification
 
-- [deeptutor/api/security_guard.py](../deeptutor/api/security_guard.py)
+- [wenjin/api/security_guard.py](../wenjin/api/security_guard.py)
 - [tests/api/test_security_guard.py](../tests/api/test_security_guard.py)

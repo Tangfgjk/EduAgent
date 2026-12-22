@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, unified_ws
+from wenjin.api.routers import auth, unified_ws
 
 
 class _Turns:

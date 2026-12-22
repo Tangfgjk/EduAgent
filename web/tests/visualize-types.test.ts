@@ -5,7 +5,7 @@ import { extractVisualizeResult, isManimResult } from "@/lib/visualize-types";
 
 test("extracts a versioned plugin canvas envelope", () => {
   const result = extractVisualizeResult({
-    schema_version: "deeptutor.visualization/v1",
+    schema_version: "wenjin.visualization/v1",
     render_type: "geogebra",
     renderer: {
       id: "geogebra",

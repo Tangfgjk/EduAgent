@@ -43,14 +43,14 @@ export function MiniMonth({
   const weeks = monthWeeks(shown, weekStart)
   const todayKey = dateKey(today)
   return (
-    <div className="dt-cal-mini">
-      <div className="dt-cal-mini-head">
-        <span className="dt-cal-mini-title">{formatMonthTitle(shown, locale)}</span>
+    <div className="wj-cal-mini">
+      <div className="wj-cal-mini-head">
+        <span className="wj-cal-mini-title">{formatMonthTitle(shown, locale)}</span>
         <Tooltip label={t('Previous month')}>
           <button
             type="button"
             aria-label={t('Previous month')}
-            className="dt-cal-icon-button"
+            className="wj-cal-icon-button"
             onClick={() => setShown(month => addMonths(month, -1))}
           >
             <ChevronLeft size={15} strokeWidth={1.8} />
@@ -60,23 +60,23 @@ export function MiniMonth({
           <button
             type="button"
             aria-label={t('Next month')}
-            className="dt-cal-icon-button"
+            className="wj-cal-icon-button"
             onClick={() => setShown(month => addMonths(month, 1))}
           >
             <ChevronRight size={15} strokeWidth={1.8} />
           </button>
         </Tooltip>
       </div>
-      <div className="dt-cal-mini-grid" role="grid" aria-label={formatMonthTitle(shown, locale)}>
-        <div role="row" className="dt-cal-mini-row">
+      <div className="wj-cal-mini-grid" role="grid" aria-label={formatMonthTitle(shown, locale)}>
+        <div role="row" className="wj-cal-mini-row">
           {weeks[0].map(day => (
-            <span key={day.getDay()} role="columnheader" className="dt-cal-mini-weekday">
+            <span key={day.getDay()} role="columnheader" className="wj-cal-mini-weekday">
               {formatWeekday(day, locale, 'narrow')}
             </span>
           ))}
         </div>
         {weeks.map(week => (
-          <div key={dateKey(week[0])} role="row" className="dt-cal-mini-row">
+          <div key={dateKey(week[0])} role="row" className="wj-cal-mini-row">
             {week.map(day => {
               const key = dateKey(day)
               // Shading a whole month in a month picker says nothing; mark a week or a day.
@@ -94,7 +94,7 @@ export function MiniMonth({
                   aria-current={key === todayKey ? 'date' : undefined}
                   data-outside={day.getMonth() !== shown.getMonth() || undefined}
                   data-in-range={inRange || undefined}
-                  className="dt-cal-mini-day"
+                  className="wj-cal-mini-day"
                   onClick={() => onPick(day)}
                 >
                   {day.getDate()}

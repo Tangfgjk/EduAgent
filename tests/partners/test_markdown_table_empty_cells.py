@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.partners.helpers import convert_markdown_table_to_labeled_rows
+from wenjin.partners.helpers import convert_markdown_table_to_labeled_rows
 
 
 def test_empty_cells_kept_in_converted_table() -> None:

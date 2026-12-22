@@ -5,8 +5,8 @@ import asyncio
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from deeptutor.api.routers import sessions as sessions_router
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.api.routers import sessions as sessions_router
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 def test_session_search_route_precedes_dynamic_session_route(tmp_path, monkeypatch) -> None:

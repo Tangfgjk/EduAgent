@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.config.launch_settings import load_launch_settings
+from wenjin.services.config.launch_settings import load_launch_settings
 
 
 def _settings_dir(root: Path) -> Path:

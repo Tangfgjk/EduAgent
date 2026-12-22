@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.embedding.config import get_embedding_config
-from deeptutor.services.rag import embedding_binding as binding
-from deeptutor.services.rag.embedding_signature import signature_from_config
-from deeptutor.services.rag.service import RAGService
+from wenjin.services.embedding.config import get_embedding_config
+from wenjin.services.rag import embedding_binding as binding
+from wenjin.services.rag.embedding_signature import signature_from_config
+from wenjin.services.rag.service import RAGService
 
 
 @pytest.fixture
@@ -37,8 +37,8 @@ def catalog(monkeypatch):
             }
         },
     }
-    from deeptutor.services import config
-    from deeptutor.services.config import provider_runtime
+    from wenjin.services import config
+    from wenjin.services.config import provider_runtime
 
     monkeypatch.setattr(
         config, "get_model_catalog_service", lambda: SimpleNamespace(load=lambda: deepcopy(value))
@@ -83,10 +83,10 @@ def read_entry(root, name="kb"):
 async def test_lightrag_rebuild_persists_binding_after_meta_under_write_ownership(
     catalog, tmp_path, monkeypatch, failure, target_model
 ):
-    from deeptutor.services.rag.pipelines.lightrag import engine, storage
-    from deeptutor.services.rag.pipelines.lightrag import pipeline as pipeline_module
-    from deeptutor.services.rag.pipelines.lightrag.indexing_policy import IndexingPolicyError
-    from deeptutor.services.rag.pipelines.lightrag.write_lock import write_ownership
+    from wenjin.services.rag.pipelines.lightrag import engine, storage
+    from wenjin.services.rag.pipelines.lightrag import pipeline as pipeline_module
+    from wenjin.services.rag.pipelines.lightrag.indexing_policy import IndexingPolicyError
+    from wenjin.services.rag.pipelines.lightrag.write_lock import write_ownership
 
     monkeypatch.setattr(engine, "installed_version", lambda: "synthetic-test-version")
     write_entry(tmp_path, rag_provider="lightrag")
@@ -172,8 +172,8 @@ async def test_lightrag_rejects_binding_changed_between_resolution_and_write_loc
 ):
     from contextlib import contextmanager
 
-    from deeptutor.services.rag.pipelines.lightrag import write_lock
-    from deeptutor.services.rag.pipelines.lightrag.pipeline import LightRagPipeline
+    from wenjin.services.rag.pipelines.lightrag import write_lock
+    from wenjin.services.rag.pipelines.lightrag.pipeline import LightRagPipeline
 
     write_entry(tmp_path, rag_provider="lightrag")
     service = RAGService(kb_base_dir=str(tmp_path))
@@ -216,8 +216,8 @@ def test_default_change_and_key_rotation_do_not_invalidate_binding(catalog, tmp_
 def test_lightrag_reconciliation_checks_bound_index_not_global_default(
     catalog, tmp_path, monkeypatch, missing_identity
 ):
-    from deeptutor.knowledge.manager import _reconcile_embedding_flags
-    from deeptutor.services.rag.pipelines.lightrag import engine, storage
+    from wenjin.knowledge.manager import _reconcile_embedding_flags
+    from wenjin.services.rag.pipelines.lightrag import engine, storage
 
     monkeypatch.setattr(engine, "installed_version", lambda: "synthetic-test-version")
     entry = write_entry(tmp_path, rag_provider="lightrag")
@@ -242,8 +242,8 @@ def test_lightrag_reconciliation_checks_bound_index_not_global_default(
 def test_lightrag_detail_and_reconciliation_keep_recorded_bound_version(
     catalog, tmp_path, monkeypatch, drift
 ):
-    from deeptutor.knowledge.manager import KnowledgeBaseManager, _reconcile_embedding_flags
-    from deeptutor.services.rag.pipelines.lightrag import engine, storage
+    from wenjin.knowledge.manager import KnowledgeBaseManager, _reconcile_embedding_flags
+    from wenjin.services.rag.pipelines.lightrag import engine, storage
 
     monkeypatch.setattr(engine, "installed_version", lambda: "synthetic-test-version")
     entry = write_entry(tmp_path, rag_provider="lightrag")
@@ -274,9 +274,9 @@ def test_lightrag_detail_and_reconciliation_keep_recorded_bound_version(
 
 
 def test_lightrag_append_uses_policy_of_actual_bound_index(catalog, tmp_path, monkeypatch):
-    from deeptutor.services.embedding.config import embedding_config_scope
-    from deeptutor.services.rag.pipelines.lightrag import engine, indexing_policy, storage
-    from deeptutor.services.rag.pipelines.lightrag.pipeline import BatchOutcome, LightRagPipeline
+    from wenjin.services.embedding.config import embedding_config_scope
+    from wenjin.services.rag.pipelines.lightrag import engine, indexing_policy, storage
+    from wenjin.services.rag.pipelines.lightrag.pipeline import BatchOutcome, LightRagPipeline
 
     monkeypatch.setattr(engine, "installed_version", lambda: "synthetic-test-version")
     write_entry(tmp_path, rag_provider="lightrag")
@@ -364,7 +364,7 @@ def test_legacy_placeholder_signature_can_migrate_without_reindex(catalog, tmp_p
 def test_graph_reads_keep_bound_version_and_ignore_unpublished_candidates(
     catalog, tmp_path, provider
 ):
-    from deeptutor.services.embedding.config import embedding_config_scope
+    from wenjin.services.embedding.config import embedding_config_scope
 
     config = get_embedding_config(selection("a"))
 
@@ -450,12 +450,12 @@ async def test_missing_binding_returns_actionable_search_error(catalog, tmp_path
 async def test_unidentified_legacy_graph_index_keeps_its_existing_runtime(
     catalog, tmp_path, monkeypatch
 ):
-    from deeptutor.services.rag import index_probe
+    from wenjin.services.rag import index_probe
 
     monkeypatch.setattr(
         index_probe, "latest_ready_provider_version", lambda *args: {"version": "version-1"}
     )
-    from deeptutor.services.embedding.config import scoped_embedding_config
+    from wenjin.services.embedding.config import scoped_embedding_config
 
     write_entry(
         tmp_path,
@@ -494,9 +494,9 @@ async def test_real_llamaindex_create_search_append_and_rebuild_use_bound_model(
 ):
     from llama_index.core import Document
 
-    from deeptutor.services.embedding import client as clients
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
-    from deeptutor.services.rag.pipelines.llamaindex.storage import clear_index_cache
+    from wenjin.services.embedding import client as clients
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.services.rag.pipelines.llamaindex.storage import clear_index_cache
 
     calls = []
 
@@ -547,8 +547,8 @@ async def test_reindex_admits_explicit_model_without_changing_old_binding(
 ):
     from fastapi import BackgroundTasks
 
-    from deeptutor.api.routers import knowledge
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.api.routers import knowledge
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     write_entry(tmp_path)
     (tmp_path / "kb" / "raw" / "note.txt").write_text("study material")
@@ -570,8 +570,8 @@ async def test_empty_kb_can_replace_deleted_model_without_starting_indexing(
 ):
     from fastapi import BackgroundTasks
 
-    from deeptutor.api.routers import knowledge
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.api.routers import knowledge
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     write_entry(tmp_path)
     catalog["services"]["embedding"]["profiles"][0]["models"].pop(0)
@@ -590,9 +590,9 @@ async def test_empty_kb_can_replace_deleted_model_without_starting_indexing(
 async def test_old_full_config_updates_preserve_binding(catalog, tmp_path, monkeypatch):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import knowledge
-    from deeptutor.services import config
-    from deeptutor.services.config.knowledge_base_config import KnowledgeBaseConfigService
+    from wenjin.api.routers import knowledge
+    from wenjin.services import config
+    from wenjin.services.config.knowledge_base_config import KnowledgeBaseConfigService
 
     write_entry(tmp_path)
     service = KnowledgeBaseConfigService(tmp_path / "kb_config.json")
@@ -607,11 +607,11 @@ async def test_old_full_config_updates_preserve_binding(catalog, tmp_path, monke
 
 @pytest.mark.asyncio
 async def test_usage_includes_legacy_bindings_without_mutating_them(catalog, tmp_path, monkeypatch):
-    from deeptutor.api.routers import knowledge
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
-    from deeptutor.multi_user import paths
-    from deeptutor.services import workspace
-    from deeptutor.services.path_service import PathService
+    from wenjin.api.routers import knowledge
+    from wenjin.knowledge.manager import KnowledgeBaseManager
+    from wenjin.multi_user import paths
+    from wenjin.services import workspace
+    from wenjin.services.path_service import PathService
 
     write_entry(tmp_path)
     manager = KnowledgeBaseManager(str(tmp_path))
@@ -644,8 +644,8 @@ def test_create_binds_selected_or_default_model_and_preserves_global_default(
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import knowledge
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.api.routers import knowledge
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     monkeypatch.setattr(knowledge, "kb_manager", KnowledgeBaseManager(str(tmp_path)))
     app = FastAPI()

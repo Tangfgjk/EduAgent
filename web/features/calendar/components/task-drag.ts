@@ -1,5 +1,5 @@
 /** Tasks travel between the rail, the day row and the grid as this drag type. */
-export const TASK_DRAG_TYPE = 'application/x-deeptutor-task'
+export const TASK_DRAG_TYPE = 'application/x-wenjin-task'
 
 export function writeTaskDrag(transfer: DataTransfer, id: string) {
   transfer.setData(TASK_DRAG_TYPE, id)

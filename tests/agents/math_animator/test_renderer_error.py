@@ -6,7 +6,7 @@ from io import BytesIO
 
 import pytest
 
-from deeptutor.agents.math_animator.renderer import ManimRenderError, ManimRenderService
+from wenjin.agents.math_animator.renderer import ManimRenderError, ManimRenderService
 
 
 @pytest.mark.asyncio
@@ -21,7 +21,7 @@ async def test_failed_manim_preserves_stderr_when_source_disappears(
             return 1
 
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.renderer.subprocess.Popen",
+        "wenjin.agents.math_animator.renderer.subprocess.Popen",
         lambda *_args, **_kwargs: FailedProcess(),
     )
     service = ManimRenderService("test", output_dir=tmp_path)

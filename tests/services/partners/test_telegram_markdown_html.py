@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("telegram")
 
-from deeptutor.partners.channels.telegram import (  # noqa: E402
+from wenjin.partners.channels.telegram import (  # noqa: E402
     _markdown_to_telegram_html,
     _strip_md_block,
 )

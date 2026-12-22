@@ -50,7 +50,7 @@ export default function CalendarRuntime({ children }: { children: ReactNode }) {
             if (due > now || due < now - 90_000) continue
             const deliver = () => {
               if (controller.signal.aborted) return
-              const key = 'deeptutor.calendar.reminders'
+              const key = 'wenjin.calendar.reminders'
               let seen: Record<string, number> = {}
               try {
                 seen = JSON.parse(browserStorage.readRaw('local', key) ?? '{}')
@@ -80,7 +80,7 @@ export default function CalendarRuntime({ children }: { children: ReactNode }) {
               }
             }
             if (navigator.locks)
-              await navigator.locks.request('deeptutor-calendar-reminder', deliver)
+              await navigator.locks.request('wenjin-calendar-reminder', deliver)
             else deliver()
           }
         }

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from deeptutor.plugins.distribution import (
+from wenjin.plugins.distribution import (
     CatalogArtifactDownloader,
     CatalogInstallManager,
     PluginDistributionError,
@@ -99,8 +99,8 @@ def test_catalog_install_uses_lifecycle_after_verified_download(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from deeptutor.plugins.manifest import parse_manifest
     from tests.plugins.test_lifecycle import _raw_manifest, _wheel
+    from wenjin.plugins.manifest import parse_manifest
 
     payload = _wheel(tmp_path, "1.0.0").read_bytes()
     manifest = parse_manifest(_raw_manifest())
@@ -134,7 +134,7 @@ def test_catalog_install_uses_lifecycle_after_verified_download(
             compatibility=manifest.compatibility,
         )
 
-    monkeypatch.setattr("deeptutor.plugins.distribution.resolve_catalog_entry", fake_resolve)
+    monkeypatch.setattr("wenjin.plugins.distribution.resolve_catalog_entry", fake_resolve)
 
     result = CatalogInstallManager(
         downloader_factory=lambda: CatalogArtifactDownloader(

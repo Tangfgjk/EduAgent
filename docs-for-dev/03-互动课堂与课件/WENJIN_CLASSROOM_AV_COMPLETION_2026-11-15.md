@@ -53,8 +53,8 @@
 
 ## 开发路径
 
-- deeptutor/learning/classroom_av.py：讲稿、配音、字幕、共享缓存、视频和进程取消。
-- deeptutor/learning/classroom_media.py：资源快照、队列、进度、控制和播放持久化。
+- wenjin/learning/classroom_av.py：讲稿、配音、字幕、共享缓存、视频和进程取消。
+- wenjin/learning/classroom_media.py：资源快照、队列、进度、控制和播放持久化。
 - web/components/learning/ClassroomMedia.tsx：资源准备与任务列表。
 - web/components/learning/ClassroomPlayer.tsx：播放、字幕、时间轴与陪学接续。
 - web/lib/classroom-captions.ts：VTT时间解析。

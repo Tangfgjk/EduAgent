@@ -16,7 +16,7 @@ workspace validation and output-directory initialization.
 The picker browses the filesystem of the backend, rather than the computer
 running the browser. In Docker, project folders must be bind-mounted first.
 For example, mount `/srv/projects` at `/srv/projects` inside the container and
-set `DEEPTUTOR_WORKSPACE_BROWSER_ROOTS=/srv/projects`.
+set `WENJIN_WORKSPACE_BROWSER_ROOTS=/srv/projects`.
 
 Multiple roots are separated by the backend platform's path separator (`:` on
 Linux/macOS, `;` on Windows). Without this setting, the picker uses the roots

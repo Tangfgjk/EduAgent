@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from deeptutor.tools.write_note import (
+from wenjin.tools.write_note import (
     ALL_TURNS_SENTINEL,
     DEFAULT_TURNS_TO_INCLUDE,
     MAX_NOTE_CHARS,
@@ -325,8 +325,8 @@ def test_append_reports_failure_when_no_notebook_accepted_it(tmp_path) -> None:
     returns the record it built, so reporting success off the id alone told
     the model it had saved something that never landed.
     """
-    from deeptutor.services.notebook.service import NotebookManager
-    from deeptutor.tools.write_note import write_note
+    from wenjin.services.notebook.service import NotebookManager
+    from wenjin.tools.write_note import write_note
 
     manager = NotebookManager(base_dir=str(tmp_path))
     notebook_id = manager.create_notebook("Target")["id"]
@@ -349,8 +349,8 @@ def test_append_reports_failure_when_no_notebook_accepted_it(tmp_path) -> None:
 
 
 def test_edit_reports_a_damaged_notebook_instead_of_raising(tmp_path) -> None:
-    from deeptutor.services.notebook.service import NotebookManager
-    from deeptutor.tools.write_note import write_note
+    from wenjin.services.notebook.service import NotebookManager
+    from wenjin.tools.write_note import write_note
 
     manager = NotebookManager(base_dir=str(tmp_path))
     notebook_id = manager.create_notebook("Target")["id"]

@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.parsing import cache as parsing_cache
-from deeptutor.services.parsing.types import ParsedDocument
-from deeptutor.services.rag.pipelines.lightrag import ingress, sidecar
+from wenjin.services.parsing import cache as parsing_cache
+from wenjin.services.parsing.types import ParsedDocument
+from wenjin.services.rag.pipelines.lightrag import ingress, sidecar
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "lightrag_bridge"
 REQUIRES_LIGHTRAG = pytest.mark.skipif(
@@ -255,7 +255,7 @@ def test_sidecar_asset_traversal_is_rejected(tmp_path: Path) -> None:
 def test_official_legacy_mineru_golden_maps_without_private_builder(tmp_path: Path) -> None:
     golden = FIXTURES / "mineru-legacy-official-example" / "content_list.json"
     provenance = json.loads(
-        (golden.parent / "deeptutor-fixture-provenance.json").read_text(encoding="utf-8")
+        (golden.parent / "wenjin-fixture-provenance.json").read_text(encoding="utf-8")
     )
     blocks = json.loads(golden.read_text(encoding="utf-8"))
     # The official example's image bytes are not distributed with its docs;
@@ -292,7 +292,7 @@ def test_official_legacy_mineru_golden_maps_without_private_builder(tmp_path: Pa
 def test_authenticated_current_mineru_golden_maps_from_public_artifacts(tmp_path: Path) -> None:
     capture = FIXTURES / "mineru-v2-current"
     provenance = json.loads(
-        (capture / "deeptutor-fixture-provenance.json").read_text(encoding="utf-8")
+        (capture / "wenjin-fixture-provenance.json").read_text(encoding="utf-8")
     )
     source = (capture / provenance["source"]["path"]).resolve()
 
@@ -326,7 +326,7 @@ def test_authenticated_current_mineru_golden_maps_from_public_artifacts(tmp_path
     document = sidecar.build_ir(manifest, bundle)
 
     assert document.doc_title == "original"
-    assert document.blocks[0].heading == "DeepTutor LightRAG Bridge Fixture"
+    assert document.blocks[0].heading == "Wenjin LightRAG Bridge Fixture"
     assert document.blocks[0].tables[0].caption == "Table 1. Retrieval engine paths"
     assert "E = m c" in document.blocks[0].equations[0].latex
     assert document.blocks[0].drawings[0].caption == "Figure 1. Synthetic trend chart."

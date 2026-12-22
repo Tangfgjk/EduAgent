@@ -1,5 +1,5 @@
 # ============================================
-# DeepTutor Docker Ignore File
+# Wenjin Docker Ignore File
 # ============================================
 # Excludes files and directories from the Docker build context
 # to improve build speed and reduce image size
@@ -58,7 +58,7 @@ ENV/
 .venv/
 env.bak/
 venv.bak/
-DeepTutor.env
+Wenjin.env
 
 # Pytest cache
 .pytest_cache/
@@ -159,4 +159,4 @@ Communication.md
 !**/.env.example
 
 # Agent-bundled Markdown skills are runtime resources.
-!deeptutor/**/*.md
+!wenjin/**/*.md

@@ -506,18 +506,18 @@ export function TimeGrid({
   const nowMinutes = minutesIntoDay(now)
 
   return (
-    <div className="dt-cal-timegrid" data-days={keys.length}>
-      <div className="dt-cal-grid-head">
-        <div className="dt-cal-gutter" />
-        <div className="dt-cal-day-heads" style={gridColumns}>
+    <div className="wj-cal-timegrid" data-days={keys.length}>
+      <div className="wj-cal-grid-head">
+        <div className="wj-cal-gutter" />
+        <div className="wj-cal-day-heads" style={gridColumns}>
           {days.map((day, index) => {
             const key = keys[index]
             const footprint = footprints.get(key)
             return (
-              <div key={key} className="dt-cal-day-head" data-today={key === todayKey || undefined}>
-                <button type="button" className="dt-cal-day-label" onClick={() => onOpenDay(day)}>
-                  <span className="dt-cal-weekday">{formatWeekday(day, locale)}</span>
-                  <span className="dt-cal-daynum">{day.getDate()}</span>
+              <div key={key} className="wj-cal-day-head" data-today={key === todayKey || undefined}>
+                <button type="button" className="wj-cal-day-label" onClick={() => onOpenDay(day)}>
+                  <span className="wj-cal-weekday">{formatWeekday(day, locale)}</span>
+                  <span className="wj-cal-daynum">{day.getDate()}</span>
                 </button>
                 {footprint && <FootprintButton day={footprint} onOpen={onOpenFootprint} />}
               </div>
@@ -526,11 +526,11 @@ export function TimeGrid({
         </div>
       </div>
 
-      <div className="dt-cal-span-row">
-        <div className="dt-cal-gutter dt-cal-span-label">{t('All day')}</div>
+      <div className="wj-cal-span-row">
+        <div className="wj-cal-gutter wj-cal-span-label">{t('All day')}</div>
         <div
           ref={spanRowRef}
-          className="dt-cal-span-area"
+          className="wj-cal-span-area"
           style={{ ...gridColumns, minHeight: Math.max(1, laneCount) * LANE + 8 }}
           onPointerDown={event => {
             if ((event.target as HTMLElement).closest('[data-cal-item]')) return
@@ -541,7 +541,7 @@ export function TimeGrid({
             <div
               key={key}
               data-cal-day={key}
-              className="dt-cal-span-cell"
+              className="wj-cal-span-cell"
               data-drop={(taskDrop && 'allDay' in taskDrop && taskDrop.day === key) || undefined}
               onDragOver={event => taskOver(event, key, true)}
               onDragLeave={() => setTaskDrop(null)}
@@ -552,7 +552,7 @@ export function TimeGrid({
             item.key === 'draft' ? (
               <div
                 key="draft"
-                className="dt-cal-ghost dt-cal-ghost-span"
+                className="wj-cal-ghost wj-cal-ghost-span"
                 style={spanStyle(place.first, place.last, place.lane, keys.length)}
               />
             ) : (
@@ -585,9 +585,9 @@ export function TimeGrid({
         </div>
       </div>
 
-      <div ref={scrollRef} className="dt-cal-scroll">
-        <div className="dt-cal-body" style={{ height: 24 * HOUR }}>
-          <div className="dt-cal-gutter dt-cal-hours" aria-hidden>
+      <div ref={scrollRef} className="wj-cal-scroll">
+        <div className="wj-cal-body" style={{ height: 24 * HOUR }}>
+          <div className="wj-cal-gutter wj-cal-hours" aria-hidden>
             {Array.from({ length: 23 }, (_, index) => {
               // The current time takes the gutter where it would collide with an hour.
               const hidden =
@@ -599,17 +599,17 @@ export function TimeGrid({
               )
             })}
             {keys.includes(todayKey) && (
-              <span className="dt-cal-now-label" style={{ top: (nowMinutes / 60) * HOUR }}>
+              <span className="wj-cal-now-label" style={{ top: (nowMinutes / 60) * HOUR }}>
                 {formatTime(now, locale)}
               </span>
             )}
           </div>
-          <div ref={columnsRef} className="dt-cal-columns" style={gridColumns}>
+          <div ref={columnsRef} className="wj-cal-columns" style={gridColumns}>
             {columns.map(({ key, placed, byKey }) => (
               <div
                 key={key}
                 data-cal-col={key}
-                className="dt-cal-column"
+                className="wj-cal-column"
                 data-today={key === todayKey || undefined}
                 onPointerDown={event => startCreate(event, key)}
                 onDragOver={event => taskOver(event, key, false)}
@@ -629,7 +629,7 @@ export function TimeGrid({
                     width: `calc(${box.width * 100}% - ${box.left + box.width >= 0.999 ? 6 : 3}px)`,
                   }
                   if (box.id === 'draft')
-                    return <div key="draft" className="dt-cal-ghost" style={style} />
+                    return <div key="draft" className="wj-cal-ghost" style={style} />
                   const item = byKey.get(box.id)!
                   const segmentEnds = item.end.getTime() <= addDays(fromDateKey(key), 1).getTime()
                   return (
@@ -654,14 +654,14 @@ export function TimeGrid({
                 })}
                 {taskDrop && !('allDay' in taskDrop) && taskDrop.day === key && (
                   <div
-                    className="dt-cal-ghost"
+                    className="wj-cal-ghost"
                     style={{ top: (taskDrop.minutes / 60) * HOUR, height: HOUR, left: 1, right: 6 }}
                   />
                 )}
                 {key === todayKey && (
                   <div
                     aria-hidden
-                    className="dt-cal-now"
+                    className="wj-cal-now"
                     style={{ top: (nowMinutes / 60) * HOUR }}
                   />
                 )}
@@ -715,43 +715,43 @@ function TimedBlock({
       data-past={past || undefined}
       data-done={done || undefined}
       data-compact={compact || undefined}
-      className="dt-cal-block"
+      className="wj-cal-block"
       style={{ ...style, '--ev': item.color } as CSSProperties}
       onPointerDown={event => onPointerDown(event, 'move')}
     >
       <button
         type="button"
-        className="dt-cal-block-body"
+        className="wj-cal-block-body"
         aria-label={`${itemTitle(item, t)}, ${item.kind === 'automation' ? formatTime(item.start, i18n.language) : time}`}
         onClick={event => {
           // Events open from the pointer gesture; this path is for keyboards.
           if (event.detail === 0 || item.kind !== 'event') onOpen(anchorOf(event.currentTarget)!)
         }}
       >
-        <span className="dt-cal-block-title">
+        <span className="wj-cal-block-title">
           {Icon &&
             createElement(Icon, {
               'aria-hidden': true,
               size: 12,
               strokeWidth: 2,
-              className: 'dt-cal-chip-icon',
+              className: 'wj-cal-chip-icon',
             })}
           {itemTitle(item, t)}
           {compact && item.kind !== 'automation' && (
-            <span className="dt-cal-block-time">{formatTime(item.start, i18n.language)}</span>
+            <span className="wj-cal-block-time">{formatTime(item.start, i18n.language)}</span>
           )}
         </span>
         {!compact && item.kind !== 'automation' && (
-          <span className="dt-cal-block-time">{time}</span>
+          <span className="wj-cal-block-time">{time}</span>
         )}
         {!compact && item.kind === 'event' && item.occurrence.location && (
-          <span className="dt-cal-block-time">{item.occurrence.location}</span>
+          <span className="wj-cal-block-time">{item.occurrence.location}</span>
         )}
       </button>
       {resizable && (
         <span
           aria-hidden
-          className="dt-cal-resize"
+          className="wj-cal-resize"
           onPointerDown={event => {
             event.stopPropagation()
             onPointerDown(event, 'resize')
@@ -780,7 +780,7 @@ export function FootprintButton({
       <button
         type="button"
         aria-label={`${t('Learning footprints')}: ${summary}`}
-        className="dt-cal-footprint"
+        className="wj-cal-footprint"
         data-level={level}
         onClick={event => onOpen(day, anchorOf(event.currentTarget)!)}
       >

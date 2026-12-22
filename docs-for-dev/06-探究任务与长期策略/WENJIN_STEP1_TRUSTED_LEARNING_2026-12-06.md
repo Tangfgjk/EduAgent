@@ -1,6 +1,6 @@
 # 第一步：可信、连续的自主学习闭环
 
-日期：2026-12-06。代码目录为 `C:/Users/21709/Desktop/DeepTutor/DeepTutor`。本轮只实施三步计划的第一步；任务与作品工作区、长期画像及完整 RSI 技能库仍属后续工作。
+日期：2026-12-06。代码目录为 `C:/Users/21709/Desktop/Wenjin/Wenjin`。本轮只实施三步计划的第一步；任务与作品工作区、长期画像及完整 RSI 技能库仍属后续工作。
 
 ## 本轮交付
 
@@ -34,9 +34,9 @@
 
 ## 工程入口
 
-- `deeptutor/learning/self_regulation.py`：学习过程模型、事实投影、保存与有界交接。
-- `deeptutor/learning/semantic_assessment.py`、`service.py`：精确判分与实际评分方式的事务内复核。
-- `deeptutor/learning/diagnostic_datasets.py`、`personal_training.py`：统一训练行转换、准备度和拟合筛选。
+- `wenjin/learning/self_regulation.py`：学习过程模型、事实投影、保存与有界交接。
+- `wenjin/learning/semantic_assessment.py`、`service.py`：精确判分与实际评分方式的事务内复核。
+- `wenjin/learning/diagnostic_datasets.py`、`personal_training.py`：统一训练行转换、准备度和拟合筛选。
 - `web/components/learning/LearningProcessReview.tsx`：学习回顾交互。
 - `web/components/learning/PersonalTraining.tsx`：训练准备度与原因。
 - `GET/POST /api/mastery-paths/topics/{id}/learning-process`。

@@ -14,14 +14,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.services.auth import TokenPayload
+from wenjin.services.auth import TokenPayload
 
 
 def _client(route_fn, path: str, name: str, payload=None, method: str = "PUT") -> TestClient:
     app = FastAPI()
     app.add_api_route(path, route_fn, methods=[method], name=name)
     if payload is not None:
-        from deeptutor.api.routers import auth as auth_router
+        from wenjin.api.routers import auth as auth_router
 
         app.dependency_overrides[auth_router.require_auth] = lambda: payload
         app.dependency_overrides[auth_router.require_admin] = lambda: payload
@@ -31,8 +31,8 @@ def _client(route_fn, path: str, name: str, payload=None, method: str = "PUT") -
 @pytest.fixture
 def alice(monkeypatch):
     """A user record store holding one account with a known password."""
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.multi_user import identity
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.multi_user import identity
 
     monkeypatch.setattr(auth_router, "AUTH_ENABLED", True)
     monkeypatch.setattr(auth_router, "POCKETBASE_ENABLED", False)
@@ -45,15 +45,15 @@ def alice(monkeypatch):
         lambda u, h: store[u].update({"hash": h}) or store[u] if u in store else None,
     )
     monkeypatch.setattr(
-        "deeptutor.services.auth.verify_password",
+        "wenjin.services.auth.verify_password",
         lambda plain, hashed: hashed == f"HASH_OF_{plain}",
     )
-    monkeypatch.setattr("deeptutor.services.auth.hash_password", lambda plain: f"HASH_OF_{plain}")
+    monkeypatch.setattr("wenjin.services.auth.hash_password", lambda plain: f"HASH_OF_{plain}")
     return store
 
 
 def test_change_password_success(alice) -> None:
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     client = _client(
         auth_router.change_password,
@@ -73,7 +73,7 @@ def test_change_password_success(alice) -> None:
 
 
 def test_change_password_rejects_wrong_current(alice) -> None:
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     client = _client(
         auth_router.change_password,
@@ -93,7 +93,7 @@ def test_change_password_rejects_wrong_current(alice) -> None:
 
 
 def test_change_password_rejects_identical(alice) -> None:
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     client = _client(
         auth_router.change_password,
@@ -111,7 +111,7 @@ def test_change_password_rejects_identical(alice) -> None:
 
 
 def test_change_password_rejects_short_password(alice) -> None:
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     client = _client(
         auth_router.change_password,
@@ -129,7 +129,7 @@ def test_change_password_rejects_short_password(alice) -> None:
 
 
 def test_admin_reset_password(alice) -> None:
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     app = FastAPI()
     app.add_api_route(
@@ -148,7 +148,7 @@ def test_admin_reset_password(alice) -> None:
 
 
 def test_admin_reset_unknown_user(alice) -> None:
-    from deeptutor.api.routers import auth as auth_router
+    from wenjin.api.routers import auth as auth_router
 
     app = FastAPI()
     app.add_api_route(
@@ -166,8 +166,8 @@ def test_admin_reset_unknown_user(alice) -> None:
 
 def test_change_password_clears_the_initial_password_flag(alice, monkeypatch) -> None:
     """A successful change ends the "still on the admin-assigned password" state."""
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.multi_user import identity
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.multi_user import identity
 
     calls: list[tuple[str, bool]] = []
     monkeypatch.setattr(
@@ -191,8 +191,8 @@ def test_change_password_clears_the_initial_password_flag(alice, monkeypatch) ->
 
 
 def test_failed_change_leaves_the_flag_alone(alice, monkeypatch) -> None:
-    from deeptutor.api.routers import auth as auth_router
-    from deeptutor.multi_user import identity
+    from wenjin.api.routers import auth as auth_router
+    from wenjin.multi_user import identity
 
     calls: list[tuple[str, bool]] = []
     monkeypatch.setattr(
@@ -216,7 +216,7 @@ def test_failed_change_leaves_the_flag_alone(alice, monkeypatch) -> None:
 
 @pytest.mark.parametrize("admin", [False, True])
 def test_password_endpoints_reject_pocketbase(alice, monkeypatch, admin):
-    from deeptutor.api.routers import auth as router
+    from wenjin.api.routers import auth as router
 
     monkeypatch.setattr(router, "POCKETBASE_ENABLED", True)
     endpoint = router.admin_reset_password if admin else router.change_password
@@ -233,8 +233,8 @@ def test_password_endpoints_reject_pocketbase(alice, monkeypatch, admin):
 
 
 def test_admin_reset_sets_temporary_password_flag(alice, monkeypatch):
-    from deeptutor.api.routers import auth as router
-    from deeptutor.multi_user import identity
+    from wenjin.api.routers import auth as router
+    from wenjin.multi_user import identity
 
     calls = []
     monkeypatch.setattr(
@@ -252,7 +252,7 @@ def test_admin_reset_sets_temporary_password_flag(alice, monkeypatch):
 
 
 def test_public_identity_exposes_temporary_password_flag(monkeypatch):
-    from deeptutor.multi_user import identity
+    from wenjin.multi_user import identity
 
     monkeypatch.setattr(
         identity,

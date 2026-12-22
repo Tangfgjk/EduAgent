@@ -1,6 +1,6 @@
 # 桂子问津：功能现状与后续完善清单
 
-更新日期：2026-11-08。代码目录：`C:/Users/21709/Desktop/DeepTutor/DeepTutor`。
+更新日期：2026-11-08。代码目录：`C:/Users/21709/Desktop/Wenjin/Wenjin`。
 
 目标是完整可使用的自主学习系统，不再以旧 V1 交付目标为终点。本轮仅启动项目、核查代码并记录待办，没有实现以下新功能，也没有提交或推送代码。
 
@@ -32,7 +32,7 @@
 
 ### P0-01 生成语言与缓存一致性
 
-代码依据：`deeptutor/learning/projects.py` 使用回答语言设置生成正文，但缓存签名未包含语言和模型设置。此前实际生成出现中文界面、英文正文。
+代码依据：`wenjin/learning/projects.py` 使用回答语言设置生成正文，但缓存签名未包含语言和模型设置。此前实际生成出现中文界面、英文正文。
 
 改进：创建或生成时明确展示内容语言，默认中文且允许用户调整；将影响生成的语言、版本等纳入缓存策略。改变设置后保留旧版本，提供明确的重新生成操作。
 
@@ -141,4 +141,4 @@
 4. 开发章节互动课堂，逐步接入 PPT、音频和视频。
 5. 持续做真实教学质量、RSI 与多人部署验收。
 
-代码定位：`deeptutor/learning/projects.py`、`topic_materials.py`、`wenjin.py`、`evolution.py`；`deeptutor/services/session/_turn_runtime_shared.py`；`web/components/learning/UnifiedLearningHome.tsx`、`LearningProject.tsx`；`web/components/space/learning/WenjinLearningPanel.tsx`；`docs-for-dev/DATA_STORAGE.md`。
+代码定位：`wenjin/learning/projects.py`、`topic_materials.py`、`wenjin.py`、`evolution.py`；`wenjin/services/session/_turn_runtime_shared.py`；`web/components/learning/UnifiedLearningHome.tsx`、`LearningProject.tsx`；`web/components/space/learning/WenjinLearningPanel.tsx`；`docs-for-dev/DATA_STORAGE.md`。

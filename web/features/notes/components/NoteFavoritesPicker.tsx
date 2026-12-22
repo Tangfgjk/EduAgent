@@ -151,9 +151,9 @@ export default function NoteFavoritesPicker({
         : t('No records match your search')
 
   return (
-    <PickerShell open onClose={onClose} labelledBy="dt-fav-picker-title">
+    <PickerShell open onClose={onClose} labelledBy="wj-fav-picker-title">
       <div
-        className="dt-fav-picker"
+        className="wj-fav-picker"
         onKeyDown={event => {
           if (
             event.key === 'Enter' &&
@@ -165,9 +165,9 @@ export default function NoteFavoritesPicker({
           }
         }}
       >
-        <header className="dt-fav-picker-head">
-          <h2 id="dt-fav-picker-title">{t('Insert favorite')}</h2>
-          <label className="dt-fav-search">
+        <header className="wj-fav-picker-head">
+          <h2 id="wj-fav-picker-title">{t('Insert favorite')}</h2>
+          <label className="wj-fav-search">
             <Search size={15} strokeWidth={1.8} aria-hidden />
             <input
               ref={search}
@@ -195,15 +195,15 @@ export default function NoteFavoritesPicker({
           </label>
           <button
             type="button"
-            className="dt-fav-icon-button"
+            className="wj-fav-icon-button"
             aria-label={t('Close')}
             onClick={onClose}
           >
             <X size={16} strokeWidth={1.7} />
           </button>
         </header>
-        <div className="dt-fav-picker-body">
-          <nav className="dt-fav-collections" aria-label={t('Favorites')}>
+        <div className="wj-fav-picker-body">
+          <nav className="wj-fav-collections" aria-label={t('Favorites')}>
             <button
               type="button"
               aria-pressed={collection === ALL}
@@ -212,11 +212,11 @@ export default function NoteFavoritesPicker({
                 setKind('')
               }}
             >
-              <Library size={15} strokeWidth={1.7} className="dt-fav-collection-icon" />
+              <Library size={15} strokeWidth={1.7} className="wj-fav-collection-icon" />
               <span className="truncate">{t('All favorites')}</span>
-              <span className="dt-fav-count">{items.length || ''}</span>
+              <span className="wj-fav-count">{items.length || ''}</span>
             </button>
-            {!!collections.length && <p className="dt-fav-rail-label">{t('Folders')}</p>}
+            {!!collections.length && <p className="wj-fav-rail-label">{t('Folders')}</p>}
             {collections.map(c => (
               <button
                 key={c.id}
@@ -228,17 +228,17 @@ export default function NoteFavoritesPicker({
                 }}
               >
                 <span
-                  className="dt-fav-dot"
+                  className="wj-fav-dot"
                   style={{ background: c.color || 'var(--folder-default)' }}
                 />
                 <span className="truncate">{c.name}</span>
-                <span className="dt-fav-count">{counts.get(c.id) || 0}</span>
+                <span className="wj-fav-count">{counts.get(c.id) || 0}</span>
               </button>
             ))}
           </nav>
-          <section className="dt-fav-records" aria-busy={loading}>
+          <section className="wj-fav-records" aria-busy={loading}>
             {kinds.length > 1 && (
-              <div className="dt-fav-chips" role="group" aria-label={t('Type')}>
+              <div className="wj-fav-chips" role="group" aria-label={t('Type')}>
                 <button type="button" aria-pressed={!kind} onClick={() => setKind('')}>
                   {t('All')}
                 </button>
@@ -255,19 +255,19 @@ export default function NoteFavoritesPicker({
               </div>
             )}
             {loading && (
-              <div className="dt-fav-skeleton" role="status" aria-label={t('Loading...')}>
+              <div className="wj-fav-skeleton" role="status" aria-label={t('Loading...')}>
                 {[0, 1, 2, 3].map(i => (
                   <span key={i} />
                 ))}
               </div>
             )}
-            {!loading && !visible.length && !error && <p className="dt-fav-empty">{empty}</p>}
+            {!loading && !visible.length && !error && <p className="wj-fav-empty">{empty}</p>}
             {error && (
-              <p role="alert" className="dt-fav-empty is-error">
+              <p role="alert" className="wj-fav-empty is-error">
                 {error}
               </p>
             )}
-            <ul className="dt-fav-list">
+            <ul className="wj-fav-list">
               {visible.map(item => {
                 const key = keyOf(item)
                 const order = picked.indexOf(key)
@@ -275,8 +275,8 @@ export default function NoteFavoritesPicker({
                 const open = preview === key
                 return (
                   <li key={key} className={order >= 0 ? 'is-picked' : undefined}>
-                    <div className="dt-fav-row">
-                      <label className="dt-fav-row-main">
+                    <div className="wj-fav-row">
+                      <label className="wj-fav-row-main">
                         <input
                           type="checkbox"
                           className="sr-only"
@@ -284,7 +284,7 @@ export default function NoteFavoritesPicker({
                           onChange={() => toggle(item)}
                           aria-label={[item.title, item.summary].filter(Boolean).join(' — ')}
                         />
-                        <span className="dt-fav-check" aria-hidden>
+                        <span className="wj-fav-check" aria-hidden>
                           {order >= 0 ? (
                             picked.length > 1 ? (
                               order + 1
@@ -295,11 +295,11 @@ export default function NoteFavoritesPicker({
                         </span>
                         <FavoriteKindIcon kind={itemKind} />
                         <span className="min-w-0 flex-1">
-                          <span className="dt-fav-title">
+                          <span className="wj-fav-title">
                             {item.title || t('Favorite content')}
                           </span>
-                          {item.summary && <span className="dt-fav-summary">{item.summary}</span>}
-                          <span className="dt-fav-meta">
+                          {item.summary && <span className="wj-fav-summary">{item.summary}</span>}
+                          <span className="wj-fav-meta">
                             {t(favoriteLabel(itemKind))}
                             {!collection && <> · {item.collection.name}</>}
                             {item.created_at ? (
@@ -310,7 +310,7 @@ export default function NoteFavoritesPicker({
                       </label>
                       <button
                         type="button"
-                        className="dt-fav-preview-toggle"
+                        className="wj-fav-preview-toggle"
                         aria-expanded={open}
                         onClick={() => setPreview(open ? '' : key)}
                       >
@@ -319,7 +319,7 @@ export default function NoteFavoritesPicker({
                       </button>
                     </div>
                     {open && (
-                      <div className="dt-fav-preview">
+                      <div className="wj-fav-preview">
                         <FavoriteContent
                           type={item.type}
                           markdown={item.output}
@@ -333,13 +333,13 @@ export default function NoteFavoritesPicker({
             </ul>
           </section>
         </div>
-        <footer className="dt-fav-picker-foot">
-          <span className="dt-fav-selection" aria-live="polite">
+        <footer className="wj-fav-picker-foot">
+          <span className="wj-fav-selection" aria-live="polite">
             {chosen.length ? (
               <>
                 {t('{{count}} selected', { count: chosen.length })}
                 {chosen.length > 1 && (
-                  <span className="dt-fav-hint">
+                  <span className="wj-fav-hint">
                     {' '}
                     · {t('Inserted in the order you picked them')}
                   </span>
@@ -349,17 +349,17 @@ export default function NoteFavoritesPicker({
                 </button>
               </>
             ) : (
-              <span className="dt-fav-hint">
+              <span className="wj-fav-hint">
                 {t('Pick one or more favorites to place on this page.')}
               </span>
             )}
           </span>
-          <button type="button" className="dt-fav-button" onClick={onClose}>
+          <button type="button" className="wj-fav-button" onClick={onClose}>
             {t('Cancel')}
           </button>
           <button
             type="button"
-            className="dt-fav-button"
+            className="wj-fav-button"
             disabled={loading || !chosen.length}
             onClick={synthesize}
           >
@@ -368,7 +368,7 @@ export default function NoteFavoritesPicker({
           </button>
           <button
             type="button"
-            className="dt-fav-button is-primary"
+            className="wj-fav-button is-primary"
             disabled={loading || !chosen.length}
             onClick={insert}
           >

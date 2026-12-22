@@ -17,9 +17,9 @@ from fastapi import FastAPI
 import pytest
 from starlette.testclient import TestClient
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book import event_hub
-from deeptutor.book.event_hub import get_book_stream
+from wenjin.api.routers import book as book_router
+from wenjin.book import event_hub
+from wenjin.book.event_hub import get_book_stream
 
 BOOK_ID = "bk_ws_test"
 
@@ -41,12 +41,12 @@ class _StubEngine:
         self.known = {BOOK_ID} if known is None else known
 
     def load_book(self, book_id: str):
-        from deeptutor.book.models import Book
+        from wenjin.book.models import Book
 
         return Book(id=book_id) if book_id in self.known else None
 
     async def compile_page(self, *, book_id, page_id, force=False):
-        from deeptutor.book.models import Page
+        from wenjin.book.models import Page
 
         self.compiled.append(page_id)
         # Publish the way the real compiler does — into the book's own stream.

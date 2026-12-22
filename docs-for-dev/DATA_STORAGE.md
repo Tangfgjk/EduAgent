@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Workspaces](workspaces.md) · [Containers](CONTAINERIZATION.md)
 
-DeepTutor's default installation does not require PostgreSQL, MySQL, or another
+Wenjin's default installation does not require PostgreSQL, MySQL, or another
 database server. Durable state is written below one runtime-home directory, so
 a deployment has one tree to mount, inspect, and back up. Some state is stored
 in SQLite, while settings, generated artifacts, knowledge-base indexes, caches,
@@ -10,8 +10,8 @@ and imported source files remain ordinary files.
 
 ## Where Data Lives
 
-The runtime home is the directory from which you start DeepTutor. Set
-`DEEPTUTOR_HOME` or pass `deeptutor start --home` / `deeptutor init --home` to
+The runtime home is the directory from which you start Wenjin. Set
+`WENJIN_HOME` or pass `wenjin start --home` / `wenjin init --home` to
 choose another directory. In the published container, the same tree is mounted
 at `/app/data`.
 
@@ -33,24 +33,24 @@ The default admin scope uses this layout:
 | `data/system/` | Accounts, grants, audit records, indexes, and owner credentials |
 
 A selected Content Workspace can be outside `data/user`. In that case its
-private learning state is under `<workspace>/.deeptutor/data/`, while account
+private learning state is under `<workspace>/.wenjin/data/`, while account
 settings, credentials, Memory, and workspace registrations remain in the
-runtime home. Run `deeptutor workspace show` to print the selected workspace
+runtime home. Run `wenjin workspace show` to print the selected workspace
 path.
 
 Favorites and authored notes are separate stores. The legacy `notebook_entries`
 SQLite table holds question-bank entries; it is not the storage for authored
 note blocks or favorite collections. In a selected external workspace, those
-file-based stores live under its private `.deeptutor/data/workspace/` tree,
+file-based stores live under its private `.wenjin/data/workspace/` tree,
 using the same `notebook/` and `co-writer/documents/` subdirectories. Back up
-the full workspace, including hidden `.deeptutor` files, to preserve both the
+the full workspace, including hidden `.wenjin` files, to preserve both the
 learning records and the note/favorite content.
 
 ## Database Support
 
 SQLite is the supported local backend. There is no supported PostgreSQL or
 MySQL connection setting; setting `DATABASE_URL` or a similar environment
-variable does not redirect DeepTutor storage.
+variable does not redirect Wenjin storage.
 
 PocketBase is an optional integration configured through
 `data/user/settings/integrations.json`. It stores supported session collections
@@ -62,7 +62,7 @@ the supported local multi-user JSON/SQLite layout.
 
 ## Inspecting and Backing Up State
 
-From your runtime home, after DeepTutor has created data, list the SQLite
+From your runtime home, after Wenjin has created data, list the SQLite
 databases in the private runtime tree:
 
 ```bash
@@ -72,14 +72,14 @@ find data -type f \( -name '*.db' -o -name '*.sqlite3' \) -print
 For a selected external Content Workspace, inspect its private database files:
 
 ```bash
-workspace="$(deeptutor workspace show | sed -n 's/^Path: //p')"
-if [ -d "$workspace/.deeptutor/data" ]; then
-  find "$workspace/.deeptutor/data" -type f \
+workspace="$(wenjin workspace show | sed -n 's/^Path: //p')"
+if [ -d "$workspace/.wenjin/data" ]; then
+  find "$workspace/.wenjin/data" -type f \
     \( -name '*.db' -o -name '*.sqlite3' \) -print
 fi
 ```
 
-Stop DeepTutor and any Partner processes before copying `data` or a workspace.
+Stop Wenjin and any Partner processes before copying `data` or a workspace.
 SQLite may have live write-ahead log files, so copying only `.db` files while
 the app runs can lose recent transactions. Back up the complete runtime-home
 `data` directory plus each separately configured Content Workspace. Treat every
@@ -88,6 +88,6 @@ text, and uploaded learning material.
 
 ## Implementation and verification
 
-- [deeptutor/runtime/home.py](../deeptutor/runtime/home.py)
-- [deeptutor/services/path_service.py](../deeptutor/services/path_service.py)
-- [deeptutor/services/workspace/context.py](../deeptutor/services/workspace/context.py)
+- [wenjin/runtime/home.py](../wenjin/runtime/home.py)
+- [wenjin/services/path_service.py](../wenjin/services/path_service.py)
+- [wenjin/services/workspace/context.py](../wenjin/services/workspace/context.py)

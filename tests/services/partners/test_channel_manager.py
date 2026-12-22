@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.channels.manager import ChannelManager
-from deeptutor.partners.config.schema import ChannelsConfig
+from wenjin.partners.bus.events import OutboundMessage
+from wenjin.partners.channels.manager import ChannelManager
+from wenjin.partners.config.schema import ChannelsConfig
 
 
 def test_empty_allow_list_skips_only_misconfigured_channel(monkeypatch):
@@ -24,7 +24,7 @@ def test_empty_allow_list_skips_only_misconfigured_channel(monkeypatch):
             self.setup_state = {}
 
     monkeypatch.setattr(
-        "deeptutor.partners.channels.registry.discover_all_with_errors",
+        "wenjin.partners.channels.registry.discover_all_with_errors",
         lambda: ({"invalid": _Channel, "valid": _Channel}, {}),
     )
     config = ChannelsConfig(
@@ -40,7 +40,7 @@ def test_empty_allow_list_skips_only_misconfigured_channel(monkeypatch):
 
 def test_unavailable_configured_channel_remains_visible(monkeypatch):
     monkeypatch.setattr(
-        "deeptutor.partners.channels.registry.discover_all_with_errors",
+        "wenjin.partners.channels.registry.discover_all_with_errors",
         lambda: ({}, {"telegram": "optional package missing"}),
     )
     manager = ChannelManager(
@@ -82,8 +82,8 @@ class _DummyChannel:
 
 
 def test_channel_media_is_scoped_to_owning_partner(partners_root):
-    from deeptutor.partners.bus.queue import MessageBus
-    from deeptutor.partners.channels.base import BaseChannel
+    from wenjin.partners.bus.queue import MessageBus
+    from wenjin.partners.channels.base import BaseChannel
 
     class _MediaChannel(BaseChannel):
         name = "telegram"
@@ -104,8 +104,8 @@ def test_channel_media_is_scoped_to_owning_partner(partners_root):
 
 
 def test_channel_state_is_scoped_to_owning_partner(partners_root):
-    from deeptutor.partners.bus.queue import MessageBus
-    from deeptutor.partners.channels.base import BaseChannel
+    from wenjin.partners.bus.queue import MessageBus
+    from wenjin.partners.channels.base import BaseChannel
 
     class _StatefulChannel(BaseChannel):
         name = "telegram"
@@ -127,8 +127,8 @@ def test_channel_state_is_scoped_to_owning_partner(partners_root):
 
 def test_partner_id_is_available_while_the_channel_is_constructed(partners_root, monkeypatch):
     """Channels that resolve paths in ``__init__`` must not see an empty owner."""
-    from deeptutor.partners.bus.queue import MessageBus
-    from deeptutor.partners.channels.base import BaseChannel
+    from wenjin.partners.bus.queue import MessageBus
+    from wenjin.partners.channels.base import BaseChannel
 
     class _EagerChannel(BaseChannel):
         name = "telegram"
@@ -148,7 +148,7 @@ def test_partner_id_is_available_while_the_channel_is_constructed(partners_root,
             pass
 
     monkeypatch.setattr(
-        "deeptutor.partners.channels.registry.discover_all_with_errors",
+        "wenjin.partners.channels.registry.discover_all_with_errors",
         lambda: ({"telegram": _EagerChannel}, {}),
     )
     manager = ChannelManager(
@@ -163,8 +163,8 @@ def test_partner_id_is_available_while_the_channel_is_constructed(partners_root,
 
 @pytest.mark.asyncio
 async def test_start_failure_is_sanitized_into_runtime_status():
-    from deeptutor.partners.bus.queue import MessageBus
-    from deeptutor.partners.channels.base import BaseChannel
+    from wenjin.partners.bus.queue import MessageBus
+    from wenjin.partners.channels.base import BaseChannel
 
     class _FailingChannel(BaseChannel):
         name = "telegram"
@@ -192,8 +192,8 @@ async def test_start_failure_is_sanitized_into_runtime_status():
 
 @pytest.mark.asyncio
 async def test_start_return_without_listener_requests_configuration():
-    from deeptutor.partners.bus.queue import MessageBus
-    from deeptutor.partners.channels.base import BaseChannel
+    from wenjin.partners.bus.queue import MessageBus
+    from wenjin.partners.channels.base import BaseChannel
 
     class _UnconfiguredChannel(BaseChannel):
         name = "telegram"
@@ -292,7 +292,7 @@ async def _dispatch_many(
 class TestSendRetry:
     @pytest.mark.asyncio
     async def test_send_retries_on_failure_then_succeeds(self, monkeypatch):
-        monkeypatch.setattr("deeptutor.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
+        monkeypatch.setattr("wenjin.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
         msg = OutboundMessage(channel="zulip", chat_id="1", content="hi")
         channel = _DummyChannel()
         channel.send.side_effect = [RuntimeError("boom"), None]
@@ -304,7 +304,7 @@ class TestSendRetry:
 
     @pytest.mark.asyncio
     async def test_send_gives_up_after_max_retries(self, monkeypatch):
-        monkeypatch.setattr("deeptutor.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
+        monkeypatch.setattr("wenjin.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
         msg = OutboundMessage(channel="zulip", chat_id="1", content="hi")
         channel = _DummyChannel()
         channel.send.side_effect = RuntimeError("boom")
@@ -331,7 +331,7 @@ class TestDispatchTimeoutSemantics:
 
     @pytest.mark.asyncio
     async def test_idle_poll_timeout_does_not_skip_later_message(self):
-        from deeptutor.partners.bus.queue import MessageBus
+        from wenjin.partners.bus.queue import MessageBus
 
         msg = OutboundMessage(channel="zulip", chat_id="1", content="hi")
         channel = _DummyChannel()
@@ -356,7 +356,7 @@ class TestDispatchTimeoutSemantics:
 
     @pytest.mark.asyncio
     async def test_channel_send_timeout_is_retried_by_dispatcher(self, monkeypatch):
-        monkeypatch.setattr("deeptutor.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
+        monkeypatch.setattr("wenjin.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
         msg = OutboundMessage(channel="zulip", chat_id="1", content="hi")
         channel = _DummyChannel()
         channel.send.side_effect = [asyncio.TimeoutError(), None]
@@ -370,7 +370,7 @@ class TestDispatchTimeoutSemantics:
 
     @pytest.mark.asyncio
     async def test_channel_send_timeout_exhausts_retries(self, monkeypatch):
-        monkeypatch.setattr("deeptutor.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
+        monkeypatch.setattr("wenjin.partners.channels.manager._SEND_RETRY_DELAYS", (0, 0, 0))
         msg = OutboundMessage(channel="zulip", chat_id="1", content="hi")
         channel = _DummyChannel()
         channel.send.side_effect = asyncio.TimeoutError
@@ -483,8 +483,8 @@ class TestStreamDispatch:
 
 
 def test_channel_registry_discovers_builtin_channels() -> None:
-    from deeptutor.partners.channels.base import BaseChannel
-    from deeptutor.partners.channels.registry import discover_all, discover_channel_names
+    from wenjin.partners.channels.base import BaseChannel
+    from wenjin.partners.channels.registry import discover_all, discover_channel_names
 
     names = set(discover_channel_names())
     assert {"telegram", "slack", "discord", "zulip"} <= names

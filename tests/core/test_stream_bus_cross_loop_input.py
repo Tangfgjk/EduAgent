@@ -7,7 +7,7 @@ import threading
 
 import pytest
 
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.runtime.stream_bus import StreamBus
 
 
 class _ParkingSelector(selectors.DefaultSelector):

@@ -6,11 +6,11 @@ import time
 
 import pytest
 
-from deeptutor.learning.diagnosis_models import DiagnosticContext
-from deeptutor.learning.diagnostic_impact import import_impact
-from deeptutor.learning.external_diagnoses import commit_import, revoke_import
-from deeptutor.learning.models import LearningEvidence, QuizAttempt
 from tests.capabilities.test_external_diagnoses import confirmed, request
+from wenjin.learning.diagnosis_models import DiagnosticContext
+from wenjin.learning.diagnostic_impact import import_impact
+from wenjin.learning.external_diagnoses import commit_import, revoke_import
+from wenjin.learning.models import LearningEvidence, QuizAttempt
 
 pytest_plugins = ["tests.capabilities.test_external_diagnoses"]
 

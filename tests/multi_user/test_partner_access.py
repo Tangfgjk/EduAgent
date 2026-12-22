@@ -5,9 +5,9 @@ from __future__ import annotations
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.core.errors import AccessError
-from deeptutor.multi_user import partner_access
-from deeptutor.multi_user.grants import empty_grant, normalize_grant
+from wenjin.core.errors import AccessError
+from wenjin.multi_user import partner_access
+from wenjin.multi_user.grants import empty_grant, normalize_grant
 
 
 class _FakeManager:
@@ -25,7 +25,7 @@ class _FakeManager:
 
 
 def _patch_manager(monkeypatch, partners: list[dict]) -> None:
-    import deeptutor.services.partners as pkg
+    import wenjin.services.partners as pkg
 
     monkeypatch.setattr(pkg, "get_partner_manager", lambda: _FakeManager(partners))
 
@@ -198,7 +198,7 @@ def test_visible_partners_projects_by_what_the_caller_may_do(as_user, monkeypatc
 
 
 def test_admin_partner_summary_is_identity_only(monkeypatch):
-    from deeptutor.api.routers import multi_user as router
+    from wenjin.api.routers import multi_user as router
 
     _patch_manager(
         monkeypatch,

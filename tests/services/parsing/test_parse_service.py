@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.parsing import base, signature
-import deeptutor.services.parsing.service as svc_mod
-from deeptutor.services.parsing.service import ParseService
-from deeptutor.services.parsing.types import ParserError
+from wenjin.services.parsing import base, signature
+import wenjin.services.parsing.service as svc_mod
+from wenjin.services.parsing.service import ParseService
+from wenjin.services.parsing.types import ParserError
 
 
 class _FakeParser:

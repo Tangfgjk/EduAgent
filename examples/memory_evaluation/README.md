@@ -1,6 +1,6 @@
 # Memory snapshot evaluation
 
-This is an evaluation-only starting point for [RFC #2057](https://github.com/HKUDS/DeepTutor/issues/2057). It compares recent raw history, a lexical top-two ablation, and supplied L3 snapshots. The snapshot adapter creates a temporary workspace, writes only the supplied artifacts through `MemoryStore.overwrite_doc`, and reads them through the same `read_l3_concat` facade used by memory tools. Each case gets new storage, and the memory-path override is restored even on failure.
+This is an evaluation-only starting point for [RFC #2057](https://github.com/Tangfgjk/EduAgent/issues/2057). It compares recent raw history, a lexical top-two ablation, and supplied L3 snapshots. The snapshot adapter creates a temporary workspace, writes only the supplied artifacts through `MemoryStore.overwrite_doc`, and reads them through the same `read_l3_concat` facade used by memory tools. Each case gets new storage, and the memory-path override is restored even on failure.
 
 Snapshots in the sample are explicitly hand-authored synthetic development data. They test the evaluation contract, **not** the quality of L1 → L2 → L3 consolidation. No production settings, active user memory, or model configuration is changed. The lexical adapter is not the dense retrieval plus cross-encoder reranking baseline requested by the full RFC.
 
@@ -16,7 +16,7 @@ python examples/memory_evaluation/run.py --cases tests/fixtures/memory_evaluatio
 
 The default run prepares evidence without calling a reader. Its answer metrics are null, not zero or perfect accuracy. `tiktoken` is an existing base dependency; its first `cl100k_base` initialization may download tokenizer data. No language-model request is made by the preflight.
 
-To exercise the reader boundary, start a local Ollama server and explicitly install a suitable model, then add `--model MODEL_NAME`. The script checks the local model catalog and calls only `127.0.0.1:11434`; it does not discover cloud credentials or use DeepTutor's configured provider. A catalog entry can still be broken or incompatible; per-case failures remain visible in the report. Use a capable reader for an actual quality comparison.
+To exercise the reader boundary, start a local Ollama server and explicitly install a suitable model, then add `--model MODEL_NAME`. The script checks the local model catalog and calls only `127.0.0.1:11434`; it does not discover cloud credentials or use Wenjin's configured provider. A catalog entry can still be broken or incompatible; per-case failures remain visible in the report. Use a capable reader for an actual quality comparison.
 
 ## Case format
 
@@ -45,7 +45,7 @@ Failures retain their evidence and error. Summaries give scored and failed count
 
 ## Extending to a research comparison
 
-Pass custom asynchronous adapters/readers to `deeptutor.services.memory.evaluation.evaluate`. Keep the `CaseInput`/`AdapterResult` and `ReaderResult` boundaries; reuse the same reader, token counter, and budget across adapters. Record adapter configuration and versions alongside the report.
+Pass custom asynchronous adapters/readers to `wenjin.services.memory.evaluation.evaluate`. Keep the `CaseInput`/`AdapterResult` and `ReaderResult` boundaries; reuse the same reader, token counter, and budget across adapters. Record adapter configuration and versions alongside the report.
 
 A full comparison still needs generated artifacts from actual consolidation, genuine raw-history dense retrieval plus reranking and its no-reranker ablation, independently reviewed held-out cases, and ingestion/storage/query costs. Run those components in isolated evaluation workspaces and respect source-access/deletion rules. This example does not authorize indexing live learner histories or changing production defaults.
 

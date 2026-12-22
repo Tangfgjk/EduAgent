@@ -3,7 +3,7 @@
 This package owns the chat/partner **agent loop, Chat Completions model calls,
 stream decoding, source investigation, conversation projection, history budgets,
 rolling summaries, stateless text service calls and tool-batch execution** in the `typescript-native` profile. It runs in a private
-Node child of DeepTutor. The Python application still owns authentication, durable
+Node child of Wenjin. The Python application still owns authentication, durable
 turns, session storage, capability admission, partner channels and unmigrated tools.
 The browser protocol and stored session format remain compatible.
 
@@ -16,7 +16,7 @@ cd packages/chat-engine
 npm ci
 npm test
 cd ../..
-DEEPTUTOR_CHAT_ENGINE=typescript-native deeptutor start
+WENJIN_CHAT_ENGINE=typescript-native wenjin start
 ```
 
 | Profile | Execution |
@@ -26,7 +26,7 @@ DEEPTUTOR_CHAT_ENGINE=typescript-native deeptutor start
 | `typescript-native` | Native TS execution for admitted providers, compatibility execution for others |
 
 Select a profile and restart to change engines. No data migration is needed.
-`DEEPTUTOR_NODE_EXECUTABLE` selects Node. A missing build or failed worker fails
+`WENJIN_NODE_EXECUTABLE` selects Node. A missing build or failed worker fails
 clearly; the engine never silently replays an in-flight turn in Python. This source
 experiment is not yet packaged in Python wheels.
 
@@ -63,13 +63,13 @@ Python checkpoint/event ports and individual legacy-tool calls
 | `src/providers/` | Bounded HTTP/SSE parsing, provider compatibility and shared concurrency limits |
 | `src/tools/` | Admission, deduplication, private-field filtering, execution and result ordering |
 | `src/transport/stdio.ts` | Multiplexed private IPC, cancellation and backpressure |
-| `deeptutor/runtime/ts_engine/` | Worker lifecycle, preflight provider routing and tool-free completion adapter |
-| `deeptutor/agents/loop/native_seed.py` | Server-owned scopes, admitted tools, prompt fragments and initial seed |
-| `deeptutor/agents/loop/native_adapter.py` | Application checkpoints/events, capability policy and scoped legacy tools |
-| `deeptutor/agents/loop/native_tools.py`, `native_memory.py` | Server-owned model/source/memory grants |
-| `deeptutor/capabilities/explore_context/native.py` | Source admission and thinking-only events for the shared TS investigation loop |
-| `deeptutor/services/llm/provider_core/typescript_provider.py` | Existing service API backed by native text transport; rich-request preflight |
-| `deeptutor/services/session/native_history.py` | Selected-branch rows and successful summary persistence |
+| `wenjin/runtime/ts_engine/` | Worker lifecycle, preflight provider routing and tool-free completion adapter |
+| `wenjin/agents/loop/native_seed.py` | Server-owned scopes, admitted tools, prompt fragments and initial seed |
+| `wenjin/agents/loop/native_adapter.py` | Application checkpoints/events, capability policy and scoped legacy tools |
+| `wenjin/agents/loop/native_tools.py`, `native_memory.py` | Server-owned model/source/memory grants |
+| `wenjin/capabilities/explore_context/native.py` | Source admission and thinking-only events for the shared TS investigation loop |
+| `wenjin/services/llm/provider_core/typescript_provider.py` | Existing service API backed by native text transport; rich-request preflight |
+| `wenjin/services/session/native_history.py` | Selected-branch rows and successful summary persistence |
 
 Native tools: `workspace_list`, `workspace_read`, `workspace_search`, `read_skill`,
 `ask_user`, `read_source`, `reason`, `brainstorm`, `read_memory`, and `partner_read`.
@@ -135,7 +135,7 @@ is not an exact tokenizer and can retain fewer turns than the reference path.
   argument validation. A general JSON Schema validator is not yet part of this package.
 
 The native API profile lazily loads existing router groups using the generated
-`deeptutor/api/router_index.json`; authentication/dependencies and OpenAPI remain
+`wenjin/api/router_index.json`; authentication/dependencies and OpenAPI remain
 those of the original routers. A stale source fingerprint falls back to eager
 registration. Regenerate after router edits with the project's Python environment:
 
@@ -171,18 +171,18 @@ lazily; those principles align with this package's projection and adapter bounda
 Its schema validation, queued steering and durable per-tool task model are useful
 next boundaries, but importing the complete harness would duplicate current
 persistence and introduce provider SDK dependencies. Those need separate measured
-migrations. DeepTutor's account/workspace scopes and event backpressure remain here.
+migrations. Wenjin's account/workspace scopes and event backpressure remain here.
 
 ## Validation and measurement
 
 ```sh
 cd packages/chat-engine && npm test
 cd ../..
-DEEPTUTOR_CHAT_ENGINE=typescript pytest -q tests/agents/chat \
+WENJIN_CHAT_ENGINE=typescript pytest -q tests/agents/chat \
   tests/runtime/test_ts_engine.py tests/services/partners/test_partner_runtime.py \
   tests/capabilities/test_partner_group_capability.py \
   tests/capabilities/test_mastery_loop_pipeline.py
-DEEPTUTOR_CHAT_ENGINE=python pytest -q tests/runtime/test_native_engine.py \
+WENJIN_CHAT_ENGINE=python pytest -q tests/runtime/test_native_engine.py \
   tests/api/test_router_loader.py tests/app/test_turn_application_service.py \
   tests/api/test_unified_ws_turn_runtime.py tests/capabilities/test_explore_context_capability.py \
   tests/services/llm tests/services/embedding

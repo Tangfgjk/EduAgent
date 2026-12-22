@@ -74,6 +74,6 @@ export const ResearchMark = mark('ResearchMark', [
  */
 export const ExploreNextMark = mark('ExploreNextMark', [
   ['circle', { cx: '8', cy: '8', r: '6.5' }],
-  ['path', { d: 'M11.2 4.8 9.1 9.1 6.9 6.9z', className: 'dt-duo-solid' }],
-  ['path', { d: 'M4.8 11.2l2.1-4.3 2.2 2.2z', className: 'dt-duo' }],
+  ['path', { d: 'M11.2 4.8 9.1 9.1 6.9 6.9z', className: 'wj-duo-solid' }],
+  ['path', { d: 'M4.8 11.2l2.1-4.3 2.2 2.2z', className: 'wj-duo' }],
 ])

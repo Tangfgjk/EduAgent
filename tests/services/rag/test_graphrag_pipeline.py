@@ -15,23 +15,23 @@ import sys
 
 import pytest
 
-from deeptutor.services.rag.factory import (
+from wenjin.services.rag.factory import (
     GRAPHRAG_PROVIDER,
     get_pipeline,
     list_pipelines,
     normalize_provider_name,
 )
-from deeptutor.services.rag.index_versioning import resolve_storage_dir_for_read
-from deeptutor.services.rag.pipelines.graphrag import config as gr_config
-from deeptutor.services.rag.pipelines.graphrag import engine, ingestion, storage
-from deeptutor.services.rag.pipelines.graphrag.errors import (
+from wenjin.services.rag.index_versioning import resolve_storage_dir_for_read
+from wenjin.services.rag.pipelines.graphrag import config as gr_config
+from wenjin.services.rag.pipelines.graphrag import engine, ingestion, storage
+from wenjin.services.rag.pipelines.graphrag.errors import (
     GraphRagEmbeddingDimensionError,
     GraphRagEmbeddingEndpointError,
     GraphRagEmbeddingProviderUnsupportedError,
     GraphRagStructuredOutputTruncatedError,
     classify_embedding_error,
 )
-from deeptutor.services.rag.pipelines.graphrag.pipeline import GraphRagPipeline, _context_to_sources
+from wenjin.services.rag.pipelines.graphrag.pipeline import GraphRagPipeline, _context_to_sources
 
 # --------------------------------------------------------------------------- #
 # factory routing
@@ -58,7 +58,7 @@ def test_normalize_provider_keeps_graphrag() -> None:
 
 
 def test_ragservice_routes_graphrag_from_metadata(tmp_path) -> None:
-    from deeptutor.services.rag.service import RAGService
+    from wenjin.services.rag.service import RAGService
 
     kb = tmp_path / "kbg"
     kb.mkdir()
@@ -111,7 +111,7 @@ def test_build_settings_bridges_models() -> None:
     chat = settings["completion_models"]["default_completion_model"]
     emb = settings["embedding_models"]["default_embedding_model"]
     assert chat == {
-        "type": "deeptutor_litellm",
+        "type": "wenjin_litellm",
         "model_provider": "openai",
         "model": "gpt-4o-mini",
         "auth_method": "api_key",
@@ -152,7 +152,7 @@ def test_build_settings_bridges_models() -> None:
         ),
     ],
 )
-def test_build_settings_reuses_deeptutor_reasoning_request_options(
+def test_build_settings_reuses_wenjin_reasoning_request_options(
     binding: str,
     model: str,
     reasoning_effort: str | None,
@@ -333,7 +333,7 @@ def test_build_settings_requires_embedding_dimension() -> None:
 
 def test_build_settings_does_not_guess_compatibility_from_model_name(monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.llm.capabilities.supports_response_format",
+        "wenjin.services.llm.capabilities.supports_response_format",
         lambda _binding, _model: False,
     )
 
@@ -403,8 +403,8 @@ def test_engine_isolated_runtime_prepares_pandas_arrow_extensions(monkeypatch) -
 def test_compatibility_probe_resolves_candidate_without_mutating_active_model(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from deeptutor.services.config.model_catalog import ModelCatalogService
-    from deeptutor.services.rag.pipelines.graphrag import compatibility
+    from wenjin.services.config.model_catalog import ModelCatalogService
+    from wenjin.services.rag.pipelines.graphrag import compatibility
 
     catalog = {
         "version": 1,
@@ -650,7 +650,7 @@ def test_embedding_preflight_uses_graphrag_client_and_checks_dimension(monkeypat
     asyncio.run(engine._probe_embedding_model_impl(object()))
 
     assert captured == {
-        "input": ["DeepTutor GraphRAG embedding compatibility test"],
+        "input": ["Wenjin GraphRAG embedding compatibility test"],
         "timeout": 25,
     }
 
@@ -885,7 +885,7 @@ def test_ingestion_writes_text_and_skips_noise(tmp_path) -> None:
 
 
 def test_ingestion_uses_active_parse_service_for_parser_files(tmp_path, monkeypatch) -> None:
-    from deeptutor.services import parsing
+    from wenjin.services import parsing
 
     root = tmp_path / "root"
     pdf = tmp_path / "paper.pdf"
@@ -913,7 +913,7 @@ def test_ingestion_uses_active_parse_service_for_parser_files(tmp_path, monkeypa
 
 
 def test_ingestion_parses_images_when_active_engine_supports_them(tmp_path, monkeypatch) -> None:
-    from deeptutor.services import parsing
+    from wenjin.services import parsing
 
     root = tmp_path / "root"
     image = tmp_path / "diagram.png"
@@ -1003,11 +1003,11 @@ def _stub_build(monkeypatch) -> list[dict]:
     # settings.yaml write succeeds. The build_settings <-> catalog bridge itself
     # is covered by the test_build_settings_* tests above.
     monkeypatch.setattr(
-        "deeptutor.services.config.resolve_llm_runtime_config",
+        "wenjin.services.config.resolve_llm_runtime_config",
         lambda: _Cfg("gpt-4o-mini", "https://llm.test/v1", "sk-llm"),
     )
     monkeypatch.setattr(
-        "deeptutor.services.embedding.get_embedding_config",
+        "wenjin.services.embedding.get_embedding_config",
         lambda: _Cfg("emb-model", "https://emb.test/v1", "sk-emb"),
     )
     return calls
@@ -1272,7 +1272,7 @@ def test_context_to_sources_prefers_concrete_records() -> None:
 
 
 def test_router_provider_preflight_does_not_require_a_model_probe() -> None:
-    from deeptutor.api.routers import knowledge
+    from wenjin.api.routers import knowledge
 
     assert knowledge._assert_provider_ready("llamaindex") is None
 
@@ -1280,7 +1280,7 @@ def test_router_provider_preflight_does_not_require_a_model_probe() -> None:
 def test_router_blocks_graphrag_when_unavailable(monkeypatch) -> None:
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import knowledge
+    from wenjin.api.routers import knowledge
 
     monkeypatch.setattr(gr_config, "is_graphrag_available", lambda: False)
     with pytest.raises(HTTPException) as exc:
@@ -1289,9 +1289,9 @@ def test_router_blocks_graphrag_when_unavailable(monkeypatch) -> None:
 
 
 def test_router_graphrag_readiness_does_not_make_a_paid_model_call(monkeypatch) -> None:
-    from deeptutor.api.routers import knowledge
-    from deeptutor.services.rag import preflight
-    from deeptutor.services.rag.pipelines.graphrag import compatibility
+    from wenjin.api.routers import knowledge
+    from wenjin.services.rag import preflight
+    from wenjin.services.rag.pipelines.graphrag import compatibility
 
     monkeypatch.setattr(gr_config, "is_graphrag_available", lambda: True)
     monkeypatch.setattr(

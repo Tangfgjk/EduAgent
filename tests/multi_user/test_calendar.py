@@ -4,10 +4,10 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, calendar, task_board
-from deeptutor.services.auth import TokenPayload
-from deeptutor.services.workspace import get_content_workspace_service
-from deeptutor.services.workspace.activity import WorkspaceActivityMiddleware
+from wenjin.api.routers import auth, calendar, task_board
+from wenjin.services.auth import TokenPayload
+from wenjin.services.workspace import get_content_workspace_service
+from wenjin.services.workspace.activity import WorkspaceActivityMiddleware
 
 
 @pytest.fixture
@@ -84,13 +84,13 @@ def test_events_account_wide_but_task_links_workspace_scoped(client, as_user):
         first = get_content_workspace_service().create_workspace("One")["workspace_id"]
         second = get_content_workspace_service().create_workspace("Two")["workspace_id"]
     card = client.post(
-        "/api/task-board/cards", headers=h(), params={"dt_workspace": first}, json={"title": "Task"}
+        "/api/task-board/cards", headers=h(), params={"wj_workspace": first}, json={"title": "Task"}
     ).json()["cards"][0]
     assert (
         client.post(
             "/api/calendar/events",
             headers=h(),
-            params={"dt_workspace": second},
+            params={"wj_workspace": second},
             json=event(task_id=card["id"], task_workspace_id=first),
         ).status_code
         == 404
@@ -98,7 +98,7 @@ def test_events_account_wide_but_task_links_workspace_scoped(client, as_user):
     response = client.post(
         "/api/calendar/events",
         headers=h(),
-        params={"dt_workspace": first},
+        params={"wj_workspace": first},
         json=event(task_id=card["id"]),
     )
     assert response.status_code == 201, response.text
@@ -108,7 +108,7 @@ def test_events_account_wide_but_task_links_workspace_scoped(client, as_user):
                 "/api/calendar/events",
                 headers=h(),
                 params={
-                    "dt_workspace": second,
+                    "wj_workspace": second,
                     "start": "2026-10-17T00:00:00Z",
                     "end": "2026-10-18T00:00:00Z",
                 },
@@ -158,9 +158,9 @@ def test_bad_ranges_rejected(client, params):
 def test_forecast_and_footprints_do_not_leak_between_workspaces(client, as_user):
     import sqlite3
 
-    from deeptutor.services.calendar.recurrence import parse_instant
-    from deeptutor.services.session import get_sqlite_session_store
-    from deeptutor.services.workspace.context import workspace_context
+    from wenjin.services.calendar.recurrence import parse_instant
+    from wenjin.services.session import get_sqlite_session_store
+    from wenjin.services.workspace.context import workspace_context
 
     stamp = parse_instant("2026-10-16T17:00:00Z").timestamp()
     with as_user("alice"):
@@ -183,13 +183,13 @@ def test_forecast_and_footprints_do_not_leak_between_workspaces(client, as_user)
                 )
     params = {"start": "2026-10-16T16:00:00Z", "end": "2026-10-17T16:00:00Z", "tz": "Asia/Shanghai"}
     data = client.get(
-        "/api/calendar/layers", headers=h(), params={**params, "dt_workspace": first}
+        "/api/calendar/layers", headers=h(), params={**params, "wj_workspace": first}
     ).json()
     assert data["reviews"][0]["date"] == "2026-10-17"
     assert data["reviews"][0]["practice"] == 1
     assert data["footprints"][0]["sessions"] == [{"id": "s", "title": "Calculus"}]
     other = client.get(
-        "/api/calendar/layers", headers=h(), params={**params, "dt_workspace": second}
+        "/api/calendar/layers", headers=h(), params={**params, "wj_workspace": second}
     ).json()
     assert other["reviews"] == other["footprints"] == []
 
@@ -199,8 +199,8 @@ def test_automation_projection_and_cancellation_enforce_owner_and_workspace(
 ):
     from datetime import datetime, timedelta, timezone
 
-    from deeptutor.services.calendar.recurrence import parse_instant
-    from deeptutor.services.cron import service as cron
+    from wenjin.services.calendar.recurrence import parse_instant
+    from wenjin.services.cron import service as cron
 
     due = datetime.now(timezone.utc) + timedelta(hours=2)
     with as_user("alice"):
@@ -217,19 +217,19 @@ def test_automation_projection_and_cancellation_enforce_owner_and_workspace(
     params = {
         "start": (due - timedelta(hours=1)).isoformat(),
         "end": (due + timedelta(hours=1)).isoformat(),
-        "dt_workspace": first,
+        "wj_workspace": first,
     }
     data = client.get("/api/calendar/layers", headers=h(), params=params).json()
     assert [r["job_id"] for r in data["automations"]] == [job.id]
     url = f"/api/calendar/automations/{job.id}"
     assert client.delete(url, headers=h("bob")).status_code == 404
-    assert client.delete(url, headers=h(), params={"dt_workspace": second}).status_code == 404
-    assert client.delete(url, headers=h(), params={"dt_workspace": first}).json() == {"ok": True}
+    assert client.delete(url, headers=h(), params={"wj_workspace": second}).status_code == 404
+    assert client.delete(url, headers=h(), params={"wj_workspace": first}).json() == {"ok": True}
 
 
 def test_calendar_learning_policy_gate(client, monkeypatch):
-    from deeptutor.multi_user.grants import learner_grant, save_grant
-    from deeptutor.multi_user.identity import save_user
+    from wenjin.multi_user.grants import learner_grant, save_grant
+    from wenjin.multi_user.identity import save_user
 
     save_user("admin", "placeholder", role="admin")
     learner = save_user("alice", "placeholder", preset="learner")

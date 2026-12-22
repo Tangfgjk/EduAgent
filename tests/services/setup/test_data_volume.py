@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.setup.data_volume import (
+from wenjin.services.setup.data_volume import (
     DataVolumePermissionError,
     check_container_data_volume,
     current_process_ids,
@@ -40,7 +40,7 @@ def test_process_ids_and_writable_probe_work_without_posix_uid_apis(
     ensure_data_volume_writable(target)
 
     assert target.is_dir()
-    assert not any(target.glob(".deeptutor-write-probe-*"))
+    assert not any(target.glob(".wenjin-write-probe-*"))
 
 
 def test_permission_error_formats_without_posix_uid_apis(
@@ -71,7 +71,7 @@ def test_resolve_runtime_ids_uses_puid_when_root() -> None:
 
 def test_permission_error_names_uid_mismatch_and_puid_hint(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume.describe_path_ownership",
+        "wenjin.services.setup.data_volume.describe_path_ownership",
         lambda _path: "uid=99 gid=100 mode=0755",
     )
     message = format_data_volume_permission_error(tmp_path / "knowledge_bases", uid=1000, gid=1000)
@@ -87,7 +87,7 @@ def test_ensure_writable_succeeds_on_owned_directory(tmp_path: Path) -> None:
     target = tmp_path / "data" / "knowledge_bases"
     ensure_data_volume_writable(target)
     assert target.is_dir()
-    assert not any(target.glob(".deeptutor-write-probe-*"))
+    assert not any(target.glob(".wenjin-write-probe-*"))
 
 
 def test_root_probe_defers_mkdir_until_after_identity_drop(
@@ -95,27 +95,27 @@ def test_root_probe_defers_mkdir_until_after_identity_drop(
 ) -> None:
     target = tmp_path / "mounted" / "knowledge_bases"
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume.os.geteuid",
+        "wenjin.services.setup.data_volume.os.geteuid",
         lambda: 0,
         raising=False,
     )
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume.os.getegid",
+        "wenjin.services.setup.data_volume.os.getegid",
         lambda: 0,
         raising=False,
     )
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume.os.fork",
+        "wenjin.services.setup.data_volume.os.fork",
         lambda: 1,
         raising=False,
     )
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume.os.setuid",
+        "wenjin.services.setup.data_volume.os.setuid",
         lambda _uid: None,
         raising=False,
     )
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume.os.setgid",
+        "wenjin.services.setup.data_volume.os.setgid",
         lambda _gid: None,
         raising=False,
     )
@@ -130,7 +130,7 @@ def test_root_probe_defers_mkdir_until_after_identity_drop(
         path.mkdir(parents=True)
 
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume._ensure_writable_as", create_as_runtime_user
+        "wenjin.services.setup.data_volume._ensure_writable_as", create_as_runtime_user
     )
     ensure_data_volume_writable(target, uid=1234, gid=1234)
 
@@ -147,7 +147,7 @@ def test_ensure_unwritable_directory_fail_fasts(
     real_write_text = Path.write_text
 
     def deny_probe_write(self: Path, *args, **kwargs):
-        if self.parent == target and self.name.startswith(".deeptutor-write-probe-"):
+        if self.parent == target and self.name.startswith(".wenjin-write-probe-"):
             raise PermissionError("permission denied")
         return real_write_text(self, *args, **kwargs)
 
@@ -179,7 +179,7 @@ def test_check_container_data_volume_fail_fasts_when_unwritable(
         )
 
     monkeypatch.setattr(
-        "deeptutor.services.setup.data_volume.ensure_data_volume_writable",
+        "wenjin.services.setup.data_volume.ensure_data_volume_writable",
         _boom,
     )
     with pytest.raises(DataVolumePermissionError, match="not writable"):

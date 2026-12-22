@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.embedding.adapters.base import EmbeddingRequest
-from deeptutor.services.embedding.adapters.jina import JinaEmbeddingAdapter
+from wenjin.services.embedding.adapters.base import EmbeddingRequest
+from wenjin.services.embedding.adapters.jina import JinaEmbeddingAdapter
 
 
 @pytest.mark.asyncio
@@ -41,7 +41,7 @@ async def test_jina_adapter_maps_retrieval_roles_to_tasks(monkeypatch) -> None:
             return _Response()
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.adapters.jina.httpx.AsyncClient", _AsyncClient
+        "wenjin.services.embedding.adapters.jina.httpx.AsyncClient", _AsyncClient
     )
     adapter = JinaEmbeddingAdapter(
         {

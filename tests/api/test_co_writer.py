@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 import pytest
 
-import deeptutor.services.config as _dt_config
+import wenjin.services.config as _dt_config
 
 _dt_config.load_config_with_main = lambda *_a, **_k: {
     "paths": {},
@@ -19,16 +19,16 @@ _dt_config.load_config_with_main = lambda *_a, **_k: {
     "system": {"language": "en"},
 }
 
-from deeptutor.api.routers import co_writer as co_writer_router
-from deeptutor.api.routers.co_writer import _validate_doc_id
-from deeptutor.co_writer import docx_converter, edit_agent
-from deeptutor.co_writer.docx_converter import (
+from wenjin.api.routers import co_writer as co_writer_router
+from wenjin.api.routers.co_writer import _validate_doc_id
+from wenjin.co_writer import docx_converter, edit_agent
+from wenjin.co_writer.docx_converter import (
     DocxConversionError,
     _table_to_markdown,
     docx_to_markdown,
     markdown_to_docx,
 )
-from deeptutor.co_writer.storage import CoWriterStorage
+from wenjin.co_writer.storage import CoWriterStorage
 
 
 class _StubPathService:
@@ -164,7 +164,7 @@ def test_load_history_survives_corrupt_file(tmp_path, monkeypatch):
 
 def test_llm_selection_defaults_to_admin_active_model(monkeypatch):
     monkeypatch.setattr(
-        "deeptutor.multi_user.context.get_current_user", lambda: SimpleNamespace(is_admin=True)
+        "wenjin.multi_user.context.get_current_user", lambda: SimpleNamespace(is_admin=True)
     )
 
     assert co_writer_router._validated_llm_selection(None) is None
@@ -177,11 +177,11 @@ def test_edit_actions_preserve_model_selection_errors(
 ) -> None:
     """Expected model-selection failures keep their HTTP status and detail."""
     monkeypatch.setattr(
-        "deeptutor.multi_user.context.get_current_user",
+        "wenjin.multi_user.context.get_current_user",
         lambda: SimpleNamespace(is_admin=False),
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.model_access.has_capability_access", lambda _capability: False
+        "wenjin.multi_user.model_access.has_capability_access", lambda _capability: False
     )
     client, _storage = _client(tmp_path, monkeypatch)
     payload = {"text": "A passage", "instruction": "Rewrite"}
@@ -198,32 +198,32 @@ def test_edit_actions_preserve_model_selection_errors(
 
 def test_llm_selection_uses_first_granted_model_for_ordinary_user(monkeypatch):
     monkeypatch.setattr(
-        "deeptutor.multi_user.context.get_current_user",
+        "wenjin.multi_user.context.get_current_user",
         lambda: SimpleNamespace(is_admin=False),
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.model_access.has_capability_access", lambda _capability: True
+        "wenjin.multi_user.model_access.has_capability_access", lambda _capability: True
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.model_access.redacted_model_access",
+        "wenjin.multi_user.model_access.redacted_model_access",
         lambda: {
             "llm": [{"profile_id": "profile", "model_id": "granted-model", "available": True}]
         },
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.model_access.apply_allowed_llm_selection",
+        "wenjin.multi_user.model_access.apply_allowed_llm_selection",
         lambda selection: selection,
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.personal_models.merge_personal_llm_profiles",
+        "wenjin.multi_user.personal_models.merge_personal_llm_profiles",
         lambda catalog: catalog,
     )
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service",
+        "wenjin.services.config.get_model_catalog_service",
         lambda: SimpleNamespace(load=lambda: {}),
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.apply_llm_selection_to_catalog",
+        "wenjin.services.model_selection.apply_llm_selection_to_catalog",
         lambda _catalog, selection: selection,
     )
 
@@ -238,23 +238,23 @@ def _reject_model_assignment(_selection):
 
 def test_llm_selection_rejects_unassigned_model(monkeypatch):
     monkeypatch.setattr(
-        "deeptutor.multi_user.context.get_current_user",
+        "wenjin.multi_user.context.get_current_user",
         lambda: SimpleNamespace(is_admin=False),
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.model_access.apply_allowed_llm_selection",
+        "wenjin.multi_user.model_access.apply_allowed_llm_selection",
         _reject_model_assignment,
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.personal_models.merge_personal_llm_profiles",
+        "wenjin.multi_user.personal_models.merge_personal_llm_profiles",
         lambda catalog: catalog,
     )
     monkeypatch.setattr(
-        "deeptutor.services.config.get_model_catalog_service",
+        "wenjin.services.config.get_model_catalog_service",
         lambda: SimpleNamespace(load=lambda: {}),
     )
     monkeypatch.setattr(
-        "deeptutor.services.model_selection.apply_llm_selection_to_catalog",
+        "wenjin.services.model_selection.apply_llm_selection_to_catalog",
         lambda _catalog, selection: selection,
     )
 
@@ -391,7 +391,7 @@ def test_docx_to_markdown_rejects_empty_and_corrupt():
 
 
 def test_docx_to_markdown_rejects_suspicious_zip(monkeypatch):
-    monkeypatch.setattr("deeptutor.co_writer.docx_converter._DOCX_MAX_MEMBERS", 2)
+    monkeypatch.setattr("wenjin.co_writer.docx_converter._DOCX_MAX_MEMBERS", 2)
     buf = BytesIO()
     with zipfile.ZipFile(buf, "w") as archive:
         archive.writestr("a.xml", "<a/>")
@@ -431,7 +431,7 @@ def test_table_to_markdown_warns_and_keeps_placeholder_for_unparseable_row(caplo
             _TextRow(["Revenue", "1.2M"]),
         ]
     )
-    with caplog.at_level(logging.WARNING, logger="deeptutor.co_writer.docx_converter"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.co_writer.docx_converter"):
         markdown = _table_to_markdown(table, table_ordinal=0)
 
     assert "| Metric | Value |" in markdown
@@ -462,7 +462,7 @@ def test_docx_to_markdown_bad_table_row_warns_and_keeps_placeholder(monkeypatch,
         return real_cell_text(cell)
 
     monkeypatch.setattr(docx_converter, "_cell_text", flaky_cell_text)
-    with caplog.at_level(logging.WARNING, logger="deeptutor.co_writer.docx_converter"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.co_writer.docx_converter"):
         markdown = docx_to_markdown(_docx_bytes_from_document(document), "broken.docx")
 
     assert "| Metric | Value |" in markdown
@@ -682,7 +682,7 @@ def test_importing_the_api_does_not_pull_python_docx_into_memory():
     import subprocess
     import sys
 
-    probe = "import sys;import deeptutor.co_writer.docx_converter;print('docx' in sys.modules)"
+    probe = "import sys;import wenjin.co_writer.docx_converter;print('docx' in sys.modules)"
     result = subprocess.run(
         [sys.executable, "-c", probe],
         cwd=Path(__file__).resolve().parents[2],

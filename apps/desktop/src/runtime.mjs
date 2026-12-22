@@ -46,13 +46,13 @@ export async function stageWeb(sourcePath, cachePath) {
     filter: file => {
       const relative = path.relative(source, file);
       return !relative.split(path.sep).some(name => SKIP.has(name) || name.startsWith('.next')
-        || name.startsWith('.env') || name.endsWith('.tsbuildinfo') || name.startsWith('tsconfig.deeptutor-'));
+        || name.startsWith('.env') || name.endsWith('.tsbuildinfo') || name.startsWith('tsconfig.wenjin-'));
     },
   });
   await symlink(path.join(source, 'node_modules'), path.join(target, 'node_modules'), WINDOWS ? 'junction' : 'dir');
   // Next's version display reads this sibling file. It is a disposable runtime cache.
-  await mkdir(path.join(cachePath, 'deeptutor'), { recursive: true });
-  await cp(path.join(sourcePath, 'deeptutor', '__version__.py'), path.join(cachePath, 'deeptutor', '__version__.py'));
+  await mkdir(path.join(cachePath, 'wenjin'), { recursive: true });
+  await cp(path.join(sourcePath, 'wenjin', '__version__.py'), path.join(cachePath, 'wenjin', '__version__.py'));
   return target;
 }
 
@@ -77,7 +77,7 @@ export class SourceRuntime extends EventEmitter {
         return;
       }
       for (const file of [config.pythonPath, config.nodePath]) await access(file, constants.X_OK);
-      await access(path.join(config.sourcePath, 'deeptutor_cli', 'main.py'));
+      await access(path.join(config.sourcePath, 'wenjin_cli', 'main.py'));
       if (config.mode === 'source') await access(path.join(config.sourcePath, 'web', 'node_modules', 'next', 'dist', 'bin', 'next'));
       else await access(path.join(config.webPath, 'server.js'));
       await mkdir(config.runtimeHome, { recursive: true, mode: 0o700 });
@@ -96,14 +96,14 @@ export class SourceRuntime extends EventEmitter {
         // prints the data path, which can contain names outside that encoding.
         PYTHONUTF8: '1',
         PYTHONIOENCODING: 'utf-8',
-        DEEPTUTOR_HOME: config.runtimeHome,
+        WENJIN_HOME: config.runtimeHome,
         BACKEND_PORT: String(backendPort), FRONTEND_PORT: String(frontendPort),
       };
       // A source adapter never hands environment mutation to the core's updater.
-      delete env.DEEPTUTOR_LAUNCHER_PID;
+      delete env.WENJIN_LAUNCHER_PID;
       delete env.ELECTRON_RUN_AS_NODE;
       delete env.PYTHONHOME;
-      await this.group.run(config.pythonPath, ['-m', 'deeptutor_cli.main', 'init', '--non-interactive', '--home', config.runtimeHome],
+      await this.group.run(config.pythonPath, ['-m', 'wenjin_cli.main', 'init', '--non-interactive', '--home', config.runtimeHome],
         { cwd: config.runtimeHome, env });
       let auth = {};
       try { auth = JSON.parse(await readFile(path.join(config.runtimeHome, 'data/user/settings/auth.json'), 'utf8')); }
@@ -111,7 +111,7 @@ export class SourceRuntime extends EventEmitter {
       const authEnabled = String(Boolean(auth.enabled));
       Object.assign(env, {
         AUTH_ENABLED: authEnabled, NEXT_PUBLIC_AUTH_ENABLED: authEnabled,
-        DEEPTUTOR_AUTH_ENABLED: authEnabled, DEEPTUTOR_API_BASE_URL: backendURL,
+        WENJIN_AUTH_ENABLED: authEnabled, WENJIN_API_BASE_URL: backendURL,
         NEXT_PUBLIC_API_BASE_EXTERNAL: backendURL, NEXT_PUBLIC_API_BASE: backendURL,
       });
       this.controller.signal.throwIfAborted();
@@ -123,7 +123,7 @@ export class SourceRuntime extends EventEmitter {
       if (config.mode === 'source') await this.group.run(config.nodePath, [path.join(webPath, 'scripts/copy-pdfjs-assets.mjs')], { cwd: webPath, env });
       this.update({ step: 'startingCore' });
       this.backend = this.group.spawn(config.pythonPath,
-        ['-m', 'deeptutor_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(backendPort)],
+        ['-m', 'wenjin_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(backendPort)],
         { cwd: config.runtimeHome, env });
       await waitReady(`${backendURL}/health/ready`, {
         signal: this.controller.signal, alive: () => this.group.alive(this.backend),
@@ -132,12 +132,12 @@ export class SourceRuntime extends EventEmitter {
       this.frontend = this.group.spawn(config.nodePath,
         config.mode === 'bundled' ? [path.join(webPath, 'server.js')]
           : [path.join(webPath, 'scripts/dev.mjs'), '--webpack', '--hostname', '127.0.0.1', '--port', String(frontendPort)],
-        { cwd: webPath, env: { ...env, PORT: String(frontendPort), HOSTNAME: '127.0.0.1', DEEPTUTOR_NEXT_DIST_DIR: '.next', DEEPTUTOR_NEXT_TSCONFIG: 'tsconfig.json', NEXT_TELEMETRY_DISABLED: '1' } });
+        { cwd: webPath, env: { ...env, PORT: String(frontendPort), HOSTNAME: '127.0.0.1', WENJIN_NEXT_DIST_DIR: '.next', WENJIN_NEXT_TSCONFIG: 'tsconfig.json', NEXT_TELEMETRY_DISABLED: '1' } });
       await waitReady(url, {
         signal: this.controller.signal, timeout: 240000,
         alive: () => this.group.alive(this.frontend) && this.group.alive(this.backend),
       });
-      const versionFile = await readFile(path.join(config.sourcePath, 'deeptutor/__version__.py'), 'utf8');
+      const versionFile = await readFile(path.join(config.sourcePath, 'wenjin/__version__.py'), 'utf8');
       const coreVersion = /__version__\s*=\s*['"]([^'"]+)/.exec(versionFile)?.[1] ?? 'dev';
       this.update({ phase: 'ready', step: 'ready', coreVersion, url, owned: true });
       for (const child of [this.backend, this.frontend]) {

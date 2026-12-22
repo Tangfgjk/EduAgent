@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.learning_journal.store import LearningJournalStore
-from deeptutor.services.path_service import PathService
+from wenjin.services.learning_journal.store import LearningJournalStore
+from wenjin.services.path_service import PathService
 
 
 @pytest.fixture()
 def journal_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> LearningJournalStore:
     service = PathService(workspace_root=tmp_path / "data")
     monkeypatch.setattr(
-        "deeptutor.services.learning_journal.store.get_path_service",
+        "wenjin.services.learning_journal.store.get_path_service",
         lambda: service,
     )
     return LearningJournalStore()
@@ -139,7 +139,7 @@ def test_panel_snapshot_matches_injection_and_reads_create_nothing(journal_store
 
 
 def _write_records(root, prefix):
-    import deeptutor.services.learning_journal.store as module
+    import wenjin.services.learning_journal.store as module
 
     module.get_path_service = lambda: PathService(workspace_root=Path(root))
     store = module.LearningJournalStore()

@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.session.legacy_migration import (
+from wenjin.services.session.legacy_migration import (
     LegacyChatSessionMigrator,
     LegacyMigrationError,
 )
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 def _write_legacy(path: Path, sessions: list[dict]) -> None:

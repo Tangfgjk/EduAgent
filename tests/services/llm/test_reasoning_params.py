@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.llm.reasoning_params import (
+from wenjin.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
     default_reasoning_effort_for,
 )
@@ -105,7 +105,7 @@ def test_an_explicitly_requested_off_is_narrowed_like_an_inferred_one() -> None:
     ``"none"`` on purpose — so they bypassed the narrowing and shipped the
     exact 400 the table exists to prevent.
     """
-    from deeptutor.services.llm.reasoning_params import (
+    from wenjin.services.llm.reasoning_params import (
         build_openai_compatible_reasoning_kwargs,
         thinking_off_effort_for,
     )

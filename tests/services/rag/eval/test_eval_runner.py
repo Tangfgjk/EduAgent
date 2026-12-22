@@ -9,13 +9,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.rag.eval import (
+from wenjin.services.rag.eval import (
     EvalDataset,
     MatchPolicy,
     RetrievalEvaluator,
     evaluate_dataset,
 )
-from deeptutor.services.rag.eval import runner as runner_module
+from wenjin.services.rag.eval import runner as runner_module
 
 GOLD = "alpha beta gamma delta epsilon zeta"
 UNRELATED = "boiling pasta needs salted water"
@@ -96,9 +96,9 @@ def test_default_search_only_forwards_a_mode_when_one_is_set(
         captured.append(kwargs)
         return {}
 
-    module = types.ModuleType("deeptutor.tools.rag_tool")
+    module = types.ModuleType("wenjin.tools.rag_tool")
     module.rag_search = fake_search  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "deeptutor.tools.rag_tool", module)
+    monkeypatch.setitem(sys.modules, "wenjin.tools.rag_tool", module)
 
     asyncio.run(
         runner_module._default_search("q", kb_name="kb", kb_base_dir=None, mode=None, top_k=2)
@@ -303,9 +303,9 @@ def test_default_search_forwards_only_an_explicit_rewrite_flag(
         captured.append(kwargs)
         return {}
 
-    module = types.ModuleType("deeptutor.tools.rag_tool")
+    module = types.ModuleType("wenjin.tools.rag_tool")
     module.rag_search = fake_search  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "deeptutor.tools.rag_tool", module)
+    monkeypatch.setitem(sys.modules, "wenjin.tools.rag_tool", module)
 
     asyncio.run(
         runner_module._default_search(

@@ -6,12 +6,12 @@ from typing import Any
 
 import pytest
 
-from deeptutor.capabilities.explore_context import ExploreContextCapability
-from deeptutor.capabilities.explore_context import explorer as explorer_mod
-from deeptutor.capabilities.protocol import PromptBlock
-from deeptutor.core.context import Attachment, UnifiedContext
-from deeptutor.core.stream import StreamEventType
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.capabilities.explore_context import ExploreContextCapability
+from wenjin.capabilities.explore_context import explorer as explorer_mod
+from wenjin.capabilities.protocol import PromptBlock
+from wenjin.core.context import Attachment, UnifiedContext
+from wenjin.core.stream import StreamEventType
+from wenjin.runtime.stream_bus import StreamBus
 
 
 def _ctx(**metadata: Any) -> UnifiedContext:

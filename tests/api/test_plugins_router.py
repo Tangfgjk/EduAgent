@@ -21,10 +21,10 @@ except Exception:  # pragma: no cover
     FastAPI = None
     TestClient = None
 
-from deeptutor.plugins.lifecycle import PluginLifecycleManager
-from deeptutor.plugins.manifest import parse_manifest
-from deeptutor.plugins.registry import PluginInstallation, PluginRegistry
-from deeptutor.plugins.runtime import PluginHttpResponse
+from wenjin.plugins.lifecycle import PluginLifecycleManager
+from wenjin.plugins.manifest import parse_manifest
+from wenjin.plugins.registry import PluginInstallation, PluginRegistry
+from wenjin.plugins.runtime import PluginHttpResponse
 
 pytestmark = pytest.mark.skipif(
     FastAPI is None or TestClient is None, reason="fastapi not installed"
@@ -33,17 +33,17 @@ pytestmark = pytest.mark.skipif(
 
 def _raw_manifest() -> dict[str, Any]:
     return {
-        "schema_version": "deeptutor.plugin/v1",
-        "id": "org.deeptutor.learning_echo",
+        "schema_version": "wenjin.plugin/v1",
+        "id": "org.wenjin.learning_echo",
         "name": "Learning Echo Example",
         "version": "1.0.0",
         "description_i18n": {"en": "Example"},
-        "author": "DeepTutor",
+        "author": "Wenjin",
         "license": "Apache-2.0",
         "homepage": "https://example.com",
         "source_url": "https://example.com/source",
         "compatibility": {
-            "deeptutor": ">=1.6,<3",
+            "wenjin": ">=1.6,<3",
             "api": {
                 "http_route": "1",
                 "frontend_page": "1",
@@ -101,7 +101,7 @@ def _registry(tmp_path: Path, *, external: bool = False) -> PluginRegistry:
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
     state = registry.state_snapshot()
     state["plugins"][manifest.id] = {
@@ -123,7 +123,7 @@ def _frontend_registry(tmp_path: Path, *, legacy_installation: bool = False) -> 
     (frontend_path / "page.json").write_text(
         json.dumps(
             {
-                "schema_version": "deeptutor.plugin-frontend-page/v1",
+                "schema_version": "wenjin.plugin-frontend-page/v1",
                 "entry": "frontend/index.html",
                 "assets": ["frontend/app.js", "frontend/index.html"],
             }
@@ -141,7 +141,7 @@ def _frontend_registry(tmp_path: Path, *, legacy_installation: bool = False) -> 
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
     installation = _installation(tmp_path)
     if not legacy_installation:
@@ -175,7 +175,7 @@ class _ScriptSourceParser(HTMLParser):
 
 @pytest.fixture
 def client() -> TestClient:
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     app = FastAPI()
     app.include_router(plugins.router, prefix="/api/plugins")
@@ -183,7 +183,7 @@ def client() -> TestClient:
 
 
 def _use_registry(monkeypatch: pytest.MonkeyPatch, registry: PluginRegistry) -> None:
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     monkeypatch.setattr(plugins, "_registry_factory", lambda: registry)
 
@@ -196,10 +196,10 @@ def test_introspection_lists_only_approved_enabled_managed_extensions(
 
     assert client.get("/api/plugins/extensions").json() == {"plugins": []}
 
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.wenjin.learning_echo")
     body = client.get("/api/plugins/extensions").json()
 
-    assert [plugin["id"] for plugin in body["plugins"]] == ["org.deeptutor.learning_echo"]
+    assert [plugin["id"] for plugin in body["plugins"]] == ["org.wenjin.learning_echo"]
     assert [extension["type"] for extension in body["plugins"][0]["extensions"]] == [
         "http_route",
         "frontend_page",
@@ -207,19 +207,19 @@ def test_introspection_lists_only_approved_enabled_managed_extensions(
         "app_connector",
     ]
 
-    registry.set_enabled("org.deeptutor.learning_echo", False)
+    registry.set_enabled("org.wenjin.learning_echo", False)
     assert client.get("/api/plugins/extensions").json() == {"plugins": []}
 
 
 def test_introspection_requires_authentication(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     _use_registry(monkeypatch, _registry(tmp_path))
 
     async def reject(
-        *, authorization: str | None = None, dt_token: str | None = None, request=None
+        *, authorization: str | None = None, wj_token: str | None = None, request=None
     ) -> None:
         raise HTTPException(status_code=401, detail="Authentication required")
 
@@ -232,11 +232,11 @@ def test_managed_frontend_page_serves_only_declared_assets(
 ) -> None:
     registry = _frontend_registry(tmp_path)
     _use_registry(monkeypatch, registry)
-    base = "/api/plugins/org.deeptutor.learning_echo/pages/echo_page/"
+    base = "/api/plugins/org.wenjin.learning_echo/pages/echo_page/"
 
     assert client.get(base).status_code == 404
 
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.wenjin.learning_echo")
     redirect = client.get(base.rstrip("/"), follow_redirects=False)
     extensions = client.get("/api/plugins/extensions").json()["plugins"][0]["extensions"]
     page = client.get(base)
@@ -264,26 +264,26 @@ def test_managed_frontend_page_serves_only_declared_assets(
 def test_frontend_page_host_auth_and_legacy_installation_boundary(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     auth_registry = _frontend_registry(tmp_path / "auth")
     legacy_registry = _frontend_registry(tmp_path / "legacy", legacy_installation=True)
-    auth_registry.approve("org.deeptutor.learning_echo")
-    legacy_registry.approve("org.deeptutor.learning_echo")
+    auth_registry.approve("org.wenjin.learning_echo")
+    legacy_registry.approve("org.wenjin.learning_echo")
     original_auth = plugins.require_auth
     _use_registry(monkeypatch, auth_registry)
 
     async def reject(
-        *, authorization: str | None = None, dt_token: str | None = None, request=None
+        *, authorization: str | None = None, wj_token: str | None = None, request=None
     ) -> None:
         raise HTTPException(status_code=401, detail="Authentication required")
 
     monkeypatch.setattr(plugins, "require_auth", reject)
-    assert client.get("/api/plugins/org.deeptutor.learning_echo/pages/echo_page").status_code == 401
+    assert client.get("/api/plugins/org.wenjin.learning_echo/pages/echo_page").status_code == 401
 
     _use_registry(monkeypatch, legacy_registry)
     monkeypatch.setattr(plugins, "require_auth", original_auth)
-    assert client.get("/api/plugins/org.deeptutor.learning_echo/pages/echo_page").status_code == 404
+    assert client.get("/api/plugins/org.wenjin.learning_echo/pages/echo_page").status_code == 404
 
 
 @pytest.mark.asyncio
@@ -292,19 +292,19 @@ async def test_host_auth_dependencies_receive_request_credentials(
 ) -> None:
     from types import SimpleNamespace
 
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     request = SimpleNamespace(
         headers={"Authorization": "Bearer host-token"},
-        cookies={"dt_token": "host-cookie"},
+        cookies={"wj_token": "host-cookie"},
     )
     captured: dict[str, str] = {}
 
     async def fake_require_auth(
-        *, authorization: str | None, dt_token: str | None, request=None
+        *, authorization: str | None, wj_token: str | None, request=None
     ) -> str:
         captured["authorization"] = authorization or ""
-        captured["dt_token"] = dt_token or ""
+        captured["wj_token"] = wj_token or ""
         return "payload"
 
     async def fake_require_admin(*, payload: str) -> str:
@@ -319,7 +319,7 @@ async def test_host_auth_dependencies_receive_request_credentials(
 
     assert captured == {
         "authorization": "Bearer host-token",
-        "dt_token": "host-cookie",
+        "wj_token": "host-cookie",
         "admin_payload": "payload",
     }
 
@@ -330,13 +330,13 @@ def test_managed_route_requires_approval_and_enablement(
     registry = _registry(tmp_path)
     _use_registry(monkeypatch, registry)
 
-    assert client.post("/api/plugins/org.deeptutor.learning_echo/echo").status_code == 404
+    assert client.post("/api/plugins/org.wenjin.learning_echo/echo").status_code == 404
 
-    registry.approve("org.deeptutor.learning_echo")
-    assert client.post("/api/plugins/org.deeptutor.learning_echo/echo").status_code == 500
+    registry.approve("org.wenjin.learning_echo")
+    assert client.post("/api/plugins/org.wenjin.learning_echo/echo").status_code == 500
 
-    registry.set_enabled("org.deeptutor.learning_echo", False)
-    assert client.post("/api/plugins/org.deeptutor.learning_echo/echo").status_code == 404
+    registry.set_enabled("org.wenjin.learning_echo", False)
+    assert client.post("/api/plugins/org.wenjin.learning_echo/echo").status_code == 404
 
 
 def test_external_distributions_cannot_expose_managed_http_routes(
@@ -346,16 +346,16 @@ def test_external_distributions_cannot_expose_managed_http_routes(
     _use_registry(monkeypatch, registry)
 
     assert client.get("/api/plugins/extensions").json() == {"plugins": []}
-    assert client.post("/api/plugins/org.deeptutor.learning_echo/echo").status_code == 404
+    assert client.post("/api/plugins/org.wenjin.learning_echo/echo").status_code == 404
 
 
 def test_http_route_auth_is_enforced_by_host_without_forwarding_credentials(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     registry = _registry(tmp_path)
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.wenjin.learning_echo")
     _use_registry(monkeypatch, registry)
     captured: dict[str, Any] = {}
 
@@ -371,7 +371,7 @@ def test_http_route_auth_is_enforced_by_host_without_forwarding_credentials(
     headers = {"Authorization": "Bearer secret", "Cookie": "session=secret"}
 
     public = client.post(
-        "/api/plugins/org.deeptutor.learning_echo/echo",
+        "/api/plugins/org.wenjin.learning_echo/echo",
         json={"message": "hello"},
         headers=headers,
     )
@@ -384,12 +384,12 @@ def test_http_route_auth_is_enforced_by_host_without_forwarding_credentials(
     }
 
     async def reject_auth(
-        *, authorization: str | None = None, dt_token: str | None = None, request=None
+        *, authorization: str | None = None, wj_token: str | None = None, request=None
     ) -> None:
         raise HTTPException(status_code=401, detail="Authentication required")
 
     async def allow_auth(
-        *, authorization: str | None = None, dt_token: str | None = None, request=None
+        *, authorization: str | None = None, wj_token: str | None = None, request=None
     ) -> str:
         return "payload"
 
@@ -397,13 +397,13 @@ def test_http_route_auth_is_enforced_by_host_without_forwarding_credentials(
         raise HTTPException(status_code=403, detail="Admin access required")
 
     state = registry.state_snapshot()
-    manifest = parse_manifest(state["plugins"]["org.deeptutor.learning_echo"]["manifest"])
+    manifest = parse_manifest(state["plugins"]["org.wenjin.learning_echo"]["manifest"])
     for policy, reject in (("authenticated", reject_auth), ("admin", reject_admin)):
         extension = manifest.extensions[0]
         object.__setattr__(extension, "auth", policy)
-        state["plugins"]["org.deeptutor.learning_echo"]["manifest"] = manifest.to_dict()
+        state["plugins"]["org.wenjin.learning_echo"]["manifest"] = manifest.to_dict()
         registry.replace_state(state)
-        registry.approve("org.deeptutor.learning_echo")
+        registry.approve("org.wenjin.learning_echo")
         monkeypatch.setattr(
             plugins,
             "require_auth",
@@ -411,7 +411,7 @@ def test_http_route_auth_is_enforced_by_host_without_forwarding_credentials(
         )
         monkeypatch.setattr(plugins, "require_admin", reject_admin)
         response = client.post(
-            "/api/plugins/org.deeptutor.learning_echo/echo",
+            "/api/plugins/org.wenjin.learning_echo/echo",
             json={},
             headers=headers,
         )
@@ -422,13 +422,13 @@ def test_http_route_rejects_disallowed_method_and_malformed_json(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     registry = _registry(tmp_path)
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.wenjin.learning_echo")
     _use_registry(monkeypatch, registry)
 
-    assert client.get("/api/plugins/org.deeptutor.learning_echo/echo").status_code == 405
+    assert client.get("/api/plugins/org.wenjin.learning_echo/echo").status_code == 405
     assert (
         client.post(
-            "/api/plugins/org.deeptutor.learning_echo/echo",
+            "/api/plugins/org.wenjin.learning_echo/echo",
             content=b"{invalid",
             headers={"Content-Type": "application/json"},
         ).status_code
@@ -445,9 +445,9 @@ def test_real_wheel_http_flow_uses_managed_worker_subprocess(
     wheel_path = tmp_path / "learning_echo-1.0.0-py3-none-any.whl"
     source_root = Path(__file__).parents[2] / "docs-for-dev" / "examples" / "learning_echo"
     files = {
-        "learning_echo/deeptutor.plugin.json": json.dumps(raw).encode("utf-8"),
+        "learning_echo/wenjin.plugin.json": json.dumps(raw).encode("utf-8"),
         "learning_echo/__init__.py": (
-            '"""Minimal dependency-free DeepTutor plugin worker."""\n'
+            '"""Minimal dependency-free Wenjin plugin worker."""\n'
         ).encode("utf-8"),
         "learning_echo/worker.py": (source_root / "learning_echo" / "worker.py").read_bytes(),
         "learning_echo/frontend/page.json": (
@@ -479,17 +479,17 @@ def test_real_wheel_http_flow_uses_managed_worker_subprocess(
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
     manager = PluginLifecycleManager(registry, root=tmp_path / "plugin-root")
     manager.install(wheel_path)
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.wenjin.learning_echo")
     _use_registry(monkeypatch, registry)
-    record = registry.get_plugin("org.deeptutor.learning_echo")
+    record = registry.get_plugin("org.wenjin.learning_echo")
     assert record is not None and record.installation is not None
 
     response = client.post(
-        "/api/plugins/org.deeptutor.learning_echo/echo?tag=math",
+        "/api/plugins/org.wenjin.learning_echo/echo?tag=math",
         json={"message": "hello"},
         headers={"Authorization": "Bearer must-not-forward", "Cookie": "session=secret"},
     )
@@ -503,7 +503,7 @@ def test_real_wheel_http_flow_uses_managed_worker_subprocess(
         "auth": "public",
     }
 
-    page = client.get("/api/plugins/org.deeptutor.learning_echo/pages/echo_page")
+    page = client.get("/api/plugins/org.wenjin.learning_echo/pages/echo_page")
     parser = _ScriptSourceParser()
     parser.feed(page.text)
     assert parser.sources == ["assets/frontend/app.js"]
@@ -517,29 +517,29 @@ def test_real_wheel_http_flow_uses_managed_worker_subprocess(
 
 
 def test_lifecycle_api_uses_reviewed_snapshot_and_admin_authority(client, tmp_path, monkeypatch):
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     registry = _registry(tmp_path)
     _use_registry(monkeypatch, registry)
-    info = client.get("/api/plugins/org.deeptutor.learning_echo/info").json()
+    info = client.get("/api/plugins/org.wenjin.learning_echo/info").json()
     assert info["status"] == "approval-required"
     assert (
         client.post(
-            "/api/plugins/org.deeptutor.learning_echo/approve", json={"snapshot_digest": "0" * 64}
+            "/api/plugins/org.wenjin.learning_echo/approve", json={"snapshot_digest": "0" * 64}
         ).status_code
         == 409
     )
     approved = client.post(
-        "/api/plugins/org.deeptutor.learning_echo/approve",
+        "/api/plugins/org.wenjin.learning_echo/approve",
         json={"snapshot_digest": info["approval_digest"]},
     )
     assert approved.json()["status"] == "enabled"
     assert (
-        client.post("/api/plugins/org.deeptutor.learning_echo/disable").json()["status"]
+        client.post("/api/plugins/org.wenjin.learning_echo/disable").json()["status"]
         == "disabled"
     )
     assert (
-        client.post("/api/plugins/org.deeptutor.learning_echo/enable").json()["status"] == "enabled"
+        client.post("/api/plugins/org.wenjin.learning_echo/enable").json()["status"] == "enabled"
     )
 
     async def reject(request: Request):
@@ -547,7 +547,7 @@ def test_lifecycle_api_uses_reviewed_snapshot_and_admin_authority(client, tmp_pa
 
     client.app.dependency_overrides[plugins._require_admin] = reject
     try:
-        assert client.post("/api/plugins/org.deeptutor.learning_echo/disable").status_code == 403
+        assert client.post("/api/plugins/org.wenjin.learning_echo/disable").status_code == 403
     finally:
         client.app.dependency_overrides.clear()
 
@@ -555,10 +555,10 @@ def test_lifecycle_api_uses_reviewed_snapshot_and_admin_authority(client, tmp_pa
 def test_host_identity_is_established_before_resolving_scoped_plugin_state(
     client, tmp_path, monkeypatch
 ):
-    from deeptutor.api.routers import plugins
+    from wenjin.api.routers import plugins
 
     registry = _registry(tmp_path)
-    registry.approve("org.deeptutor.learning_echo")
+    registry.approve("org.wenjin.learning_echo")
     order = []
 
     async def authenticate(request):
@@ -579,4 +579,4 @@ def test_host_identity_is_established_before_resolving_scoped_plugin_state(
     monkeypatch.setattr(plugins, "_require_authenticated", authenticate)
     monkeypatch.setattr(plugins, "_registry_factory", scoped_registry)
     monkeypatch.setattr(plugins, "PluginWorkerHttpRoute", Worker)
-    assert client.post("/api/plugins/org.deeptutor.learning_echo/echo", json={}).status_code == 200
+    assert client.post("/api/plugins/org.wenjin.learning_echo/echo", json={}).status_code == 200

@@ -9,7 +9,7 @@ import tempfile
 
 import pytest
 
-from deeptutor.services.storage.file_library import (
+from wenjin.services.storage.file_library import (
     FileLibraryStore,
     get_file_library_store,
     reset_file_library_store,
@@ -394,7 +394,7 @@ def test_delete_file_unlink_failure_only_logs_warning(
         original_unlink(self, missing_ok=missing_ok)
 
     monkeypatch.setattr(Path, "unlink", failing_unlink)
-    with caplog.at_level("WARNING", logger="deeptutor.services.storage.file_library"):
+    with caplog.at_level("WARNING", logger="wenjin.services.storage.file_library"):
         store._delete_file(library_path)  # must not raise
 
     monkeypatch.undo()

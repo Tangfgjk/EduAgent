@@ -16,7 +16,7 @@
  */
 import { browserStorage } from "@/shared/storage";
 
-const PENDING_PROMPT_KEY = "deeptutor.pendingPrompt";
+const PENDING_PROMPT_KEY = "wenjin.pendingPrompt";
 
 function keyFor(scope: string): string {
   const clean = scope.trim();

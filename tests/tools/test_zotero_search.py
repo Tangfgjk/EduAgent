@@ -5,13 +5,13 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.tools import zotero_search as zotero_module
-from deeptutor.tools.builtin import (
+from wenjin.tools import zotero_search as zotero_module
+from wenjin.tools.builtin import (
     BUILTIN_TOOL_NAMES,
     USER_TOGGLEABLE_TOOL_NAMES,
     ZoteroSearchToolWrapper,
 )
-from deeptutor.tools.zotero_search import ZoteroSearchClient, ZoteroSearchError
+from wenjin.tools.zotero_search import ZoteroSearchClient, ZoteroSearchError
 
 
 class FakeResponse:

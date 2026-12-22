@@ -2,13 +2,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-from deeptutor.runtime.providers.allowlist import Allowlist
-from deeptutor.runtime.registry.scoped_registry import ScopedToolRegistry
-from deeptutor.services.mcp.config import MCPConfig, MCPServerConfig
-import deeptutor.services.mcp.network as network
-from deeptutor.services.mcp.user_config import UserMcpError, _assert_self_service_allowed
-from deeptutor.tools.research_tools import PreprintTool
+from wenjin.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+from wenjin.runtime.providers.allowlist import Allowlist
+from wenjin.runtime.registry.scoped_registry import ScopedToolRegistry
+from wenjin.services.mcp.config import MCPConfig, MCPServerConfig
+import wenjin.services.mcp.network as network
+from wenjin.services.mcp.user_config import UserMcpError, _assert_self_service_allowed
+from wenjin.tools.research_tools import PreprintTool
 
 
 @pytest.fixture
@@ -20,7 +20,7 @@ def approval(monkeypatch):
             )
         }
     )
-    monkeypatch.setattr("deeptutor.services.mcp.config.load_mcp_config", lambda: config)
+    monkeypatch.setattr("wenjin.services.mcp.config.load_mcp_config", lambda: config)
 
     def addresses(host, *args):
         ip = {
@@ -139,7 +139,7 @@ async def test_community_annotations_are_kept_in_their_own_evidence_layer():
 
 @pytest.mark.asyncio
 async def test_a_pooled_private_connection_cannot_invoke_after_admin_revocation(approval):
-    from deeptutor.services.mcp.manager import MCPConnectionManager
+    from wenjin.services.mcp.manager import MCPConnectionManager
 
     called = []
     cfg = MCPServerConfig(url="http://research.internal:8080/mcp", allow_private_network=True)
@@ -170,7 +170,7 @@ async def test_transport_guards_real_http_hooks_and_redirects(approval, monkeypa
     import httpx
     from mcp.client import streamable_http
 
-    from deeptutor.services.mcp.manager import SHARED_OWNER, MCPConnectionManager
+    from wenjin.services.mcp.manager import SHARED_OWNER, MCPConnectionManager
 
     captured = []
 
@@ -196,7 +196,7 @@ async def test_transport_guards_real_http_hooks_and_redirects(approval, monkeypa
 
 @pytest.mark.asyncio
 async def test_live_shared_adapter_replaces_the_same_sources_stale_schema(monkeypatch):
-    from deeptutor.services.mcp.manager import SHARED_OWNER
+    from wenjin.services.mcp.manager import SHARED_OWNER
 
     old, current = Reader(), Reader()
     old._owner = current._owner = SHARED_OWNER

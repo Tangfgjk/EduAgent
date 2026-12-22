@@ -12,12 +12,12 @@ from typing import Any
 
 import pytest
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager, _reconcile_embedding_flags
-from deeptutor.services.embedding.config import EmbeddingConfig
-from deeptutor.services.rag.embedding_signature import signature_from_config
-from deeptutor.services.rag.pipelines.lightrag import config, engine, indexing_policy, storage
-from deeptutor.services.rag.pipelines.lightrag import pipeline as pipeline_module
-from deeptutor.services.rag.pipelines.lightrag.pipeline import BatchOutcome, LightRagPipeline
+from wenjin.knowledge.manager import KnowledgeBaseManager, _reconcile_embedding_flags
+from wenjin.services.embedding.config import EmbeddingConfig
+from wenjin.services.rag.embedding_signature import signature_from_config
+from wenjin.services.rag.pipelines.lightrag import config, engine, indexing_policy, storage
+from wenjin.services.rag.pipelines.lightrag import pipeline as pipeline_module
+from wenjin.services.rag.pipelines.lightrag.pipeline import BatchOutcome, LightRagPipeline
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def embedding(monkeypatch: pytest.MonkeyPatch) -> EmbeddingConfig:
     cfg = EmbeddingConfig(
         model="embed-original", dim=3, base_url="https://embedding.test/v1", api_key="test-key"
     )
-    monkeypatch.setattr("deeptutor.services.embedding.get_embedding_config", lambda: cfg)
+    monkeypatch.setattr("wenjin.services.embedding.get_embedding_config", lambda: cfg)
     monkeypatch.setattr(engine, "installed_version", lambda: "1.5.7rc2")
     return cfg
 
@@ -47,8 +47,8 @@ def _published(root: Path) -> None:
 
 
 def _pipeline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> LightRagPipeline:
-    from deeptutor.services.embedding import get_embedding_config
-    from deeptutor.services.rag.pipelines.lightrag import roles
+    from wenjin.services.embedding import get_embedding_config
+    from wenjin.services.rag.pipelines.lightrag import roles
 
     pipeline = LightRagPipeline(str(tmp_path))
     monkeypatch.setattr(pipeline, "_ensure_available", lambda: None)
@@ -238,7 +238,7 @@ def test_adapter_calls_captured_config_and_preserves_query_role(
             calls.append((self.config.model, texts, input_type))
             return [[1.0, 2.0, 3.0]]
 
-    monkeypatch.setattr("deeptutor.services.embedding.client.EmbeddingClient", Client)
+    monkeypatch.setattr("wenjin.services.embedding.client.EmbeddingClient", Client)
     adapter = config.build_embedding_func(embedding_config=original)
     original.model = "mutated-input"
     asyncio.run(adapter(["question"], context="query"))
@@ -254,7 +254,7 @@ def test_manager_surfaces_old_current_identity_and_ignores_llm_default(
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     manager.config["knowledge_bases"]["kb"] = {"rag_provider": "lightrag", "status": "ready"}
     monkeypatch.setattr(
-        "deeptutor.services.config.load_lightrag_settings",
+        "wenjin.services.config.load_lightrag_settings",
         lambda: {"llm_profile_id": "different", "llm_model_id": "different"},
     )
     assert not _reconcile_embedding_flags(manager.config["knowledge_bases"], tmp_path)

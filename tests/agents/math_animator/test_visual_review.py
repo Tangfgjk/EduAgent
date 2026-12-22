@@ -4,11 +4,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.agents.math_animator.agents.visual_review_agent import VisualReviewAgent
-from deeptutor.agents.math_animator.models import GeneratedCode, RenderResult, VisualReviewResult
-from deeptutor.agents.math_animator.pipeline import MathAnimatorPipeline
-from deeptutor.agents.math_animator.request_config import MathAnimatorRequestConfig
-from deeptutor.core.context import Attachment
+from wenjin.agents.math_animator.agents.visual_review_agent import VisualReviewAgent
+from wenjin.agents.math_animator.models import GeneratedCode, RenderResult, VisualReviewResult
+from wenjin.agents.math_animator.pipeline import MathAnimatorPipeline
+from wenjin.agents.math_animator.request_config import MathAnimatorRequestConfig
+from wenjin.core.context import Attachment
 
 
 @pytest.mark.asyncio
@@ -36,9 +36,9 @@ async def test_pipeline_only_reviews_when_enabled(monkeypatch, enabled) -> None:
         ]
     )
     repair = AsyncMock(return_value=GeneratedCode(code="# repaired"))
-    monkeypatch.setattr("deeptutor.agents.math_animator.pipeline.ManimRenderService", Renderer)
+    monkeypatch.setattr("wenjin.agents.math_animator.pipeline.ManimRenderService", Renderer)
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.pipeline.VisualReviewService.build_attachments", frames
+        "wenjin.agents.math_animator.pipeline.VisualReviewService.build_attachments", frames
     )
     monkeypatch.setattr(VisualReviewAgent, "process", review)
     monkeypatch.setattr(pipeline.code_agent, "repair", repair)
@@ -74,7 +74,7 @@ async def test_review_skips_without_frames_or_vision_model(monkeypatch, has_fram
     provider = AsyncMock(side_effect=AssertionError("Skipped review must not call a model"))
     monkeypatch.setattr(agent, "stream_llm", provider)
     monkeypatch.setattr(
-        "deeptutor.agents.math_animator.agents.visual_review_agent.supports_vision",
+        "wenjin.agents.math_animator.agents.visual_review_agent.supports_vision",
         lambda *args: False,
     )
     result = await agent.process(

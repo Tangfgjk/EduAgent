@@ -17,7 +17,7 @@ export default function ThemeScript() {
   const themeScript = `
     (function() {
       try {
-        const stored = localStorage.getItem('deeptutor-theme');
+        const stored = localStorage.getItem('wenjin-theme');
 
         document.documentElement.classList.remove('dark', 'theme-glass', 'theme-snow');
 

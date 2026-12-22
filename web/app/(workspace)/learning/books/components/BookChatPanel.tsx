@@ -127,7 +127,7 @@ export default function BookChatPanel({
     useImeComposing();
 
   useEffect(() => {
-    const raw = browserStorage.readRaw("local", "deeptutor.bookChat.width");
+    const raw = browserStorage.readRaw("local", "wenjin.bookChat.width");
     const parsed = Number(raw);
     if (Number.isFinite(parsed) && parsed >= 300 && parsed <= 720) {
       // Hydrate persisted panel width after the SSR-safe default render.
@@ -137,7 +137,7 @@ export default function BookChatPanel({
   }, []);
 
   useEffect(() => {
-    browserStorage.writeRaw("local", "deeptutor.bookChat.width", String(width));
+    browserStorage.writeRaw("local", "wenjin.bookChat.width", String(width));
   }, [width]);
 
   useEffect(() => {
@@ -424,7 +424,7 @@ export default function BookChatPanel({
 
   return (
     <aside
-      className="relative flex h-full shrink-0 flex-col bg-[rgb(var(--dt-ink,55_53_47)/0.022)]"
+      className="relative flex h-full shrink-0 flex-col bg-[rgb(var(--wj-ink,55_53_47)/0.022)]"
       style={{ width }}
     >
       <div className="absolute inset-y-0 left-0 z-10 flex w-2">
@@ -571,7 +571,7 @@ export default function BookChatPanel({
             {attachments.map((attachment, index) => (
               <span
                 key={`${attachment.filename}-${index}`}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[var(--background)] px-2 py-1 text-[11px] text-[var(--foreground)] shadow-[0_0_0_1px_rgb(var(--dt-ink,55_53_47)/0.08)]"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-[var(--background)] px-2 py-1 text-[11px] text-[var(--foreground)] shadow-[0_0_0_1px_rgb(var(--wj-ink,55_53_47)/0.08)]"
               >
                 <FileText className="h-3 w-3 shrink-0 text-[var(--muted-foreground)]" />
                 <span className="truncate">{attachment.filename}</span>
@@ -591,7 +591,7 @@ export default function BookChatPanel({
         {attachmentError && (
           <div className="mb-2 text-[11px] text-red-500">{attachmentError}</div>
         )}
-        <div className="dt-soft-input flex items-end gap-2 rounded-2xl bg-[var(--background)] px-2 py-2">
+        <div className="wj-soft-input flex items-end gap-2 rounded-2xl bg-[var(--background)] px-2 py-2">
           <Tooltip label={t("Attach files")}>
             <button
               type="button"

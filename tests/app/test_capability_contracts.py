@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from deeptutor.app import DeepTutorApp
+from wenjin.app import WenjinApp
 
 
 def test_single_capability_contract_serializes_availability() -> None:
-    contract = DeepTutorApp().get_capability_contract("chat")
+    contract = WenjinApp().get_capability_contract("chat")
 
     assert contract["name"] == "chat"
     assert contract["availability"] == {
@@ -24,7 +24,7 @@ def test_single_capability_contract_serializes_availability() -> None:
 def test_capability_list_preserves_optional_install_hint(
     monkeypatch: pytest.MonkeyPatch, manim_available: bool
 ) -> None:
-    from deeptutor.modules import catalog
+    from wenjin.modules import catalog
 
     original_statuses = catalog.module_statuses
 
@@ -37,7 +37,7 @@ def test_capability_list_preserves_optional_install_hint(
         return rows
 
     monkeypatch.setattr(catalog, "module_statuses", statuses)
-    contracts = DeepTutorApp().get_capability_contracts()
+    contracts = WenjinApp().get_capability_contracts()
     by_name = {contract["name"]: contract for contract in json.loads(json.dumps(contracts))}
 
     assert by_name["chat"]["availability"]["available"] is True

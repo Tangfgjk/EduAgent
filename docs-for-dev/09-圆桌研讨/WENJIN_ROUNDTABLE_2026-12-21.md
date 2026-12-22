@@ -19,7 +19,7 @@
 ## 后端 API 与持久化
 
 - **持久化表**：PostgreSQL `wenjin_roundtables`（按 `(scope, project, id)` 隔离，附带 `(scope, project, create_request_id)` 唯一索引保障创建幂等；`FOR UPDATE SKIP LOCKED` + `lease`/`token` 并发控制）。PostgreSQL 未配置时圆桌接口显式返回 HTTP `503`。
-- **接口前缀**：`/api/mastery-paths/topics/{path_id}/roundtables`（定义于 `deeptutor/api/routers/mastery_path.py`，路由索引由 `scripts/build_router_index.py` 同步）：
+- **接口前缀**：`/api/mastery-paths/topics/{path_id}/roundtables`（定义于 `wenjin/api/routers/mastery_path.py`，路由索引由 `scripts/build_router_index.py` 同步）：
   - `GET /inquiry/catalog`：只读返回项目探究任务与作品版本元数据（不返回 AI 生成作品正文，也不触发 `inquiry.help_exposed` / `assistance_used` 副作用）。
   - `GET /roundtables/recommend`：只读结合知识点类型与事实性诊断证据推荐 2–3 个封闭席位及理由（零写入副作用）。
   - `GET /roundtables`：列出本项目最近 30 场圆桌摘要（与详情统一实时校验 `stale` 与有效状态）。
@@ -34,9 +34,9 @@
 
 ## 处理边界与不变量
 
-- **严格证据隔离**：圆桌过程、席位发言与结论卡永不写入 `learning_evidence`、`quiz_attempts`、个人 BKT 训练集或 RSI 策略评估池；诊断中心（`deeptutor/learning/diagnostic_datasets.py` 与 `web/components/learning/DiagnosisCenter.tsx`）仅在独立的只读区块 `roundtable_activity` 与观察性复盘汇总 `roundtable_effectiveness` 中对照圆桌前后的独立核查结果（`pre_check_result` / `post_check_result` / `outcome_signal`），不触碰 `rows`、`quality` 或 RSI 策略晋升状态。
+- **严格证据隔离**：圆桌过程、席位发言与结论卡永不写入 `learning_evidence`、`quiz_attempts`、个人 BKT 训练集或 RSI 策略评估池；诊断中心（`wenjin/learning/diagnostic_datasets.py` 与 `web/components/learning/DiagnosisCenter.tsx`）仅在独立的只读区块 `roundtable_activity` 与观察性复盘汇总 `roundtable_effectiveness` 中对照圆桌前后的独立核查结果（`pre_check_result` / `post_check_result` / `outcome_signal`），不触碰 `rows`、`quality` 或 RSI 策略晋升状态。
 - **账号与模型边界**：所有圆桌与审校调用均在 `_owner_context` 中使用当前登录用户自配模型（`get_llm_config()`）；双账号即使使用相同 `path_id` 也无法互相查看、订阅、插话、控制、结题或带入陪学。
-- **资料溯源与失效保护**：复用 `deeptutor/learning/chapter_sources.py` 的工作区资料检索与 `source_signature` 指纹。资料或锚定知识点变更后，详情、历史列表、陪学接续（`roundtable` / `roundtable_context`）与诊断活动摘要统一识别 `stale`，阻断继续送模并将失效圆桌从津津陪学上下文中自动排除；无上传资料项目标记 `topic_only` 并禁止伪造 `source_ids`。
+- **资料溯源与失效保护**：复用 `wenjin/learning/chapter_sources.py` 的工作区资料检索与 `source_signature` 指纹。资料或锚定知识点变更后，详情、历史列表、陪学接续（`roundtable` / `roundtable_context`）与诊断活动摘要统一识别 `stale`，阻断继续送模并将失效圆桌从津津陪学上下文中自动排除；无上传资料项目标记 `topic_only` 并禁止伪造 `source_ids`。
 - **资源上限**：单项目最多 30 场圆桌，单工作区最多 3 场并发运行/审校中圆桌，单场最多 30 条 AI 席位发言与 24 条学生插话；常规单步模型超时 110 秒，结题审校超时 180 秒，租约 240 秒，失败后保留历史发言并允许手动重试（已发出的单步请求可能仍产生模型计费）。
 
 ## 回归验证入口
@@ -45,7 +45,7 @@
 
 ```powershell
 # 后端代码风格检查
-.\.venv\Scripts\ruff.exe check deeptutor\learning\inquiry.py deeptutor\learning\roundtable.py deeptutor\learning\project_continuity.py deeptutor\learning\diagnostic_datasets.py deeptutor\api\main.py deeptutor\api\routers\mastery_path.py tests\capabilities\test_roundtable.py tests\multi_user\test_roundtable_isolation.py
+.\.venv\Scripts\ruff.exe check wenjin\learning\inquiry.py wenjin\learning\roundtable.py wenjin\learning\project_continuity.py wenjin\learning\diagnostic_datasets.py wenjin\api\main.py wenjin\api\routers\mastery_path.py tests\capabilities\test_roundtable.py tests\multi_user\test_roundtable_isolation.py
 
 # 后端圆桌单元测试、PostgreSQL 集成、双账号隔离、路由索引及跨模块回归
 .\.venv\Scripts\pytest.exe -q -rs tests\capabilities\test_roundtable.py tests\multi_user\test_roundtable_isolation.py tests\api\test_router_loader.py tests\capabilities\test_inquiry_workspace.py tests\capabilities\test_learning_projects.py tests\capabilities\test_teach_ai.py tests\capabilities\test_learning_support.py tests\capabilities\test_personal_training.py
@@ -63,5 +63,5 @@ npm.cmd run typecheck
 npm.cmd run test:unit -- tests/roundtable.spec.tsx tests/diagnosis-center.spec.tsx tests/learning-project-state.spec.tsx
 node ./node_modules/typescript/bin/tsc -p tsconfig.node-tests.json
 node -r ./scripts/register-node-test-aliases.cjs --test ./dist/node-tests/tests/learning-routes.test.js ./dist/node-tests/tests/internal-route-contract.test.js
-$env:DEEPTUTOR_NEXT_DIST_DIR = '.next-wenjin-local'; node ./scripts/build.mjs
+$env:WENJIN_NEXT_DIST_DIR = '.next-wenjin-local'; node ./scripts/build.mjs
 ```

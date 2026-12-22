@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from deeptutor.agents.video_lesson.runtime import ASSETS_DIR, KIT_FILES, prepare_workdir, write_page
+from wenjin.agents.video_lesson.runtime import ASSETS_DIR, KIT_FILES, prepare_workdir, write_page
 
 
 def test_shipped_runtime_assets_exist() -> None:
@@ -48,13 +48,13 @@ def test_prepare_workdir_writes_the_voice_module(tmp_path: Path) -> None:
 def test_video_lesson_available_without_docker(monkeypatch) -> None:
     from types import SimpleNamespace
 
-    from deeptutor.app.facade import DeepTutorApp
+    from wenjin.app.facade import WenjinApp
 
     monkeypatch.setattr(
-        "deeptutor.modules.catalog.shutil.which",
+        "wenjin.modules.catalog.shutil.which",
         lambda name: name if name in {"node", "npm"} else None,
     )
     app = SimpleNamespace(resolve_capability=lambda value: value)
-    availability = DeepTutorApp.get_capability_availability(app, "video_lesson")
+    availability = WenjinApp.get_capability_availability(app, "video_lesson")
     assert availability.available
     assert not availability.install_hint

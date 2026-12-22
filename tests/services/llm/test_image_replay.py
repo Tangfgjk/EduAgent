@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from deeptutor.services.llm.image_replay import deduplicate_user_images
+from wenjin.services.llm.image_replay import deduplicate_user_images
 
 
 @pytest.mark.parametrize(

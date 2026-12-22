@@ -13,17 +13,17 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents._shared.tool_composition import (
+from wenjin.agents._shared.tool_composition import (
     AUTO_MOUNTED_TOOLS,
     ToolMountFlags,
     compose_enabled_tools,
 )
-from deeptutor.knowledge.manifest import (
+from wenjin.knowledge.manifest import (
     KB_FILES_DEFAULT_LIMIT,
     KB_FILES_MAX_LIMIT,
     build_manifest,
 )
-from deeptutor.tools.builtin import BUILTIN_TOOL_NAMES, KbFilesTool
+from wenjin.tools.builtin import BUILTIN_TOOL_NAMES, KbFilesTool
 
 _READY = {"rag_provider": "llamaindex", "status": "ready"}
 
@@ -49,7 +49,7 @@ def _stub_resolver(monkeypatch: pytest.MonkeyPatch, kb_dir: Path | None) -> list
         )
 
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_manifest", _resolve, raising=False
+        "wenjin.multi_user.knowledge_access.resolve_kb_manifest", _resolve, raising=False
     )
     return calls
 

@@ -15,29 +15,29 @@ import re
 
 import pytest
 
-from deeptutor.api.routers.quiz_judge import (
+from wenjin.api.routers.quiz_judge import (
     _JUDGE_SYSTEM_PROMPTS,
     SUPPORTED_JUDGE_LANGUAGES,
 )
-from deeptutor.book.export import _LABELS as EXPORT_LABELS
-from deeptutor.book.language import _explicit_language
-from deeptutor.book.overview_copy import _COPY as OVERVIEW_COPY
-from deeptutor.book.overview_copy import REQUIRED_KEYS
-from deeptutor.core.response_languages import SUPPORTED_RESPONSE_LANGUAGES
-from deeptutor.runtime.banner import LABELS, _pick_language, labels_for
-from deeptutor.services.config.launch_settings import (
+from wenjin.book.export import _LABELS as EXPORT_LABELS
+from wenjin.book.language import _explicit_language
+from wenjin.book.overview_copy import _COPY as OVERVIEW_COPY
+from wenjin.book.overview_copy import REQUIRED_KEYS
+from wenjin.core.response_languages import SUPPORTED_RESPONSE_LANGUAGES
+from wenjin.runtime.banner import LABELS, _pick_language, labels_for
+from wenjin.services.config.launch_settings import (
     _normalize_language as _launch_language,
 )
-from deeptutor.services.config.settings_spec import (
+from wenjin.services.config.settings_spec import (
     _LANGUAGE_CHOICES,
     _RESPONSE_LANGUAGE_CHOICES,
 )
-from deeptutor.services.prompt.language import language_directive, language_label
-from deeptutor.services.settings.interface_settings import (
+from wenjin.services.prompt.language import language_directive, language_label
+from wenjin.services.settings.interface_settings import (
     _normalize_language,
     _normalize_response_language,
 )
-from deeptutor.services.voice.options import ISO_LANGUAGES
+from wenjin.services.voice.options import ISO_LANGUAGES
 
 WEB = pathlib.Path(__file__).resolve().parents[2] / "web"
 
@@ -150,7 +150,7 @@ def test_frontend_registers_turkish() -> None:
 
 @pytest.mark.parametrize("raw", ["tr", "tr-TR", "tr_TR", "turkish", "Türkçe"])
 def test_backend_messages_select_turkish(raw: str) -> None:
-    from deeptutor.services.i18n import _parse_language, t
+    from wenjin.services.i18n import _parse_language, t
 
     assert _parse_language(raw) == "tr"
     assert (
@@ -159,7 +159,7 @@ def test_backend_messages_select_turkish(raw: str) -> None:
 
 
 def test_backend_turkish_messages_cover_english_and_preserve_format_fields() -> None:
-    from deeptutor.services.i18n import _MESSAGES
+    from wenjin.services.i18n import _MESSAGES
 
     assert set(_MESSAGES["tr"]) == set(_MESSAGES["en"])
     pattern = re.compile(r"\{[^{}]*\}")

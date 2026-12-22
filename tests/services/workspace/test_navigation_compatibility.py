@@ -5,14 +5,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from deeptutor.api.routers import dashboard, partners
-from deeptutor.book.models import Book
-from deeptutor.book.storage import get_book_storage
-from deeptutor.services.path_service import get_path_service
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import current_workspace_id, workspace_context
 from tests.services.workspace.test_data_scope import account as account
 from tests.services.workspace.test_learning_sources_review import seed_question
+from wenjin.api.routers import dashboard, partners
+from wenjin.book.models import Book
+from wenjin.book.storage import get_book_storage
+from wenjin.services.path_service import get_path_service
+from wenjin.services.session import get_sqlite_session_store
+from wenjin.services.workspace.context import current_workspace_id, workspace_context
 
 
 @pytest.mark.asyncio
@@ -47,8 +47,8 @@ async def test_learning_index_preserves_equal_ids_and_existing_bytes(account):
 
 @pytest.mark.asyncio
 async def test_learning_index_never_reads_disallowed_sources(account, monkeypatch):
-    from deeptutor.api.routers import book, mastery_path, reading
-    from deeptutor.multi_user import learning_access
+    from wenjin.api.routers import book, mastery_path, reading
+    from wenjin.multi_user import learning_access
 
     monkeypatch.setattr(
         learning_access, "current_learning_policy", lambda: {"allowed_surfaces": ["reading"]}
@@ -70,7 +70,7 @@ async def test_learning_index_never_reads_disallowed_sources(account, monkeypatc
 
 @pytest.mark.asyncio
 async def test_partner_index_uses_visible_actor_stores_and_keeps_archives(account, monkeypatch):
-    from deeptutor.services import partner_groups
+    from wenjin.services import partner_groups
 
     rows = [
         {

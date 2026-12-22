@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.path_service import PathService
-from deeptutor.tools.learning_journal_tools import LearningStatusTool, LearningUpdateTool
+from wenjin.services.path_service import PathService
+from wenjin.tools.learning_journal_tools import LearningStatusTool, LearningUpdateTool
 
 
 @pytest.fixture()
 def journal_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PathService:
     service = PathService(workspace_root=tmp_path / "data")
     monkeypatch.setattr(
-        "deeptutor.services.learning_journal.store.get_path_service",
+        "wenjin.services.learning_journal.store.get_path_service",
         lambda: service,
     )
     return service

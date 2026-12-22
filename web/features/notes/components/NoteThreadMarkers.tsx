@@ -112,7 +112,7 @@ export default function NoteThreadMarkers({
     if (!container || !interactive) return
     const move = (event: PointerEvent) => {
       const target = event.target as HTMLElement
-      if (target.closest('.dt-note-orbs, .dt-note-ask-orb')) return
+      if (target.closest('.wj-note-orbs, .wj-note-ask-orb')) return
       // The innermost block under the pointer is the line it means.
       const blockId = target.closest<HTMLElement>('.bn-block-outer')?.dataset.id
       if (!blockId) return
@@ -144,7 +144,7 @@ export default function NoteThreadMarkers({
   const showAsk =
     hoverBlock && !byBlock.has(hoverBlock.blockId) && hoverBlock.blockId !== activeBlockId
   return (
-    <div className="dt-note-thread-layer" aria-hidden={!placements.length && !showAsk}>
+    <div className="wj-note-thread-layer" aria-hidden={!placements.length && !showAsk}>
       {placements.map(({ blockId, top }) => (
         <OrbStack
           key={blockId}
@@ -168,7 +168,7 @@ function AskOrb({ top, onAsk }: { top: number; onAsk: () => void }) {
   const { t } = useTranslation()
   return (
     <button
-      className="dt-note-ask-orb"
+      className="wj-note-ask-orb"
       style={{ top }}
       aria-label={t('Ask Dito about this line')}
       onMouseDown={e => e.preventDefault()}
@@ -221,7 +221,7 @@ function OrbStack({
     <>
       <div
         ref={setAnchor}
-        className="dt-note-orbs"
+        className="wj-note-orbs"
         style={{ top }}
         data-open={open || undefined}
         data-running={running || undefined}
@@ -233,7 +233,7 @@ function OrbStack({
           <button
             key={thread.session_id}
             data-thread-orb={thread.session_id}
-            className="dt-note-orb"
+            className="wj-note-orb"
             data-state={thread.state}
             data-active={thread.session_id === activeSessionId || undefined}
             aria-label={`${t('Open conversation')}: ${thread.label}`}
@@ -241,7 +241,7 @@ function OrbStack({
             onClick={() => onOpen(thread.session_id)}
           />
         ))}
-        {hidden > 0 && <span className="dt-note-orb-more">+{hidden}</span>}
+        {hidden > 0 && <span className="wj-note-orb-more">+{hidden}</span>}
       </div>
       {hover &&
         interactive &&
@@ -290,7 +290,7 @@ function ThreadPreview({
   const flip = below + 220 > window.innerHeight
   return (
     <div
-      className="dt-popover dt-note-thread-preview"
+      className="wj-popover wj-note-thread-preview"
       role="dialog"
       aria-label={t('Conversations on this line')}
       style={{
@@ -302,19 +302,19 @@ function ThreadPreview({
       onPointerLeave={onLeave}
     >
       {[...threads].reverse().map(thread => (
-        <div key={thread.session_id} className="dt-note-thread-row" data-state={thread.state}>
-          <button className="dt-note-thread-row-main" onClick={() => onOpen(thread.session_id)}>
-            <span className="dt-note-thread-row-head">
-              <span className="dt-note-orb is-static" data-state={thread.state} aria-hidden />
+        <div key={thread.session_id} className="wj-note-thread-row" data-state={thread.state}>
+          <button className="wj-note-thread-row-main" onClick={() => onOpen(thread.session_id)}>
+            <span className="wj-note-thread-row-head">
+              <span className="wj-note-orb is-static" data-state={thread.state} aria-hidden />
               <strong>{thread.label}</strong>
               <time>{stateLabel(thread, t) || relativeTime(thread.updated_at, i18n.language)}</time>
             </span>
             {thread.last_message && (
-              <span className="dt-note-thread-row-body">{thread.last_message}</span>
+              <span className="wj-note-thread-row-body">{thread.last_message}</span>
             )}
           </button>
           {confirming === thread.session_id ? (
-            <span className="dt-note-thread-confirm">
+            <span className="wj-note-thread-confirm">
               <button
                 className="is-danger"
                 disabled={deleting === thread.session_id}
@@ -332,7 +332,7 @@ function ThreadPreview({
             </span>
           ) : (
             <button
-              className="dt-note-thread-delete"
+              className="wj-note-thread-delete"
               aria-label={t('Delete conversation')}
               onClick={() => setConfirming(thread.session_id)}
             >

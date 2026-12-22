@@ -8,20 +8,20 @@ import time
 
 import pytest
 
-from deeptutor.services.config.provider_runtime import ResolvedSearchConfig
-from deeptutor.services.search import web_search
-from deeptutor.services.search.source_filter import (
+from wenjin.services.config.provider_runtime import ResolvedSearchConfig
+from wenjin.services.search import web_search
+from wenjin.services.search.source_filter import (
     EDUCATIONAL_TRUSTED_DOMAINS,
     filter_web_search_response,
     settings_from_config,
 )
-from deeptutor.services.search.types import Citation, SearchResult, WebSearchResponse
+from wenjin.services.search.types import Citation, SearchResult, WebSearchResponse
 
 
 @pytest.fixture(autouse=True)
 def _reset_web_risk_cache():
     """Keep the module-level Web Risk TTL cache from leaking between tests."""
-    from deeptutor.services.search import source_filter
+    from wenjin.services.search import source_filter
 
     source_filter._web_risk_cache.clear()
     yield
@@ -80,23 +80,23 @@ def _patch_runtime(
 ) -> None:
     """Pin the resolved config and keep the fallback chain off the real catalog."""
     monkeypatch.setattr(
-        "deeptutor.services.search._get_web_search_config",
+        "wenjin.services.search._get_web_search_config",
         lambda: {"enabled": True, **(config or {})},
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.load_system_settings",
+        "wenjin.services.search.load_system_settings",
         lambda: {"web_search_source_filtering": (config or {}).get("source_filtering", {})},
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.resolve_search_runtime_config",
+        "wenjin.services.search.resolve_search_runtime_config",
         lambda: resolved,
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.search_fallback_candidates",
+        "wenjin.services.search.search_fallback_candidates",
         lambda _provider: list(kwargs.get("candidates", [])),
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.search_provider_credentials",
+        "wenjin.services.search.search_provider_credentials",
         lambda provider: kwargs.get("credentials", {}).get(provider, ("", "")),
     )
 
@@ -167,7 +167,7 @@ def test_web_search_missing_key_falls_back_to_duckduckgo(monkeypatch) -> None:
             proxy="http://127.0.0.1:7890",
         ),
     )
-    monkeypatch.setattr("deeptutor.services.search.get_provider", _fake_get_provider)
+    monkeypatch.setattr("wenjin.services.search.get_provider", _fake_get_provider)
     result = web_search("hello")
     assert captured["provider"] == "duckduckgo"
     assert result["provider"] == "duckduckgo"
@@ -193,7 +193,7 @@ def test_web_search_searxng_uses_base_url(monkeypatch) -> None:
             max_results=4,
         ),
     )
-    monkeypatch.setattr("deeptutor.services.search.get_provider", _fake_get_provider)
+    monkeypatch.setattr("wenjin.services.search.get_provider", _fake_get_provider)
     result = web_search("hello")
     assert captured["provider"] == "searxng"
     assert captured["kwargs"]["base_url"] == "https://searx.example.com"
@@ -219,7 +219,7 @@ def test_web_search_runtime_failure_falls_through_the_chain(monkeypatch) -> None
         candidates=["tavily", "duckduckgo"],
         credentials={"tavily": ("tavily-key", "")},
     )
-    monkeypatch.setattr("deeptutor.services.search.get_provider", _fake_get_provider)
+    monkeypatch.setattr("wenjin.services.search.get_provider", _fake_get_provider)
     result = web_search("hello")
 
     assert [name for name, _ in seen] == ["serper", "tavily"]
@@ -252,7 +252,7 @@ def test_web_search_fallback_drops_request_credentials_for_previous_provider(mon
         candidates=["tavily"],
         credentials={"tavily": ("tavily-key", "https://tavily.example")},
     )
-    monkeypatch.setattr("deeptutor.services.search.get_provider", _fake_get_provider)
+    monkeypatch.setattr("wenjin.services.search.get_provider", _fake_get_provider)
 
     result = web_search(
         "hello",
@@ -279,7 +279,7 @@ def test_web_search_raises_when_every_candidate_fails(monkeypatch) -> None:
         candidates=["duckduckgo"],
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.get_provider",
+        "wenjin.services.search.get_provider",
         lambda name, **kwargs: _FailingProvider(name),
     )
     with pytest.raises(Exception, match="brave: 202 Ratelimit; duckduckgo: 202 Ratelimit"):
@@ -304,7 +304,7 @@ def test_web_search_explicit_provider_uses_its_own_key(monkeypatch) -> None:
         ),
         credentials={"tavily": ("tavily-key", "")},
     )
-    monkeypatch.setattr("deeptutor.services.search.get_provider", _fake_get_provider)
+    monkeypatch.setattr("wenjin.services.search.get_provider", _fake_get_provider)
     web_search("hello", provider="tavily")
     assert captured["provider"] == "tavily"
     assert captured["kwargs"]["api_key"] == "tavily-key"
@@ -401,7 +401,7 @@ def test_web_search_filters_provider_results_before_consolidation(monkeypatch) -
         },
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.get_provider",
+        "wenjin.services.search.get_provider",
         lambda name, **kwargs: _UnsafeProvider(name),
     )
 
@@ -443,7 +443,7 @@ def test_web_search_consolidates_every_result_the_user_asked_for(monkeypatch) ->
         ),
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.get_provider",
+        "wenjin.services.search.get_provider",
         lambda name, **kwargs: _ManyResultsProvider(name),
     )
 
@@ -491,7 +491,7 @@ def test_web_search_filters_answer_provider_citations_with_renumbering(monkeypat
         },
     )
     monkeypatch.setattr(
-        "deeptutor.services.search.get_provider",
+        "wenjin.services.search.get_provider",
         lambda name, **kwargs: _AnswerProvider(name),
     )
 
@@ -733,7 +733,7 @@ def test_source_filter_moderation_flags_long_reference_truncated_on_whitespace()
 
 def test_settings_from_config_defaults_and_educational_flag(monkeypatch) -> None:
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("WENJIN_OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("GOOGLE_WEB_RISK_API_KEY", raising=False)
     monkeypatch.delenv("WEB_RISK_API_KEY", raising=False)
 
@@ -878,7 +878,7 @@ def test_source_filter_web_risk_requires_key_and_skips_earlier_rejections() -> N
 
 
 def test_source_filter_web_risk_caches_lookups() -> None:
-    from deeptutor.services.search import source_filter
+    from wenjin.services.search import source_filter
 
     source_filter._web_risk_cache.clear()
 
@@ -923,7 +923,7 @@ def test_source_filter_web_risk_caches_lookups() -> None:
 
 
 def test_web_risk_batch_has_one_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.search import source_filter
+    from wenjin.services.search import source_filter
 
     monkeypatch.setattr(source_filter, "_WEB_RISK_BATCH_TIMEOUT_S", 0.05)
 
@@ -939,7 +939,7 @@ def test_web_risk_batch_has_one_deadline(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_concurrent_web_risk_calls_share_inflight_lookup() -> None:
-    from deeptutor.services.search import source_filter
+    from wenjin.services.search import source_filter
 
     started = threading.Event()
     release = threading.Event()

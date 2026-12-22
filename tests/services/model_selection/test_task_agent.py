@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from deeptutor.services.config import model_catalog, provider_runtime
-from deeptutor.services.model_selection import runtime, tasks
-from deeptutor.services.model_selection.task_agent import task_model_agent
+from wenjin.services.config import model_catalog, provider_runtime
+from wenjin.services.model_selection import runtime, tasks
+from wenjin.services.model_selection.task_agent import task_model_agent
 
 
 class _Agent:

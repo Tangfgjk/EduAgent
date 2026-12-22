@@ -27,7 +27,7 @@ test("session search sends a literal bounded query and pagination", async () => 
       50,
       controller.signal,
     );
-    const url = new URL(capturedUrl, "http://deeptutor.local");
+    const url = new URL(capturedUrl, "http://wenjin.local");
     assert.equal(url.pathname, "/api/sessions/search");
     assert.equal(url.searchParams.get("q"), "100%_literal");
     assert.equal(url.searchParams.get("limit"), "25");
@@ -43,7 +43,7 @@ test("history search fetches every result page of the current workspace", async 
   const original = globalThis.fetch;
   const urls: string[] = [];
   (globalThis as { fetch: typeof fetch }).fetch = async (input) => {
-    const url = new URL(String(input), "http://deeptutor.local");
+    const url = new URL(String(input), "http://wenjin.local");
     urls.push(url.pathname + url.search);
     const offset = Number(url.searchParams.get("offset"));
     const count = offset === 0 ? 100 : 50;
@@ -73,13 +73,13 @@ test("history search fetches every result page of the current workspace", async 
     assert.equal(urls.length, 2);
     // Search stays inside the current workspace.
     assert.equal(
-      new URL(urls[0], "http://deeptutor.local").searchParams.get(
+      new URL(urls[0], "http://wenjin.local").searchParams.get(
         "all_workspaces",
       ),
       null,
     );
     assert.equal(
-      new URL(urls[1], "http://deeptutor.local").searchParams.get("offset"),
+      new URL(urls[1], "http://wenjin.local").searchParams.get("offset"),
       "100",
     );
   } finally {

@@ -4,18 +4,18 @@ from __future__ import annotations
 
 import json
 
-from deeptutor.core.context import Attachment, UnifiedContext
-from deeptutor.core.errors import (
+from wenjin.core.context import Attachment, UnifiedContext
+from wenjin.core.errors import (
     ConfigurationError,
-    DeepTutorError,
     EnvironmentConfigError,
     LLMContextError,
     LLMServiceError,
     ServiceError,
     ValidationError,
+    WenjinError,
 )
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.trace import (
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.core.trace import (
     build_trace_metadata,
     derive_trace_metadata,
     merge_trace_metadata,
@@ -162,18 +162,18 @@ class TestStreamEvent:
 
 class TestErrors:
     def test_base_error_str_without_details(self) -> None:
-        err = DeepTutorError("boom")
+        err = WenjinError("boom")
         assert str(err) == "boom"
         assert err.details == {}
 
     def test_base_error_str_with_details(self) -> None:
-        err = DeepTutorError("boom", details={"key": "val"})
+        err = WenjinError("boom", details={"key": "val"})
         assert "key" in str(err)
 
     def test_hierarchy(self) -> None:
-        assert issubclass(ConfigurationError, DeepTutorError)
-        assert issubclass(ValidationError, DeepTutorError)
-        assert issubclass(ServiceError, DeepTutorError)
+        assert issubclass(ConfigurationError, WenjinError)
+        assert issubclass(ValidationError, WenjinError)
+        assert issubclass(ServiceError, WenjinError)
         assert issubclass(LLMServiceError, ServiceError)
         assert issubclass(LLMContextError, LLMServiceError)
         assert issubclass(EnvironmentConfigError, ConfigurationError)

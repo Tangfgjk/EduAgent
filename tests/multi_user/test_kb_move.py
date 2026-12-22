@@ -10,15 +10,15 @@ from types import SimpleNamespace
 from fastapi import BackgroundTasks, UploadFile
 import pytest
 
-from deeptutor.multi_user.knowledge_access import (
+from wenjin.multi_user.knowledge_access import (
     current_kb_manager,
     list_visible_knowledge_bases,
     resolve_kb,
 )
-from deeptutor.services.workspace import ContentWorkspaceService, WorkspaceError
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.services.workspace.kb_move import move_kb, preview_kb_move
-from deeptutor.services.workspace.knowledge import qualified_kb_id
+from wenjin.services.workspace import ContentWorkspaceService, WorkspaceError
+from wenjin.services.workspace.context import workspace_context
+from wenjin.services.workspace.kb_move import move_kb, preview_kb_move
+from wenjin.services.workspace.knowledge import qualified_kb_id
 
 
 def _make_kb(name: str, marker: bytes) -> None:
@@ -111,7 +111,7 @@ def test_move_reports_name_conflict_without_touching_either_catalog(as_user):
 
 
 def test_failed_publish_restores_source_destination_and_assignment(as_user, monkeypatch):
-    from deeptutor.services.workspace import kb_move
+    from wenjin.services.workspace import kb_move
 
     with as_user("alice"):
         _make_kb("atlas", b"source")
@@ -146,7 +146,7 @@ def test_failed_publish_restores_source_destination_and_assignment(as_user, monk
 
 
 def test_legacy_account_selection_redirect_is_private_to_owner(as_user):
-    from deeptutor.core.errors import AccessError
+    from wenjin.core.errors import AccessError
 
     with as_user("alice"):
         _make_kb("atlas", b"source")
@@ -242,7 +242,7 @@ def test_moved_away_name_cannot_be_registered_by_connected_providers(as_user, tm
 
 
 def test_marginnote_move_is_blocked_before_synced_database_is_lost(as_user):
-    from deeptutor.capabilities.marginnote4.store import default_db_path
+    from wenjin.capabilities.marginnote4.store import default_db_path
 
     with as_user("alice"):
         current_kb_manager().register_connected_entry("notes", {"type": "marginnote4"})
@@ -265,9 +265,9 @@ def test_moved_llamaindex_retrieval_keeps_citations_and_images(as_user, monkeypa
     from llama_index.core.embeddings import MockEmbedding
     from llama_index.core.schema import ImageNode, TextNode
 
-    from deeptutor.services.path_service import get_path_service
-    from deeptutor.services.rag.pipelines.llamaindex import storage
-    from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+    from wenjin.services.path_service import get_path_service
+    from wenjin.services.rag.pipelines.llamaindex import storage
+    from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
 
     monkeypatch.setattr(Settings, "_embed_model", MockEmbedding(embed_dim=8))
     with as_user("alice"):
@@ -315,7 +315,7 @@ def test_moved_llamaindex_retrieval_keeps_citations_and_images(as_user, monkeypa
 
 @pytest.mark.asyncio
 async def test_moved_lightrag_search_opens_published_native_workspace(as_user, monkeypatch):
-    from deeptutor.services.rag.pipelines.lightrag import engine, pipeline, storage
+    from wenjin.services.rag.pipelines.lightrag import engine, pipeline, storage
 
     with as_user("alice"):
         _make_kb("atlas", b"source")
@@ -382,11 +382,11 @@ async def test_moved_lightrag_search_opens_published_native_workspace(as_user, m
             monkeypatch.setattr(engine, "query_with_sources", fake_query)
             monkeypatch.setattr(storage, "require_compatible_embedding", lambda *_args: None)
             monkeypatch.setattr(
-                "deeptutor.services.rag.pipelines.lightrag.roles.resolve_query_roles",
+                "wenjin.services.rag.pipelines.lightrag.roles.resolve_query_roles",
                 lambda: {},
             )
             monkeypatch.setattr(
-                "deeptutor.services.embedding.get_embedding_config", lambda: object()
+                "wenjin.services.embedding.get_embedding_config", lambda: object()
             )
             rag_pipeline = pipeline.LightRagPipeline(kb_base_dir=str(target_root.parent))
             monkeypatch.setattr(rag_pipeline, "_ensure_available", lambda: None)
@@ -397,11 +397,11 @@ async def test_moved_lightrag_search_opens_published_native_workspace(as_user, m
 
 @pytest.mark.asyncio
 async def test_create_destination_overrides_library_scope(as_user, monkeypatch):
-    from deeptutor.services import config
+    from wenjin.services import config
 
     monkeypatch.setattr(config, "load_config_with_main", lambda *_args: {})
-    from deeptutor.api.routers import knowledge
-    from deeptutor.services.workspace.knowledge import library_request
+    from wenjin.api.routers import knowledge
+    from wenjin.services.workspace.knowledge import library_request
 
     with as_user("alice"):
         destination = ContentWorkspaceService().create_workspace("Research")["workspace_id"]
@@ -435,13 +435,13 @@ async def test_create_destination_overrides_library_scope(as_user, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_uploaded_create_background_task_keeps_destination_scope(as_user, monkeypatch):
-    from deeptutor.services import config
+    from wenjin.services import config
 
     monkeypatch.setattr(config, "load_config_with_main", lambda *_args: {})
-    from deeptutor.api.routers import knowledge
-    from deeptutor.knowledge.initializer import KnowledgeBaseInitializer
-    from deeptutor.services.config import get_kb_config_service
-    from deeptutor.services.workspace.knowledge import library_request
+    from wenjin.api.routers import knowledge
+    from wenjin.knowledge.initializer import KnowledgeBaseInitializer
+    from wenjin.services.config import get_kb_config_service
+    from wenjin.services.workspace.knowledge import library_request
 
     with as_user("alice"):
         destination = ContentWorkspaceService().create_workspace("Research")["workspace_id"]
@@ -496,12 +496,12 @@ async def test_uploaded_create_background_task_keeps_destination_scope(as_user, 
 
 @pytest.mark.asyncio
 async def test_upload_to_moved_kb_background_task_uses_its_storage_scope(as_user, monkeypatch):
-    from deeptutor.services import config
+    from wenjin.services import config
 
     monkeypatch.setattr(config, "load_config_with_main", lambda *_args: {})
-    from deeptutor.api.routers import knowledge
-    from deeptutor.services.config import get_kb_config_service
-    from deeptutor.services.workspace.knowledge import library_request
+    from wenjin.api.routers import knowledge
+    from wenjin.services.config import get_kb_config_service
+    from wenjin.services.workspace.knowledge import library_request
 
     with as_user("alice"):
         _make_kb("atlas", b"original")

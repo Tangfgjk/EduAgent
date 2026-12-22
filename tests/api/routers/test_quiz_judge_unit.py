@@ -1,6 +1,6 @@
 """Unit tests for the quiz-judge WebSocket router.
 
-``deeptutor/api/routers/quiz_judge.py`` previously had little line coverage:
+``wenjin/api/routers/quiz_judge.py`` previously had little line coverage:
 judge prompt assembly, image mime handling, and the WS
 judging loop (including disconnect cleanup) were essentially untested.
 
@@ -25,8 +25,8 @@ from fastapi import FastAPI, WebSocketDisconnect
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api.routers import auth, quiz_judge
-from deeptutor.api.routers.quiz_judge import (
+from wenjin.api.routers import auth, quiz_judge
+from wenjin.api.routers.quiz_judge import (
     _JUDGE_SYSTEM_PROMPTS,
     SUPPORTED_JUDGE_LANGUAGES,
     _build_judge_user_prompt,
@@ -123,7 +123,7 @@ class _InvalidJsonSocket(_FakeJudgeSocket):
 
 
 def _raising_reset(monkeypatch) -> MagicMock:
-    from deeptutor.multi_user import context
+    from wenjin.multi_user import context
 
     spy = MagicMock(side_effect=RuntimeError("reset boom"))
     monkeypatch.setattr(context, "reset_current_user", spy)
@@ -133,7 +133,7 @@ def _raising_reset(monkeypatch) -> MagicMock:
 @pytest.fixture
 def reset_spy(monkeypatch) -> MagicMock:
     """Spy on the user-context cleanup the handler must run on exit."""
-    from deeptutor.multi_user import context
+    from wenjin.multi_user import context
 
     spy = MagicMock()
     monkeypatch.setattr(context, "reset_current_user", spy)
@@ -153,7 +153,7 @@ def ws_token(monkeypatch):
 
 @pytest.fixture
 def fake_attachment_store(monkeypatch) -> MagicMock:
-    from deeptutor.services import storage
+    from wenjin.services import storage
 
     store = MagicMock()
     store.resolve_path = MagicMock(return_value=None)
@@ -164,8 +164,8 @@ def fake_attachment_store(monkeypatch) -> MagicMock:
 @pytest.fixture
 def llm_vision(monkeypatch):
     """Pin the LLM binding/model and vision capability deterministically."""
-    from deeptutor.services.llm import capabilities
-    from deeptutor.services.llm import config as llm_config_mod
+    from wenjin.services.llm import capabilities
+    from wenjin.services.llm import config as llm_config_mod
 
     def _install(supports: bool) -> None:
         monkeypatch.setattr(

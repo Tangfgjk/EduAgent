@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.models import (
+from wenjin.book.engine import BookEngine
+from wenjin.book.models import (
     Block,
     BlockStatus,
     BlockType,

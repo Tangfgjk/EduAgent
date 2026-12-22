@@ -1,4 +1,4 @@
-"""Linking a chat-channel account to a DeepTutor account.
+"""Linking a chat-channel account to a Wenjin account.
 
 The point of a link is that a channel message stops being anonymous: it lands
 in the sender's own thread pool instead of the partner's shared one, and the
@@ -11,13 +11,13 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from deeptutor.partners.bus.events import InboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.services.partners import links
-from deeptutor.services.partners.interaction import session_store_for
-from deeptutor.services.partners.manager import PartnerConfig
-from deeptutor.services.partners.runtime import PartnerRunner
 from tests.services.partners.scripts import finish
+from wenjin.partners.bus.events import InboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.services.partners import links
+from wenjin.services.partners.interaction import session_store_for
+from wenjin.services.partners.manager import PartnerConfig
+from wenjin.services.partners.runtime import PartnerRunner
 
 
 @pytest.fixture
@@ -30,8 +30,8 @@ def alice(partners_root):
     make "her private history" and "the shared pool" the same directory, and
     every assertion that they differ would pass or fail on account order.
     """
-    from deeptutor.multi_user import identity
-    from deeptutor.services.partners.interaction import actor_for_account
+    from wenjin.multi_user import identity
+    from wenjin.services.partners.interaction import actor_for_account
 
     identity.save_user("root", "hash", "admin")
     record = identity.save_user("alice", "hash", "user")
@@ -149,7 +149,7 @@ def _group(content: str = "hello", *, sender: str = "90210") -> InboundMessage:
 async def test_a_linked_sender_gets_their_own_private_history(
     partners_root, fake_orchestrator, alice
 ):
-    from deeptutor.services.partners.manager import PartnerConfig
+    from wenjin.services.partners.manager import PartnerConfig
 
     fake_orchestrator.script = finish("ok")
     runner = PartnerRunner("ada", PartnerConfig(name="Ada"), MessageBus())
@@ -168,7 +168,7 @@ async def test_a_linked_sender_gets_their_own_private_history(
 
 @pytest.mark.asyncio
 async def test_an_unlinked_sender_stays_in_the_shared_pool(partners_root, fake_orchestrator):
-    from deeptutor.services.partners.manager import PartnerConfig
+    from wenjin.services.partners.manager import PartnerConfig
 
     fake_orchestrator.script = finish("ok")
     runner = PartnerRunner("ada", PartnerConfig(name="Ada"), MessageBus())
@@ -185,7 +185,7 @@ async def test_an_unlinked_sender_stays_in_the_shared_pool(partners_root, fake_o
 async def test_group_traffic_stays_shared_even_from_a_linked_sender(
     partners_root, fake_orchestrator, alice
 ):
-    from deeptutor.services.partners.manager import PartnerConfig
+    from wenjin.services.partners.manager import PartnerConfig
 
     fake_orchestrator.script = finish("ok")
     runner = PartnerRunner("ada", PartnerConfig(name="Ada"), MessageBus())
@@ -202,7 +202,7 @@ async def test_group_traffic_stays_shared_even_from_a_linked_sender(
 
 @pytest.mark.asyncio
 async def test_link_command_binds_the_sender_mid_conversation(partners_root, fake_orchestrator):
-    from deeptutor.multi_user import identity
+    from wenjin.multi_user import identity
 
     identity.save_user("alice", "hash", "user")
     user_id = identity.get_user("alice")["id"]
@@ -228,7 +228,7 @@ async def test_link_command_refuses_a_group_chat(partners_root, fake_orchestrato
 
 @pytest.mark.asyncio
 async def test_a_deleted_account_does_not_speak_for_anyone(partners_root, fake_orchestrator):
-    from deeptutor.services.partners.manager import PartnerConfig
+    from wenjin.services.partners.manager import PartnerConfig
 
     fake_orchestrator.script = finish("ok")
     runner = PartnerRunner("ada", PartnerConfig(name="Ada"), MessageBus())

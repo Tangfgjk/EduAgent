@@ -9,13 +9,13 @@ import sys
 
 import pytest
 
-from deeptutor.runtime.isolated_worker import (
+from wenjin.runtime.isolated_worker import (
     IsolatedWorkerError,
     IsolatedWorkerTimeout,
     run_in_isolated_process,
     run_in_isolated_process_sync,
 )
-from deeptutor.utils.document_extractor import (
+from wenjin.utils.document_extractor import (
     EmptyDocumentError,
     extract_text_from_path_isolated,
 )
@@ -63,13 +63,13 @@ def test_child_allocation_does_not_raise_parent_rss_plateau() -> None:
     probe = """
 import gc
 import psutil
-from deeptutor.runtime.isolated_worker import run_in_isolated_process_sync
+from wenjin.runtime.isolated_worker import run_in_isolated_process_sync
 
 process = psutil.Process()
 before = process.memory_info().rss
 for _ in range(3):
     result = run_in_isolated_process_sync(
-        "deeptutor.runtime.worker_tasks:test_allocate_bytes",
+        "wenjin.runtime.worker_tasks:test_allocate_bytes",
         64 * 1024 * 1024,
         timeout=10,
     )
@@ -91,7 +91,7 @@ print(process.memory_info().rss - before)
 
 
 def test_text_only_parser_writes_result_from_worker(tmp_path: Path) -> None:
-    from deeptutor.services.parsing.engines.text_only.engine import TextOnlyParser
+    from wenjin.services.parsing.engines.text_only.engine import TextOnlyParser
 
     source = tmp_path / "source.txt"
     source.write_text("isolated parser output", encoding="utf-8")

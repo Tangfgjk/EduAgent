@@ -155,7 +155,7 @@ export function ReadingFolderPage({ folderId }: { folderId: string }) {
       <ReadingFolderCrumb id={folderId} label={folder.title} onRename={() => setDialog("edit")} />
       <nav
         aria-label={t("Breadcrumb")}
-        className="dt-section-back flex min-w-0 items-center gap-1 text-[12px] text-[var(--muted-foreground)]"
+        className="wj-section-back flex min-w-0 items-center gap-1 text-[12px] text-[var(--muted-foreground)]"
       >
         <Link
           href={scopedUrl(READING_HOME)}

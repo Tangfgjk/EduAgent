@@ -1,7 +1,7 @@
 """Markdown export — a generated book has to be able to leave the app."""
 
-from deeptutor.book.export import export_filename, render_block, render_book_markdown
-from deeptutor.book.models import (
+from wenjin.book.export import export_filename, render_block, render_book_markdown
+from wenjin.book.models import (
     Block,
     BlockStatus,
     BlockType,
@@ -177,7 +177,7 @@ def test_deep_dive_suggestions_render_as_the_generator_emits_them() -> None:
 
 
 def test_export_filenames_survive_a_latin_1_hostile_title() -> None:
-    from deeptutor.api.utils.http_headers import content_disposition
+    from wenjin.api.utils.http_headers import content_disposition
 
     header = content_disposition(
         export_filename(Book(title="智能体检索增强")), disposition="attachment"

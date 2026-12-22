@@ -7,20 +7,20 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from deeptutor.capabilities.mastery.history import project_mastery_replay
-from deeptutor.capabilities.mastery.memory import MasteryContextBuilder
-from deeptutor.services.session.context_builder import (
+from wenjin.capabilities.mastery.history import project_mastery_replay
+from wenjin.capabilities.mastery.memory import MasteryContextBuilder
+from wenjin.services.session.context_builder import (
     ContextBuilder,
     _ContextSummaryAgent,
     count_tokens,
 )
-from deeptutor.services.session.model_history import normalize_model_turn
+from wenjin.services.session.model_history import normalize_model_turn
 
 
 @pytest.fixture(autouse=True)
 def isolated_agent_settings(monkeypatch):
     # The provider is stubbed below; no installation-local settings are needed.
-    monkeypatch.setattr("deeptutor.agents.base_agent.get_agent_params", lambda _module: {})
+    monkeypatch.setattr("wenjin.agents.base_agent.get_agent_params", lambda _module: {})
 
 
 def records(n=8, padding=2000):
@@ -238,8 +238,8 @@ async def test_complete_json_near_budget_is_not_cut_as_an_incomplete_sentence(mo
 
 @pytest.mark.asyncio
 async def test_provider_truncated_memory_never_advances_watermark_even_if_json_parses(monkeypatch):
-    from deeptutor.capabilities.mastery.memory import archive_id
-    from deeptutor.services.session.model_history import history_groups
+    from wenjin.capabilities.mastery.memory import archive_id
+    from wenjin.services.session.model_history import history_groups
 
     async def stream(_self, **kwargs):
         kwargs["outcome"].finish_reason = "max_tokens"
@@ -279,8 +279,8 @@ async def test_complete_memory_still_has_a_hard_retained_size_limit(monkeypatch)
 
 
 def test_native_manifest_is_not_duplicated_but_deferred_discovery_and_kb_note_survive():
-    from deeptutor.capabilities.mastery.pipeline import MasteryPromptAssembler
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.pipeline import MasteryPromptAssembler
+    from wenjin.core.context import UnifiedContext
 
     assembler = MasteryPromptAssembler(prompts={}, language="hu")
     kwargs = dict(
@@ -299,7 +299,7 @@ def test_native_manifest_is_not_duplicated_but_deferred_discovery_and_kb_note_su
 
 
 def test_turn_factory_uses_tutoring_memory_only_for_tutoring():
-    from deeptutor.services.session.turns.context_assembler import TurnContextAssembler
+    from wenjin.services.session.turns.context_assembler import TurnContextAssembler
 
     assembler = TurnContextAssembler()
     assembler.store = MagicMock()
@@ -309,8 +309,8 @@ def test_turn_factory_uses_tutoring_memory_only_for_tutoring():
 
 @pytest.mark.asyncio
 async def test_actual_store_recall_does_not_expose_sibling_branch(tmp_path):
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-    from deeptutor.tools.builtin import ReadSourceTool
+    from wenjin.services.session.sqlite_store import SQLiteSessionStore
+    from wenjin.tools.builtin import ReadSourceTool
 
     store = SQLiteSessionStore(db_path=tmp_path / "history.db")
     session = await store.create_session()
@@ -356,8 +356,8 @@ async def test_one_oversized_exchange_uses_exact_recall_without_cutting_tool_pai
 
 @pytest.mark.asyncio
 async def test_trailing_memory_snapshot_counts_toward_tutoring_budget():
-    from deeptutor.services.session.context_builder import _count_model_context_tokens
-    from deeptutor.services.session.model_history import summary_snapshot
+    from wenjin.services.session.context_builder import _count_model_context_tokens
+    from wenjin.services.session.model_history import summary_snapshot
 
     rows = records(n=2, padding=1)
     summary = memory(["hs-tutor-2"])
@@ -383,8 +383,8 @@ async def test_reasoning_allowance_does_not_replace_the_retained_memory_budget(
     monkeypatch, configured_limit, saved
 ):
     """A 4k combined reasoning/output cap repeatedly cut off live JSON memory."""
-    from deeptutor.capabilities.mastery.memory import archive_id
-    from deeptutor.services.session.model_history import history_groups
+    from wenjin.capabilities.mastery.memory import archive_id
+    from wenjin.services.session.model_history import history_groups
 
     async def stream(_self, **kwargs):
         kwargs["outcome"].finish_reason = "stop" if kwargs["max_tokens"] >= 5000 else "max_tokens"

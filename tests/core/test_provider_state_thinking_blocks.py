@@ -7,7 +7,7 @@ sending an unsigned one turns a missing signature into a failed request.
 
 from __future__ import annotations
 
-from deeptutor.services.session.provider_response_state import (
+from wenjin.services.session.provider_response_state import (
     MAX_THINKING_BLOCKS,
     normalize_provider_response_state,
 )

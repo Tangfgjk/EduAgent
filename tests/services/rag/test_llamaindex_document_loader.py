@@ -21,7 +21,7 @@ import pytest
 @pytest.fixture(autouse=True)
 def isolated_caption_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Provider stubs must not read or write a persistent workspace cache."""
-    from deeptutor.services.llm import image_caption_cache
+    from wenjin.services.llm import image_caption_cache
 
     monkeypatch.setattr(
         image_caption_cache,
@@ -36,7 +36,7 @@ def _install_stub_parse_service(monkeypatch, results: dict[str, "object"]) -> No
     ``results`` maps a file name to either a ``ParsedDocument`` to return or an
     exception instance to raise (e.g. ``ParserError``).
     """
-    import deeptutor.services.parsing as parsing
+    import wenjin.services.parsing as parsing
 
     class _StubService:
         def parse(self, source_path, **_kwargs):
@@ -53,7 +53,7 @@ def _install_sequential_parse_service(
     outcomes: list["object"],
 ) -> list[tuple[str, str | None]]:
     """Record ``(file_name, engine)`` calls and return one outcome per call."""
-    import deeptutor.services.parsing as parsing
+    import wenjin.services.parsing as parsing
 
     calls: list[tuple[str, str | None]] = []
 
@@ -73,8 +73,8 @@ def test_loader_routes_parser_files_through_active_parse_engine(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -107,9 +107,9 @@ def test_loader_routes_images_through_active_parser_when_supported(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("llama_index.core")
-    import deeptutor.services.parsing as parsing
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    import wenjin.services.parsing as parsing
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -139,9 +139,9 @@ def test_loader_keeps_event_loop_responsive_while_parser_blocks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("llama_index.core")
-    import deeptutor.services.parsing as parsing
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    import wenjin.services.parsing as parsing
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -179,8 +179,8 @@ def test_loader_skips_document_when_active_engine_cannot_parse(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParserError
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.parsing.types import ParserError
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -203,10 +203,10 @@ def test_loader_skips_document_when_active_engine_cannot_parse(
 def test_loader_continues_after_mineru_task_failure(tmp_path, monkeypatch):
     """#1982: a failed CLI document cannot prevent later documents from loading."""
     pytest.importorskip("llama_index.core")
-    from deeptutor.knowledge.indexing_run import IndexingRun
-    from deeptutor.services.parsing.engines.mineru.config import MinerUError
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
+    from wenjin.knowledge.indexing_run import IndexingRun
+    from wenjin.services.parsing.engines.mineru.config import MinerUError
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
 
     failed = tmp_path / "failed.pdf"
     good = tmp_path / "next.docx"
@@ -233,9 +233,9 @@ def test_unusable_pdf_evidence_does_not_abort_other_documents(tmp_path, monkeypa
     """A parser success is not a guarantee that the PDF can supply page evidence."""
     import pymupdf
 
-    from deeptutor.knowledge.indexing_run import IndexingRun
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
+    from wenjin.knowledge.indexing_run import IndexingRun
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
 
     raw = tmp_path / "raw"
     raw.mkdir()
@@ -273,9 +273,9 @@ def test_loader_explains_scanned_pdf_when_parser_yields_images_only(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -329,9 +329,9 @@ def test_loader_falls_back_to_installed_liteparse_for_scanned_pdf(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -366,9 +366,9 @@ def test_loader_reports_scanned_pdf_when_ocr_fallback_is_unavailable(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParsedDocument, ParserError
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.parsing.types import ParsedDocument, ParserError
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -406,9 +406,9 @@ def test_loader_does_not_fallback_when_liteparse_already_ran(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -438,8 +438,8 @@ def test_loader_keeps_generic_empty_warning_for_non_pdf(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import (
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import (
         LlamaIndexDocumentLoader,
     )
 
@@ -464,8 +464,8 @@ def test_loader_indexes_images_extracted_from_parsed_document(
     pytest.importorskip("llama_index.core")
     from llama_index.core.schema import ImageNode
 
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     pdf_path = tmp_path / "paper.pdf"
     pdf_path.write_bytes(b"stub")
@@ -522,7 +522,7 @@ def test_loader_skips_images_when_embedding_provider_is_text_only(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     image_path = tmp_path / "photo.png"
     image_path.write_bytes(b"\x89PNG\r\n")
@@ -551,9 +551,9 @@ def test_loader_embeds_images_with_qwen38_max_vision_capability(
     pytest.importorskip("llama_index.core")
     from llama_index.core.schema import ImageNode
 
-    from deeptutor.services.llm.client import LLMClient
-    from deeptutor.services.llm.config import LLMConfig
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.llm.client import LLMClient
+    from wenjin.services.llm.config import LLMConfig
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     image_path = tmp_path / "photo.png"
     image_path.write_bytes(b"\x89PNG\r\n")
@@ -608,7 +608,7 @@ def test_loader_logs_and_continues_when_image_progress_callback_fails(
     pytest.importorskip("llama_index.core")
     from llama_index.core.schema import ImageNode
 
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     image_paths = []
     for name in ("photo-1.png", "photo-2.png"):
@@ -665,7 +665,7 @@ def test_loader_skips_images_when_llm_is_text_only(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     image_path = tmp_path / "photo.png"
     image_path.write_bytes(b"\x89PNG\r\n")
@@ -694,7 +694,7 @@ def test_loader_skips_images_when_llm_client_is_unavailable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
 
     image_path = tmp_path / "photo.png"
     image_path.write_bytes(b"\x89PNG\r\n")
@@ -725,9 +725,9 @@ def test_loader_falls_back_to_ocr_when_scanned_pdf_has_no_extracted_assets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     pytest.importorskip("llama_index.core")
-    from deeptutor.services.parsing.types import ParsedDocument
-    from deeptutor.services.rag.pipelines.llamaindex import document_loader as loader_module
-    from deeptutor.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
+    from wenjin.services.parsing.types import ParsedDocument
+    from wenjin.services.rag.pipelines.llamaindex import document_loader as loader_module
+    from wenjin.services.rag.pipelines.llamaindex.document_loader import LlamaIndexDocumentLoader
 
     pdf_path = tmp_path / "scan.pdf"
     pdf_path.write_bytes(b"stub")

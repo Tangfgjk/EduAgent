@@ -3,8 +3,8 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from deeptutor.services.llm import metrics
-from deeptutor.services.llm.usage_frame import usage_breakdown
+from wenjin.services.llm import metrics
+from wenjin.services.llm.usage_frame import usage_breakdown
 
 
 def test_provider_cache_dialects():

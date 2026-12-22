@@ -11,9 +11,9 @@ import zipfile
 from pypdf import PdfReader, PdfWriter
 import pytest
 
-from deeptutor.services.parsing.engines.mineru import cloud as mineru_cloud
-from deeptutor.services.parsing.engines.mineru import config as mineru_config
-from deeptutor.services.parsing.engines.mineru.config import (
+from wenjin.services.parsing.engines.mineru import cloud as mineru_cloud
+from wenjin.services.parsing.engines.mineru import config as mineru_config
+from wenjin.services.parsing.engines.mineru.config import (
     MAX_PAGES_PER_PART_CEILING,
     MinerUConfig,
 )
@@ -26,7 +26,7 @@ _SLICING_MARKERS = ("auto-splitting", "parsing part", "merging part")
 
 @pytest.fixture(autouse=True)
 def isolated_checkpoints(tmp_path, monkeypatch):
-    from deeptutor.services.parsing.engines.mineru import checkpoints
+    from wenjin.services.parsing.engines.mineru import checkpoints
 
     monkeypatch.setattr(checkpoints, "checkpoint_root", lambda: tmp_path / "checkpoints")
 
@@ -285,7 +285,7 @@ def test_original_page_indices_include_nested_blocks(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("bad_index", [-1, 2, True, "0", None, 1.5])
 def test_invalid_page_index_does_not_create_ready_checkpoint(tmp_path, monkeypatch, bad_index):
-    from deeptutor.services.parsing.engines.mineru.config import MinerUError
+    from wenjin.services.parsing.engines.mineru.config import MinerUError
 
     pdf = _make_pdf(tmp_path / "bad.pdf", 3)
     config = MinerUConfig(mode="cloud", api_token="tok", max_pages_per_part=2)
@@ -298,7 +298,7 @@ def test_invalid_page_index_does_not_create_ready_checkpoint(tmp_path, monkeypat
 def test_retry_reuses_completed_slice_after_output_cleanup(tmp_path, monkeypatch):
     import shutil
 
-    from deeptutor.services.parsing.engines.mineru.config import MinerUError
+    from wenjin.services.parsing.engines.mineru.config import MinerUError
 
     pdf = _make_pdf(tmp_path / "retry.pdf", 5)
     config = MinerUConfig(mode="cloud", api_token="tok", max_pages_per_part=2)
@@ -338,7 +338,7 @@ def test_corrupt_checkpoint_reparses_only_affected_slice(tmp_path, monkeypatch):
 def test_checkpoint_identity_tracks_source_and_parser_but_not_credentials(tmp_path):
     from dataclasses import replace
 
-    from deeptutor.services.parsing.engines.mineru.checkpoints import job_directory
+    from wenjin.services.parsing.engines.mineru.checkpoints import job_directory
 
     pdf = _make_pdf(tmp_path / "book.pdf", 3)
     config = MinerUConfig(mode="cloud", api_token="secret-one", max_pages_per_part=2)
@@ -359,8 +359,8 @@ def test_checkpoint_identity_tracks_source_and_parser_but_not_credentials(tmp_pa
 
 
 def test_slice_setting_persists_and_cloud_signature_changes(tmp_path):
-    from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-    from deeptutor.services.parsing.engines.mineru.engine import MinerUParser
+    from wenjin.services.config.runtime_settings import RuntimeSettingsService
+    from wenjin.services.parsing.engines.mineru.engine import MinerUParser
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     service.save_mineru({"max_pages_per_part": 120})
@@ -385,7 +385,7 @@ def test_default_180_page_boundary_is_rebased(tmp_path, monkeypatch):
 
 
 def test_checkpoint_write_failure_does_not_fail_parse(tmp_path, monkeypatch):
-    from deeptutor.services.parsing.engines.mineru.checkpoints import SliceCheckpoint
+    from wenjin.services.parsing.engines.mineru.checkpoints import SliceCheckpoint
 
     def fail_save(self, archive):
         raise OSError("synthetic read-only cache")
@@ -400,7 +400,7 @@ def test_checkpoint_write_failure_does_not_fail_parse(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("pointer", ["{", "[]", '{"sha256":"../../escape"}'])
 def test_invalid_checkpoint_pointer_is_a_miss(tmp_path, pointer):
-    from deeptutor.services.parsing.engines.mineru.checkpoints import SliceCheckpoint
+    from wenjin.services.parsing.engines.mineru.checkpoints import SliceCheckpoint
 
     checkpoint = SliceCheckpoint(tmp_path, 0, 2)
     checkpoint.directory.mkdir()

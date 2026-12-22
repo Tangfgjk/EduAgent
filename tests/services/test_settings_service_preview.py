@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from deeptutor.services.settings import service_preview as preview
-from deeptutor.services.voice import discovery
-from deeptutor.services.voice.options import voice_options
+from wenjin.services.settings import service_preview as preview
+from wenjin.services.voice import discovery
+from wenjin.services.voice.options import voice_options
 
 
 def catalog(service="tts", provider="minimax", model="speech-2.8-hd"):
@@ -171,8 +171,8 @@ async def collect(service, **kwargs):
 
 @pytest.mark.asyncio
 async def test_search_uses_query_and_no_fallback_and_returns_results(monkeypatch):
-    from deeptutor.services.config import provider_runtime
-    from deeptutor.services.settings import provider_probe
+    from wenjin.services.config import provider_runtime
+    from wenjin.services.settings import provider_probe
 
     monkeypatch.setattr(
         provider_runtime,
@@ -203,7 +203,7 @@ async def test_search_uses_query_and_no_fallback_and_returns_results(monkeypatch
 
 @pytest.mark.asyncio
 async def test_stt_transcribes_actual_audio_against_draft_selection(monkeypatch):
-    from deeptutor.services import voice
+    from wenjin.services import voice
 
     async def transcribe(raw, **kwargs):
         assert raw == b"real sample" and kwargs["filename"] == "sample.wav"
@@ -218,7 +218,7 @@ async def test_stt_transcribes_actual_audio_against_draft_selection(monkeypatch)
 
 @pytest.mark.asyncio
 async def test_image_returns_only_completed_media(monkeypatch):
-    from deeptutor.services import imagegen
+    from wenjin.services import imagegen
 
     async def generate(*args, **kwargs):
         assert kwargs["n"] == 1
@@ -231,7 +231,7 @@ async def test_image_returns_only_completed_media(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_video_does_not_succeed_when_task_is_only_submitted(monkeypatch):
-    from deeptutor.services import videogen
+    from wenjin.services import videogen
 
     accepted = asyncio.Event()
     finish = asyncio.Event()
@@ -254,7 +254,7 @@ async def test_video_does_not_succeed_when_task_is_only_submitted(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_disconnect_cancels_video_polling(monkeypatch):
-    from deeptutor.services import videogen
+    from wenjin.services import videogen
 
     stopped = asyncio.Event()
 
@@ -275,7 +275,7 @@ async def test_disconnect_cancels_video_polling(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_preview_failure_redacts_provider_errors(monkeypatch):
-    from deeptutor.services import imagegen
+    from wenjin.services import imagegen
 
     async def generate(*args, **kwargs):
         raise ValueError("secret-key, upstream request body")

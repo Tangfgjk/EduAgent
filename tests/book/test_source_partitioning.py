@@ -16,8 +16,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.book.agents.source_explorer import SourceExplorer, _balanced_slice
-from deeptutor.book.models import SourceChunk
+from wenjin.book.agents.source_explorer import SourceExplorer, _balanced_slice
+from wenjin.book.models import SourceChunk
 
 
 def _chunk(source: str, kb: str, score: float) -> SourceChunk:
@@ -39,7 +39,7 @@ def fake_metadata(monkeypatch):
     def _resolve(kb_ref):
         return table.get(kb_ref)
 
-    monkeypatch.setattr("deeptutor.multi_user.knowledge_access.resolve_kb_metadata", _resolve)
+    monkeypatch.setattr("wenjin.multi_user.knowledge_access.resolve_kb_metadata", _resolve)
     return table
 
 
@@ -116,11 +116,11 @@ def test_a_small_sweep_is_returned_whole() -> None:
 @pytest.mark.asyncio
 async def test_pageindex_is_read_by_source_explorer_agent_not_rag(monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb",
+        "wenjin.multi_user.knowledge_access.resolve_kb",
         lambda name, **_kwargs: SimpleNamespace(base_dir="/kb", name=name),
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.provider_binding.resolve_bound_provider",
+        "wenjin.services.rag.provider_binding.resolve_bound_provider",
         lambda _base, _name: "pageindex-oss",
     )
 
@@ -132,14 +132,14 @@ async def test_pageindex_is_read_by_source_explorer_agent_not_rag(monkeypatch) -
         )
 
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.pageindex.reasoning.read_pageindex_with_agent",
+        "wenjin.services.rag.pipelines.pageindex.reasoning.read_pageindex_with_agent",
         read,
     )
 
     async def no_rag(**_kwargs):
         pytest.fail("PageIndex SourceExplorer called rag_search")
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", no_rag)
+    monkeypatch.setattr("wenjin.tools.rag_tool.rag_search", no_rag)
     explorer = SourceExplorer(language="en")
     chunks = await explorer._retrieve_kb_chunks(["revenue"], ["reports"])
 

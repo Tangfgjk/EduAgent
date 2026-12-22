@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.skill.service import SkillService
+from wenjin.services.skill.service import SkillService
 
 
 class TestReadSkillErrorMessages:
@@ -23,7 +23,7 @@ class TestReadSkillErrorMessages:
 
     def test_missing_skill_still_raises_skill_not_found(self, tmp_path: Path) -> None:
         service = self._make_skill(tmp_path)
-        from deeptutor.services.skill.service import SkillNotFoundError
+        from wenjin.services.skill.service import SkillNotFoundError
 
         with pytest.raises(SkillNotFoundError):
             service.read_skill_file("nonexistent", "SKILL.md")

@@ -1,6 +1,6 @@
 import { codeRanges } from "@/lib/reading-citations";
 
-export const MEDIA_TIME_HREF_PREFIX = "#dt-media-time-";
+export const MEDIA_TIME_HREF_PREFIX = "#wj-media-time-";
 const TIMESTAMP = /\[(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)\]/g;
 
 /** Turn bare [MM:SS] / [H:MM:SS] evidence markers into seek links. */

@@ -10,12 +10,12 @@ import threading
 
 import pytest
 
-from deeptutor.services.codex_auth.contracts import (
+from wenjin.services.codex_auth.contracts import (
     CatalogSnapshot,
     CodexAuthError,
     CodexCredentials,
 )
-from deeptutor.services.codex_auth.storage import CodexCredentialStore
+from wenjin.services.codex_auth.storage import CodexCredentialStore
 
 
 def _credentials(token: str) -> CodexCredentials:
@@ -30,7 +30,7 @@ def _credentials(token: str) -> CodexCredentials:
     )
 
 
-def test_store_is_scoped_below_deeptutor_user_root(tmp_path: Path) -> None:
+def test_store_is_scoped_below_wenjin_user_root(tmp_path: Path) -> None:
     store = CodexCredentialStore(tmp_path)
 
     assert store.root == tmp_path / "private" / "openai-codex"
@@ -286,7 +286,7 @@ def test_windows_reparse_point_is_rejected(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    from deeptutor.services.codex_auth import storage
+    from wenjin.services.codex_auth import storage
 
     store = CodexCredentialStore(tmp_path)
     store.root.mkdir(parents=True)

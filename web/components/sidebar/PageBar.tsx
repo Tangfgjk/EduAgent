@@ -58,11 +58,11 @@ export function PageBar() {
   // it locates it, and the page keeps its own title and meta.
   const exact = located.page.href === pathname
   return (
-    <nav aria-label={t('navigation.location')} className="dt-page-bar" data-exact={exact || undefined}>
+    <nav aria-label={t('navigation.location')} className="wj-page-bar" data-exact={exact || undefined}>
       <FeatureCrumb section={located.section} page={located.page} />
-      <div ref={instanceRef} className="dt-page-bar-instance" />
-      {exact && <div ref={metaRef} className="dt-page-bar-meta" />}
-      <div ref={actionsRef} className="dt-page-bar-actions" />
+      <div ref={instanceRef} className="wj-page-bar-instance" />
+      {exact && <div ref={metaRef} className="wj-page-bar-meta" />}
+      <div ref={actionsRef} className="wj-page-bar-actions" />
     </nav>
   )
 }

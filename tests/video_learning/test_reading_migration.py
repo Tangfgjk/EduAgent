@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.ingestion import url_material_id
-from deeptutor.reading.models import ReadingPosition
-from deeptutor.reading.store import ReadingStore
-from deeptutor.services.notebook.service import NotebookManager
-from deeptutor.video_learning import notes as video_notes
-from deeptutor.video_learning.reading_migration import WatchingToReadingMigration
-from deeptutor.video_learning.service import TimedMediaStore, material_id_for
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.reading.ingestion import url_material_id
+from wenjin.reading.models import ReadingPosition
+from wenjin.reading.store import ReadingStore
+from wenjin.services.notebook.service import NotebookManager
+from wenjin.video_learning import notes as video_notes
+from wenjin.video_learning.reading_migration import WatchingToReadingMigration
+from wenjin.video_learning.service import TimedMediaStore, material_id_for
 
 
 @pytest.mark.asyncio

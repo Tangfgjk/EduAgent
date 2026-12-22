@@ -10,11 +10,11 @@ from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
-from deeptutor.runtime.registry.deferred_tools import render_deferred_tools_manifest
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.core.context import UnifiedContext
+from wenjin.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
+from wenjin.runtime.registry.deferred_tools import render_deferred_tools_manifest
+from wenjin.runtime.stream_bus import StreamBus
 
 
 class FakeMCPTool(BaseTool):
@@ -56,7 +56,7 @@ class FakeManager:
 
 def _prepare(monkeypatch, docs: dict[str, dict[str, str]]) -> AgenticChatPipeline:
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai", model="gpt-test", api_key="k", base_url="u", api_version=None
         ),
@@ -71,12 +71,12 @@ def _prepare(monkeypatch, docs: dict[str, dict[str, str]]) -> AgenticChatPipelin
     pageindex_tool.provider_kind = "pageindex"
     pageindex_tool.provider_id = "pageindex"
 
-    monkeypatch.setattr("deeptutor.services.mcp.get_mcp_manager", lambda: FakeManager())
-    monkeypatch.setattr("deeptutor.services.mcp.load_loaded_tools", lambda _sid: set())
+    monkeypatch.setattr("wenjin.services.mcp.get_mcp_manager", lambda: FakeManager())
+    monkeypatch.setattr("wenjin.services.mcp.load_loaded_tools", lambda _sid: set())
     # Non-admin user without an MCP grant: fail-closed empty whitelist.
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_mcp_tools", lambda: set())
+    monkeypatch.setattr("wenjin.multi_user.tool_access.allowed_mcp_tools", lambda: set())
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.pageindex.is_pageindex_kb",
+        "wenjin.services.rag.pipelines.pageindex.is_pageindex_kb",
         lambda name: name in docs,
     )
 
@@ -159,7 +159,7 @@ def test_pageindex_kb_is_never_preseeded(monkeypatch) -> None:
 
 def test_oss_tools_are_turn_scoped_preloaded_and_excluded_from_rag(monkeypatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai", model="gpt-test", api_key="k", base_url="u", api_version=None
         ),
@@ -170,11 +170,11 @@ def test_oss_tools_are_turn_scoped_preloaded_and_excluded_from_rag(monkeypatch) 
     oss_tool._name = "pageindex_oss_get_page_content"
     oss_tool.server_name = ""
 
-    monkeypatch.setattr("deeptutor.services.mcp.get_mcp_manager", lambda: FakeManager())
-    monkeypatch.setattr("deeptutor.services.mcp.load_loaded_tools", lambda _sid: set())
-    monkeypatch.setattr("deeptutor.multi_user.tool_access.allowed_mcp_tools", lambda: set())
+    monkeypatch.setattr("wenjin.services.mcp.get_mcp_manager", lambda: FakeManager())
+    monkeypatch.setattr("wenjin.services.mcp.load_loaded_tools", lambda _sid: set())
+    monkeypatch.setattr("wenjin.multi_user.tool_access.allowed_mcp_tools", lambda: set())
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.pageindex.is_pageindex_kb",
+        "wenjin.services.rag.pipelines.pageindex.is_pageindex_kb",
         lambda name: name == "oss-kb",
     )
 

@@ -2,9 +2,9 @@ import time
 
 import pytest
 
-from deeptutor.learning import check_cycles as checks
-from deeptutor.learning.diagnosis import assessment_context
-from deeptutor.learning.models import (
+from wenjin.learning import check_cycles as checks
+from wenjin.learning.diagnosis import assessment_context
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningEvidence,
     LearningModule,
@@ -12,7 +12,7 @@ from deeptutor.learning.models import (
     PendingQuestion,
     QuizAttempt,
 )
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.fixture
@@ -186,8 +186,8 @@ def test_unknown_project_and_objective_are_rejected(store):
 
 
 def test_native_registration_binds_check_and_retains_unfinished_question(store, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning.service import LearningService
+    from wenjin.learning import lesson_evidence
+    from wenjin.learning.service import LearningService
 
     monkeypatch.setattr(lesson_evidence, "question_snapshot", lambda *args: {})
     checks.start(store, "p", "k")
@@ -278,7 +278,7 @@ def test_same_grading_turn_cannot_append_task_but_later_practice_is_allowed(stor
 
 
 def test_scheduled_review_can_retest_unconfirmed_mastery_only_for_its_objective(store, monkeypatch):
-    from deeptutor.capabilities.mastery.tools import _review_scope_refusal
+    from wenjin.capabilities.mastery.tools import _review_scope_refusal
 
     clock = [1000.0]
     monkeypatch.setattr(checks.time, "time", lambda: clock[0])
@@ -295,8 +295,8 @@ def test_scheduled_review_can_retest_unconfirmed_mastery_only_for_its_objective(
 
 
 def test_skip_keeps_audit_but_does_not_block_fresh_check_and_reset_clears_it(store, monkeypatch):
-    from deeptutor.learning import lesson_evidence
-    from deeptutor.learning.service import LearningService
+    from wenjin.learning import lesson_evidence
+    from wenjin.learning.service import LearningService
 
     monkeypatch.setattr(lesson_evidence, "question_snapshot", lambda *args: {})
     checks.start(store, "p", "k")
@@ -321,8 +321,8 @@ def test_skip_keeps_audit_but_does_not_block_fresh_check_and_reset_clears_it(sto
 
 
 def test_card_answer_brief_closes_check_instead_of_requiring_another_quiz():
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     check = {
         "question_ids": ["q"],

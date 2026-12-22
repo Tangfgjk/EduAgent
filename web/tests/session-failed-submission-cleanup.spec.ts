@@ -22,7 +22,7 @@ it("clears only the deleted session after the server confirms deletion", async (
   }
   fixture.fetch.mockResolvedValue(new Response(JSON.stringify({ deleted: true }), { status: 200 }));
   await deleteSession("A", "workspace-A");
-  expect(fixture.fetch).toHaveBeenCalledWith("/api/sessions/A?dt_workspace=workspace-A", { method: "DELETE" });
+  expect(fixture.fetch).toHaveBeenCalledWith("/api/sessions/A?wj_workspace=workspace-A", { method: "DELETE" });
   expect(readFailedSubmissions("A")).toEqual([]);
   expect(readFailedSubmissions("B")).toHaveLength(1);
 });
@@ -39,12 +39,12 @@ it("keeps unowned legacy records quarantined when a current-account session is d
     A: { content: "legacy", capability: "chat", requestSnapshot: {}, savedAt: Date.now() },
     B: { content: "other", capability: "chat", requestSnapshot: {}, savedAt: Date.now() },
   });
-  localStorage.setItem("deeptutor.failedSubmissions", legacy);
+  localStorage.setItem("wenjin.failedSubmissions", legacy);
   fixture.fetch.mockResolvedValue(new Response(JSON.stringify({ deleted: true }), { status: 200 }));
   await deleteSession("A");
   expect(readFailedSubmissions("A")).toEqual([]);
   expect(readFailedSubmissions("B")).toEqual([]);
-  expect(localStorage.getItem("deeptutor.failedSubmissions")).toBe(legacy);
+  expect(localStorage.getItem("wenjin.failedSubmissions")).toBe(legacy);
 });
 
 it("also clears the draft source of a tab-scoped session binding", async () => {

@@ -94,7 +94,7 @@ async function openReader(overrides: Partial<PdfDocumentViewProps> = {}) {
     ...overrides,
   };
   const view = render(<PdfDocumentView {...props} />);
-  const root = view.container.querySelector<HTMLElement>(".dt-reader-scroll")!;
+  const root = view.container.querySelector<HTMLElement>(".wj-reader-scroll")!;
   let scrollTop = 0;
   // jsdom supplies no layout. Model the browser's stacking and scroll clamp
   // from the real page elements/styles, without stubbing either component.
@@ -146,16 +146,16 @@ beforeEach(() => {
   );
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
     function (this: HTMLElement) {
-      return this.classList.contains("dt-reader-scroll") ? containerWidth : 0;
+      return this.classList.contains("wj-reader-scroll") ? containerWidth : 0;
     },
   );
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     function (this: HTMLElement) {
-      if (this.classList.contains("dt-reader-scroll")) {
+      if (this.classList.contains("wj-reader-scroll")) {
         return new DOMRect(120, ROOT_TOP, containerWidth, viewportHeight);
       }
       if (this.dataset.readerUnit) {
-        const root = this.closest<HTMLElement>(".dt-reader-scroll")!;
+        const root = this.closest<HTMLElement>(".wj-reader-scroll")!;
         return new DOMRect(
           144,
           ROOT_TOP + pageTop(this) - root.scrollTop,

@@ -11,21 +11,21 @@ from types import SimpleNamespace
 import pytest
 from starlette.routing import Match
 
-from deeptutor.api.routers.auth import _learning_surface_for_path
-from deeptutor.multi_user.context import (
+from wenjin.api.routers.auth import _learning_surface_for_path
+from wenjin.multi_user.context import (
     get_current_user_or_none,
     reset_current_user,
     set_current_user,
 )
-from deeptutor.multi_user.models import CurrentUser, UserScope
-import deeptutor.services.config as config_module
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.rag.pipelines.ima.client import (
+from wenjin.multi_user.models import CurrentUser, UserScope
+import wenjin.services.config as config_module
+from wenjin.services.config.runtime_settings import RuntimeSettingsService
+from wenjin.services.rag.pipelines.ima.client import (
     ImaAPIError,
     ImaAuthError,
     ImaRateLimitError,
 )
-import deeptutor.services.rag.pipelines.ima.config as ima_config_module
+import wenjin.services.rag.pipelines.ima.config as ima_config_module
 
 try:
     from fastapi import FastAPI, HTTPException
@@ -39,7 +39,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 if FastAPI is not None and TestClient is not None:
-    knowledge_router_module = importlib.import_module("deeptutor.api.routers.knowledge")
+    knowledge_router_module = importlib.import_module("wenjin.api.routers.knowledge")
     router = knowledge_router_module.router
 else:  # pragma: no cover - optional dependency in lightweight envs
     knowledge_router_module = None
@@ -564,7 +564,7 @@ class _ProbeResult:
 
 def _capture_probe(monkeypatch) -> list[tuple[str, str, str]]:
     """Record the credentials the router probes with, without any network."""
-    import deeptutor.services.rag.pipelines.ima.probe as probe_module
+    import wenjin.services.rag.pipelines.ima.probe as probe_module
 
     calls: list[tuple[str, str, str]] = []
 
@@ -577,7 +577,7 @@ def _capture_probe(monkeypatch) -> list[tuple[str, str, str]]:
 
 
 def _real_manager(monkeypatch, tmp_path: Path):
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path / "kbs"))
     monkeypatch.setattr(knowledge_router_module, "get_kb_manager", lambda: manager)
@@ -781,7 +781,7 @@ def test_create_kb_does_not_require_llm_precheck(monkeypatch, tmp_path: Path) ->
     # import this symbol at all, so a `raising=False` patch on it would create
     # an attribute nobody reads and the guard would pass no matter what.
     monkeypatch.setattr(
-        "deeptutor.services.llm.config.get_llm_config",
+        "wenjin.services.llm.config.get_llm_config",
         lambda: (_ for _ in ()).throw(RuntimeError("should not be called")),
     )
 
@@ -834,7 +834,7 @@ def test_create_preserves_known_nondefault_provider(monkeypatch, tmp_path: Path)
     monkeypatch.setattr(knowledge_router_module, "KnowledgeBaseInitializer", _FakeInitializer)
     monkeypatch.setattr(knowledge_router_module, "_kb_base_dir", tmp_path / "knowledge_bases")
 
-    pageindex_config = importlib.import_module("deeptutor.services.rag.pipelines.pageindex.config")
+    pageindex_config = importlib.import_module("wenjin.services.rag.pipelines.pageindex.config")
     monkeypatch.setattr(pageindex_config, "is_pageindex_configured", lambda: True)
 
     async def _noop_init_task(*_args, **_kwargs):
@@ -1060,7 +1060,7 @@ def test_upload_task_marks_provider_failures_as_error(monkeypatch, tmp_path: Pat
             raise RuntimeError("parse failed loudly")
 
     monkeypatch.setattr(
-        "deeptutor.knowledge.add_documents.RAGService",
+        "wenjin.knowledge.add_documents.RAGService",
         _FailingRagService,
     )
 
@@ -1117,7 +1117,7 @@ def test_upload_task_bootstraps_empty_llamaindex_kb(monkeypatch, tmp_path: Path)
             return True
 
     monkeypatch.setattr(
-        "deeptutor.knowledge.add_documents.RAGService",
+        "wenjin.knowledge.add_documents.RAGService",
         _SuccessfulRagService,
     )
 
@@ -1180,7 +1180,7 @@ def test_upload_task_with_folder_root_preserves_subfolder_structure(
             return True
 
     monkeypatch.setattr(
-        "deeptutor.knowledge.add_documents.RAGService",
+        "wenjin.knowledge.add_documents.RAGService",
         _SucceedingRagService,
     )
 
@@ -1642,8 +1642,8 @@ def test_reindex_accepts_default_alias(monkeypatch, tmp_path: Path) -> None:
         def hash(self) -> str:
             return "sig"
 
-    embedding_signature = importlib.import_module("deeptutor.services.rag.embedding_signature")
-    index_versioning = importlib.import_module("deeptutor.services.rag.index_versioning")
+    embedding_signature = importlib.import_module("wenjin.services.rag.embedding_signature")
+    index_versioning = importlib.import_module("wenjin.services.rag.index_versioning")
     monkeypatch.setattr(
         embedding_signature, "signature_from_embedding_config", lambda: _Signature()
     )
@@ -1678,8 +1678,8 @@ def test_reindex_error_status_bypasses_existing_match_noop(monkeypatch, tmp_path
         def hash(self) -> str:
             return "sig"
 
-    embedding_signature = importlib.import_module("deeptutor.services.rag.embedding_signature")
-    index_versioning = importlib.import_module("deeptutor.services.rag.index_versioning")
+    embedding_signature = importlib.import_module("wenjin.services.rag.embedding_signature")
+    index_versioning = importlib.import_module("wenjin.services.rag.index_versioning")
     monkeypatch.setattr(
         embedding_signature, "signature_from_embedding_config", lambda: _Signature()
     )
@@ -1708,13 +1708,13 @@ def test_reindex_error_status_bypasses_existing_match_noop(monkeypatch, tmp_path
 def test_reindex_task_persists_completed_progress(
     monkeypatch, tmp_path: Path, embedding_changed: bool
 ) -> None:
-    from deeptutor.services.embedding.config import EmbeddingConfig
-    from deeptutor.services.rag.pipelines.lightrag import storage
+    from wenjin.services.embedding.config import EmbeddingConfig
+    from wenjin.services.rag.pipelines.lightrag import storage
 
     embedding = EmbeddingConfig(model="original", dim=3, api_key="test-key")
-    monkeypatch.setattr("deeptutor.services.embedding.get_embedding_config", lambda: embedding)
+    monkeypatch.setattr("wenjin.services.embedding.get_embedding_config", lambda: embedding)
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.engine.installed_version", lambda: "1.5.7rc2"
+        "wenjin.services.rag.pipelines.lightrag.engine.installed_version", lambda: "1.5.7rc2"
     )
     base_dir = tmp_path / "knowledge_bases"
     raw_dir = base_dir / "kb" / "raw"
@@ -1754,8 +1754,8 @@ def test_reindex_task_persists_completed_progress(
                 embedding.model = "later-default"
             return True
 
-    rag_service_module = importlib.import_module("deeptutor.services.rag.service")
-    manager_module = importlib.import_module("deeptutor.knowledge.manager")
+    rag_service_module = importlib.import_module("wenjin.services.rag.service")
+    manager_module = importlib.import_module("wenjin.knowledge.manager")
     manager = manager_module.KnowledgeBaseManager(base_dir=str(base_dir))
     monkeypatch.setattr(rag_service_module, "RAGService", _SuccessfulRagService)
     monkeypatch.setattr(
@@ -1814,7 +1814,7 @@ def test_reindex_task_persists_completed_progress(
 
 def test_reindex_records_only_files_confirmed_in_llamaindex(monkeypatch, tmp_path: Path) -> None:
     """A reindexed file is a duplicate; one skipped by parsing remains retryable (#1481)."""
-    from deeptutor.knowledge.add_documents import DocumentAdder
+    from wenjin.knowledge.add_documents import DocumentAdder
 
     base_dir = tmp_path / "knowledge_bases"
     kb_dir = base_dir / "kb"
@@ -1847,7 +1847,7 @@ def test_reindex_records_only_files_confirmed_in_llamaindex(monkeypatch, tmp_pat
             _write_ready_llamaindex_version(kb_dir)
             return True
 
-    rag_service_module = importlib.import_module("deeptutor.services.rag.service")
+    rag_service_module = importlib.import_module("wenjin.services.rag.service")
     monkeypatch.setattr(rag_service_module, "RAGService", _SuccessfulRagService)
 
     asyncio.run(
@@ -1902,7 +1902,7 @@ def test_reindex_task_preserves_prepublication_failure(monkeypatch, tmp_path: Pa
         async def initialize(self, *_args, **_kwargs) -> bool:
             raise RuntimeError("original indexing failure")
 
-    rag_service_module = importlib.import_module("deeptutor.services.rag.service")
+    rag_service_module = importlib.import_module("wenjin.services.rag.service")
     monkeypatch.setattr(rag_service_module, "RAGService", _FailingRagService)
     task_id = knowledge_router_module._build_unique_task_id("kb_reindex", "prepublish-fail")
 
@@ -1955,7 +1955,7 @@ def test_reindex_task_surfaces_failed_error_progress_write(
         async def initialize(self, *_args, **_kwargs) -> bool:
             raise RuntimeError("original indexing failure")
 
-    rag_service_module = importlib.import_module("deeptutor.services.rag.service")
+    rag_service_module = importlib.import_module("wenjin.services.rag.service")
     monkeypatch.setattr(rag_service_module, "RAGService", _FailingRagService)
 
     class _ErrorWriteFailsTracker(knowledge_router_module.ProgressTracker):
@@ -1967,7 +1967,7 @@ def test_reindex_task_surfaces_failed_error_progress_write(
     monkeypatch.setattr(knowledge_router_module, "ProgressTracker", _ErrorWriteFailsTracker)
 
     task_id = knowledge_router_module._build_unique_task_id("kb_reindex", "error-progress")
-    with caplog.at_level(logging.WARNING, logger="deeptutor.api.routers.knowledge"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.api.routers.knowledge"):
         asyncio.run(
             knowledge_router_module.run_reindex_task(
                 kb_name="kb",
@@ -2020,9 +2020,9 @@ def test_reindex_task_does_not_report_a_published_version_as_failed_when_bookkee
             kwargs["progress_callback"](1, 1)
             return True
 
-    rag_service_module = importlib.import_module("deeptutor.services.rag.service")
-    manager_module = importlib.import_module("deeptutor.knowledge.manager")
-    progress_module = importlib.import_module("deeptutor.knowledge.progress_tracker")
+    rag_service_module = importlib.import_module("wenjin.services.rag.service")
+    manager_module = importlib.import_module("wenjin.knowledge.manager")
+    progress_module = importlib.import_module("wenjin.knowledge.progress_tracker")
     task_manager = knowledge_router_module.TaskIDManager.get_instance()
     task_id = knowledge_router_module._build_unique_task_id(
         "kb_reindex", f"terminal-persistence-{failed_sink}"
@@ -2093,8 +2093,8 @@ def test_retry_error_status_queues_reindex(monkeypatch, tmp_path: Path) -> None:
         def hash(self) -> str:
             return "sig"
 
-    embedding_signature = importlib.import_module("deeptutor.services.rag.embedding_signature")
-    index_versioning = importlib.import_module("deeptutor.services.rag.index_versioning")
+    embedding_signature = importlib.import_module("wenjin.services.rag.embedding_signature")
+    index_versioning = importlib.import_module("wenjin.services.rag.index_versioning")
     monkeypatch.setattr(
         embedding_signature, "signature_from_embedding_config", lambda: _Signature()
     )
@@ -2164,7 +2164,7 @@ def test_reindex_bypasses_existing_match_when_vectors_are_invalid(
         encoding="utf-8",
     )
 
-    embedding_signature = importlib.import_module("deeptutor.services.rag.embedding_signature")
+    embedding_signature = importlib.import_module("wenjin.services.rag.embedding_signature")
     monkeypatch.setattr(
         embedding_signature, "signature_from_embedding_config", lambda: _Signature()
     )
@@ -2200,7 +2200,7 @@ def test_update_config_coerces_legacy_provider_to_llamaindex() -> None:
 
     fake_service = _FakeConfigService()
 
-    config_module = importlib.import_module("deeptutor.services.config")
+    config_module = importlib.import_module("wenjin.services.config")
     app = _build_app()
 
     with pytest.MonkeyPatch.context() as monkeypatch:
@@ -2229,7 +2229,7 @@ def test_update_config_preserves_known_provider() -> None:
 
     fake_service = _FakeConfigService()
 
-    config_module = importlib.import_module("deeptutor.services.config")
+    config_module = importlib.import_module("wenjin.services.config")
     app = _build_app()
 
     with pytest.MonkeyPatch.context() as monkeypatch:
@@ -2261,7 +2261,7 @@ def test_update_config_rejects_provider_change_for_ready_index(monkeypatch, tmp_
             return dict(self.config)
 
     fake_service = _FakeConfigService()
-    config_module = importlib.import_module("deeptutor.services.config")
+    config_module = importlib.import_module("wenjin.services.config")
 
     monkeypatch.setattr(config_module, "get_kb_config_service", lambda: fake_service)
     monkeypatch.setattr(knowledge_router_module, "_current_kb_base_dir", lambda: tmp_path)
@@ -2326,7 +2326,7 @@ def test_probe_folder_endpoint_rejects_pageindex(tmp_path: Path) -> None:
 
 def _patch_server_probe(monkeypatch, *, ok: bool, error: str | None = None) -> None:
     """Stub the LightRAG server probe so router tests need no live server."""
-    from deeptutor.services.rag.pipelines.lightrag_server import probe as probe_module
+    from wenjin.services.rag.pipelines.lightrag_server import probe as probe_module
 
     async def _fake_probe(server_url: str, api_key: str = "", **_kwargs):
         result = probe_module.ServerProbe(base_url=server_url.rstrip("/"))
@@ -2395,7 +2395,7 @@ def test_connect_lightrag_server_rejects_unreachable(monkeypatch, tmp_path: Path
 
 
 def _patch_weknora_probe(monkeypatch, *, ok: bool, error: str | None = None) -> None:
-    from deeptutor.services.rag.pipelines.weknora import probe as probe_module
+    from wenjin.services.rag.pipelines.weknora import probe as probe_module
 
     async def _fake_probe(server_url: str, api_key: str, knowledge_base_id: str, **_kwargs):
         result = probe_module.WeKnoraProbe(
@@ -2449,7 +2449,7 @@ def test_weknora_probe_and_connect_endpoints(monkeypatch, tmp_path: Path) -> Non
 
 
 def test_weknora_connection_routes_are_admin_gated() -> None:
-    from deeptutor.api.routers.auth import require_admin
+    from wenjin.api.routers.auth import require_admin
 
     routes = {
         route.path: route
@@ -2524,7 +2524,7 @@ def test_create_pageindex_oss_persists_optional_mode(monkeypatch, tmp_path: Path
     monkeypatch.setattr(knowledge_router_module, "get_kb_manager", lambda: manager)
     monkeypatch.setattr(knowledge_router_module, "KnowledgeBaseInitializer", _FakeInitializer)
     monkeypatch.setattr(knowledge_router_module, "_kb_base_dir", tmp_path / "knowledge_bases")
-    preflight = importlib.import_module("deeptutor.services.rag.preflight")
+    preflight = importlib.import_module("wenjin.services.rag.preflight")
     monkeypatch.setattr(preflight, "engine_preflight", lambda _provider: {"ok": True, "checks": []})
 
     async def _noop_init_task(*_args, **_kwargs):
@@ -2550,7 +2550,7 @@ def test_create_pageindex_oss_persists_optional_mode(monkeypatch, tmp_path: Path
 
 def test_create_mode_aware_kb_persists_per_kb_search_mode(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.bind_target",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.bind_target",
         lambda snapshot, _kb_dir, **_kwargs: snapshot,
     )
     manager = _FakeKBManager(tmp_path / "knowledge_bases")
@@ -2566,9 +2566,9 @@ def test_create_mode_aware_kb_persists_per_kb_search_mode(monkeypatch, tmp_path:
     monkeypatch.setattr(knowledge_router_module, "get_kb_manager", lambda: manager)
     monkeypatch.setattr(knowledge_router_module, "KnowledgeBaseInitializer", _FakeInitializer)
     monkeypatch.setattr(knowledge_router_module, "_kb_base_dir", tmp_path / "knowledge_bases")
-    preflight = importlib.import_module("deeptutor.services.rag.preflight")
+    preflight = importlib.import_module("wenjin.services.rag.preflight")
     monkeypatch.setattr(preflight, "engine_preflight", lambda _provider: {"ok": True, "checks": []})
-    lightrag_config = importlib.import_module("deeptutor.services.rag.pipelines.lightrag.config")
+    lightrag_config = importlib.import_module("wenjin.services.rag.pipelines.lightrag.config")
     monkeypatch.setattr(lightrag_config, "is_lightrag_available", lambda: True)
     monkeypatch.setattr(
         knowledge_router_module,
@@ -2599,7 +2599,7 @@ def test_create_empty_lightrag_kb_does_not_persist_creation_time_policy(
     monkeypatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.bind_target",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.bind_target",
         lambda snapshot, _kb_dir, **_kwargs: snapshot,
     )
     manager = _FakeKBManager(tmp_path / "knowledge_bases")
@@ -2677,11 +2677,11 @@ def test_empty_lightrag_kb_rejects_obsolete_pending_model_edits(
     }
     monkeypatch.setattr(knowledge_router_module, "get_kb_manager", lambda: manager)
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.storage.latest_published_root",
+        "wenjin.services.rag.pipelines.lightrag.storage.latest_published_root",
         lambda _kb_dir: None,
     )
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.pending_policy_for_selection",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.pending_policy_for_selection",
         lambda selection: policy if selection["reasoning_effort"] == "none" else None,
     )
 
@@ -2715,7 +2715,7 @@ def test_pending_indexing_policy_update_rejects_ineligible_kb(
         entry.update({"status": "processing", "progress": {"stage": "processing_file"}})
     monkeypatch.setattr(knowledge_router_module, "get_kb_manager", lambda: manager)
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.storage.latest_published_root",
+        "wenjin.services.rag.pipelines.lightrag.storage.latest_published_root",
         lambda _kb_dir: object() if reason == "published" else None,
     )
 
@@ -2740,7 +2740,7 @@ def test_reindex_passes_frozen_lightrag_snapshot_to_background_task(
     }
     (manager.base_dir / "kb" / "raw").mkdir(parents=True)
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.bind_target",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.bind_target",
         lambda snapshot, _kb_dir, **_kwargs: snapshot,
     )
     snapshot = object()
@@ -2759,7 +2759,7 @@ def test_reindex_passes_frozen_lightrag_snapshot_to_background_task(
     )
     monkeypatch.setattr(knowledge_router_module, "run_reindex_task", capture_task)
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.indexing_policy.public_rebuild_config",
+        "wenjin.services.rag.pipelines.lightrag.indexing_policy.public_rebuild_config",
         lambda accepted, selection=None: (
             {"fingerprint": "confirmed"} if accepted is snapshot else {}
         ),
@@ -2779,7 +2779,7 @@ def test_create_pageindex_oss_rejects_non_pdf(monkeypatch, tmp_path: Path) -> No
     manager = _FakeKBManager(tmp_path / "knowledge_bases")
     monkeypatch.setattr(knowledge_router_module, "get_kb_manager", lambda: manager)
     monkeypatch.setattr(knowledge_router_module, "_kb_base_dir", tmp_path / "knowledge_bases")
-    preflight = importlib.import_module("deeptutor.services.rag.preflight")
+    preflight = importlib.import_module("wenjin.services.rag.preflight")
     monkeypatch.setattr(preflight, "engine_preflight", lambda _provider: {"ok": True, "checks": []})
 
     with TestClient(_build_app()) as client:
@@ -2818,7 +2818,7 @@ def test_upload_progress_counts_completed_files_and_reports_reliable_stages(
             return True
 
     monkeypatch.setattr(
-        "deeptutor.knowledge.add_documents.RAGService",
+        "wenjin.knowledge.add_documents.RAGService",
         _SuccessfulRagService,
     )
     updates: list[tuple[str, int, int]] = []
@@ -2828,7 +2828,7 @@ def test_upload_progress_counts_completed_files_and_reports_reliable_stages(
         # Producers name a template plus its values so the web log box can
         # translate; record the line a consumer actually sees, which is what
         # this test is about.
-        from deeptutor.knowledge.progress_tracker import render_message_template
+        from wenjin.knowledge.progress_tracker import render_message_template
 
         key = kwargs.get("message_key")
         rendered = message or (
@@ -2875,11 +2875,11 @@ def test_lightrag_config_endpoint_round_trips_the_indexing_knobs(
     all five back on save, so a field the router drops is a field the UI
     silently cannot change.
     """
-    from deeptutor.services.config.runtime_settings import RuntimeSettingsService
+    from wenjin.services.config.runtime_settings import RuntimeSettingsService
 
     service = RuntimeSettingsService(tmp_path, process_env={})
     monkeypatch.setattr(
-        "deeptutor.services.config.get_runtime_settings_service",
+        "wenjin.services.config.get_runtime_settings_service",
         lambda: service,
     )
 
@@ -2942,7 +2942,7 @@ def test_lightrag_server_defaults_are_redacted_and_reused_for_probe(
         calls.append((server_url, api_key))
         return Result()
 
-    probe_module = importlib.import_module("deeptutor.services.rag.pipelines.lightrag_server.probe")
+    probe_module = importlib.import_module("wenjin.services.rag.pipelines.lightrag_server.probe")
     monkeypatch.setattr(probe_module, "probe_server", fake_probe)
 
     with TestClient(_build_app()) as client:
@@ -3030,7 +3030,7 @@ def test_llamaindex_config_endpoint_round_trips_reranker_knobs(monkeypatch, tmp_
 
 
 def test_lightrag_config_validates_dedicated_llm_selection(monkeypatch, tmp_path: Path) -> None:
-    from deeptutor.services.config.model_catalog import ModelCatalogService
+    from wenjin.services.config.model_catalog import ModelCatalogService
 
     settings_service = RuntimeSettingsService(tmp_path, process_env={})
     settings_service.save_lightrag({"version": 1})
@@ -3080,7 +3080,7 @@ def test_lightrag_config_validates_dedicated_llm_selection(monkeypatch, tmp_path
 
 @pytest.mark.parametrize("role, expected", [("user", 403), ("admin", 200)])
 def test_shared_lightrag_settings_require_admin_over_http(monkeypatch, tmp_path, role, expected):
-    auth = importlib.import_module("deeptutor.api.routers.auth")
+    auth = importlib.import_module("wenjin.api.routers.auth")
     service = RuntimeSettingsService(tmp_path, process_env={})
     monkeypatch.setattr(config_module, "get_runtime_settings_service", lambda: service)
     monkeypatch.setattr(auth, "AUTH_ENABLED", True)
@@ -3099,7 +3099,7 @@ def test_shared_lightrag_settings_require_admin_over_http(monkeypatch, tmp_path,
 
 
 def test_lightrag_role_settings_validate_before_save(monkeypatch, tmp_path):
-    from deeptutor.services.rag.pipelines.lightrag import roles
+    from wenjin.services.rag.pipelines.lightrag import roles
 
     service = RuntimeSettingsService(tmp_path, process_env={})
     monkeypatch.setattr(config_module, "get_runtime_settings_service", lambda: service)
@@ -3233,8 +3233,8 @@ def test_create_empty_llamaindex_kb_then_upload_and_retry(
     """The Web's empty-KB workflow can index, retry, and add another file (#1458)."""
     from fastapi import BackgroundTasks
 
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
-    from deeptutor.knowledge.progress_tracker import ProgressTracker
+    from wenjin.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.progress_tracker import ProgressTracker
 
     base = tmp_path / "knowledge_bases"
     base.mkdir()
@@ -3261,7 +3261,7 @@ def test_create_empty_llamaindex_kb_then_upload_and_retry(
             )
             return True
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.RAGService", Rag)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.RAGService", Rag)
 
     async def workflow():
         await knowledge_router_module.create_knowledge_base(
@@ -3375,7 +3375,7 @@ async def test_health_counts_registry_without_constructing_index_manager(tmp_pat
 def test_missing_kb_returns_404_instead_of_500(method: str, path: str) -> None:
     """The resolver raises ``AccessError``; the routes' re-raise guards must let it
     reach the app handler instead of their ``except Exception`` turning it into 500."""
-    from deeptutor.api.main import app
+    from wenjin.api.main import app
 
     response = TestClient(app, raise_server_exceptions=False).request(method, path, json={})
 

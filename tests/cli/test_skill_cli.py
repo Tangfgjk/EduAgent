@@ -7,8 +7,8 @@ import io
 from rich.console import Console
 from typer.testing import CliRunner
 
-from deeptutor.services.skill.hub import HubSkillRef
-from deeptutor_cli.main import app
+from wenjin.services.skill.hub import HubSkillRef
+from wenjin_cli.main import app
 
 runner = CliRunner()
 
@@ -29,8 +29,8 @@ class FakeProvider:
 
 
 def test_skill_search_shows_publisher_scoped_install_refs(monkeypatch) -> None:
-    import deeptutor.services.skill.hub as hub
-    import deeptutor_cli.skill as skill_cli
+    import wenjin.services.skill.hub as hub
+    import wenjin_cli.skill as skill_cli
 
     output = io.StringIO()
     monkeypatch.setattr(hub, "get_hub_provider", lambda _hub: FakeProvider())

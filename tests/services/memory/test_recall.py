@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.memory import recall
-from deeptutor.services.memory.snapshot.entity import EntityStamp
+from wenjin.services.memory import recall
+from wenjin.services.memory.snapshot.entity import EntityStamp
 
 
 def _iso(days: float) -> str:
@@ -18,7 +18,7 @@ def _iso(days: float) -> str:
 
 
 def _stub_stamps(monkeypatch: pytest.MonkeyPatch, by_surface: dict[str, list[EntityStamp]]) -> None:
-    from deeptutor.services.memory.snapshot import adapters
+    from wenjin.services.memory.snapshot import adapters
 
     monkeypatch.setattr(adapters, "read_stamps", lambda surface: by_surface.get(surface, []))
 
@@ -129,7 +129,7 @@ def test_recent_respects_limit_and_surface_filter(monkeypatch: pytest.MonkeyPatc
 
 
 def test_recent_survives_one_broken_surface(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.services.memory.snapshot import adapters
+    from wenjin.services.memory.snapshot import adapters
 
     def _read(surface: str) -> list[EntityStamp]:
         if surface == "chat":
@@ -168,7 +168,7 @@ class _FakePathService:
 
 @pytest.fixture
 def memory_root(tmp_path: Path):
-    from deeptutor.services.memory.paths import memory_path_service_override
+    from wenjin.services.memory.paths import memory_path_service_override
 
     with memory_path_service_override(_FakePathService(tmp_path)):
         yield tmp_path

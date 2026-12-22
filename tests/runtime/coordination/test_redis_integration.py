@@ -7,19 +7,19 @@ import uuid
 import pytest
 import pytest_asyncio
 
-from deeptutor.runtime.coordination import RedisCoordinator
-from deeptutor.runtime.coordination.recovery import TurnRecoveryService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.runtime.coordination import RedisCoordinator
+from wenjin.runtime.coordination.recovery import TurnRecoveryService
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.redis_integration]
 
 
 @pytest_asyncio.fixture
 async def coordinator():
-    url = os.environ.get("DEEPTUTOR_TEST_REDIS_URL", "")
+    url = os.environ.get("WENJIN_TEST_REDIS_URL", "")
     if not url:
-        pytest.skip("DEEPTUTOR_TEST_REDIS_URL is not configured")
-    prefix = f"deeptutor-test-{uuid.uuid4().hex}"
+        pytest.skip("WENJIN_TEST_REDIS_URL is not configured")
+    prefix = f"wenjin-test-{uuid.uuid4().hex}"
     instance = RedisCoordinator(url, key_prefix=prefix, lease_ttl_seconds=10)
     if not await instance.health():
         pytest.skip("test Redis is unavailable")

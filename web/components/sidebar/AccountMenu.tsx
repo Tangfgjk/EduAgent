@@ -47,7 +47,7 @@ export function AccountMenu({
         </>}
       </button>
       {open && (
-        <div id={id} role="menu" aria-label={t('wenjin.accountMenu')} className="dt-popover wenjin-account-panel">
+        <div id={id} role="menu" aria-label={t('wenjin.accountMenu')} className="wj-popover wenjin-account-panel">
           <div className="wenjin-account-summary">
             <span className="wenjin-account-avatar"><UserRound size={18} /></span>
             <div className="min-w-0">
@@ -57,11 +57,11 @@ export function AccountMenu({
               </p>
             </div>
           </div>
-          <div className="dt-menu-divider" />
-          <Link role="menuitem" href="/settings" prefetch={false} onClick={close} className="dt-menu-item">
+          <div className="wj-menu-divider" />
+          <Link role="menuitem" href="/settings" prefetch={false} onClick={close} className="wj-menu-item">
             <Settings size={16} /><span>{t('Settings')}</span>
           </Link>
-          {accountSlot && <div className="dt-menu-slot">{accountSlot}</div>}
+          {accountSlot && <div className="wj-menu-slot">{accountSlot}</div>}
         </div>
       )}
     </div>

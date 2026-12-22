@@ -13,10 +13,10 @@ from llama_index.core.embeddings import MockEmbedding
 from llama_index.core.schema import TextNode
 import pymupdf
 
-from deeptutor.services.parsing.cache import source_hash_from_path, write_manifest
-from deeptutor.services.rag.pipelines.llamaindex import storage
-from deeptutor.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
-from deeptutor.services.rag.source_pages import build_pdf_documents, persist_page_catalog
+from wenjin.services.parsing.cache import source_hash_from_path, write_manifest
+from wenjin.services.rag.pipelines.llamaindex import storage
+from wenjin.services.rag.pipelines.llamaindex.pipeline import LlamaIndexPipeline
+from wenjin.services.rag.source_pages import build_pdf_documents, persist_page_catalog
 
 
 class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
@@ -41,11 +41,11 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
         for p in [
             patch.object(self.pipeline, "_configure_settings", return_value=None),
             patch(
-                "deeptutor.services.rag.pipelines.llamaindex.embedding_adapter.current_embedding",
+                "wenjin.services.rag.pipelines.llamaindex.embedding_adapter.current_embedding",
                 return_value=self.embed,
             ),
             patch(
-                "deeptutor.services.rag.pipelines.llamaindex.pipeline.resolve_storage_dir_for_read",
+                "wenjin.services.rag.pipelines.llamaindex.pipeline.resolve_storage_dir_for_read",
                 return_value=self.directory,
             ),
         ]:
@@ -126,8 +126,8 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("FIRST", result["sources"][1]["evidence_text"])
 
     async def test_exact_sources_are_consumed_as_verified_physical_pages(self):
-        from deeptutor.learning.lesson_evidence import _enrich_pages
-        from deeptutor.services.rag.source_pages import SourceRef
+        from wenjin.learning.lesson_evidence import _enrich_pages
+        from wenjin.services.rag.source_pages import SourceRef
 
         result = await self.search(["selected.pdf"])
         candidates = []
@@ -145,7 +145,7 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
             )
             candidates.append({"ref": ref.model_dump(), "text": source["evidence_text"]})
         with patch(
-            "deeptutor.multi_user.knowledge_access.resolve_kb_document_path",
+            "wenjin.multi_user.knowledge_access.resolve_kb_document_path",
             side_effect=lambda kb, key: self.raw / key,
         ):
             pages = _enrich_pages(candidates)
@@ -229,7 +229,7 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
         outside.write_bytes((self.raw / "selected.pdf").read_bytes())
         (self.raw / "linked.pdf").symlink_to(outside)
         with patch(
-            "deeptutor.services.rag.source_pages.source_digest",
+            "wenjin.services.rag.source_pages.source_digest",
             side_effect=AssertionError("must not hash outside source"),
         ):
             for key in ["../../outside.pdf", "linked.pdf", str(outside)]:
@@ -271,8 +271,8 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
         Only model replies, embedding/config and temporary-resource routing are
         fixtures. In particular, candidate filtering and repair are not mocked.
         """
-        from deeptutor.learning import lesson_evidence as lessons
-        from deeptutor.learning.models import (
+        from wenjin.learning import lesson_evidence as lessons
+        from wenjin.learning.models import (
             KnowledgePoint,
             LearningModule,
             LearningProgress,
@@ -280,7 +280,7 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
             TopicSource,
             TopicSourceKind,
         )
-        from deeptutor.learning.storage import LearningStore
+        from wenjin.learning.storage import LearningStore
 
         store = LearningStore(self.root / "learning")
         store.save(
@@ -355,7 +355,7 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
         with ExitStack() as stack:
             for p in [
                 patch(
-                    "deeptutor.multi_user.knowledge_access.resolve_for_rag",
+                    "wenjin.multi_user.knowledge_access.resolve_for_rag",
                     side_effect=lambda kb: (
                         SimpleNamespace(base_dir=self.kb.parent, name="books")
                         if kb == "books"
@@ -363,21 +363,21 @@ class ExerciseScopeTests(unittest.IsolatedAsyncioTestCase):
                     ),
                 ),
                 patch(
-                    "deeptutor.multi_user.knowledge_access.resolve_kb_document_path",
+                    "wenjin.multi_user.knowledge_access.resolve_kb_document_path",
                     side_effect=resolve_document,
                 ),
                 patch(
-                    "deeptutor.services.rag.embedding_signature.signature_from_embedding_config",
+                    "wenjin.services.rag.embedding_signature.signature_from_embedding_config",
                     return_value=None,
                 ),
                 patch(
-                    "deeptutor.services.rag.index_versioning.resolve_storage_dir_for_read",
+                    "wenjin.services.rag.index_versioning.resolve_storage_dir_for_read",
                     return_value=self.directory,
                 ),
                 patch.object(LlamaIndexPipeline, "_configure_settings", return_value=None),
                 patch.object(LlamaIndexPipeline, "_current_signature", return_value=None),
                 patch.object(LlamaIndexPipeline, "search", search),
-                patch("deeptutor.services.llm.capabilities.supports_vision", return_value=True),
+                patch("wenjin.services.llm.capabilities.supports_vision", return_value=True),
                 patch.object(lessons, "_ask", ask),
             ]:
                 stack.enter_context(p)

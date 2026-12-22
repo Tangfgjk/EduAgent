@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from deeptutor.runtime.coordination import MemoryCoordinator
+from wenjin.runtime.coordination import MemoryCoordinator
 
 
 @pytest.mark.asyncio

@@ -1,9 +1,9 @@
-# Set Up and Troubleshoot DeepTutor with Your Agent
+# Set Up and Troubleshoot Wenjin with Your Agent
 
 [Handbook](README.md) · [Development](DEVELOPMENT.md) · [Modules](MODULES.md) · [Storage](DATA_STORAGE.md)
 
 This guide is for an external agent installing, configuring, and verifying
-DeepTutor for a user, or investigating problems in an existing installation.
+Wenjin for a user, or investigating problems in an existing installation.
 For an existing problem, start with [Troubleshooting](#6-troubleshooting) rather
 than repeating installation. Read [SKILL.md](../SKILL.md) for the CLI overview. You need
 terminal and file access; this flow does not require MCP or an agent-specific
@@ -14,7 +14,7 @@ plugin.
 Ask only for missing information and continue independent preparation while
 waiting:
 
-- Installation folder and any existing DeepTutor checkout.
+- Installation folder and any existing Wenjin checkout.
 - Full Web app or CLI-only; default to the full app for the README setup prompt.
 - Target version or branch. This guide describes current `dev`, including the
   1.7.0 modular layout; use matching documentation for an older stable release.
@@ -25,7 +25,7 @@ waiting:
   Search is optional.
 
 Reuse suitable checkouts/environments and preserve local edits and settings.
-Use the user's existing `DEEPTUTOR_HOME`, or choose a runtime home explicitly.
+Use the user's existing `WENJIN_HOME`, or choose a runtime home explicitly.
 It owns `data/`; it is not the `data/` directory itself or the Content Workspace
 used for learning materials.
 
@@ -34,8 +34,8 @@ used for learning materials.
 For a new full-app installation of current `dev` (macOS/Linux example):
 
 ```bash
-git clone --branch dev https://github.com/HKUDS/DeepTutor.git
-cd DeepTutor
+git clone --branch dev https://github.com/Tangfgjk/EduAgent.git
+cd Wenjin
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -50,33 +50,33 @@ Use Python **3.11–3.14** and **Node.js 22 LTS** for this flow. Check the actua
 interpreter before creating the environment; `python3` may be older. On
 Windows, use a supported `py -3.X` and `.venv\Scripts\Activate.ps1`. If shell
 state does not persist between tool calls, invoke the environment's Python
-and `deeptutor` by absolute path and pass environment variables to each process.
+and `wenjin` by absolute path and pass environment variables to each process.
 
 For CLI use from source, keep the Python installation above and skip Node/npm.
 A source tree exposes all checked-in modules, so it still needs their Python
-dependencies. In the 1.7.0 package layout, `deeptutor` provides the minimal CLI;
-`deeptutor-cli` is a compatibility alias for the same core. Add feature modules
+dependencies. In the 1.7.0 package layout, `wenjin` provides the minimal CLI;
+`wenjin-cli` is a compatibility alias for the same core. Add feature modules
 as needed; this is not the layout of the published 1.6.15 packages.
 
-The 1.7.0 package layout uses `python -m pip install "deeptutor[full]"`
-for the complete Web app. Bare `deeptutor` contains core chat, CLI and SDK;
+The 1.7.0 package layout uses `python -m pip install "wenjin[full]"`
+for the complete Web app. Bare `wenjin` contains core chat, CLI and SDK;
 it does not contain the server or Web assets. For development builds,
 use the source flow above or the local wheels described in
 [Modules](MODULES.md).
 
-When upgrading from 1.6.15, stop DeepTutor, back up the existing runtime home,
-and keep using the same `DEEPTUTOR_HOME`. To install 1.7.0, run
-`python -m pip install --upgrade "deeptutor[full]==1.7.0"`, then
-`python -m pip check` and `deeptutor module list` before restarting.
-If the legacy `deeptutor-cli` package is installed, uninstall it **before**
-installing the new packages: `python -m pip uninstall deeptutor-cli`. Its old
+When upgrading from 1.6.15, stop Wenjin, back up the existing runtime home,
+and keep using the same `WENJIN_HOME`. To install 1.7.0, run
+`python -m pip install --upgrade "wenjin[full]==1.7.0"`, then
+`python -m pip check` and `wenjin module list` before restarting.
+If the legacy `wenjin-cli` package is installed, uninstall it **before**
+installing the new packages: `python -m pip uninstall wenjin-cli`. Its old
 wheel owns shared Python files, and a one-command upgrade can remove the newly
 installed core. This does not remove runtime-home data. You can then add
-`deeptutor-cli==1.7.0` to the installation command for the new metadata-only
-compatibility alias. For CLI-only migration, install `deeptutor-cli==1.7.0`
+`wenjin-cli==1.7.0` to the installation command for the new metadata-only
+compatibility alias. For CLI-only migration, install `wenjin-cli==1.7.0`
 after removing the old CLI, and add any feature modules you need.
 
-In 1.7.0, upgrading bare `deeptutor` selects only core; use `[full]` to retain
+In 1.7.0, upgrading bare `wenjin` selects only core; use `[full]` to retain
 the full-app feature set. Do not reset settings or change the runtime-home
 directory during this upgrade. For an existing checkout, inspect its branch,
 commit and local edits before updating; do not silently switch branches or
@@ -90,9 +90,9 @@ startup. This example uses the checkout root; use the existing home instead
 when the user has one:
 
 ```bash
-export DEEPTUTOR_HOME="$PWD"
-deeptutor init --non-interactive
-deeptutor config providers
+export WENJIN_HOME="$PWD"
+wenjin init --non-interactive
+wenjin config providers
 ```
 
 `init --non-interactive` creates missing defaults without selecting a model or
@@ -103,7 +103,7 @@ readiness.
 `config providers` prints supported LLM, embedding, and search providers with
 default endpoints and LLM API formats as JSON. Use its provider IDs. `init`,
 `config apply`, and `config show` also accept `--home PATH`; for other commands
-use `DEEPTUTOR_HOME` consistently.
+use `WENJIN_HOME` consistently.
 
 ## 4. Apply configuration
 
@@ -115,7 +115,7 @@ with the user's choice:
   "llm": {
     "provider": "openai",
     "model": "YOUR_MODEL_ID",
-    "api_key_env": "DEEPTUTOR_SETUP_LLM_KEY"
+    "api_key_env": "WENJIN_SETUP_LLM_KEY"
   },
   "system": {
     "backend_port": 8001,
@@ -126,14 +126,14 @@ with the user's choice:
 
 The variable named by `api_key_env` must exist in the CLI process's environment.
 Read it from the user's authorized source without echoing it. The JSON contains
-a variable name, not a literal key. Resolved keys are saved in DeepTutor's
+a variable name, not a literal key. Resolved keys are saved in Wenjin's
 private settings for later launches. Project-root `.env` files are not loaded
 automatically.
 
 ```bash
-deeptutor config apply setup.json --check
-deeptutor config apply setup.json
-deeptutor config show
+wenjin config apply setup.json --check
+wenjin config apply setup.json
+wenjin config show
 ```
 
 `--check` validates input, providers, named credentials, endpoints, and port
@@ -166,7 +166,7 @@ For knowledge bases/RAG, also configure an accessible embedding model. For examp
   "embedding": {
     "provider": "openai",
     "model": "text-embedding-3-small",
-    "api_key_env": "DEEPTUTOR_SETUP_EMBEDDING_KEY",
+    "api_key_env": "WENJIN_SETUP_EMBEDDING_KEY",
     "dimension": 1536
   },
   "search": { "provider": "duckduckgo" }
@@ -187,20 +187,20 @@ existing login command in the same runtime home. The user completes any login
 interaction:
 
 ```bash
-deeptutor provider login openai-codex
+wenjin provider login openai-codex
 # Other supported flows: github-copilot, codebuddy
 ```
 
-OpenAI Codex uses DeepTutor's own OAuth credentials; the external agent's login
+OpenAI Codex uses Wenjin's own OAuth credentials; the external agent's login
 is not automatically reused. Login does not select a model.
 
 ## 5. Verify and start
 
 ```bash
 python -m pip check
-deeptutor module list
-deeptutor doctor --format json
-deeptutor doctor --online --format json
+wenjin module list
+wenjin doctor --format json
+wenjin doctor --online --format json
 ```
 
 `pip check` checks dependency consistency. Inspect `module list` for the modules
@@ -208,7 +208,7 @@ needed by the user: installed, enabled, and ready are separate states. The Web
 app needs server and web; RAG needs knowledge and parsing; optional capabilities
 need their owning modules. Core-only intentionally omits these modules. Source
 checkouts use `module enable/disable`; wheel installs also support
-`module install/uninstall`. Stop DeepTutor before changes, and use
+`module install/uninstall`. Stop Wenjin before changes, and use
 `--wheelhouse /path/to/wheels` for unpublished modules. See [Modules](MODULES.md).
 
 `doctor` checks local readiness; `doctor --online` makes a small real model request
@@ -221,7 +221,7 @@ user-approved document.
 For the full app:
 
 ```bash
-deeptutor start --detach --no-browser
+wenjin start --detach --no-browser
 ```
 
 Read the actual launcher URLs, verify backend `/health/ready`, and confirm the
@@ -231,23 +231,23 @@ logs on failure. Choose free ports through `config apply` instead of stopping
 unrelated processes. For CLI-only, skip Web startup and verify turn execution:
 
 ```bash
-deeptutor run chat "Reply with a short greeting." --format json
+wenjin run chat "Reply with a short greeting." --format json
 ```
 
 This also uses the configured model. Check for a successful response and turn
 completion, not merely a zero exit code or the first streamed event.
 
 Keep one turn-owning process per runtime home. While a detached
-`deeptutor start` instance is running, do not execute CLI turns
-(`deeptutor run chat`, the REPL) against the same `DEEPTUTOR_HOME`: in the
+`wenjin start` instance is running, do not execute CLI turns
+(`wenjin run chat`, the REPL) against the same `WENJIN_HOME`: in the
 default memory-coordinator mode the server's recovery scan cannot see the
 CLI process's lease and fails the live turn as `worker_lost`, surfacing in
 the CLI as `Turn event conflict` (#2168). Stop the app first with
-`deeptutor stop`, or run this verification turn before starting the Web app.
+`wenjin stop`, or run this verification turn before starting the Web app.
 
 Finish with the checkout/environment, runtime home, provider/model without
 credentials, passed checks, Web URL or CLI invocation, and any remaining user
-action. Include `deeptutor stop` with the same home for a detached app. If
+action. Include `wenjin stop` with the same home for a detached app. If
 credentials or network access prevent verification, state the exact unfinished
 step instead of declaring setup complete.
 
@@ -278,7 +278,7 @@ based on evidence; there is no need to run every command for every problem.
    network errors for UI problems, and correlate server logs by time and
    `request_id`, `session_id`, or `turn_id` when present. For detached launches,
    check `<runtime-home>/data/user/runtime/launcher.log`; application logs
-   normally live in `data/user/logs/deeptutor.jsonl`, subject to logging settings.
+   normally live in `data/user/logs/wenjin.jsonl`, subject to logging settings.
    Container deployments may also require container output. Read a narrow
    relevant excerpt and remove credentials and private content before sharing.
 
@@ -288,8 +288,8 @@ based on evidence; there is no need to run every command for every problem.
    browser/API path, provided both use equivalent settings and context. Use
    `--help`, `plugin info`, and the checked-out code to continue investigating.
    The root `AGENTS.md` maps the architecture; useful starting points include
-   `deeptutor_cli/`, `deeptutor/api/`, `deeptutor/runtime/`,
-   `deeptutor/capabilities/`, `deeptutor/services/`, and `web/`. Match source to
+   `wenjin_cli/`, `wenjin/api/`, `wenjin/runtime/`,
+   `wenjin/capabilities/`, `wenjin/services/`, and `web/`. Match source to
    the installed version before drawing conclusions.
 
 5. **Make a focused fix and verify the original action.** Preserve existing
@@ -302,6 +302,6 @@ based on evidence; there is no need to run every command for every problem.
 
 ## Implementation and verification
 
-- [deeptutor_cli/setup_config.py](../deeptutor_cli/setup_config.py)
-- [deeptutor_cli/doctor.py](../deeptutor_cli/doctor.py)
+- [wenjin_cli/setup_config.py](../wenjin_cli/setup_config.py)
+- [wenjin_cli/doctor.py](../wenjin_cli/doctor.py)
 - [tests/cli/test_agent_setup.py](../tests/cli/test_agent_setup.py)

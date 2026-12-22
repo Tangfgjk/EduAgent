@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from deeptutor.learning import policy
-from deeptutor.learning.evolution import (
+from wenjin.learning import policy
+from wenjin.learning.evolution import (
     monitor_evolution,
     policy_for_next,
     regression_check,
@@ -15,7 +15,7 @@ from deeptutor.learning.evolution import (
     set_consent,
     update_evolution,
 )
-from deeptutor.learning.models import (
+from wenjin.learning.models import (
     KnowledgePoint,
     LearningEvidence,
     LearningModule,
@@ -23,9 +23,9 @@ from deeptutor.learning.models import (
     PendingQuestion,
     QuizAttempt,
 )
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.wenjin import (
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.wenjin import (
     enable_path,
     learner_continuity,
     objective_evidence,
@@ -76,7 +76,7 @@ def add(
     )
 
     # Simulate current native receipts rather than claiming independence from legacy defaults.
-    from deeptutor.learning.diagnosis_models import DiagnosticContext
+    from wenjin.learning.diagnosis_models import DiagnosticContext
 
     attempt = state.quiz_attempts[-1]
     attempt.diagnostic_evidence_id = "receipt-" + question
@@ -161,8 +161,8 @@ def test_old_progress_upgrade_preserves_attempts_and_is_idempotent(tmp_path):
 
 @pytest.mark.asyncio
 async def test_choice_cannot_masquerade_as_an_explanation():
-    from deeptutor.capabilities.mastery.tools import MasteryQuizTool
-    from deeptutor.core.tool_protocol import ToolResult
+    from wenjin.capabilities.mastery.tools import MasteryQuizTool
+    from wenjin.core.tool_protocol import ToolResult
 
     result = await MasteryQuizTool()._build_question(
         {
@@ -180,8 +180,8 @@ async def test_choice_cannot_masquerade_as_an_explanation():
 
 @pytest.mark.asyncio
 async def test_open_response_kind_reaches_durable_independent_evidence(tmp_path, monkeypatch):
-    from deeptutor.capabilities.mastery.tools import MasteryQuizTool
-    from deeptutor.learning.semantic_assessment import Verdict
+    from wenjin.capabilities.mastery.tools import MasteryQuizTool
+    from wenjin.learning.semantic_assessment import Verdict
 
     service = LearningService(LearningStore(tmp_path))
     service.save(progress("procedure"))
@@ -208,7 +208,7 @@ async def test_open_response_kind_reaches_durable_independent_evidence(tmp_path,
             for item in items
         }
 
-    monkeypatch.setattr("deeptutor.learning.semantic_assessment.judge_answers", judge)
+    monkeypatch.setattr("wenjin.learning.semantic_assessment.judge_answers", judge)
     state, _, _ = await service.grade_interaction_semantic(
         "p",
         question_id=question.question_id,
@@ -227,7 +227,7 @@ async def test_topic_search_without_uploads_stores_real_sources_only(tmp_path, m
     store = LearningStore(tmp_path)
     store.save(progress())
     monkeypatch.setattr(
-        "deeptutor.services.search.web_search",
+        "wenjin.services.search.web_search",
         lambda query: {
             "search_results": [
                 {
@@ -253,7 +253,7 @@ async def test_unavailable_search_keeps_topic_learning_available(tmp_path, monke
     def unavailable(query):
         raise RuntimeError("No search provider")
 
-    monkeypatch.setattr("deeptutor.services.search.web_search", unavailable)
+    monkeypatch.setattr("wenjin.services.search.web_search", unavailable)
     result = await research_topic(store, "p", "equation systems")
     assert result["status"] == "unavailable"
     assert not store.load("p").research_sources
@@ -404,7 +404,7 @@ async def test_state_and_consent_endpoints_preserve_user_control(tmp_path, monke
     from fastapi import FastAPI
     import httpx
 
-    from deeptutor.api.routers import mastery_path
+    from wenjin.api.routers import mastery_path
 
     store = LearningStore(tmp_path)
     initial = progress()
@@ -435,12 +435,12 @@ async def test_state_and_consent_endpoints_preserve_user_control(tmp_path, monke
 
 @pytest.mark.asyncio
 async def test_disabled_web_search_is_honored_without_a_provider_call(monkeypatch):
-    from deeptutor.capabilities.mastery.tools import MasteryResearchTool
+    from wenjin.capabilities.mastery.tools import MasteryResearchTool
 
     def forbidden(*args, **kwargs):
         raise AssertionError("Disabled web search must not run.")
 
-    monkeypatch.setattr("deeptutor.services.search.web_search", forbidden)
+    monkeypatch.setattr("wenjin.services.search.web_search", forbidden)
     result = await MasteryResearchTool().execute(
         _mastery_path_id="p", _web_research_allowed=False, query="equations"
     )
@@ -449,7 +449,7 @@ async def test_disabled_web_search_is_honored_without_a_provider_call(monkeypatc
 
 
 def test_invalid_legacy_evidence_cannot_promote_after_protocol_upgrade():
-    from deeptutor.learning.evolution import revalidate_after_repair
+    from wenjin.learning.evolution import revalidate_after_repair
 
     state = progress()
     state.evolution = {

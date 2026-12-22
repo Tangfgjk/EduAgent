@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.partners.helpers import safe_filename
+from wenjin.partners.helpers import safe_filename
 
 
 def test_safe_filename_strips_embedded_null_byte() -> None:

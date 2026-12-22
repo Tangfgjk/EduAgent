@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.path_service import PathService
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 
 def test_sqlite_store_defaults_to_data_user_chat_history_db(tmp_path: Path) -> None:
@@ -50,7 +50,7 @@ async def test_submission_reservation_and_admission_are_atomic_across_workers(tm
 async def test_submission_identity_does_not_cross_accounts_or_workspaces(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.services.workspace import context
+    from wenjin.services.workspace import context
 
     scope = {"id": "one"}
     monkeypatch.setattr(
@@ -118,7 +118,7 @@ def test_legacy_history_backup_when_rename_is_blocked(tmp_path, monkeypatch):
         def blocked(*args):
             raise PermissionError("open Windows handle")
 
-        monkeypatch.setattr("deeptutor.services.session.sqlite_store.os.replace", blocked)
+        monkeypatch.setattr("wenjin.services.session.sqlite_store.os.replace", blocked)
         store = SQLiteSessionStore()
         assert legacy.exists()
         with sqlite3.connect(store.db_path) as copied:

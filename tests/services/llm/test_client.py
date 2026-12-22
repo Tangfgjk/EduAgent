@@ -5,8 +5,8 @@ from __future__ import annotations
 from _pytest.monkeypatch import MonkeyPatch
 import pytest
 
-from deeptutor.services.llm.client import LLMClient, build_model_func_for_config
-from deeptutor.services.llm.config import LLMConfig
+from wenjin.services.llm.client import LLMClient, build_model_func_for_config
+from wenjin.services.llm.config import LLMConfig
 
 
 @pytest.mark.asyncio
@@ -18,7 +18,7 @@ async def test_client_complete_uses_factory(monkeypatch: MonkeyPatch) -> None:
     async def _fake_complete(**_kwargs: object) -> str:
         return "ok"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete", _fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete", _fake_complete)
 
     result = await client.complete("hello")
 
@@ -80,7 +80,7 @@ async def test_client_get_model_func_uses_factory(monkeypatch: MonkeyPatch) -> N
         captured.update(kwargs)
         return "ok"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", _fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", _fake_complete)
 
     func = client.get_model_func()
     result = await func(
@@ -114,7 +114,7 @@ async def test_client_get_model_func_empty_history_uses_prompt(
         captured.update(kwargs)
         return "ok"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", _fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", _fake_complete)
 
     func = client.get_model_func()
     result = await func("hello", system_prompt="sys", history_messages=[])
@@ -139,7 +139,7 @@ async def test_client_get_model_func_explicit_messages_override_prompt(
         captured.update(kwargs)
         return "ok"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", _fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", _fake_complete)
 
     messages = [{"role": "user", "content": "from messages"}]
     func = client.get_model_func()
@@ -161,7 +161,7 @@ async def test_client_get_vision_model_func_uses_factory(monkeypatch: MonkeyPatc
         captured.update(kwargs)
         return "ok"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", _fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", _fake_complete)
 
     func = client.get_vision_model_func()
     result = await func(
@@ -192,7 +192,7 @@ async def test_explicit_config_model_func_does_not_mutate_process_environment(
         assert kwargs["config"] is config
         return "ok"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", _fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", _fake_complete)
 
     func = build_model_func_for_config(config, allow_multimodal=False)
     assert await func("hello") == "ok"

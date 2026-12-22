@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.reading import ingestion as ingestion_module
-from deeptutor.reading.catalog_models import IngestionStatus, SourceKind
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.reading.extract import (
+from wenjin.reading import ingestion as ingestion_module
+from wenjin.reading.catalog_models import IngestionStatus, SourceKind
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.reading.extract import (
     SECTION_HARD_CHARS,
     split_into_sections,
     split_markdown_by_headings,
 )
-from deeptutor.reading.ingestion import (
+from wenjin.reading.ingestion import (
     MAX_TRANSCRIPT_BYTES,
     TRANSCRIPT_UNAVAILABLE_TEXT,
     BilibiliMedia,
@@ -25,16 +25,16 @@ from deeptutor.reading.ingestion import (
     parse_bilibili_url,
     parse_youtube_url,
 )
-from deeptutor.reading.models import (
+from wenjin.reading.models import (
     Annotation,
     ReadingError,
     TextPositionSelector,
     TextQuoteSelector,
 )
-from deeptutor.reading.store import ReadingStore
-from deeptutor.services.web_source.snapshot_assets import SnapshotAsset
-from deeptutor.tools.web_fetch import FetchOutcome, _extract_readable
-from deeptutor.video_learning import service as video_learning_service
+from wenjin.reading.store import ReadingStore
+from wenjin.services.web_source.snapshot_assets import SnapshotAsset
+from wenjin.tools.web_fetch import FetchOutcome, _extract_readable
+from wenjin.video_learning import service as video_learning_service
 
 _ARTICLE_FIXTURE = Path(__file__).parents[1] / "fixtures" / "web" / "vector_article.html"
 
@@ -422,7 +422,7 @@ async def test_failed_url_import_is_retryable(stores, caplog: pytest.LogCaptureF
 
     service = ReadingIngestionService(stores[0], catalog, web_fetcher=fetcher)
     queued = service.queue_url("https://example.com/private")
-    with caplog.at_level(logging.ERROR, logger="deeptutor.reading.ingestion"):
+    with caplog.at_level(logging.ERROR, logger="wenjin.reading.ingestion"):
         failed = await service.process_url(queued.material_id)
 
     assert failed.status is IngestionStatus.FAILED
@@ -696,7 +696,7 @@ def test_caption_flashes_become_stable_learning_segments() -> None:
 
 
 def test_transcript_normalization_has_a_storage_budget(monkeypatch) -> None:
-    monkeypatch.setattr("deeptutor.reading.ingestion.MAX_TRANSCRIPT_BYTES", 8)
+    monkeypatch.setattr("wenjin.reading.ingestion.MAX_TRANSCRIPT_BYTES", 8)
     cues = normalize_transcript_segments(
         [
             {"start": 0, "duration": 1, "text": "1234"},
@@ -845,7 +845,7 @@ async def test_media_ingestion_failure_is_logged_and_persisted(
 
     monkeypatch.setattr(ingestion_module, "_probe_stt_configuration", lambda: "")
     service = ReadingIngestionService(*stores, media_chunker=failing_chunker)
-    with caplog.at_level(logging.ERROR, logger="deeptutor.reading.ingestion"):
+    with caplog.at_level(logging.ERROR, logger="wenjin.reading.ingestion"):
         with pytest.raises(RuntimeError, match="decoder crashed"):
             await service.import_media(source)
 

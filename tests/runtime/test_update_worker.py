@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.runtime.update_worker import build_update_command, run_update_worker
-from deeptutor.services.app_update import UpdateJob, UpdateJobStore
+from wenjin.runtime.update_worker import build_update_command, run_update_worker
+from wenjin.services.app_update import UpdateJob, UpdateJobStore
 
 
 def _handoff_job(tmp_path: Path) -> tuple[UpdateJobStore, UpdateJob]:

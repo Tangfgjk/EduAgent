@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from deeptutor.api import run_server
+from wenjin.api import run_server
 
 
 @pytest.fixture
@@ -16,11 +16,11 @@ def uvicorn_kwargs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str,
     monkeypatch.setattr(run_server.os, "chdir", lambda _path: None)
     monkeypatch.setattr(run_server.uvicorn, "run", lambda *args, **kwargs: captured.update(kwargs))
 
-    from deeptutor import logging as deeptutor_logging
-    from deeptutor.runtime import mode
-    from deeptutor.services import setup
+    from wenjin import logging as wenjin_logging
+    from wenjin.runtime import mode
+    from wenjin.services import setup
 
-    monkeypatch.setattr(deeptutor_logging, "configure_logging", lambda: None)
+    monkeypatch.setattr(wenjin_logging, "configure_logging", lambda: None)
     monkeypatch.setattr(mode, "set_mode", lambda _mode: None)
     monkeypatch.setattr(setup, "get_backend_port", lambda _root: 8001)
     return captured
@@ -29,7 +29,7 @@ def uvicorn_kwargs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str,
 def test_run_server_disables_reload_by_default(
     monkeypatch: pytest.MonkeyPatch, uvicorn_kwargs: dict[str, Any]
 ) -> None:
-    monkeypatch.delenv("DEEPTUTOR_DEV_RELOAD", raising=False)
+    monkeypatch.delenv("WENJIN_DEV_RELOAD", raising=False)
 
     run_server.main()
 
@@ -51,7 +51,7 @@ def test_run_server_reload_remains_available_for_development(
     tmp_path: Path,
     uvicorn_kwargs: dict[str, Any],
 ) -> None:
-    monkeypatch.setenv("DEEPTUTOR_DEV_RELOAD", "true")
+    monkeypatch.setenv("WENJIN_DEV_RELOAD", "true")
     (tmp_path / "data").mkdir()
 
     run_server.main()

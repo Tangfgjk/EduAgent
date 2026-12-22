@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.capabilities.mastery.capability import MasteryPathCapability
-from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.learning.models import (
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.capabilities.mastery.capability import MasteryPathCapability
+from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+from wenjin.core.context import UnifiedContext
+from wenjin.learning.models import (
     InteractionStatus,
     KnowledgePoint,
     KnowledgeType,
@@ -20,9 +20,9 @@ from deeptutor.learning.models import (
     LearningProgress,
     PendingQuestion,
 )
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningStore
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.runtime.stream_bus import StreamBus
 
 
 def _use_store_root(monkeypatch, root: Path) -> None:
@@ -461,11 +461,11 @@ def test_navigation_tools_learn_which_topic_the_turn_is_tutoring():
 
 @pytest.mark.asyncio
 async def test_mastery_sync_carries_provenance_to_question_bank(tmp_path, monkeypatch) -> None:
-    from deeptutor.capabilities.mastery.tools import (
+    from wenjin.capabilities.mastery.tools import (
         _sync_mastery_attempt_to_question_bank,
     )
-    import deeptutor.services.session as session_package
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    import wenjin.services.session as session_package
+    from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
     store = SQLiteSessionStore(db_path=tmp_path / "sessions.db")
     monkeypatch.setattr(session_package, "get_sqlite_session_store", lambda: store)
@@ -574,7 +574,7 @@ async def test_status_on_unknown_path_creates_nothing(tmp_path, monkeypatch):
     The turn's path id falls back to the conversation's own scratch id, so a
     creating read manufactured one empty path per fresh mastery chat (#909).
     """
-    from deeptutor.capabilities.mastery.tools import MasteryStatusTool
+    from wenjin.capabilities.mastery.tools import MasteryStatusTool
 
     _use_store_root(monkeypatch, tmp_path)
     scratch_id = "unified_session_1787032617956"
@@ -589,7 +589,7 @@ async def test_status_on_unknown_path_creates_nothing(tmp_path, monkeypatch):
 @pytest.mark.asyncio
 async def test_status_points_at_existing_paths_before_offering_to_build(tmp_path, monkeypatch):
     """With paths built elsewhere, the tutor must look for them, not replace them."""
-    from deeptutor.capabilities.mastery.tools import MasteryStatusTool
+    from wenjin.capabilities.mastery.tools import MasteryStatusTool
 
     _use_store_root(monkeypatch, tmp_path)
     LearningStore().save(_built_path("algebra-101"))
@@ -606,7 +606,7 @@ async def test_status_points_at_existing_paths_before_offering_to_build(tmp_path
 @pytest.mark.asyncio
 async def test_status_asks_which_path_when_several_could_be_meant(tmp_path, monkeypatch):
     """Picking one for the learner is how a conversation lands on the wrong course."""
-    from deeptutor.capabilities.mastery.tools import MasteryStatusTool
+    from wenjin.capabilities.mastery.tools import MasteryStatusTool
 
     _use_store_root(monkeypatch, tmp_path)
     LearningStore().save(_built_path("japanese-n2"))
@@ -621,7 +621,7 @@ async def test_status_asks_which_path_when_several_could_be_meant(tmp_path, monk
 @pytest.mark.asyncio
 async def test_status_reports_no_paths_at_all_when_the_learner_has_none(tmp_path, monkeypatch):
     """The build prompt stays for a genuinely empty learner."""
-    from deeptutor.capabilities.mastery.tools import MasteryStatusTool
+    from wenjin.capabilities.mastery.tools import MasteryStatusTool
 
     _use_store_root(monkeypatch, tmp_path)
 
@@ -634,7 +634,7 @@ async def test_status_reports_no_paths_at_all_when_the_learner_has_none(tmp_path
 @pytest.mark.asyncio
 async def test_recording_tools_refuse_an_unbuilt_path_without_creating_it(tmp_path, monkeypatch):
     """quiz / grade / assess report the real problem instead of half-creating."""
-    from deeptutor.capabilities.mastery.tools import (
+    from wenjin.capabilities.mastery.tools import (
         MasteryAssessTool,
         MasteryGradeTool,
         MasteryQuizTool,
@@ -669,7 +669,7 @@ async def test_a_switch_and_a_build_in_one_round_land_on_the_switched_path(tmp_p
     watched path A's map change instead. Driven through the real dispatcher so
     the ordering contract, not just the tool, is under test.
     """
-    from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
+    from wenjin.runtime.agentic.tool_dispatch import dispatch_tool_calls
 
     _use_store_root(monkeypatch, tmp_path)
     LearningStore().save(_built_path("path-a", name="Path A"))
@@ -732,7 +732,7 @@ async def test_a_mode_switch_and_a_quiz_in_one_round_use_the_new_mode(tmp_path, 
     carried on — which is one of the ways the question ends up answered in
     prose next to no card at all.
     """
-    from deeptutor.runtime.agentic.tool_dispatch import dispatch_tool_calls
+    from wenjin.runtime.agentic.tool_dispatch import dispatch_tool_calls
 
     _use_store_root(monkeypatch, tmp_path)
     LearningStore().save(_built_path("path-a"))
@@ -811,10 +811,10 @@ def test_seed_names_the_option_the_learner_picked_not_just_its_letter():
 
     The tutor registered the options in its own order; the card shows (and the
     engine persists) a shuffled one. "D" therefore means a different option in
-    the tutor's context than on the learner's screen (HKUDS/DeepTutor#1993),
+    the tutor's context than on the learner's screen (Tangfgjk/EduAgent#1993),
     so the picked option's body has to travel with the letter.
     """
-    from deeptutor.learning.question_card import build_grade_result
+    from wenjin.learning.question_card import build_grade_result
 
     shuffled = {
         "A": "Each instance remembers request ids in local memory",

@@ -34,7 +34,7 @@ async function key(workspaceId = activeWorkspaceId(), pathname = window.location
 
 async function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('deeptutor-workspace-drafts', 1)
+    const request = indexedDB.open('wenjin-workspace-drafts', 1)
     request.onupgradeneeded = () => request.result.createObjectStore('drafts')
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)

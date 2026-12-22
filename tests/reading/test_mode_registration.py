@@ -11,10 +11,10 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.capabilities.reading import READING_TOOL_NAMES
-from deeptutor.capabilities.registry import LOOP_CAPABILITIES, capability_tool_owners
-from deeptutor.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
-from deeptutor.runtime.registry.capability_registry import get_capability_registry
+from wenjin.capabilities.reading import READING_TOOL_NAMES
+from wenjin.capabilities.registry import LOOP_CAPABILITIES, capability_tool_owners
+from wenjin.runtime.bootstrap.builtin_capabilities import BUILTIN_CAPABILITY_CLASSES
+from wenjin.runtime.registry.capability_registry import get_capability_registry
 
 
 def test_immersive_reading_is_a_resolvable_mode() -> None:

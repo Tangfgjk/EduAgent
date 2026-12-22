@@ -61,19 +61,19 @@ it("separates authenticated, logged-out, unavailable and single-user modes", asy
 });
 
 it("preserves unowned legacy records without assigning them to any current account", async () => {
-  const key = "deeptutor.failedSubmissions.record.draft%3Ageneral:legacy-id";
+  const key = "wenjin.failedSubmissions.record.draft%3Ageneral:legacy-id";
   const raw = JSON.stringify({ submissionId: "legacy-id", content: "Unowned private draft", savedAt: Date.now(),
     requestSnapshot: { content: "Unowned private draft" } });
   localStorage.setItem(key, raw);
   const legacyMap = JSON.stringify({ "draft:general": [JSON.parse(raw)] });
-  localStorage.setItem("deeptutor.failedSubmissions", legacyMap);
-  sessionStorage.setItem("deeptutor.failedSubmissions.fallback.draft%3Ageneral", raw);
+  localStorage.setItem("wenjin.failedSubmissions", legacyMap);
+  sessionStorage.setItem("wenjin.failedSubmissions.fallback.draft%3Ageneral", raw);
   for (const user of ["account-a", null]) {
     await principal(user, user !== null);
     expect(readFailedSubmissions("draft:general")).toEqual([]);
     expect(localStorage.getItem(key)).toBe(raw);
-    expect(localStorage.getItem("deeptutor.failedSubmissions")).toBe(legacyMap);
-    expect(sessionStorage.getItem("deeptutor.failedSubmissions.fallback.draft%3Ageneral")).toBe(raw);
+    expect(localStorage.getItem("wenjin.failedSubmissions")).toBe(legacyMap);
+    expect(sessionStorage.getItem("wenjin.failedSubmissions.fallback.draft%3Ageneral")).toBe(raw);
   }
 });
 
@@ -114,7 +114,7 @@ it("invalidates synchronously across tabs and resolves identity from the server,
   fixture.fetch.mockResolvedValue({ ok: true, json: async () => ({ enabled: true,
     authenticated: true, user_id: "account-b" }) });
   window.dispatchEvent(new StorageEvent("storage", {
-    key: "deeptutor.authBoundary", newValue: "user:account-a",
+    key: "wenjin.authBoundary", newValue: "user:account-a",
   }));
   expect(recoveryPrincipal()).toBeNull();
   expect(readFailedSubmissions("draft:general")).toEqual([]);

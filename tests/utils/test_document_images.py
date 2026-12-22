@@ -1,4 +1,4 @@
-"""Tests for deeptutor.utils.document_images — embedded-image extraction.
+"""Tests for wenjin.utils.document_images — embedded-image extraction.
 
 Fixtures generate real DOCX/PPTX archives on the fly (same pattern as
 ``test_document_extractor``) with a synthetic PNG large enough to clear the
@@ -16,7 +16,15 @@ from pptx import Presentation
 from pptx.util import Inches as PptxInches
 import pytest
 
-from deeptutor.utils.document_images import (
+from tests.docx_math_fixture import (
+    EXPECTED_CHAIN_PARAGRAPHS,
+    EXPECTED_EQUATION_PARAGRAPHS,
+    _fraction,
+    equation_chain_docx_bytes,
+    native_equation_docx_bytes,
+    unsupported_equation_docx_bytes,
+)
+from wenjin.utils.document_images import (
     MAX_INLINE_IMAGE_EDGE,
     ImageBudget,
     build_marker,
@@ -27,14 +35,6 @@ from deeptutor.utils.document_images import (
     fit_inline_image,
     image_index_from_name,
     reading_image_budget,
-)
-from tests.docx_math_fixture import (
-    EXPECTED_CHAIN_PARAGRAPHS,
-    EXPECTED_EQUATION_PARAGRAPHS,
-    _fraction,
-    equation_chain_docx_bytes,
-    native_equation_docx_bytes,
-    unsupported_equation_docx_bytes,
 )
 
 
@@ -87,7 +87,7 @@ def _pptx_with_image(png_data: bytes) -> bytes:
 
 
 def test_marker_roundtrip() -> None:
-    from deeptutor.utils.document_images import EmbeddedImage
+    from wenjin.utils.document_images import EmbeddedImage
 
     image = EmbeddedImage(name="image-03.png", mime_type="image/png", data=b"x")
     marker = build_marker(image)
@@ -412,7 +412,7 @@ def test_scanned_page_rides_bounded_but_reads_whole(tmp_path) -> None:
 def test_nested_math_scripts_preserve_grouping():
     from xml.etree import ElementTree as ET
 
-    from deeptutor.utils.document_images import MATH_NS, render_docx_text
+    from wenjin.utils.document_images import MATH_NS, render_docx_text
 
     inner = "<sSup><e><r><t>x</t></r></e><sup><r><t>a</t></r></sup></sSup>"
     root = ET.fromstring(f'<sSup xmlns="{MATH_NS}"><e>{inner}</e><sup><r><t>b</t></r></sup></sSup>')
@@ -422,7 +422,7 @@ def test_nested_math_scripts_preserve_grouping():
 def test_empty_math_delimiter_is_not_replaced_with_a_default():
     from xml.etree import ElementTree as ET
 
-    from deeptutor.utils.document_images import MATH_NS, render_docx_text
+    from wenjin.utils.document_images import MATH_NS, render_docx_text
 
     root = ET.fromstring(
         f'<d xmlns="{MATH_NS}" xmlns:m="{MATH_NS}"><dPr><begChr m:val="["/><endChr m:val=""/></dPr><e><r><t>x</t></r></e></d>'
@@ -434,7 +434,7 @@ def test_empty_math_delimiter_is_not_replaced_with_a_default():
 def test_math_compound_delimited_operands_remain_grouped(operand):
     from xml.etree import ElementTree as ET
 
-    from deeptutor.utils.document_images import MATH_NS, render_docx_text
+    from wenjin.utils.document_images import MATH_NS, render_docx_text
 
     node = ET.fromstring(
         f'<f xmlns="{MATH_NS}"><num><r><t>1</t></r></num><den><r><t>{operand}</t></r></den></f>'

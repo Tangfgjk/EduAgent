@@ -18,7 +18,7 @@ import Tooltip from '@/shared/ui/Tooltip'
 /**
  * Languages a book can be written in, plus the request-driven default.
  *
- * Mirrors `_LANGUAGE_LABELS` in `deeptutor/services/prompt/language.py`, which
+ * Mirrors `_LANGUAGE_LABELS` in `wenjin/services/prompt/language.py`, which
  * has always handled all of these — the picker offered only English and
  * Chinese, so everyone else got a book in a language they didn't ask for
  * (issue #471). Labels are endonyms: someone looking for their own language
@@ -168,11 +168,11 @@ export default function BookCreator({
       <PageHeader title={t('Create a new book')} description={t('Describe what you want to learn, then pick the knowledge sources to fuse into a structured, interactive book.')} />
       <div className="space-y-5">
 
-      <div className="dt-panel">
+      <div className="wj-panel">
         <button
           type="button"
           onClick={() => setFormCollapsed(v => !v)}
-          className="flex w-full items-center justify-between gap-3 rounded-t-[18px] px-5 py-3.5 text-left transition-colors hover:bg-[rgb(var(--dt-ink,55_53_47)/0.025)]"
+          className="flex w-full items-center justify-between gap-3 rounded-t-[18px] px-5 py-3.5 text-left transition-colors hover:bg-[rgb(var(--wj-ink,55_53_47)/0.025)]"
         >
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -230,7 +230,7 @@ export default function BookCreator({
                 placeholder={t(
                   'e.g. Build intuition for transformer attention with derivations and exercises.'
                 )}
-                className="dt-soft-input mt-1.5 w-full resize-none rounded-xl bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none"
+                className="wj-soft-input mt-1.5 w-full resize-none rounded-xl bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none"
               />
             </label>
 
@@ -259,7 +259,7 @@ export default function BookCreator({
                     onChange={e => {
                       setLanguage(e.target.value)
                     }}
-                    className="dt-soft-input ml-1 rounded-md bg-[var(--background)] px-1.5 py-0.5 text-xs text-[var(--foreground)] outline-none"
+                    className="wj-soft-input ml-1 rounded-md bg-[var(--background)] px-1.5 py-0.5 text-xs text-[var(--foreground)] outline-none"
                   >
                     {BOOK_LANGUAGES.map(option => (
                       <option key={option.code} value={option.code}>
@@ -271,7 +271,7 @@ export default function BookCreator({
 
                 <div className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
                   {t('Depth')}
-                  <div className="inline-flex rounded-[8px] bg-[rgb(var(--dt-ink,55_53_47)/0.06)] p-[3px] text-[11px]">
+                  <div className="inline-flex rounded-[8px] bg-[rgb(var(--wj-ink,55_53_47)/0.06)] p-[3px] text-[11px]">
                     {DEPTH_OPTIONS.map(option => (
                       <Tooltip key={option.value} label={t(option.hint)}>
                         <button
@@ -309,7 +309,7 @@ export default function BookCreator({
       </div>
 
       {currentProposal && onConfirmProposal && (
-        <div className="space-y-4 rounded-[18px] bg-[rgb(var(--dt-ink,55_53_47)/0.028)] p-5">
+        <div className="space-y-4 rounded-[18px] bg-[rgb(var(--wj-ink,55_53_47)/0.028)] p-5">
           <div>
             <h2 className="text-base font-semibold text-[var(--foreground)]">{t('Proposal')}</h2>
             <p className="text-xs text-[var(--muted-foreground)]">
@@ -374,7 +374,7 @@ function ProposalForm({
         <input
           value={proposal.title}
           onChange={e => update({ title: e.target.value })}
-          className="dt-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
+          className="wj-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
         />
       </label>
       <label className="block sm:col-span-2">
@@ -385,7 +385,7 @@ function ProposalForm({
           value={proposal.description}
           onChange={e => update({ description: e.target.value })}
           rows={3}
-          className="dt-soft-input mt-1 w-full resize-none rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
+          className="wj-soft-input mt-1 w-full resize-none rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
         />
       </label>
       <label className="block">
@@ -395,7 +395,7 @@ function ProposalForm({
         <input
           value={proposal.scope}
           onChange={e => update({ scope: e.target.value })}
-          className="dt-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
+          className="wj-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
         />
       </label>
       <label className="block">
@@ -405,7 +405,7 @@ function ProposalForm({
         <input
           value={proposal.target_level}
           onChange={e => update({ target_level: e.target.value })}
-          className="dt-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
+          className="wj-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
         />
       </label>
       <label className="block">
@@ -418,7 +418,7 @@ function ProposalForm({
           max={12}
           value={proposal.estimated_chapters}
           onChange={e => update({ estimated_chapters: Number(e.target.value) || 0 })}
-          className="dt-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
+          className="wj-soft-input mt-1 w-full rounded-lg bg-[var(--background)] outline-none px-2.5 py-1.5 text-sm text-[var(--foreground)]"
         />
       </label>
       <div className="block sm:col-span-2">
@@ -434,7 +434,7 @@ function ProposalForm({
             effectiveKbs.map(kb => (
               <span
                 key={kb}
-                className="inline-flex items-center rounded-full bg-[rgb(var(--dt-ink,55_53_47)/0.06)] px-2.5 py-0.5 text-[11px] text-[var(--foreground)]"
+                className="inline-flex items-center rounded-full bg-[rgb(var(--wj-ink,55_53_47)/0.06)] px-2.5 py-0.5 text-[11px] text-[var(--foreground)]"
               >
                 {kb}
               </span>

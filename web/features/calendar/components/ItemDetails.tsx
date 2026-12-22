@@ -36,7 +36,7 @@ import { itemTitle } from './ItemChip'
 
 function Row({ icon: Icon, children }: { icon: typeof Bell; children: ReactNode }) {
   return (
-    <div className="dt-cal-detail-row">
+    <div className="wj-cal-detail-row">
       <Icon aria-hidden size={15} strokeWidth={1.7} />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
@@ -56,16 +56,16 @@ function Head({
 }) {
   return (
     <>
-      <div className="dt-cal-detail-actions">{actions}</div>
-      <div className="dt-cal-detail-head">
+      <div className="wj-cal-detail-actions">{actions}</div>
+      <div className="wj-cal-detail-head">
         <span
           aria-hidden
-          className="dt-cal-detail-square"
+          className="wj-cal-detail-square"
           style={{ '--ev': color } as CSSProperties}
         />
         <div className="min-w-0">
-          <h3 className="dt-cal-detail-title">{title}</h3>
-          {sub && <p className="dt-cal-detail-sub">{sub}</p>}
+          <h3 className="wj-cal-detail-title">{title}</h3>
+          {sub && <p className="wj-cal-detail-sub">{sub}</p>}
         </div>
       </div>
     </>
@@ -96,7 +96,7 @@ export function EventDetails({
   const { occurrence } = item
   const calendar = calendars.find(entry => entry.id === occurrence.calendar_id)
   return (
-    <div className="dt-cal-detail">
+    <div className="wj-cal-detail">
       <Head
         color={item.color}
         title={itemTitle(item, t)}
@@ -125,7 +125,7 @@ export function EventDetails({
             {task && task.status !== 'done' && (
               <button
                 type="button"
-                className="dt-cal-text-button"
+                className="wj-cal-text-button"
                 onClick={() => onCompleteTask(task)}
               >
                 {t('Mark done')}
@@ -136,7 +136,7 @@ export function EventDetails({
       )}
       {occurrence.notes && (
         <Row icon={Text}>
-          <p className="dt-cal-detail-notes">{occurrence.notes}</p>
+          <p className="wj-cal-detail-notes">{occurrence.notes}</p>
         </Row>
       )}
       {occurrence.reminders.length > 0 && (
@@ -151,7 +151,7 @@ export function EventDetails({
           <span className="flex items-center gap-2">
             <span
               aria-hidden
-              className="dt-cal-chip-dot"
+              className="wj-cal-chip-dot"
               style={{ '--ev': calendar.color } as CSSProperties}
             />
             {calendarName(calendar, t)}
@@ -184,7 +184,7 @@ export function TaskDetails({
     card.status
   ]
   return (
-    <div className="dt-cal-detail">
+    <div className="wj-cal-detail">
       <Head
         color={item.color}
         title={card.title}
@@ -193,14 +193,14 @@ export function TaskDetails({
       />
       {card.note && (
         <Row icon={Text}>
-          <p className="dt-cal-detail-notes">{card.note}</p>
+          <p className="wj-cal-detail-notes">{card.note}</p>
         </Row>
       )}
       {sessionIds.length > 0 && (
-        <nav aria-label={t('Linked conversations')} className="dt-cal-detail-links">
+        <nav aria-label={t('Linked conversations')} className="wj-cal-detail-links">
           {sessionIds.map((id, index) => (
             <Link
-              className="dt-cal-text-button mr-3"
+              className="wj-cal-text-button mr-3"
               key={id}
               href={`/chat/${encodeURIComponent(id)}`}
             >
@@ -209,19 +209,19 @@ export function TaskDetails({
           ))}
         </nav>
       )}
-      <div className="dt-cal-detail-buttons">
-        <button type="button" className="dt-cal-text-button" onClick={onToggleDone}>
+      <div className="wj-cal-detail-buttons">
+        <button type="button" className="wj-cal-text-button" onClick={onToggleDone}>
           {card.status === 'done' ? t('Reopen') : t('Mark done')}
         </button>
         {card.status !== 'done' && (
-          <button type="button" className="dt-cal-text-button" onClick={onSchedule}>
+          <button type="button" className="wj-cal-text-button" onClick={onSchedule}>
             {t('Block out time')}
           </button>
         )}
-        <button type="button" className="dt-cal-text-button" onClick={onClearDate}>
+        <button type="button" className="wj-cal-text-button" onClick={onClearDate}>
           {t('Remove due date')}
         </button>
-        <Link href="/kanban" prefetch={false} className="dt-cal-text-button">
+        <Link href="/kanban" prefetch={false} className="wj-cal-text-button">
           {t('Open board')}
           <ArrowUpRight aria-hidden size={12} />
         </Link>
@@ -234,7 +234,7 @@ export function ReviewDetails({ item, onClose }: { item: ReviewItem; onClose: ()
   const { t, i18n } = useTranslation()
   const { day } = item
   return (
-    <div className="dt-cal-detail">
+    <div className="wj-cal-detail">
       <Head
         color={item.color}
         title={itemTitle(item, t)}
@@ -245,13 +245,13 @@ export function ReviewDetails({ item, onClose }: { item: ReviewItem; onClose: ()
         })}
         actions={<HeaderActionButton icon={X} label={t('Close')} onClick={onClose} />}
       />
-      <ul className="dt-cal-detail-links">
+      <ul className="wj-cal-detail-links">
         {day.paths.map(path => (
           <li key={path.id}>
             <Link href={`/learning/mastery/${encodeURIComponent(path.id)}`} prefetch={false}>
               <Repeat2 aria-hidden size={14} strokeWidth={1.8} />
               <span className="min-w-0 flex-1 truncate">{path.title}</span>
-              <span className="dt-cal-count">{path.count}</span>
+              <span className="wj-cal-count">{path.count}</span>
             </Link>
           </li>
         ))}
@@ -260,7 +260,7 @@ export function ReviewDetails({ item, onClose }: { item: ReviewItem; onClose: ()
             <Link href="/learning/practice" prefetch={false}>
               <CircleCheck aria-hidden size={14} strokeWidth={1.8} />
               <span className="min-w-0 flex-1 truncate">{t('Question bank review')}</span>
-              <span className="dt-cal-count">{day.practice}</span>
+              <span className="wj-cal-count">{day.practice}</span>
             </Link>
           </li>
         )}
@@ -288,7 +288,7 @@ export function AutomationDetails({
         ? describeEvery(run.every_seconds, t)
         : t('On the schedule {{expr}}', { expr: run.expr ?? '' })
   return (
-    <div className="dt-cal-detail">
+    <div className="wj-cal-detail">
       <Head
         color={item.color}
         title={itemTitle(item, t)}
@@ -298,29 +298,29 @@ export function AutomationDetails({
       <Row icon={CalendarClock}>{schedule}</Row>
       {run.message && run.message !== run.name && (
         <Row icon={AlarmClock}>
-          <p className="dt-cal-detail-notes">{run.message}</p>
+          <p className="wj-cal-detail-notes">{run.message}</p>
         </Row>
       )}
-      <p className="dt-cal-detail-hint">
+      <p className="wj-cal-detail-hint">
         {t('Dito set this up in a conversation and runs it at that time.')}
       </p>
-      <div className="dt-cal-detail-buttons">
+      <div className="wj-cal-detail-buttons">
         {run.session_id && (
           <Link
             href={`/chat/${encodeURIComponent(run.session_id)}`}
             prefetch={false}
-            className="dt-cal-text-button"
+            className="wj-cal-text-button"
           >
             <MessageSquare aria-hidden size={13} />
             {t('Open conversation')}
           </Link>
         )}
         {confirming ? (
-          <button type="button" className="dt-cal-text-button dt-cal-danger" onClick={onCancel}>
+          <button type="button" className="wj-cal-text-button wj-cal-danger" onClick={onCancel}>
             {t('Stop it for good')}
           </button>
         ) : (
-          <button type="button" className="dt-cal-text-button" onClick={() => setConfirming(true)}>
+          <button type="button" className="wj-cal-text-button" onClick={() => setConfirming(true)}>
             {t('Stop this automation')}
           </button>
         )}
@@ -332,7 +332,7 @@ export function AutomationDetails({
 export function FootprintDetails({ day, onClose }: { day: FootprintDay; onClose: () => void }) {
   const { t, i18n } = useTranslation()
   return (
-    <div className="dt-cal-detail">
+    <div className="wj-cal-detail">
       <Head
         color="#787774"
         title={t('Footprints')}
@@ -340,7 +340,7 @@ export function FootprintDetails({ day, onClose }: { day: FootprintDay; onClose:
         actions={<HeaderActionButton icon={X} label={t('Close')} onClick={onClose} />}
       />
       {day.sessions.length > 0 && (
-        <ul className="dt-cal-detail-links">
+        <ul className="wj-cal-detail-links">
           {day.sessions.map(session => (
             <li key={session.id}>
               <Link href={`/chat/${encodeURIComponent(session.id)}`} prefetch={false}>
@@ -374,14 +374,14 @@ export function DayList({
 }) {
   const { t, i18n } = useTranslation()
   return (
-    <div className="dt-cal-detail">
-      <div className="dt-cal-detail-actions">
+    <div className="wj-cal-detail">
+      <div className="wj-cal-detail-actions">
         <HeaderActionButton icon={X} label={t('Close')} onClick={onClose} />
       </div>
-      <p className="dt-cal-daylist-title">
+      <p className="wj-cal-daylist-title">
         {formatDate(day, i18n.language, { weekday: 'long', month: 'long', day: 'numeric' })}
       </p>
-      <div className="dt-cal-daylist">
+      <div className="wj-cal-daylist">
         {items.map(item => (
           <div key={item.key}>{renderChip(item, element => onOpen(item, element))}</div>
         ))}

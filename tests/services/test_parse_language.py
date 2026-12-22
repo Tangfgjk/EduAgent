@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.config import parse_language
-from deeptutor.services.prompt import get_prompt_manager
+from wenjin.services.config import parse_language
+from wenjin.services.prompt import get_prompt_manager
 
 
 def prompt_file_chain(code: str) -> list[str]:

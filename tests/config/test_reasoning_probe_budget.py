@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.config import test_runner
-from deeptutor.services.setup.init import DEFAULT_AGENTS_SETTINGS
+from wenjin.services.config import test_runner
+from wenjin.services.setup.init import DEFAULT_AGENTS_SETTINGS
 
 EXPECTED_PROBE_MAX_TOKENS = 4096
 
@@ -23,10 +23,10 @@ EXPECTED_PROBE_MAX_TOKENS = 4096
 def _probe_budget(params: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> tuple[int, float]:
     """The budget ``_test_llm`` would resolve for ``params``."""
     monkeypatch.setattr(
-        "deeptutor.services.config.loader.get_agent_params",
+        "wenjin.services.config.loader.get_agent_params",
         lambda _module: params,
     )
-    from deeptutor.services.config.loader import get_agent_params
+    from wenjin.services.config.loader import get_agent_params
 
     resolved = get_agent_params("llm_probe")
     return (

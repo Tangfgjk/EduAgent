@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.services.config.embedding_endpoint import normalize_embedding_endpoint_for_display
-from deeptutor.services.config.provider_runtime import (
+from wenjin.services.config.embedding_endpoint import normalize_embedding_endpoint_for_display
+from wenjin.services.config.provider_runtime import (
     EMBEDDING_PROVIDERS,
     resolve_embedding_runtime_config,
 )
-from deeptutor.services.embedding.config import get_embedding_config
+from wenjin.services.embedding.config import get_embedding_config
 
 NATIVE_GEMINI2_ENDPOINT = (
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:batchEmbedContents"
@@ -656,7 +656,7 @@ def test_generic_local_embedding_endpoint_accepts_empty_key(binding):
 
 
 def test_invalid_lemonade_port_does_not_raise_during_detection():
-    from deeptutor.services.config.provider_runtime import _is_legacy_lemonade_endpoint
+    from wenjin.services.config.provider_runtime import _is_legacy_lemonade_endpoint
 
     assert not _is_legacy_lemonade_endpoint("http://localhost:not-a-port/v1")
 

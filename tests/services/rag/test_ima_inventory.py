@@ -5,9 +5,9 @@ asked "what are my latest 5 documents", the model was *told* by the system promp
 that the document list could not be read, so it declined. It can be read — IMA
 exposes ``get_knowledge_list`` — and these tests pin both halves:
 
-* :mod:`~deeptutor.services.rag.pipelines.ima.inventory` — folder traversal,
+* :mod:`~wenjin.services.rag.pipelines.ima.inventory` — folder traversal,
   request budget, and the cache that keeps a per-turn manifest from re-fetching;
-* :mod:`deeptutor.knowledge.manifest` — an ``ima`` KB now enumerates for real,
+* :mod:`wenjin.knowledge.manifest` — an ``ima`` KB now enumerates for real,
   falls back to "not listable" only when the library cannot be reached, and marks
   a budget-truncated count as a lower bound rather than a total.
 """
@@ -18,20 +18,20 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.knowledge.manifest import (
+from wenjin.knowledge.manifest import (
     UNAVAILABLE_REMOTE,
     build_manifest,
     render_manifest_note,
     render_manifest_report,
 )
-from deeptutor.services.rag.pipelines.ima import inventory as inventory_module
-from deeptutor.services.rag.pipelines.ima.inventory import (
+from wenjin.services.rag.pipelines.ima import inventory as inventory_module
+from wenjin.services.rag.pipelines.ima.inventory import (
     MAX_REQUESTS,
     ImaInventory,
     clear_cache,
     read_inventory,
 )
-from deeptutor.services.rag.pipelines.ima.models import ImaDocument, ImaFolder, ImaKnowledgePage
+from wenjin.services.rag.pipelines.ima.models import ImaDocument, ImaFolder, ImaKnowledgePage
 
 ENTRY = {
     "type": "ima",
@@ -165,7 +165,7 @@ class TestTraversal:
         """
         import httpx
 
-        from deeptutor.services.rag.pipelines.ima import client as client_module
+        from wenjin.services.rag.pipelines.ima import client as client_module
 
         seen: dict = {}
 
@@ -259,7 +259,7 @@ class TestCache:
 
 def _patch_reader(monkeypatch: pytest.MonkeyPatch, result) -> None:
     """Swap the manifest's IMA reader for a scripted one."""
-    from deeptutor.knowledge import manifest as manifest_module
+    from wenjin.knowledge import manifest as manifest_module
 
     monkeypatch.setitem(
         manifest_module._REMOTE_INVENTORY_READERS,
@@ -328,7 +328,7 @@ class TestManifestEnumeratesIma:
     def test_a_reader_that_raises_is_treated_as_unreachable(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        from deeptutor.knowledge import manifest as manifest_module
+        from wenjin.knowledge import manifest as manifest_module
 
         def boom(_entry):
             raise RuntimeError("offline")

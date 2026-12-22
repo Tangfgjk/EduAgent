@@ -39,7 +39,7 @@ export function NavigationRow({
           if (!event.metaKey && !event.ctrlKey && !event.shiftKey) drawer?.close()
         }}
         aria-current={selected ? 'page' : undefined}
-        className={`dt-navigation-row ${selected ? 'is-active' : ''}`}
+        className={`wj-navigation-row ${selected ? 'is-active' : ''}`}
       >
         {children ?? (Icon && <Icon size={16} strokeWidth={1.6} />)}
         <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -70,7 +70,7 @@ export function OverviewRow({
   const pathname = usePathname()
   const selected = pathname === href
   return (
-    <div className={`dt-overview-row ${selected ? 'is-active' : ''}`}>
+    <div className={`wj-overview-row ${selected ? 'is-active' : ''}`}>
       <Link
         href={href}
         prefetch={false}
@@ -96,8 +96,8 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <section className="dt-navigation-section">
-      <div className="dt-navigation-heading">
+    <section className="wj-navigation-section">
+      <div className="wj-navigation-heading">
         <span>{title}</span>
         {action}
       </div>

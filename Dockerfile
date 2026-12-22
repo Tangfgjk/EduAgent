@@ -1,13 +1,13 @@
 # ============================================
-# DeepTutor Multi-Stage Dockerfile
+# Wenjin Multi-Stage Dockerfile
 # ============================================
-# This Dockerfile builds a production-ready image for DeepTutor
+# This Dockerfile builds a production-ready image for Wenjin
 # containing both the FastAPI backend and Next.js frontend
 #
 # Build/run:
-#   docker build -t deeptutor:local .
+#   docker build -t wenjin:local .
 #   docker run -p 127.0.0.1:3782:3782 -p 127.0.0.1:8001:8001 \
-#     -v deeptutor-data:/app/data deeptutor:local
+#     -v wenjin-data:/app/data wenjin:local
 #
 # Prerequisites:
 #   1. Runtime settings are created under data/user/settings on first start
@@ -37,13 +37,13 @@ COPY web/ ./
 
 # Provide the single source of truth for the app version so next.config.js
 # can read it during ``npm run build`` and inline it into the bundle.
-COPY deeptutor/__version__.py /app/deeptutor/__version__.py
+COPY wenjin/__version__.py /app/wenjin/__version__.py
 
 # Create .env.local with the single env var the build needs (the app version,
 # exposed to the browser via next.config.js). URL knowledge is no longer baked
 # into the bundle: `apiUrl`/`wsUrl` in web/lib/api.ts are pass-throughs and
 # the actual backend host is read at request time by web/proxy.ts from
-# DEEPTUTOR_API_BASE_URL (exported by the entrypoint on every start).
+# WENJIN_API_BASE_URL (exported by the entrypoint on every start).
 RUN printf 'NEXT_PUBLIC_APP_VERSION=\n' > .env.local
 
 # Build Next.js for production with standalone output
@@ -106,8 +106,8 @@ RUN pip install --upgrade pip && \
 FROM python:3.11-slim AS production
 
 # Labels
-LABEL maintainer="DeepTutor Team" \
-      description="DeepTutor: AI-Powered Personalized Learning Assistant"
+LABEL maintainer="Wenjin Team" \
+      description="Wenjin: AI-Powered Personalized Learning Assistant"
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -116,15 +116,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     MALLOC_ARENA_MAX=2 \
     MALLOC_TRIM_THRESHOLD_=131072 \
     NODE_ENV=production \
-    DEEPTUTOR_IGNORE_PROCESS_ENV_OVERRIDES=1
+    WENJIN_IGNORE_PROCESS_ENV_OVERRIDES=1
 
 # Code-execution sandbox: the restricted-subprocess backend (which the office
 # skills — docx/pdf/pptx/xlsx — rely on for `exec`) is
 # enabled by default via the `sandbox_allow_subprocess` runtime setting
-# (system.json, default on), exported to DEEPTUTOR_SANDBOX_ALLOW_SUBPROCESS at
+# (system.json, default on), exported to WENJIN_SANDBOX_ALLOW_SUBPROCESS at
 # startup. No hardcoded ENV here — that would override the setting and block
 # disabling it. docker-compose still routes exec to the hardened runner sidecar
-# (DEEPTUTOR_SANDBOX_RUNNER_URL), which build_backend() prefers.
+# (WENJIN_SANDBOX_RUNNER_URL), which build_backend() prefers.
 
 WORKDIR /app
 
@@ -179,8 +179,8 @@ COPY --from=frontend-builder /app/web/.next/static/ ./web/.next/static/
 COPY --from=frontend-builder /app/web/public/ ./web/public/
 
 # Copy application source code
-COPY deeptutor/ ./deeptutor/
-COPY deeptutor_cli/ ./deeptutor_cli/
+COPY wenjin/ ./wenjin/
+COPY wenjin_cli/ ./wenjin_cli/
 COPY scripts/ ./scripts/
 COPY pyproject.toml build_metadata.py ./
 COPY requirements/ ./requirements/
@@ -206,16 +206,16 @@ RUN mkdir -p \
 # Bake a non-root user (UID 1000 by default) for the supervisord programs.
 # supervisord itself runs as PID 1's UID — root under rootful Docker/Podman,
 # or the host UID under rootless podman + `userns_mode: keep-id`. Each child
-# (backend/frontend) is dropped to this `deeptutor` user via the per-program
-# `user=deeptutor` directive, so the app processes stay non-root. The
+# (backend/frontend) is dropped to this `wenjin` user via the per-program
+# `user=wenjin` directive, so the app processes stay non-root. The
 # entrypoint remaps this user's UID/GID to PUID/PGID when PID 1 is root, so
 # Unraid/NAS bind mounts owned by a host user other than 1000 stay writable
 # without running the app as root. Under rootless keep-id the remap is
 # skipped (no CAP_SETUID) and UID 1000 matches the typical host user.
-RUN groupadd --system --gid 1000 deeptutor \
-    && useradd --system --uid 1000 --gid 1000 --no-create-home --shell /usr/sbin/nologin deeptutor \
-    && install -d -o deeptutor -g deeptutor -m 0755 /home/deeptutor \
-    && chown -R deeptutor:deeptutor /app/data /app/web/.next
+RUN groupadd --system --gid 1000 wenjin \
+    && useradd --system --uid 1000 --gid 1000 --no-create-home --shell /usr/sbin/nologin wenjin \
+    && install -d -o wenjin -g wenjin -m 0755 /home/wenjin \
+    && chown -R wenjin:wenjin /app/data /app/web/.next
 
 # supervisord config is split into two files so the production and development
 # images share one daemon-level [supervisord] section instead of duplicating it:
@@ -247,25 +247,25 @@ EOF
 RUN sed -i 's/\r$//' /etc/supervisor/supervisord.conf
 
 # Program definitions (production). Each child drops to the unprivileged
-# deeptutor user (UID 1000) via per-program `user=deeptutor`; see the note on
+# wenjin user (UID 1000) via per-program `user=wenjin`; see the note on
 # the user= design above the daemon config.
 RUN cat > /etc/supervisor/conf.d/programs.conf <<'EOF'
 [program:backend]
 command=/bin/bash /app/start-backend.sh
 directory=/app
-user=deeptutor
+user=wenjin
 autostart=true
 autorestart=true
 stdout_logfile=/dev/fd/1
 stdout_logfile_maxbytes=0
 stderr_logfile=/dev/fd/2
 stderr_logfile_maxbytes=0
-environment=PYTHONPATH="/app",PYTHONUNBUFFERED="1",HOME="/home/deeptutor"
+environment=PYTHONPATH="/app",PYTHONUNBUFFERED="1",HOME="/home/wenjin"
 
 [program:frontend]
 command=/bin/bash /app/start-frontend.sh
 directory=/app/web
-user=deeptutor
+user=wenjin
 autostart=true
 autorestart=true
 startsecs=5
@@ -273,7 +273,7 @@ stdout_logfile=/dev/fd/1
 stdout_logfile_maxbytes=0
 stderr_logfile=/dev/fd/2
 stderr_logfile_maxbytes=0
-environment=NODE_ENV="production",HOME="/home/deeptutor"
+environment=NODE_ENV="production",HOME="/home/wenjin"
 EOF
 
 RUN sed -i 's/\r$//' /etc/supervisor/conf.d/programs.conf
@@ -306,9 +306,9 @@ echo "[Backend]  🚀 Starting FastAPI backend on ${BACKEND_HOST}:${BACKEND_PORT
 # uvicorn's default, so both ends raced to close the same socket and the loser's
 # request died with ECONNRESET (a 500 in the UI). Stay well above the proxy's
 # reaper so the client is the only side retiring idle connections.
-WS_MAX_SIZE=$(python -c "from deeptutor.services.config import get_ws_max_size; print(get_ws_max_size())" 2>/dev/null || echo 16777216)
-KEEP_ALIVE=$(python -c "from deeptutor.services.config import HTTP_KEEP_ALIVE_TIMEOUT; print(HTTP_KEEP_ALIVE_TIMEOUT)" 2>/dev/null || echo 300)
-exec python -m uvicorn deeptutor.api.main:app --host ${BACKEND_HOST} --port ${BACKEND_PORT} --workers ${BACKEND_WORKERS} --no-access-log --no-proxy-headers --ws-max-size ${WS_MAX_SIZE} --timeout-keep-alive ${KEEP_ALIVE}
+WS_MAX_SIZE=$(python -c "from wenjin.services.config import get_ws_max_size; print(get_ws_max_size())" 2>/dev/null || echo 16777216)
+KEEP_ALIVE=$(python -c "from wenjin.services.config import HTTP_KEEP_ALIVE_TIMEOUT; print(HTTP_KEEP_ALIVE_TIMEOUT)" 2>/dev/null || echo 300)
+exec python -m uvicorn wenjin.api.main:app --host ${BACKEND_HOST} --port ${BACKEND_PORT} --workers ${BACKEND_WORKERS} --no-access-log --no-proxy-headers --ws-max-size ${WS_MAX_SIZE} --timeout-keep-alive ${KEEP_ALIVE}
 EOF
 
 RUN sed -i 's/\r$//' /app/start-backend.sh && chmod +x /app/start-backend.sh
@@ -316,7 +316,7 @@ RUN sed -i 's/\r$//' /app/start-backend.sh && chmod +x /app/start-backend.sh
 # Create frontend startup script
 # This script starts the Next.js standalone server. URL knowledge is no
 # longer baked into the bundle: web/proxy.ts rewrites /api/* and /ws/* to
-# the configured backend at request time, reading DEEPTUTOR_API_BASE_URL
+# the configured backend at request time, reading WENJIN_API_BASE_URL
 # (exported by the entrypoint from data/user/settings/system.json).
 RUN cat > /app/start-frontend.sh <<'EOF'
 #!/bin/bash
@@ -339,10 +339,10 @@ RUN cat > /app/entrypoint.sh <<'EOF'
 set -e
 
 echo "============================================"
-echo "🚀 Starting DeepTutor"
+echo "🚀 Starting Wenjin"
 echo "============================================"
 
-export DEEPTUTOR_IGNORE_PROCESS_ENV_OVERRIDES=1
+export WENJIN_IGNORE_PROCESS_ENV_OVERRIDES=1
 
 # Docker is JSON-driven. Ignore runtime env names even if the host or a stale
 # Compose environment provides them; the entrypoint re-exports values from
@@ -350,7 +350,7 @@ export DEEPTUTOR_IGNORE_PROCESS_ENV_OVERRIDES=1
 for key in \
     BACKEND_PORT \
     BACKEND_WORKERS \
-    DEEPTUTOR_BACKEND_WORKERS \
+    WENJIN_BACKEND_WORKERS \
     FRONTEND_PORT \
     NEXT_PUBLIC_API_BASE_EXTERNAL \
     NEXT_PUBLIC_API_BASE \
@@ -369,17 +369,17 @@ for key in \
     POCKETBASE_EXTERNAL_URL \
     POCKETBASE_ADMIN_EMAIL \
     POCKETBASE_ADMIN_PASSWORD \
-    DEEPTUTOR_API_BASE_URL \
-    DEEPTUTOR_AUTH_ENABLED; do
+    WENJIN_API_BASE_URL \
+    WENJIN_AUTH_ENABLED; do
     unset "$key"
 done
 
-# Runtime user for supervisord children (`user=deeptutor`). Default 1000:1000
+# Runtime user for supervisord children (`user=wenjin`). Default 1000:1000
 # matches ordinary Docker and rootless keep-id. Unraid/NAS bind mounts are
 # often owned by another host user that *reverts* in-container chown; set
 # PUID/PGID to that owner instead of running the app as root.
-PUID="${PUID:-${DEEPTUTOR_PUID:-1000}}"
-PGID="${PGID:-${DEEPTUTOR_PGID:-1000}}"
+PUID="${PUID:-${WENJIN_PUID:-1000}}"
+PGID="${PGID:-${WENJIN_PGID:-1000}}"
 export PUID PGID
 
 if [ "$(id -u)" -eq 0 ]; then
@@ -393,16 +393,16 @@ if [ "$(id -u)" -eq 0 ]; then
         echo "❌ PUID/PGID must be non-root so the app does not run as root (got PUID=${PUID} PGID=${PGID})"
         exit 1
     fi
-    echo "👤 Runtime user deeptutor → uid=${PUID} gid=${PGID}"
-    if [ "$(id -g deeptutor)" != "$PGID" ]; then
+    echo "👤 Runtime user wenjin → uid=${PUID} gid=${PGID}"
+    if [ "$(id -g wenjin)" != "$PGID" ]; then
         if getent group "$PGID" >/dev/null 2>&1; then
-            usermod -g "$PGID" deeptutor
+            usermod -g "$PGID" wenjin
         else
-            groupmod -o -g "$PGID" deeptutor
+            groupmod -o -g "$PGID" wenjin
         fi
     fi
-    if [ "$(id -u deeptutor)" != "$PUID" ]; then
-        usermod -o -u "$PUID" deeptutor
+    if [ "$(id -u wenjin)" != "$PUID" ]; then
+        usermod -o -u "$PUID" wenjin
     fi
 else
     echo "👤 Rootless runtime uid=$(id -u) gid=$(id -g); skipping PUID remap"
@@ -413,18 +413,18 @@ echo "📁 Checking data directories..."
 echo "   Ensuring runtime settings and workspace layout..."
 python -c "
 from pathlib import Path
-from deeptutor.services.setup import init_user_directories
+from wenjin.services.setup import init_user_directories
 init_user_directories(Path('/app'))
 " || echo "   ⚠️ Directory initialization failed (volume writability check follows)"
 
-# Re-chown /app/data to the (possibly remapped) deeptutor user. Named Docker
+# Re-chown /app/data to the (possibly remapped) wenjin user. Named Docker
 # volumes are typically root-owned and need this. Bind mounts on Unraid/NFS
 # often reject chown and keep the host owner — do NOT swallow that with
 # `|| true`; warn and let the writability probe fail-fast if the runtime
 # user still cannot write.
 if [ "$(id -u)" -eq 0 ]; then
-    if chown -R deeptutor:deeptutor /app/data; then
-        echo "   ✅ /app/data owned by deeptutor (uid=${PUID} gid=${PGID})"
+    if chown -R wenjin:wenjin /app/data; then
+        echo "   ✅ /app/data owned by wenjin (uid=${PUID} gid=${PGID})"
     else
         echo "   ⚠️ chown /app/data failed (common on Unraid/NFS bind mounts that reject ownership changes)."
         echo "      The app will run as uid=${PUID} gid=${PGID}; the volume must already be writable by that user."
@@ -435,7 +435,7 @@ else
 fi
 
 echo "📁 Verifying /app/data is writable by the runtime user..."
-python -c "from deeptutor.services.setup.data_volume import check_container_data_volume; check_container_data_volume()"
+python -c "from wenjin.services.setup.data_volume import check_container_data_volume; check_container_data_volume()"
 
 # Optional dependencies (#762). A container is disposable, so anything
 # `docker exec … pip install`ed into a running one is gone at the next
@@ -443,8 +443,8 @@ python -c "from deeptutor.services.setup.data_volume import check_container_data
 # started from it has them:
 #
 #   environment:
-#     DEEPTUTOR_EXTRAS: "math-animator,partners"
-#     DEEPTUTOR_APT_PACKAGES: "ffmpeg"
+#     WENJIN_EXTRAS: "math-animator,partners"
+#     WENJIN_APT_PACKAGES: "ffmpeg"
 #
 # Both steps are idempotent — a warm container only pays a check — and neither
 # is allowed to be fatal: a missing wheel leaves that one feature unavailable,
@@ -454,10 +454,10 @@ python -c "from deeptutor.services.setup.data_volume import check_container_data
 export PIP_CACHE_DIR="${PIP_CACHE_DIR:-/app/data/.cache/pip}"
 mkdir -p "$PIP_CACHE_DIR" 2>/dev/null || true
 
-if [ -n "${DEEPTUTOR_APT_PACKAGES:-}" ]; then
-    echo "🔧 Ensuring system packages: ${DEEPTUTOR_APT_PACKAGES}"
+if [ -n "${WENJIN_APT_PACKAGES:-}" ]; then
+    echo "🔧 Ensuring system packages: ${WENJIN_APT_PACKAGES}"
     apt_missing=""
-    for pkg in $(echo "${DEEPTUTOR_APT_PACKAGES}" | tr ',' ' '); do
+    for pkg in $(echo "${WENJIN_APT_PACKAGES}" | tr ',' ' '); do
         dpkg -s "$pkg" >/dev/null 2>&1 || apt_missing="$apt_missing $pkg"
     done
     if [ -z "$apt_missing" ]; then
@@ -467,11 +467,11 @@ if [ -n "${DEEPTUTOR_APT_PACKAGES:-}" ]; then
     fi
 fi
 
-if [ -n "${DEEPTUTOR_EXTRAS:-}" ]; then
-    echo "🔧 Ensuring Python extras: ${DEEPTUTOR_EXTRAS}"
-    python /app/scripts/install_extras.py "${DEEPTUTOR_EXTRAS}" || true
+if [ -n "${WENJIN_EXTRAS:-}" ]; then
+    echo "🔧 Ensuring Python extras: ${WENJIN_EXTRAS}"
+    python /app/scripts/install_extras.py "${WENJIN_EXTRAS}" || true
     if [ "$(id -u)" -eq 0 ]; then
-        if ! chown -R deeptutor:deeptutor "$PIP_CACHE_DIR"; then
+        if ! chown -R wenjin:wenjin "$PIP_CACHE_DIR"; then
             echo "   ⚠️ chown pip cache failed; continuing if the runtime user can still write it"
         fi
     fi
@@ -480,7 +480,7 @@ fi
 echo "⚙️  Loading runtime JSON settings..."
 eval "$(python - <<'PY'
 import shlex
-from deeptutor.services.config import export_runtime_settings_to_env
+from wenjin.services.config import export_runtime_settings_to_env
 
 for key, value in export_runtime_settings_to_env(overwrite=True).items():
     print(f"export {key}={shlex.quote(str(value))}")
@@ -490,14 +490,14 @@ PY
 export BACKEND_PORT=${BACKEND_PORT:-8001}
 export FRONTEND_PORT=${FRONTEND_PORT:-3782}
 
-# DEEPTUTOR_API_BASE_URL and DEEPTUTOR_AUTH_ENABLED are exported by the
+# WENJIN_API_BASE_URL and WENJIN_AUTH_ENABLED are exported by the
 # export_runtime_settings_to_env eval above (see render_environment in
-# deeptutor/services/config/runtime_settings.py). web/proxy.ts reads them at
+# wenjin/services/config/runtime_settings.py). web/proxy.ts reads them at
 # request time to rewrite /api/* and /ws/* to the backend and to gate the login
 # redirect. Keeping them in the single JSON-backed exporter means the Docker and
-# `deeptutor start` paths stay in sync.
-echo "📌 API Base URL (proxy): ${DEEPTUTOR_API_BASE_URL:-http://localhost:${BACKEND_PORT}}"
-echo "📌 Auth enabled: ${DEEPTUTOR_AUTH_ENABLED:-false}"
+# `wenjin start` paths stay in sync.
+echo "📌 API Base URL (proxy): ${WENJIN_API_BASE_URL:-http://localhost:${BACKEND_PORT}}"
+echo "📌 Auth enabled: ${WENJIN_AUTH_ENABLED:-false}"
 
 echo "📌 Backend Port: ${BACKEND_PORT}"
 echo "📌 Frontend Port: ${FRONTEND_PORT}"
@@ -514,7 +514,7 @@ echo "============================================"
 
 # Hand off to supervisord as PID 1. The daemon-level config deliberately omits
 # `user=` so supervisord inherits PID 1's UID and stays portable across rootful
-# and rootless-keep-id runtimes; children drop to the deeptutor user via
+# and rootless-keep-id runtimes; children drop to the wenjin user via
 # per-program `user=`. Full rationale lives next to the [supervisord] section
 # in the build step that writes /etc/supervisor/supervisord.conf.
 exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
@@ -563,16 +563,16 @@ FROM production AS development
 # went FATAL, and the image looked broken (#906). Taking the builder's tree
 # wholesale also stops the list from drifting each time web/ grows a
 # top-level entry. `--chown` during the copy avoids re-layering node_modules.
-COPY --chown=deeptutor:deeptutor --from=frontend-builder /app/web ./web
+COPY --chown=wenjin:wenjin --from=frontend-builder /app/web ./web
 
-# `next dev` runs as the unprivileged deeptutor user (via `user=deeptutor` in
+# `next dev` runs as the unprivileged wenjin user (via `user=wenjin` in
 # the supervisord config) and must create/write its build cache under
 # /app/web/.next, so give that user ownership of the web dir and the cache.
 # The production build copied in above is not reusable by `next dev`, so it
 # starts from an empty cache rather than a half-valid one.
 RUN rm -rf /app/web/.next \
     && mkdir -p /app/web/.next \
-    && chown deeptutor:deeptutor /app/web /app/web/.next
+    && chown wenjin:wenjin /app/web /app/web/.next
 
 # Install development tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -591,21 +591,21 @@ RUN pip install --no-cache-dir \
 # the production stage is reused as-is.
 RUN cat > /etc/supervisor/conf.d/programs.conf <<'EOF'
 [program:backend]
-command=/bin/bash -c "exec python -m uvicorn deeptutor.api.main:app --host 0.0.0.0 --port ${BACKEND_PORT:-8001} --reload --no-access-log --no-proxy-headers --ws-max-size $(python -c 'from deeptutor.services.config import get_ws_max_size; print(get_ws_max_size())' 2>/dev/null || echo 16777216) --timeout-keep-alive $(python -c 'from deeptutor.services.config import HTTP_KEEP_ALIVE_TIMEOUT; print(HTTP_KEEP_ALIVE_TIMEOUT)' 2>/dev/null || echo 300)"
+command=/bin/bash -c "exec python -m uvicorn wenjin.api.main:app --host 0.0.0.0 --port ${BACKEND_PORT:-8001} --reload --no-access-log --no-proxy-headers --ws-max-size $(python -c 'from wenjin.services.config import get_ws_max_size; print(get_ws_max_size())' 2>/dev/null || echo 16777216) --timeout-keep-alive $(python -c 'from wenjin.services.config import HTTP_KEEP_ALIVE_TIMEOUT; print(HTTP_KEEP_ALIVE_TIMEOUT)' 2>/dev/null || echo 300)"
 directory=/app
-user=deeptutor
+user=wenjin
 autostart=true
 autorestart=true
 stdout_logfile=/dev/fd/1
 stdout_logfile_maxbytes=0
 stderr_logfile=/dev/fd/2
 stderr_logfile_maxbytes=0
-environment=PYTHONPATH="/app",PYTHONUNBUFFERED="1",HOME="/home/deeptutor"
+environment=PYTHONPATH="/app",PYTHONUNBUFFERED="1",HOME="/home/wenjin"
 
 [program:frontend]
 command=/bin/bash -c "cd /app/web && node scripts/dev.mjs -H 0.0.0.0 -p ${FRONTEND_PORT:-3782}"
 directory=/app/web
-user=deeptutor
+user=wenjin
 autostart=true
 autorestart=true
 startsecs=5
@@ -613,7 +613,7 @@ stdout_logfile=/dev/fd/1
 stdout_logfile_maxbytes=0
 stderr_logfile=/dev/fd/2
 stderr_logfile_maxbytes=0
-environment=NODE_ENV="development",HOME="/home/deeptutor"
+environment=NODE_ENV="development",HOME="/home/wenjin"
 EOF
 
 RUN sed -i 's/\r$//' /etc/supervisor/conf.d/programs.conf

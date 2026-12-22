@@ -12,17 +12,17 @@ from types import SimpleNamespace
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.config.lightrag_roles import LightRagRoleModels
-from deeptutor.services.embedding.config import EmbeddingConfig
-from deeptutor.services.llm.config import LLMConfig
-from deeptutor.services.model_selection.llm import LLMSelection
-from deeptutor.services.rag.embedding_signature import embedding_meta_fields
-from deeptutor.services.rag.pipelines.lightrag import engine, roles, storage
-from deeptutor.services.rag.pipelines.lightrag import indexing_policy as policy
-from deeptutor.services.rag.pipelines.lightrag.pipeline import BatchOutcome, LightRagPipeline
-from deeptutor.services.rag.pipelines.lightrag.write_lock import write_ownership
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.config.lightrag_roles import LightRagRoleModels
+from wenjin.services.embedding.config import EmbeddingConfig
+from wenjin.services.llm.config import LLMConfig
+from wenjin.services.model_selection.llm import LLMSelection
+from wenjin.services.rag.embedding_signature import embedding_meta_fields
+from wenjin.services.rag.pipelines.lightrag import engine, roles, storage
+from wenjin.services.rag.pipelines.lightrag import indexing_policy as policy
+from wenjin.services.rag.pipelines.lightrag.pipeline import BatchOutcome, LightRagPipeline
+from wenjin.services.rag.pipelines.lightrag.write_lock import write_ownership
 
 
 def choice(number: int, effort: str | None = None) -> dict:
@@ -124,7 +124,7 @@ def role_environment(tmp_path, monkeypatch):
         }
 
     monkeypatch.setattr(
-        "deeptutor.services.config.load_lightrag_settings", lambda: deepcopy(state["settings"])
+        "wenjin.services.config.load_lightrag_settings", lambda: deepcopy(state["settings"])
     )
     monkeypatch.setattr(roles, "allowed_llm_options", options)
     monkeypatch.setattr(roles, "apply_allowed_llm_selection", allowed)
@@ -138,10 +138,10 @@ def role_environment(tmp_path, monkeypatch):
         policy, "supports_vision", lambda _binding, model: state["vision"].get(model, False)
     )
     monkeypatch.setattr(policy, "_active_catalog_selection", lambda: choice(0))
-    from deeptutor.services.embedding.config import scoped_embedding_config
+    from wenjin.services.embedding.config import scoped_embedding_config
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.get_embedding_config",
+        "wenjin.services.embedding.get_embedding_config",
         lambda: scoped_embedding_config() or state["embedding"],
     )
     # The knowledge routes resolve a *selected* embedding through the module
@@ -150,7 +150,7 @@ def role_environment(tmp_path, monkeypatch):
     # reading whatever embedding the developer has configured and scoping it for
     # everything downstream, so this fixture's default never reached it.
     monkeypatch.setattr(
-        "deeptutor.services.embedding.config.get_embedding_config",
+        "wenjin.services.embedding.config.get_embedding_config",
         lambda selection=None, **_kwargs: state["embedding"],
     )
     yield state
@@ -179,7 +179,7 @@ def test_role_contract_distinguishes_inherit_explicit_disabled_and_none():
 
 def test_new_settings_do_not_fall_back_to_chat(role_environment, monkeypatch):
     monkeypatch.setattr(
-        "deeptutor.services.rag.pipelines.lightrag.config.resolve_lightrag_query_llm_config",
+        "wenjin.services.rag.pipelines.lightrag.config.resolve_lightrag_query_llm_config",
         lambda: pytest.fail("new settings must not resolve chat fallback"),
     )
     first = roles.resolve_query_roles()
@@ -204,7 +204,7 @@ def test_all_four_native_roles_call_their_frozen_models(role_environment, monkey
 
         return complete
 
-    monkeypatch.setattr("deeptutor.services.llm.client.build_model_func_for_config", build)
+    monkeypatch.setattr("wenjin.services.llm.client.build_model_func_for_config", build)
     monkeypatch.setattr(engine, "_require_exact_version", lambda: None)
     monkeypatch.setattr(engine, "_register_parser", lambda: None)
     monkeypatch.setattr(engine, "_controlled_class", lambda: lambda **kwargs: kwargs)
@@ -442,7 +442,7 @@ def test_failed_terminal_persistence_does_not_publish_candidate(
 
 
 def test_prepared_terminal_is_not_announced_or_read_as_completed(tmp_path, monkeypatch):
-    from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
+    from wenjin.knowledge.progress_tracker import ProgressStage, ProgressTracker
 
     entry = {"status": "processing"}
 
@@ -456,9 +456,9 @@ def test_prepared_terminal_is_not_announced_or_read_as_completed(tmp_path, monke
         def get_kb_entry(self, _name):
             return entry
 
-    monkeypatch.setattr("deeptutor.knowledge.manager.KnowledgeBaseManager", Manager)
+    monkeypatch.setattr("wenjin.knowledge.manager.KnowledgeBaseManager", Manager)
     monkeypatch.setattr(
-        "deeptutor.knowledge.progress_events.emit_task_progress", lambda *_args: None
+        "wenjin.knowledge.progress_events.emit_task_progress", lambda *_args: None
     )
     tracker = ProgressTracker("kb", tmp_path)
     tracker.task_id = "rebuild-1"
@@ -487,7 +487,7 @@ def test_prepared_terminal_is_not_announced_or_read_as_completed(tmp_path, monke
 
 @pytest.mark.parametrize("lost_write", ["progress_file", "kb_status"])
 def test_lost_terminal_write_is_detected_before_publication(tmp_path, monkeypatch, lost_write):
-    from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
+    from wenjin.knowledge.progress_tracker import ProgressStage, ProgressTracker
 
     entry = {"status": "ready"}
 
@@ -503,13 +503,13 @@ def test_lost_terminal_write_is_detected_before_publication(tmp_path, monkeypatc
         def get_kb_entry(self, _name):
             return entry
 
-    monkeypatch.setattr("deeptutor.knowledge.manager.KnowledgeBaseManager", Manager)
+    monkeypatch.setattr("wenjin.knowledge.manager.KnowledgeBaseManager", Manager)
     if lost_write == "progress_file":
 
         def fail(*_args):
             raise OSError("progress storage unavailable")
 
-        monkeypatch.setattr("deeptutor.knowledge.progress_tracker.atomic_write_json", fail)
+        monkeypatch.setattr("wenjin.knowledge.progress_tracker.atomic_write_json", fail)
     tracker = ProgressTracker("kb", tmp_path)
     tracker.task_id = "new-task"
     tracker.update(
@@ -582,7 +582,7 @@ def test_concurrent_first_writers_do_not_publish_different_policies(
 
 
 def test_pending_policy_change_invalidates_a_queued_first_write(role_environment, tmp_path):
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     kb = tmp_path / "kb"
     kb.mkdir()
@@ -627,14 +627,14 @@ def test_disabled_vision_keeps_table_and_equation_processing(tmp_path, monkeypat
     pipeline = LightRagPipeline(str(tmp_path))
     from dataclasses import dataclass
 
-    from deeptutor.services.rag.pipelines.lightrag import ingress
+    from wenjin.services.rag.pipelines.lightrag import ingress
 
     @dataclass
     class Staged:
         process_options: str = "ite"
 
     monkeypatch.setattr(
-        "deeptutor.services.parsing.get_parse_service",
+        "wenjin.services.parsing.get_parse_service",
         lambda: SimpleNamespace(parse=lambda path: object()),
     )
     monkeypatch.setattr(ingress, "freeze_document", lambda *args: Staged())
@@ -647,17 +647,17 @@ def test_disabled_vision_keeps_table_and_equation_processing(tmp_path, monkeypat
 
 @pytest.mark.asyncio
 async def test_github_sync_freezes_policy_before_download(role_environment, tmp_path, monkeypatch):
-    from deeptutor.services.github_source import sync
+    from wenjin.services.github_source import sync
 
     kb = tmp_path / "kb"
     pinned = policy.freeze_roles()
     _published(kb / "version-1", pinned.persisted_policy())
     monkeypatch.setattr(
-        "deeptutor.services.rag.provider_binding.resolve_bound_provider", lambda *args: "lightrag"
+        "wenjin.services.rag.provider_binding.resolve_bound_provider", lambda *args: "lightrag"
     )
     recorded = []
     monkeypatch.setattr(
-        "deeptutor.knowledge.manager.KnowledgeBaseManager",
+        "wenjin.knowledge.manager.KnowledgeBaseManager",
         lambda **kwargs: SimpleNamespace(
             update_github_source_state=lambda **data: recorded.append(data)
         ),
@@ -668,7 +668,7 @@ async def test_github_sync_freezes_policy_before_download(role_environment, tmp_
         accepted.append(kwargs["accepted_indexing_snapshot"])
         return 1
 
-    monkeypatch.setattr("deeptutor.knowledge.add_documents.add_documents", add_documents)
+    monkeypatch.setattr("wenjin.knowledge.add_documents.add_documents", add_documents)
 
     class Client:
         async def get_latest_commit_sha(self, *args):
@@ -695,7 +695,7 @@ async def test_github_sync_freezes_policy_before_download(role_environment, tmp_
 def test_native_workspace_append_invalidates_queued_rebuild_without_meta_change(
     role_environment, tmp_path, monkeypatch, outcome_kind
 ):
-    from deeptutor.services.rag.pipelines.lightrag.pipeline import LightRagBatchError
+    from wenjin.services.rag.pipelines.lightrag.pipeline import LightRagBatchError
 
     kb = tmp_path / "kb"
     root = kb / "version-1"
@@ -749,9 +749,9 @@ def test_native_workspace_append_invalidates_queued_rebuild_without_meta_change(
 
 @pytest.mark.parametrize("model", ["qwen3-32b", "deepseek-r1"])
 def test_custom_binary_reasoning_choices_match_actual_request(model):
-    from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
-    from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
-    from deeptutor.services.provider_registry import find_by_name
+    from wenjin.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+    from wenjin.services.model_selection.reasoning import supported_reasoning_efforts
+    from wenjin.services.provider_registry import find_by_name
 
     assert supported_reasoning_efforts("custom", model) == ["minimal", "high"]
     assert supported_reasoning_efforts(
@@ -792,7 +792,7 @@ def test_binary_provider_none_is_rejected_before_snapshot(role_environment):
 
 
 def test_fresh_defaults_do_not_enter_legacy_model_or_vision_fallback(role_environment, tmp_path):
-    from deeptutor.services.config.runtime_settings import RuntimeSettingsService
+    from wenjin.services.config.runtime_settings import RuntimeSettingsService
 
     service = RuntimeSettingsService(tmp_path / "settings", process_env={})
     fresh = service.load_lightrag()
@@ -816,7 +816,7 @@ def test_fresh_defaults_do_not_enter_legacy_model_or_vision_fallback(role_enviro
 
 @pytest.mark.parametrize("version", [3, "2", True])
 def test_invalid_settings_version_never_becomes_legacy_fallback(tmp_path, version):
-    from deeptutor.services.config.runtime_settings import RuntimeSettingsService
+    from wenjin.services.config.runtime_settings import RuntimeSettingsService
 
     service = RuntimeSettingsService(tmp_path, process_env={})
     path = service.path_for("lightrag")
@@ -866,8 +866,8 @@ def test_restoring_pre_auto_policy_preserves_legacy_resolution(role_environment)
 )
 def test_provider_auto_omits_actual_reasoning_request_fields(role_environment, binding, model):
     """Automatic roles produce no explicit reasoning or thinking request controls."""
-    from deeptutor.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
-    from deeptutor.services.provider_registry import find_by_name
+    from wenjin.services.llm.provider_core.openai_compat_provider import OpenAICompatProvider
+    from wenjin.services.provider_registry import find_by_name
 
     role_environment["configs"]["p0"].binding = binding
     role_environment["configs"]["p0"].model = model
@@ -893,7 +893,7 @@ def test_provider_auto_omits_actual_reasoning_request_fields(role_environment, b
 def test_empty_existing_kb_ignores_old_pending_and_freezes_current_defaults(
     role_environment, tmp_path
 ):
-    from deeptutor.knowledge.manager import KnowledgeBaseManager
+    from wenjin.knowledge.manager import KnowledgeBaseManager
 
     manager = KnowledgeBaseManager(base_dir=str(tmp_path))
     kb = tmp_path / "empty"
@@ -957,7 +957,7 @@ def test_rebuild_confirmation_rejects_changed_defaults_without_queueing(
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import knowledge
+    from wenjin.api.routers import knowledge
 
     entry = {"rag_provider": "lightrag", "status": status}
     monkeypatch.setattr(knowledge, "_writable_kb", lambda _name: (object(), "kb", tmp_path))
@@ -1009,7 +1009,7 @@ def test_rebuild_confirmation_preserves_binding_and_freezes_explicit_selection(
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from deeptutor.api.routers import knowledge
+    from wenjin.api.routers import knowledge
 
     selections = {name: {"profile_id": "embedding", "model_id": name} for name in ("a", "b")}
     configs = {
@@ -1070,8 +1070,8 @@ def test_rebuild_confirmation_preserves_binding_and_freezes_explicit_selection(
 def test_append_policy_and_target_follow_older_bound_version(
     role_environment, monkeypatch, tmp_path
 ):
-    from deeptutor.services.embedding.config import embedding_config_scope
-    from deeptutor.services.rag import embedding_binding
+    from wenjin.services.embedding.config import embedding_config_scope
+    from wenjin.services.rag import embedding_binding
 
     monkeypatch.setattr(engine, "installed_version", lambda: engine.LIGHTRAG_VERSION)
     kb = tmp_path / "kb"
@@ -1157,7 +1157,7 @@ def test_embedding_adapter_calls_accepted_config_after_default_switch(
     role_environment, monkeypatch
 ):
     pytest.importorskip("lightrag.utils", reason="requires the optional rag-lightrag extra")
-    from deeptutor.services.rag.pipelines.lightrag.config import build_embedding_func
+    from wenjin.services.rag.pipelines.lightrag.config import build_embedding_func
 
     accepted = policy.with_embedding(policy.freeze_roles())
     role_environment["embedding"].model = "later-default"
@@ -1171,7 +1171,7 @@ def test_embedding_adapter_calls_accepted_config_after_default_switch(
             calls.append((self.config.model, texts, input_type))
             return [[1.0, 2.0, 3.0]]
 
-    monkeypatch.setattr("deeptutor.services.embedding.client.EmbeddingClient", Client)
+    monkeypatch.setattr("wenjin.services.embedding.client.EmbeddingClient", Client)
     adapter = build_embedding_func(embedding_config=accepted.embedding_config)
     result = asyncio.run(adapter.func(["fixture"], context="document"))
     assert adapter.embedding_dim == 3

@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from deeptutor.plugins.manifest import approval_digest
-from deeptutor.plugins.registry import PluginRegistry
+from wenjin.plugins.manifest import approval_digest
+from wenjin.plugins.registry import PluginRegistry
 
 
-def _manifest(plugin_id: str = "org.author.example", deeptutor: str = ">=1.6.0,<2") -> dict:
+def _manifest(plugin_id: str = "org.author.example", wenjin: str = ">=1.6.0,<2") -> dict:
     return {
-        "schema_version": "deeptutor.plugin/v1",
+        "schema_version": "wenjin.plugin/v1",
         "id": plugin_id,
         "name": "Example Plugin",
         "version": "1.0.0",
@@ -21,7 +21,7 @@ def _manifest(plugin_id: str = "org.author.example", deeptutor: str = ">=1.6.0,<
         "license": "Apache-2.0",
         "homepage": "https://example.com",
         "source_url": "https://github.com/author/example",
-        "compatibility": {"deeptutor": deeptutor, "api": {"tool": "1"}},
+        "compatibility": {"wenjin": wenjin, "api": {"tool": "1"}},
         "permissions": {"network": ["https://api.example.com"]},
         "extensions": [{"type": "tool", "id": "example_tool", "entry_point": "example.tool:tool"}],
     }
@@ -30,7 +30,7 @@ def _manifest(plugin_id: str = "org.author.example", deeptutor: str = ">=1.6.0,<
 def _dist(tmp_path: Path, raw: dict | None = None, name: str = "example-plugin") -> SimpleNamespace:
     package_dir = tmp_path / name
     package_dir.mkdir()
-    path = package_dir / "deeptutor.plugin.json"
+    path = package_dir / "wenjin.plugin.json"
     path.write_text(json.dumps(raw if raw is not None else _manifest()), encoding="utf-8")
     file_ref = SimpleNamespace(name=path.name, path=path.name)
     return SimpleNamespace(
@@ -44,7 +44,7 @@ def test_registry_reads_manifest_without_importing_plugin(tmp_path) -> None:
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[_dist(tmp_path)],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
 
     records = registry.list_plugins(include_catalog=False)
@@ -58,20 +58,20 @@ def test_registry_reads_manifest_without_importing_plugin(tmp_path) -> None:
 def test_registry_reports_incompatible_and_broken_plugins(tmp_path) -> None:
     incompatible = _dist(
         tmp_path,
-        _manifest("org.author.future", deeptutor=">=2.0.0"),
+        _manifest("org.author.future", wenjin=">=2.0.0"),
         "future-plugin",
     )
     broken = _dist(tmp_path, {"id": "org.author.broken"}, "broken-plugin")
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[incompatible, broken],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
 
     records = {record.id: record for record in registry.list_plugins(include_catalog=False)}
 
     assert records["org.author.future"].status == "incompatible"
-    assert "requires DeepTutor" in records["org.author.future"].error
+    assert "requires Wenjin" in records["org.author.future"].error
     assert records["org.author.broken"].status == "broken"
 
 
@@ -103,7 +103,7 @@ def test_registry_gates_web_and_app_extension_api_contracts(tmp_path) -> None:
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[_dist(tmp_path, raw, "web-plugin")],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
 
     record = registry.get_plugin("org.author.example")
@@ -114,7 +114,7 @@ def test_registry_gates_web_and_app_extension_api_contracts(tmp_path) -> None:
     registry = PluginRegistry(
         state_path=tmp_path / "plugins.json",
         installed_distributions=[_dist(tmp_path, raw, "web-plugin-v2")],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
     record = registry.get_plugin("org.author.example")
     assert record is not None
@@ -127,7 +127,7 @@ def test_approve_enable_disable_persists_local_state(tmp_path) -> None:
     registry = PluginRegistry(
         state_path=state_path,
         installed_distributions=[_dist(tmp_path)],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
     record = registry.get_plugin("org.author.example")
     assert record is not None and record.manifest is not None
@@ -165,7 +165,7 @@ def test_registry_migrates_legacy_state(tmp_path) -> None:
     registry = PluginRegistry(
         state_path=state_path,
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
 
     migrated = registry.state_snapshot()
@@ -187,7 +187,7 @@ def test_registry_marks_managed_version_deprecated_from_catalog(tmp_path) -> Non
     catalog_path.write_text(
         json.dumps(
             {
-                "schema_version": "deeptutor.plugin-catalog/v2",
+                "schema_version": "wenjin.plugin-catalog/v2",
                 "meta": {
                     "generated_at": "2026-09-08T00:00:00Z",
                     "reviewed_at": "2026-09-08T00:00:00Z",
@@ -220,7 +220,7 @@ def test_registry_marks_managed_version_deprecated_from_catalog(tmp_path) -> Non
         state_path=state_path,
         catalog_path=catalog_path,
         installed_distributions=[],
-        deeptutor_version="1.6.0",
+        wenjin_version="1.6.0",
     )
     state = registry.state_snapshot()
     state["plugins"]["org.author.example"] = {

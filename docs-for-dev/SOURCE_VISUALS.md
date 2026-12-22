@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Related guide](INDEXING_RECOVERY.md)
 
-DeepTutor can retain extracted source images when a PDF or EPUB parser emits
+Wenjin can retain extracted source images when a PDF or EPUB parser emits
 image files. The KB stores verified parser-extracted PNG, JPEG, GIF, or WebP
 bytes with a deterministic asset ID, document hash, parser identity, source
 locator, caption and nearby text. Structured parser blocks also preserve a page
@@ -138,7 +138,7 @@ image or arbitrary prose answer.
 
 ## Token estimates for image requests
 
-When the provider returns usage, DeepTutor uses those reported counters. When
+When the provider returns usage, Wenjin uses those reported counters. When
 usage is absent, the conversation statistics are marked as estimates. The
 fallback counts serialized text at roughly 3.5 characters per token and adds
 1,024 tokens per structured image block. It excludes image URLs and Base64
@@ -215,7 +215,7 @@ Use `false` to disable it. The option also lives at
 `engines.mineru.normalize_tiny_scans` in `document_parsing.json`. Enabling it
 changes the cloud parse-cache signature; old parses remain intact. Existing
 indexes are not rebuilt automatically. The optional
-`deeptutor[parse-pymupdf4llm]` wheel extra provides the required PyMuPDF dependency.
+`wenjin[parse-pymupdf4llm]` wheel extra provides the required PyMuPDF dependency.
 For a source checkout, use `python scripts/install_extras.py parse-pymupdf4llm`
 (see [module installation](MODULES.md#source-checkout)).
 
@@ -259,8 +259,8 @@ of fallback requests.
 
 ## Implementation and verification
 
-- [deeptutor/services/rag/visual_assets.py](../deeptutor/services/rag/visual_assets.py)
-- [deeptutor/services/rag/source_pages.py](../deeptutor/services/rag/source_pages.py)
-- [deeptutor/services/parsing/engines/mineru/](../deeptutor/services/parsing/engines/mineru/)
-- [deeptutor/learning/visual_practice.py](../deeptutor/learning/visual_practice.py)
+- [wenjin/services/rag/visual_assets.py](../wenjin/services/rag/visual_assets.py)
+- [wenjin/services/rag/source_pages.py](../wenjin/services/rag/source_pages.py)
+- [wenjin/services/parsing/engines/mineru/](../wenjin/services/parsing/engines/mineru/)
+- [wenjin/learning/visual_practice.py](../wenjin/learning/visual_practice.py)
 - [tests/services/rag/test_source_visual_grounding.py](../tests/services/rag/test_source_visual_grounding.py)

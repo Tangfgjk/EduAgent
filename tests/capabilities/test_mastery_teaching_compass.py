@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from deeptutor.capabilities.mastery.tools import MasteryProfileTool, MasteryStatusTool
-from deeptutor.learning.models import KnowledgePoint, LearningModule
-from deeptutor.learning.service import LearningService
-from deeptutor.learning.storage import LearningConflictError, LearningStore
+from wenjin.capabilities.mastery.tools import MasteryProfileTool, MasteryStatusTool
+from wenjin.learning.models import KnowledgePoint, LearningModule
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningConflictError, LearningStore
 
 
 @pytest.fixture
@@ -224,8 +224,8 @@ def test_mixed_legacy_and_structured_stale_update_rolls_back(system):
 
 @pytest.mark.asyncio
 async def test_native_snapshot_delivers_preferences_and_only_current_concept(monkeypatch, system):
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     store, service = system
     record(
@@ -242,7 +242,7 @@ async def test_native_snapshot_delivers_preferences_and_only_current_concept(mon
             ),
         ],
     )
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr("wenjin.capabilities.mastery.tools._new_service", lambda: service)
     context = UnifiedContext(
         session_id="resumed", metadata={"mastery_mode": True, "mastery_path_id": "path"}
     )
@@ -257,7 +257,7 @@ async def test_native_snapshot_delivers_preferences_and_only_current_concept(mon
 @pytest.mark.asyncio
 async def test_tool_uses_bound_path_and_reports_stale_revision(monkeypatch, system):
     store, service = system
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr("wenjin.capabilities.mastery.tools._new_service", lambda: service)
     tool = MasteryProfileTool()
     assert not (await tool.execute(teaching_updates=[preference()], expected_revision=0)).success
     result = await tool.execute(
@@ -305,8 +305,8 @@ def test_fabricated_learner_quote_cannot_be_recorded(system, update):
 
 
 def test_runtime_overwrites_spoofed_path_and_learner_message():
-    from deeptutor.capabilities.mastery.loop import MasteryLoopCapability
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities.mastery.loop import MasteryLoopCapability
+    from wenjin.core.context import UnifiedContext
 
     context = UnifiedContext(
         session_id="actual-session",
@@ -353,7 +353,7 @@ async def test_explicit_inspection_returns_all_bounded_path_notes_without_master
             observation(key="transport", knowledge_point_id="p2", text="Transport confusion"),
         ],
     )
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr("wenjin.capabilities.mastery.tools._new_service", lambda: service)
     before = store.load("path").model_dump()
     normal = await MasteryStatusTool().execute(_mastery_path_id="path")
     full = await MasteryStatusTool().execute(_mastery_path_id="path", include_teaching_history=True)
@@ -370,7 +370,7 @@ async def test_explicit_inspection_returns_all_bounded_path_notes_without_master
 async def test_tentative_teaching_note_does_not_complete_learner_intake(monkeypatch, system):
     store, service = system
     record(store, service, [observation(basis="tentative", evidence="")])
-    monkeypatch.setattr("deeptutor.capabilities.mastery.tools._new_service", lambda: service)
+    monkeypatch.setattr("wenjin.capabilities.mastery.tools._new_service", lambda: service)
     result = await MasteryStatusTool().execute(_mastery_path_id="path")
     status = json.loads(result.content)
     assert status["intake_needed"] is True

@@ -12,9 +12,9 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.services.llm import openai_http_client
-from deeptutor.services.llm.exceptions import LLMProviderTransportError
-from deeptutor.services.llm.provider_core import openai_codex_provider
+from wenjin.services.llm import openai_http_client
+from wenjin.services.llm.exceptions import LLMProviderTransportError
+from wenjin.services.llm.provider_core import openai_codex_provider
 
 
 @pytest.fixture(autouse=True)

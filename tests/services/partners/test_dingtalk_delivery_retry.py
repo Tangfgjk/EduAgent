@@ -5,10 +5,10 @@ import json
 import httpx
 import pytest
 
-from deeptutor.partners.bus.events import OutboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.partners.channels.dingtalk import DingTalkChannel
-from deeptutor.partners.channels.manager import send_with_retry
+from wenjin.partners.bus.events import OutboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.partners.channels.dingtalk import DingTalkChannel
+from wenjin.partners.channels.manager import send_with_retry
 
 
 @pytest.mark.asyncio

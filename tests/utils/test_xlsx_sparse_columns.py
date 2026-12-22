@@ -6,7 +6,7 @@ import zipfile
 from openpyxl import Workbook, load_workbook
 import pytest
 
-from deeptutor.utils.document_extractor import _extract_xlsx_ooxml
+from wenjin.utils.document_extractor import _extract_xlsx_ooxml
 
 
 @pytest.mark.parametrize(

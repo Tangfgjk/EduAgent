@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Tools and capabilities](TOOLS_AND_CAPABILITIES.md) · [Reading extensions](READING_EXTENSIONS.md)
 
-Official [module wheels](MODULES.md) share DeepTutor's interpreter and version.
+Official [module wheels](MODULES.md) share Wenjin's interpreter and version.
 Third-party plugins have a separate manifest, approval and lifecycle contract.
 Start with the runnable [Learning Echo example](examples/learning_echo/README.md),
 which declares a tool, capability, HTTP route and static page without external
@@ -10,11 +10,11 @@ Python dependencies.
 
 ## Manifest and registration
 
-A package ships static `deeptutor.plugin.json` using schema
-`deeptutor.plugin/v1`. Read
-[`manifest.py`](../deeptutor/plugins/manifest.py) and the
-[example manifest](examples/learning_echo/learning_echo/deeptutor.plugin.json)
-for the exact fields. It declares identity/version, DeepTutor/API compatibility,
+A package ships static `wenjin.plugin.json` using schema
+`wenjin.plugin/v1`. Read
+[`manifest.py`](../wenjin/plugins/manifest.py) and the
+[example manifest](examples/learning_echo/learning_echo/wenjin.plugin.json)
+for the exact fields. It declares identity/version, Wenjin/API compatibility,
 permission disclosure, dependency closure and typed extensions. Unknown fields
 and invalid paths are rejected.
 
@@ -32,14 +32,14 @@ Built-in IDs take precedence. Each extension retains its own typed protocol.
 Existing Python entry-point groups honor root-manifest approval when one is
 present; new packages should not rely on the legacy manifest-free path.
 Discovery reads metadata without importing third-party code. The
-[registry](../deeptutor/plugins/registry.py) distinguishes available,
+[registry](../wenjin/plugins/registry.py) distinguishes available,
 approval-required, enabled, disabled, incompatible, broken and deprecated state.
 
 ## Installation and approval
 
-Use `deeptutor plugin --help` for lifecycle commands. Managed installation
+Use `wenjin plugin --help` for lifecycle commands. Managed installation
 accepts a local wheel or resolves a reviewed entry from the vendored
-[`catalog.json`](../deeptutor/plugins/catalog.json). Catalog browsing/version
+[`catalog.json`](../wenjin/plugins/catalog.json). Catalog browsing/version
 resolution is offline; explicit installation downloads the pinned artifact.
 There is no arbitrary URL installer or automatic background upgrade.
 
@@ -56,14 +56,14 @@ enable a locally disabled plugin. Failed installations preserve the previous
 usable state; retained versions support rollback. External host-installed
 plugin upgrades need restart to replace already imported Python modules.
 
-The owner is [`lifecycle.py`](../deeptutor/plugins/lifecycle.py), with state
+The owner is [`lifecycle.py`](../wenjin/plugins/lifecycle.py), with state
 under runtime `data/user/settings/plugins.json`. API lifecycle mutations need
 administrator authorization. [Plugin tests](../tests/plugins/) cover manifest,
 artifact, transaction, recovery and approval boundaries.
 
 ## Worker protocol and cancellation
 
-[`runtime.py`](../deeptutor/plugins/runtime.py) launches a worker module using
+[`runtime.py`](../wenjin/plugins/runtime.py) launches a worker module using
 the plugin environment's Python. Worker declarations cannot exceed the approved
 manifest. Legacy workers exchange one JSON request and response on stdin/stdout.
 
@@ -90,7 +90,7 @@ Responses have validated JSON status/body and restricted `Cache-Control`;
 redirects and authentication responses belong to the host. See
 [API tests](../tests/api/test_plugins_router.py).
 
-A static page declares schema `deeptutor.plugin-frontend-page/v1`, one entry
+A static page declares schema `wenjin.plugin-frontend-page/v1`, one entry
 and an explicit asset closure. Only approved regular package files may be
 served; symlinks and undeclared assets are rejected. The canonical URL is
 `/api/plugins/{plugin-id}/pages/{extension-id}/`. Keep the trailing slash for
@@ -98,7 +98,7 @@ relative assets.
 
 Pages run in a sandboxed browser context with restrictive CSP, including
 `connect-src 'none'`; they do not inject React/Next code into the host bundle
-or arbitrarily fetch host APIs. See [`frontend.py`](../deeptutor/plugins/frontend.py),
+or arbitrarily fetch host APIs. See [`frontend.py`](../wenjin/plugins/frontend.py),
 [frontend tests](../tests/plugins/test_frontend.py), and the
 [example page manifest](examples/learning_echo/learning_echo/frontend/page.json).
 

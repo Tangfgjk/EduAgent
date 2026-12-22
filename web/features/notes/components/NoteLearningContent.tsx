@@ -110,12 +110,12 @@ export default function NoteLearningContent({
   return (
     <div
       ref={root}
-      className="dt-note-learning"
+      className="wj-note-learning"
       data-state={pending ? 'pending' : filled ? 'filled' : 'empty'}
       contentEditable={false}
     >
       {(!filled || pending) && (
-        <div className="dt-note-learning-head">
+        <div className="wj-note-learning-head">
           <KindSwitcher
             kind={kind}
             disabled={readOnly || pending}
@@ -124,10 +124,10 @@ export default function NoteLearningContent({
               onChange({ kind: next, markdown: '', data: JSON.stringify({ generation }) })
             }}
           />
-          {pending && prompt.trim() && <span className="dt-note-learning-prompt">{prompt}</span>}
+          {pending && prompt.trim() && <span className="wj-note-learning-prompt">{prompt}</span>}
           <span className="flex-1" />
           {pending && (
-            <button className="dt-note-learning-status" onClick={openThread}>
+            <button className="wj-note-learning-status" onClick={openThread}>
               <LoaderCircle size={13} className="animate-spin" aria-hidden />
               {t('Generating…')}
             </button>
@@ -135,7 +135,7 @@ export default function NoteLearningContent({
         </div>
       )}
       {formOpen && (
-        <div className="dt-note-generation-form">
+        <div className="wj-note-generation-form">
           <textarea
             rows={2}
             aria-label={t('Generation instructions')}
@@ -150,9 +150,9 @@ export default function NoteLearningContent({
             }}
           />
           {kind !== 'task' && (
-            <div className="dt-note-generation-actions">
-              <span className="dt-note-generation-hint">{t('⌘↵ to generate')}</span>
-              <button className="dt-note-action is-primary" onClick={generate}>
+            <div className="wj-note-generation-actions">
+              <span className="wj-note-generation-hint">{t('⌘↵ to generate')}</span>
+              <button className="wj-note-action is-primary" onClick={generate}>
                 <Sparkles size={13} aria-hidden />
                 {t('Generate')}
               </button>
@@ -173,12 +173,12 @@ export default function NoteLearningContent({
         </p>
       )}
       {pending && (
-        <div className="dt-note-generation-preview" aria-live="polite">
+        <div className="wj-note-generation-preview" aria-live="polite">
           {preview?.content ? (
             <Markdown content={preview.content} />
           ) : (
             <div
-              className="dt-note-generation-shimmer"
+              className="wj-note-generation-shimmer"
               aria-label={t('Preparing learning material…')}
             >
               <span />
@@ -262,7 +262,7 @@ export default function NoteLearningContent({
           </>
         ) : kind === 'timeline' && Array.isArray(payload.events) ? (
           // A timeline reads as part of the page, without the book's panel.
-          <div className="dt-note-bare">
+          <div className="wj-note-bare">
             <Timeline block={block} />
           </div>
         ) : kind === 'concept_map' && (Array.isArray(payload.nodes) || payload.graph) ? (
@@ -301,7 +301,7 @@ function KindSwitcher({
   return (
     <div ref={menu} className="relative">
       <button
-        className="dt-note-kind"
+        className="wj-note-kind"
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={disabled}
@@ -312,13 +312,13 @@ function KindSwitcher({
         {!disabled && <ChevronDown size={12} className="opacity-60" aria-hidden />}
       </button>
       {open && (
-        <div className="dt-popover dt-note-kind-menu" role="menu">
+        <div className="wj-popover wj-note-kind-menu" role="menu">
           {LEARNING_KINDS.map(option => (
             <button
               key={option.kind}
               role="menuitemradio"
               aria-checked={option.kind === kind}
-              className="dt-menu-item"
+              className="wj-menu-item"
               onClick={() => {
                 setOpen(false)
                 onChange(option.kind)

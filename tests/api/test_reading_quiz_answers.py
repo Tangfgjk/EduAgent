@@ -19,9 +19,9 @@ pytest.importorskip("fastapi")
 
 FastAPI = pytest.importorskip("fastapi").FastAPI
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
-reading_router = importlib.import_module("deeptutor.api.routers.reading_extensions").router
+reading_router = importlib.import_module("wenjin.api.routers.reading_extensions").router
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 MATERIAL_ID = "m-atlas"
 LOCATOR = 4
@@ -49,15 +49,15 @@ def _build_app(store: SQLiteSessionStore) -> FastAPI:
 def store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SQLiteSessionStore:
     instance = SQLiteSessionStore(db_path=tmp_path / "reading-quiz.db")
     monkeypatch.setattr(
-        "deeptutor.api.routers.reading_extensions.assert_learning_material",
+        "wenjin.api.routers.reading_extensions.assert_learning_material",
         lambda material_id: None,
     )
     monkeypatch.setattr(
-        "deeptutor.services.session.get_sqlite_session_store",
+        "wenjin.services.session.get_sqlite_session_store",
         lambda: instance,
     )
     monkeypatch.setattr(
-        "deeptutor.api.routers.reading_extensions.ReadingStore",
+        "wenjin.api.routers.reading_extensions.ReadingStore",
         _StubReadingStore,
     )
     return instance
@@ -256,18 +256,18 @@ def test_quiz_rewards_require_material_and_extension_access(
         assert client.get(f"/api/reading/materials/{MATERIAL_ID}/quiz/rewards").status_code == 200
 
     monkeypatch.setattr(
-        "deeptutor.api.routers.reading_extensions.assert_learning_material",
+        "wenjin.api.routers.reading_extensions.assert_learning_material",
         lambda material_id: (_ for _ in ()).throw(PermissionError("not assigned")),
     )
     with TestClient(_build_app(store)) as client:
         assert client.get(f"/api/reading/materials/{MATERIAL_ID}/quiz/rewards").status_code == 403
 
     monkeypatch.setattr(
-        "deeptutor.api.routers.reading_extensions.assert_learning_material",
+        "wenjin.api.routers.reading_extensions.assert_learning_material",
         lambda material_id: None,
     )
     monkeypatch.setattr(
-        "deeptutor.api.routers.reading_extensions.allowed_reading_extensions",
+        "wenjin.api.routers.reading_extensions.allowed_reading_extensions",
         lambda: {"read_aloud"},
     )
     with TestClient(_build_app(store)) as client:
@@ -378,7 +378,7 @@ def test_invalid_answer_key_is_not_graded(store):
 
 def test_regenerated_quiz_rejects_the_previous_cards(store):
     persist = importlib.import_module(
-        "deeptutor.api.routers.reading_extensions"
+        "wenjin.api.routers.reading_extensions"
     )._persist_reading_quiz_pending
     first = {"questions": _quiz_questions()}
     second = {"questions": _quiz_questions()}

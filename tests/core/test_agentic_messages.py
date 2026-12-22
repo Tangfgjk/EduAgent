@@ -6,7 +6,7 @@ import httpx
 from openai import AsyncOpenAI
 import pytest
 
-from deeptutor.runtime.agentic.messages import assistant_message_with_tool_calls
+from wenjin.runtime.agentic.messages import assistant_message_with_tool_calls
 
 
 def test_assistant_message_with_tool_calls_normalizes_empty_values() -> None:

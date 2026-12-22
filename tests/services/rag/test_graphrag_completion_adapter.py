@@ -1,4 +1,4 @@
-"""Regression tests for DeepTutor's GraphRAG completion compatibility seam."""
+"""Regression tests for Wenjin's GraphRAG completion compatibility seam."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ import threading
 
 import pytest
 
-from deeptutor.services.rag.pipelines.graphrag import config as gr_config
-from deeptutor.services.rag.pipelines.graphrag import engine
-from deeptutor.services.rag.pipelines.graphrag.errors import (
+from wenjin.services.rag.pipelines.graphrag import config as gr_config
+from wenjin.services.rag.pipelines.graphrag import engine
+from wenjin.services.rag.pipelines.graphrag.errors import (
     GraphRagStructuredOutputError,
     GraphRagStructuredOutputTruncatedError,
     GraphRagUnsupportedProviderError,
@@ -108,7 +108,7 @@ def test_settings_route_deepseek_completion_without_changing_embedding() -> None
 
     completion = settings["completion_models"][gr_config.COMPLETION_MODEL_ID]
     embedding = settings["embedding_models"][gr_config.EMBEDDING_MODEL_ID]
-    assert completion["type"] == "deeptutor_litellm"
+    assert completion["type"] == "wenjin_litellm"
     assert completion["model_provider"] == "deepseek"
     assert embedding.get("type", "litellm") == "litellm"
     assert embedding["model_provider"] == "openai"
@@ -143,7 +143,7 @@ def test_real_graphrag_completion_falls_back_when_schema_type_is_unavailable(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)
@@ -259,7 +259,7 @@ def test_unrelated_bad_request_is_not_retried(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)
@@ -297,7 +297,7 @@ def test_sync_completion_caches_explicit_json_object_fallback(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)
@@ -339,7 +339,7 @@ def test_authentication_failure_is_not_retried(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)
@@ -374,7 +374,7 @@ def test_invalid_fallback_json_fails_strict_validation(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)
@@ -412,7 +412,7 @@ def test_truncated_fallback_is_unverifiable_instead_of_incompatible(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)
@@ -457,7 +457,7 @@ def test_native_validation_failure_retries_once_without_caching(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)
@@ -514,13 +514,13 @@ def test_old_settings_are_adapted_in_memory_without_rewrite(tmp_path: Path) -> N
     loaded = engine._load_config(tmp_path)
     loaded_completion = loaded.get_completion_model_config(gr_config.COMPLETION_MODEL_ID)
 
-    assert loaded_completion.type == "deeptutor_litellm"
+    assert loaded_completion.type == "wenjin_litellm"
     assert loaded_completion.model_provider == "deepseek"
     assert settings_path.read_bytes() == before
 
 
 def test_provider_resolution_uses_backend_contracts() -> None:
-    from deeptutor.services.rag.pipelines.graphrag.provider import (
+    from wenjin.services.rag.pipelines.graphrag.provider import (
         resolve_completion_provider,
     )
 
@@ -542,7 +542,7 @@ def test_cached_fallback_is_safe_under_concurrent_sync_calls(
         CommunityReportResponse,
     )
 
-    from deeptutor.services.rag.pipelines.graphrag import completion_adapter
+    from wenjin.services.rag.pipelines.graphrag import completion_adapter
 
     completion_adapter.clear_capability_cache()
     completion = _load_completion(tmp_path)

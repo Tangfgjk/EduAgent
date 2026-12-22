@@ -25,7 +25,7 @@ def main():
         raise RuntimeError("Use --apply on the verified restored target only")
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     source = manifest["source_root"].replace("\\", "/").rstrip("/")
-    root = Path(os.environ.get("DEEPTUTOR_HOME", Path(__file__).resolve().parents[1])).resolve()
+    root = Path(os.environ.get("WENJIN_HOME", Path(__file__).resolve().parents[1])).resolve()
     if str(root).replace("\\", "/").lower() == source.lower():
         raise RuntimeError("Refusing to relocate the source installation")
     workspace_report = relocate_catalogs(root, source, manifest["files"])

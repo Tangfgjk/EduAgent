@@ -1,4 +1,4 @@
-# DeepTutor logo assets
+# Wenjin logo assets
 
 The six `color-*` / `black-*` PNGs are the approved source artwork: `logo` is
 the standalone symbol, `word` is the wordmark, and `full` is the combined banner.

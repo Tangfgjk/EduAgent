@@ -8,16 +8,16 @@ import zipfile
 
 import pytest
 
-from deeptutor.services.path_service import get_path_service
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import workspace_context
-from deeptutor.services.workspace.data_migration import discover, export_data, migrate_data, preview
-from deeptutor.services.workspace.models import WorkspaceError
 from tests.services.workspace.test_data_scope import account as account
+from wenjin.services.path_service import get_path_service
+from wenjin.services.session import get_sqlite_session_store
+from wenjin.services.workspace.context import workspace_context
+from wenjin.services.workspace.data_migration import discover, export_data, migrate_data, preview
+from wenjin.services.workspace.models import WorkspaceError
 
 
 def test_independent_task_board_is_not_part_of_workspace_data_migration(account):
-    from deeptutor.services.task_board import CreateCard, UpdateCard, get_task_board_store
+    from wenjin.services.task_board import CreateCard, UpdateCard, get_task_board_store
 
     target = account.create_workspace("Destination")["workspace_id"]
     with workspace_context():
@@ -36,7 +36,7 @@ def test_independent_task_board_is_not_part_of_workspace_data_migration(account)
 async def test_conversation_move_detaches_source_tasks_and_recovers_cleanup(
     account, monkeypatch, interrupt_links
 ):
-    from deeptutor.services.task_board import (
+    from wenjin.services.task_board import (
         CreateCard,
         LinkStatus,
         LinkTasks,
@@ -44,8 +44,8 @@ async def test_conversation_move_detaches_source_tasks_and_recovers_cleanup(
         get_task_board_store,
         workspace_board,
     )
-    from deeptutor.services.workspace.data_migration import operations, recover_operation
-    from deeptutor.services.workspace.session_move import move_chat
+    from wenjin.services.workspace.data_migration import operations, recover_operation
+    from wenjin.services.workspace.session_move import move_chat
 
     target = account.create_workspace("Destination")["workspace_id"]
     session = await get_sqlite_session_store().create_session("Task conversation")
@@ -187,7 +187,7 @@ def test_export_checksums_and_symlink_exclusion(account, tmp_path):
     root.mkdir(parents=True, exist_ok=True)
     (root / "notes.txt").write_text("notes")
     export = export_data("", ["book"])
-    from deeptutor.services.workspace.data_migration import export_path
+    from wenjin.services.workspace.data_migration import export_path
 
     with zipfile.ZipFile(export_path(export["id"])) as archive:
         assert archive.read("book/notes.txt") == b"notes"
@@ -212,8 +212,8 @@ async def test_reverse_dependencies_include_books_but_not_unrelated_chats(accoun
         (root / "inputs.json").write_text(
             json.dumps({"chat_selections": [{"session_id": a["id"]}]})
         )
-        from deeptutor.services.workspace.data_migration import _sessions
-        from deeptutor.services.workspace.dependencies import dependency_closure
+        from wenjin.services.workspace.data_migration import _sessions
+        from wenjin.services.workspace.dependencies import dependency_closure
 
         features, ids = dependency_closure(
             get_path_service(), _sessions(get_path_service()), ["chat"], session_ids={a["id"]}
@@ -225,7 +225,7 @@ async def test_reverse_dependencies_include_books_but_not_unrelated_chats(accoun
 
 @pytest.mark.asyncio
 async def test_move_chat_preserves_presented_file_and_denies_source(account):
-    from deeptutor.services.workspace.session_move import move_chat
+    from wenjin.services.workspace.session_move import move_chat
 
     target = account.create_workspace("Destination")["workspace_id"]
     with workspace_context():
@@ -249,13 +249,13 @@ async def test_move_chat_preserves_presented_file_and_denies_source(account):
         assert path.read_text() == "hello"
         assert updated.data_workspace_id == target
         messages = await get_sqlite_session_store().get_messages(session["id"])
-        assert "dt_workspace=" + target in messages[0]["content"]
+        assert "wj_workspace=" + target in messages[0]["content"]
 
 
 @pytest.mark.asyncio
 async def test_crash_after_session_commit_can_restore_both_stores(account, monkeypatch):
-    from deeptutor.services.workspace import session_transfer
-    from deeptutor.services.workspace.data_migration import (
+    from wenjin.services.workspace import session_transfer
+    from wenjin.services.workspace.data_migration import (
         assert_no_pending_recovery,
         operations,
         recover_operation,
@@ -286,8 +286,8 @@ async def test_crash_after_session_commit_can_restore_both_stores(account, monke
 
 
 def test_unreadable_journal_blocks_only_migration_paths(account):
-    from deeptutor.services.workspace.activity import acquire_activity
-    from deeptutor.services.workspace.data_migration import (
+    from wenjin.services.workspace.activity import acquire_activity
+    from wenjin.services.workspace.data_migration import (
         _journal_root,
         assert_no_pending_recovery,
         operations,
@@ -337,7 +337,7 @@ def test_unreadable_journal_blocks_only_migration_paths(account):
 def test_crash_during_copy_tracks_partial_destination(account, monkeypatch):
     import shutil
 
-    from deeptutor.services.workspace.data_migration import operations, recover_operation
+    from wenjin.services.workspace.data_migration import operations, recover_operation
 
     target = account.create_workspace("Destination")["workspace_id"]
     source = get_path_service().get_book_dir()
@@ -361,7 +361,7 @@ def test_crash_during_copy_tracks_partial_destination(account, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_legacy_bindings_adopt_default_once_without_copying_materials(account):
-    from deeptutor.services.workspace.session_move import migrate_legacy_bindings
+    from wenjin.services.workspace.session_move import migrate_legacy_bindings
 
     target = account.create_workspace("Legacy")["workspace_id"]
     store = get_sqlite_session_store()
@@ -377,7 +377,7 @@ async def test_legacy_bindings_adopt_default_once_without_copying_materials(acco
 
 
 def test_activity_leases_are_shared_and_exclude_migration(account):
-    from deeptutor.services.workspace.activity import data_activity
+    from wenjin.services.workspace.activity import data_activity
 
     with data_activity(), data_activity():
         with pytest.raises(WorkspaceError, match="busy"):
@@ -390,7 +390,7 @@ def test_activity_leases_are_shared_and_exclude_migration(account):
 
 
 def test_historical_data_can_be_retained_in_workspace_and_exported(account):
-    from deeptutor.multi_user.paths import get_account_path_service
+    from wenjin.multi_user.paths import get_account_path_service
 
     origin = get_account_path_service().workspace_root / "agent"
     origin.mkdir()
@@ -408,7 +408,7 @@ def test_historical_data_can_be_retained_in_workspace_and_exported(account):
         )
         assert saved.read_text() == "Historical result /files/outputs/original.txt"
     exported = export_data(target, ["historical_agent"])
-    from deeptutor.services.workspace.data_migration import export_path
+    from wenjin.services.workspace.data_migration import export_path
 
     with zipfile.ZipFile(export_path(exported["id"])) as archive:
         assert archive.read("historical_agent/old-result.md").startswith(b"Historical result")
@@ -416,8 +416,8 @@ def test_historical_data_can_be_retained_in_workspace_and_exported(account):
 
 @pytest.mark.asyncio
 async def test_custom_attachment_root_moves_original_files(account, monkeypatch, tmp_path):
-    from deeptutor.services.storage import attachment_store
-    from deeptutor.services.workspace.session_move import move_chat
+    from wenjin.services.storage import attachment_store
+    from wenjin.services.workspace.session_move import move_chat
 
     external = tmp_path / "uploads"
     monkeypatch.setattr(
@@ -441,11 +441,11 @@ async def test_custom_attachment_root_moves_original_files(account, monkeypatch,
 
 @pytest.mark.asyncio
 async def test_moving_chat_moves_legacy_attachment_into_selected_workspace(account):
-    from deeptutor.services.storage.attachment_store import (
+    from wenjin.services.storage.attachment_store import (
         _legacy_attachment_root,
         get_attachment_store,
     )
-    from deeptutor.services.workspace.session_move import move_chat
+    from wenjin.services.workspace.session_move import move_chat
 
     target = account.create_workspace("Destination")["workspace_id"]
     with workspace_context():
@@ -497,7 +497,7 @@ def test_initialized_empty_feature_can_receive_migration(account):
 
 
 def test_explicit_outputs_include_files_without_sessions(account):
-    from deeptutor.services.workspace.data_migration import _feature_path, export_path
+    from wenjin.services.workspace.data_migration import _feature_path, export_path
 
     root = _feature_path(get_path_service(), "outputs")
     root.mkdir(parents=True, exist_ok=True)
@@ -508,8 +508,8 @@ def test_explicit_outputs_include_files_without_sessions(account):
 
 
 def test_legacy_adoption_waits_for_recovery(account):
-    from deeptutor.services.workspace.data_migration import _journal_root
-    from deeptutor.services.workspace.session_move import migrate_legacy_bindings
+    from wenjin.services.workspace.data_migration import _journal_root
+    from wenjin.services.workspace.session_move import migrate_legacy_bindings
 
     root = _journal_root() / ("a" * 32)
     root.mkdir()
@@ -521,8 +521,8 @@ def test_legacy_adoption_waits_for_recovery(account):
 
 @pytest.mark.asyncio
 async def test_old_request_snapshot_keeps_cited_material(account):
-    from deeptutor.services.workspace.data_migration import _sessions
-    from deeptutor.services.workspace.dependencies import dependency_closure
+    from wenjin.services.workspace.data_migration import _sessions
+    from wenjin.services.workspace.dependencies import dependency_closure
 
     store = get_sqlite_session_store()
     row = await store.create_session("Earlier citation")
@@ -541,8 +541,8 @@ async def test_old_request_snapshot_keeps_cited_material(account):
 
 @pytest.mark.asyncio
 async def test_corrupt_book_manifest_and_feature_json_are_skipped_with_warnings(account, caplog):
-    from deeptutor.services.workspace.data_migration import _sessions
-    from deeptutor.services.workspace.dependencies import dependency_closure
+    from wenjin.services.workspace.data_migration import _sessions
+    from wenjin.services.workspace.dependencies import dependency_closure
 
     with workspace_context():
         store = get_sqlite_session_store()
@@ -570,7 +570,7 @@ async def test_corrupt_book_manifest_and_feature_json_are_skipped_with_warnings(
         )
 
         warnings: list[str] = []
-        with caplog.at_level("WARNING", logger="deeptutor.services.workspace.dependencies"):
+        with caplog.at_level("WARNING", logger="wenjin.services.workspace.dependencies"):
             features, ids = dependency_closure(
                 get_path_service(),
                 _sessions(get_path_service()),
@@ -592,8 +592,8 @@ async def test_corrupt_book_manifest_and_feature_json_are_skipped_with_warnings(
 
 @pytest.mark.asyncio
 async def test_corrupt_message_metadata_is_skipped_with_session_warning(account):
-    from deeptutor.services.workspace.data_migration import _sessions
-    from deeptutor.services.workspace.dependencies import dependency_closure
+    from wenjin.services.workspace.data_migration import _sessions
+    from wenjin.services.workspace.dependencies import dependency_closure
 
     with workspace_context():
         store = get_sqlite_session_store()
@@ -642,7 +642,7 @@ def test_migration_preview_returns_skip_warnings(account):
     ],
 )
 def test_structurally_invalid_journal_requires_manual_repair(account, payload):
-    from deeptutor.services.workspace.data_migration import (
+    from wenjin.services.workspace.data_migration import (
         _journal_root,
         assert_no_pending_recovery,
         operations,
@@ -676,7 +676,7 @@ def _force_legacy_locale_reads(monkeypatch):
 
 
 def test_migration_journal_is_read_as_utf8_regardless_of_locale(tmp_path, monkeypatch):
-    from deeptutor.services.workspace.data_migration import _read_journal
+    from wenjin.services.workspace.data_migration import _read_journal
 
     _force_legacy_locale_reads(monkeypatch)
     operation_id = "c" * 32
@@ -695,8 +695,8 @@ def test_migration_journal_is_read_as_utf8_regardless_of_locale(tmp_path, monkey
 
 
 def test_migration_journal_retries_a_transient_share_lock(tmp_path, monkeypatch):
-    from deeptutor.services import file_io
-    from deeptutor.services.workspace.data_migration import _read_journal
+    from wenjin.services import file_io
+    from wenjin.services.workspace.data_migration import _read_journal
 
     operation_id = "d" * 32
     root = tmp_path / operation_id
@@ -722,8 +722,8 @@ def test_migration_journal_retries_a_transient_share_lock(tmp_path, monkeypatch)
 
 @pytest.mark.asyncio
 async def test_book_manifest_with_cjk_title_survives_non_utf8_locale(account, monkeypatch):
-    from deeptutor.services.workspace.data_migration import _sessions
-    from deeptutor.services.workspace.dependencies import dependency_closure
+    from wenjin.services.workspace.data_migration import _sessions
+    from wenjin.services.workspace.dependencies import dependency_closure
 
     _force_legacy_locale_reads(monkeypatch)
     with workspace_context():

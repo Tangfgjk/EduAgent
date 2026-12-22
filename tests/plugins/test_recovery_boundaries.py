@@ -7,16 +7,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.plugins.registry import PluginStateError
-from deeptutor.plugins.runtime import PluginRuntimeError
 from tests.plugins.test_lifecycle import _manager, _wheel
 from tests.plugins.test_registry_gating import _EchoTool, _patch_entry_points, _plugin_registry
+from wenjin.plugins.registry import PluginStateError
+from wenjin.plugins.runtime import PluginRuntimeError
 
 
 def test_external_upgrade_requires_review_even_when_permissions_are_unchanged(tmp_path):
     registry = _plugin_registry(tmp_path)
     registry.approve("org.author.gated")
-    source = tmp_path / "package" / "deeptutor.plugin.json"
+    source = tmp_path / "package" / "wenjin.plugin.json"
     manifest = json.loads(source.read_text())
     manifest["version"] = "1.1.0"
     source.write_text(json.dumps(manifest))
@@ -32,19 +32,19 @@ def test_external_upgrade_requires_review_even_when_permissions_are_unchanged(tm
 async def test_unapproved_entry_point_never_imports_and_cached_tool_remains_revocable(
     tmp_path, monkeypatch
 ):
-    import deeptutor.plugins.entry_points as loader
-    from deeptutor.plugins.entry_points import load_entry_point_group
-    import deeptutor.plugins.runtime as runtime
+    import wenjin.plugins.entry_points as loader
+    from wenjin.plugins.entry_points import load_entry_point_group
+    import wenjin.plugins.runtime as runtime
 
     registry = _plugin_registry(tmp_path)
     monkeypatch.setattr(runtime, "get_plugin_registry", lambda: registry)
     calls = []
     ep = SimpleNamespace(name="declared_tool", load=lambda: calls.append("import") or _EchoTool)
     monkeypatch.setattr(loader, "entry_points", lambda **kwargs: [ep])
-    assert not load_entry_point_group("deeptutor.tools", lambda name, target: target())
+    assert not load_entry_point_group("wenjin.tools", lambda name, target: target())
     assert not calls
     registry.approve("org.author.gated")
-    tool = load_entry_point_group("deeptutor.tools", lambda name, target: target())[0]
+    tool = load_entry_point_group("wenjin.tools", lambda name, target: target())[0]
     assert (await tool.execute()).content == "ok"
     registry.set_enabled("org.author.gated", False)
     with pytest.raises(PluginRuntimeError, match="disabled"):
@@ -90,7 +90,7 @@ def test_rollback_requires_the_retained_artifact_to_match_its_pin(tmp_path):
 
 
 def test_worker_output_is_bounded_while_the_child_is_running(tmp_path):
-    from deeptutor.plugins.runtime import _run_worker
+    from wenjin.plugins.runtime import _run_worker
 
     with pytest.raises(PluginRuntimeError, match="budget"):
         _run_worker(
@@ -102,7 +102,7 @@ def test_worker_output_is_bounded_while_the_child_is_running(tmp_path):
 
 
 def test_frontend_total_size_is_checked_beyond_the_requested_asset(tmp_path):
-    from deeptutor.plugins.frontend import (
+    from wenjin.plugins.frontend import (
         FrontendPageError,
         parse_frontend_page_manifest,
         resolve_frontend_page_asset,
@@ -110,7 +110,7 @@ def test_frontend_total_size_is_checked_beyond_the_requested_asset(tmp_path):
 
     page = parse_frontend_page_manifest(
         {
-            "schema_version": "deeptutor.plugin-frontend-page/v1",
+            "schema_version": "wenjin.plugin-frontend-page/v1",
             "entry": "index.html",
             "assets": ["index.html", "huge.js"],
         }
@@ -123,8 +123,8 @@ def test_frontend_total_size_is_checked_beyond_the_requested_asset(tmp_path):
 
 
 def test_corrupt_plugin_state_blocks_plugins_without_hiding_builtins(tmp_path, monkeypatch):
-    import deeptutor.plugins.runtime as runtime
-    from deeptutor.runtime.registry.capability_registry import CapabilityRegistry
+    import wenjin.plugins.runtime as runtime
+    from wenjin.runtime.registry.capability_registry import CapabilityRegistry
 
     registry = _plugin_registry(tmp_path)
     registry.state_path.write_text("{broken")

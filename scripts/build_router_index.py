@@ -10,12 +10,12 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-os.environ["DEEPTUTOR_CHAT_ENGINE"] = "python"
+os.environ["WENJIN_CHAT_ENGINE"] = "python"
 
 from starlette.routing import WebSocketRoute  # noqa: E402
 
-from deeptutor.api.main import _router_loader  # noqa: E402
-from deeptutor.api.router_loader import INDEX_PATH, source_fingerprint  # noqa: E402
+from wenjin.api.main import _router_loader  # noqa: E402
+from wenjin.api.router_loader import INDEX_PATH, source_fingerprint  # noqa: E402
 
 routers = {}
 for reference, router in _router_loader.records.items():

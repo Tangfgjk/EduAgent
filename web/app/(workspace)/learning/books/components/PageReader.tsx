@@ -45,7 +45,7 @@ const INSERTABLE_TYPES: BlockType[] = [
   "deep_dive",
   "user_note",
 ];
-const PENDING_CHAPTER_END_KEY = "deeptutor.book.pendingChapterEnd";
+const PENDING_CHAPTER_END_KEY = "wenjin.book.pendingChapterEnd";
 const PENDING_CHAPTER_END_TTL_MS = 30_000;
 
 interface PendingChapterEnd {
@@ -517,7 +517,7 @@ export default function PageReader({
               <button
                 onClick={onRecompile}
                 disabled={loading}
-                className="dt-quiet-button h-7 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                className="wj-quiet-button h-7 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -579,7 +579,7 @@ export default function PageReader({
               <button
                 type="button"
                 onClick={onRecompile}
-                className="dt-quiet-button h-8 text-xs font-medium"
+                className="wj-quiet-button h-8 text-xs font-medium"
               >
                 <RefreshCcw className="h-3.5 w-3.5" />
                 {t("Generate this chapter")}
@@ -685,7 +685,7 @@ export default function PageReader({
                 <button
                   onClick={() => setShowInsertMenu((v) => !v)}
                   disabled={inserting}
-                  className="dt-quiet-button h-8 rounded-full bg-[rgb(var(--dt-ink,55_53_47)/0.04)] px-3.5 text-xs font-medium disabled:opacity-60"
+                  className="wj-quiet-button h-8 rounded-full bg-[rgb(var(--wj-ink,55_53_47)/0.04)] px-3.5 text-xs font-medium disabled:opacity-60"
                 >
                   {inserting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -719,7 +719,7 @@ export default function PageReader({
                   <button
                     type="button"
                     onClick={captureSelection}
-                    className="dt-quiet-button h-8 rounded-full bg-[rgb(var(--dt-ink,55_53_47)/0.04)] px-3.5 text-xs font-medium"
+                    className="wj-quiet-button h-8 rounded-full bg-[rgb(var(--wj-ink,55_53_47)/0.04)] px-3.5 text-xs font-medium"
                   >
                     <Pencil className="mr-1.5 h-3.5 w-3.5" />
                     {t("Save selection")}

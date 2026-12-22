@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, WebSocket
 from fastapi.testclient import TestClient
 import pytest
 
-from deeptutor.api import router_loader as module
+from wenjin.api import router_loader as module
 
 
 @pytest.fixture
@@ -96,7 +96,7 @@ def test_lazy_and_eager_openapi_identical_and_stale_index_loads_eagerly(fixture_
 def test_repository_index_matches_router_sources():
     index = json.loads(module.INDEX_PATH.read_text())
     assert index["fingerprint"] == module.source_fingerprint(), "Run scripts/build_router_index.py"
-    from deeptutor.api.main import _router_loader
+    from wenjin.api.main import _router_loader
 
     for reference, router in _router_loader.records.items():
         if reference not in index["routers"]:

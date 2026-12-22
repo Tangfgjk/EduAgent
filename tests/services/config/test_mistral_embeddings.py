@@ -1,12 +1,12 @@
 """Mistral embedding provider registration tests."""
 
-from deeptutor.services.config.embedding_endpoint import (
+from wenjin.services.config.embedding_endpoint import (
     EMBEDDING_PROVIDER_DEFAULT_ENDPOINTS,
     EMBEDDING_PROVIDER_LABELS,
     embedding_endpoint_validation_error,
     normalize_embedding_endpoint_for_display,
 )
-from deeptutor.services.config.provider_runtime import EMBEDDING_PROVIDERS
+from wenjin.services.config.provider_runtime import EMBEDDING_PROVIDERS
 
 
 def test_mistral_embedding_provider_spec() -> None:

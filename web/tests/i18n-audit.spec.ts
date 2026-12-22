@@ -13,7 +13,7 @@ function runAudit(
   zh = en,
   partial: { fr?: Record<string, string>; uk?: Record<string, string> } = {},
 ) {
-  const root = mkdtempSync(path.join(tmpdir(), "deeptutor-i18n-"));
+  const root = mkdtempSync(path.join(tmpdir(), "wenjin-i18n-"));
   try {
     for (const [locale, entries] of Object.entries({
       ...Object.fromEntries(APP_LANGUAGES.map(({ code }) => {

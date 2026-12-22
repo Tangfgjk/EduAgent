@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1000" viewBox="0 0 1280 1000" role="img" aria-labelledby="title desc"><title id="title">DeepTutor · turn architecture</title><desc id="desc">Current dev: durable application boundary, shared execution engine, two plugin levels.</desc><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#64748b"/></marker></defs><style>text{font-family:Arial,Helvetica,sans-serif;fill:#1e293b}.title{font-size:29px;font-weight:700}.label{font-size:21px;font-weight:600}.body{font-size:18px;fill:#475569}.note{font-size:17px;fill:#64748b}.arrow{fill:none;stroke:#64748b;stroke-width:2;marker-end:url(#arrow)}</style><rect width="1280" height="1000" fill="#fff"/>
-<text x="40" y="44" class="title">DeepTutor · turn architecture</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1000" viewBox="0 0 1280 1000" role="img" aria-labelledby="title desc"><title id="title">Wenjin · turn architecture</title><desc id="desc">Current dev: durable application boundary, shared execution engine, two plugin levels.</desc><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#64748b"/></marker></defs><style>text{font-family:Arial,Helvetica,sans-serif;fill:#1e293b}.title{font-size:29px;font-weight:700}.label{font-size:21px;font-weight:600}.body{font-size:18px;fill:#475569}.note{font-size:17px;fill:#64748b}.arrow{fill:none;stroke:#64748b;stroke-width:2;marker-end:url(#arrow)}</style><rect width="1280" height="1000" fill="#fff"/>
+<text x="40" y="44" class="title">Wenjin · turn architecture</text>
 <text x="40" y="76" class="body">Current dev: durable application boundary, shared execution engine, two plugin levels.</text>
 <rect x="40" y="110" width="370" height="70" rx="13" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
 <text x="60" y="142" class="label">CLI</text>
@@ -9,7 +9,7 @@
 <text x="475" y="172" class="body">/ws commands and event replay</text>
 <rect x="870" y="110" width="370" height="70" rx="13" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
 <text x="890" y="142" class="label">Python SDK</text>
-<text x="890" y="172" class="body">DeepTutorApp facade</text>
+<text x="890" y="172" class="body">WenjinApp facade</text>
 <path d="M225 180 V205 H640 V228" class="arrow"/>
 <path d="M640 180 V205 H640 V228" class="arrow"/>
 <path d="M1055 180 V205 H640 V228" class="arrow"/>

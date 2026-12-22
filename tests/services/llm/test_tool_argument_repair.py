@@ -16,7 +16,7 @@ import contextlib
 
 from loguru import logger
 
-from deeptutor.services.llm.provider_core.openai_responses.parsing import (
+from wenjin.services.llm.provider_core.openai_responses.parsing import (
     _parse_tool_arguments,
 )
 
@@ -68,7 +68,7 @@ def test_valid_arguments_are_returned_untouched_and_unlogged() -> None:
 
 def test_a_complete_object_is_never_called_truncated_however_mangled() -> None:
     """Both failures raise the same decoder error; only the ending differs."""
-    from deeptutor.services.llm.provider_core.openai_responses.parsing import (
+    from wenjin.services.llm.provider_core.openai_responses.parsing import (
         _looks_truncated,
     )
 

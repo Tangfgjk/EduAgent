@@ -14,10 +14,10 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.stream import StreamEventType
-from deeptutor.runtime.agentic.labeled_step import run_labeled_step
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm.multimodal import has_image_parts
+from wenjin.core.stream import StreamEventType
+from wenjin.runtime.agentic.labeled_step import run_labeled_step
+from wenjin.runtime.stream_bus import StreamBus
+from wenjin.services.llm.multimodal import has_image_parts
 
 
 def _chunk(content: str | None = None) -> SimpleNamespace:

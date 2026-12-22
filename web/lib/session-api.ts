@@ -113,7 +113,7 @@ export interface SessionPreferences {
   /** Session-level persona preference; "" / absent = Default (no persona). */
   persona?: string;
   /** Who the conversation is handed to — `partner:<id>` / `subagent:<name>`;
-   *  "" / absent when DeepTutor answers. Rewritten with every turn. */
+   *  "" / absent when Wenjin answers. Rewritten with every turn. */
   answer_by?: string;
   /** What this conversation narrowed its skill / MCP reach to. Absent or empty
    *  means it inherits everything its workspace allows. */
@@ -245,7 +245,7 @@ export async function listSessions(
     offset: String(offset),
   });
   if (options?.allWorkspaces) qs.set("all_workspaces", "true");
-  if (options?.workspaceId !== undefined) qs.set("dt_workspace", options.workspaceId);
+  if (options?.workspaceId !== undefined) qs.set("wj_workspace", options.workspaceId);
   return withClientCache<SessionSummary[]>(
     `sessions:${limit}:${offset}:${options?.allWorkspaces ? "account" : "scope"}${options?.workspaceId !== undefined ? `:workspace:${options.workspaceId}` : ""}`,
     async () => {

@@ -7,9 +7,9 @@ from packaging.requirements import Requirement
 import pytest
 
 from build_metadata import optional_dependencies, project_version, source_optional_dependencies
-from deeptutor.__version__ import __version__
-from deeptutor.modules.catalog import manifests
 from scripts.sync_module_requirements import generated
+from wenjin.__version__ import __version__
+from wenjin.modules.catalog import manifests
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,7 +20,7 @@ def project(path="pyproject.toml"):
 
 def test_core_and_cli_have_one_code_owner():
     assert project()["dependencies"] == manifests()["core"]["requirements"]
-    cli = tomllib.loads((ROOT / "packaging/deeptutor-cli/pyproject.toml").read_text())
+    cli = tomllib.loads((ROOT / "packaging/wenjin-cli/pyproject.toml").read_text())
     assert set(cli["project"]["dynamic"]) == {"version", "dependencies"}
     assert project_version() == __version__
     assert cli["tool"]["setuptools"]["packages"] == []
@@ -97,14 +97,14 @@ def test_next_release_pins_every_internal_dependency_to_the_new_version(tmp_path
     import shutil
 
     shutil.copy(ROOT / "pyproject.toml", tmp_path)
-    (tmp_path / "deeptutor").mkdir()
-    (tmp_path / "deeptutor/__version__.py").write_text('__version__ = "9.8.7rc1"\n')
+    (tmp_path / "wenjin").mkdir()
+    (tmp_path / "wenjin/__version__.py").write_text('__version__ = "9.8.7rc1"\n')
     extras = optional_dependencies(tmp_path)
     internal = [
         Requirement(raw)
         for rows in extras.values()
         for raw in rows
-        if Requirement(raw).name.startswith("deeptutor")
+        if Requirement(raw).name.startswith("wenjin")
     ]
     assert internal
     assert all(str(requirement.specifier) == "==9.8.7rc1" for requirement in internal)
@@ -118,7 +118,7 @@ def test_next_release_pins_every_internal_dependency_to_the_new_version(tmp_path
 def test_source_extras_install_dependencies_without_module_wheels():
     extras = source_optional_dependencies()
     assert not any(
-        Requirement(raw).name.startswith("deeptutor") for rows in extras.values() for raw in rows
+        Requirement(raw).name.startswith("wenjin") for rows in extras.values() for raw in rows
     )
     assert "manim>=0.19.0" in extras["math-animator"]
     assert set(manifests()["partners"]["requirements"]) <= set(extras["partners"])

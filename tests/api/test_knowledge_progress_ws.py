@@ -8,8 +8,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from deeptutor.api.routers import auth
-from deeptutor.api.routers import knowledge as knowledge_router
+from wenjin.api.routers import auth
+from wenjin.api.routers import knowledge as knowledge_router
 
 
 def _client(monkeypatch, base_dir: Path) -> TestClient:
@@ -96,7 +96,7 @@ def test_malformed_progress_timestamp_is_logged_and_degrades(
         },
     )
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.api.routers.knowledge"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.api.routers.knowledge"):
         with _client(monkeypatch, base_dir).websocket_connect(
             "/ws/knowledge-bases/kb/progress"
         ) as websocket:
@@ -164,7 +164,7 @@ def test_malformed_timestamp_with_task_id_warns_once(monkeypatch, tmp_path: Path
     async def _noop(_key, _websocket):
         return None
 
-    from deeptutor.api.utils.progress_broadcaster import ProgressBroadcaster
+    from wenjin.api.utils.progress_broadcaster import ProgressBroadcaster
 
     broadcaster = ProgressBroadcaster.get_instance()
     monkeypatch.setattr(auth, "ws_require_auth", allow)
@@ -174,7 +174,7 @@ def test_malformed_timestamp_with_task_id_warns_once(monkeypatch, tmp_path: Path
     monkeypatch.setattr(broadcaster, "connect", _noop)
     monkeypatch.setattr(broadcaster, "disconnect", _noop)
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.api.routers.knowledge"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.api.routers.knowledge"):
         asyncio.run(knowledge_router.websocket_progress(_TasklessSocket(), "kb"))
 
     warnings = [
@@ -191,8 +191,8 @@ def test_cleanup_and_error_delivery_failures_are_logged_not_silent(
     monkeypatch, tmp_path: Path, caplog
 ) -> None:
     """Error-frame send, close, and user-context reset failures become log lines."""
-    from deeptutor.api.utils.progress_broadcaster import ProgressBroadcaster
-    from deeptutor.multi_user import context as multi_user_context
+    from wenjin.api.utils.progress_broadcaster import ProgressBroadcaster
+    from wenjin.multi_user import context as multi_user_context
 
     class _BrokenPipeWebSocket:
         query_params: dict[str, str] = {}
@@ -231,7 +231,7 @@ def test_cleanup_and_error_delivery_failures_are_logged_not_silent(
 
     monkeypatch.setattr(multi_user_context, "reset_current_user", _reset_boom)
 
-    with caplog.at_level(logging.DEBUG, logger="deeptutor.api.routers.knowledge"):
+    with caplog.at_level(logging.DEBUG, logger="wenjin.api.routers.knowledge"):
         asyncio.run(knowledge_router.websocket_progress(_BrokenPipeWebSocket(), "kb"))
 
     messages = [record.getMessage() for record in caplog.records]
@@ -262,7 +262,7 @@ def test_client_disconnect_is_not_reported_as_error(monkeypatch, tmp_path: Path,
         },
     )
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.api.routers.knowledge"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.api.routers.knowledge"):
         with _client(monkeypatch, base_dir).websocket_connect(
             "/ws/knowledge-bases/kb/progress?task_id=completed-task"
         ) as websocket:

@@ -13,8 +13,8 @@ from typing import Any, Dict
 
 import pytest
 
-import deeptutor.services.rag.service as rag_service_module
-from deeptutor.services.rag.service import RAGService
+import wenjin.services.rag.service as rag_service_module
+from wenjin.services.rag.service import RAGService
 
 
 class _RecordingPipeline:
@@ -45,7 +45,7 @@ class _RecordingPipeline:
 @pytest.fixture
 def service_with_pipeline(tmp_path, monkeypatch) -> tuple[RAGService, _RecordingPipeline]:
     """An RAGService whose default provider resolves to a recording stub."""
-    from deeptutor.services.rag import index_probe
+    from wenjin.services.rag import index_probe
 
     monkeypatch.setattr(
         index_probe, "latest_ready_provider_version", lambda *args: {"version": "fake"}
@@ -58,7 +58,7 @@ def service_with_pipeline(tmp_path, monkeypatch) -> tuple[RAGService, _Recording
 
 def _patch_rewrite(monkeypatch, effective_query: str, outcome: Any):
     """Replace the service's maybe_rewrite with a deterministic stub."""
-    import deeptutor.services.rag.query_rewrite as qr
+    import wenjin.services.rag.query_rewrite as qr
 
     async def _fake(query, *, rewrite=None, settings=None, complete_fn=None):
         return effective_query, outcome
@@ -69,7 +69,7 @@ def _patch_rewrite(monkeypatch, effective_query: str, outcome: Any):
 @pytest.mark.asyncio
 async def test_search_passes_rewritten_query_to_pipeline(service_with_pipeline, monkeypatch):
     """When a rewrite runs, the pipeline receives the rewritten query."""
-    from deeptutor.services.rag.query_rewrite import RewriteOutcome
+    from wenjin.services.rag.query_rewrite import RewriteOutcome
 
     service, pipeline = service_with_pipeline
     outcome = RewriteOutcome(
@@ -87,7 +87,7 @@ async def test_search_passes_rewritten_query_to_pipeline(service_with_pipeline, 
 @pytest.mark.asyncio
 async def test_search_does_not_leak_rewrite_kwarg_to_pipeline(service_with_pipeline, monkeypatch):
     """The ``rewrite`` control kwarg must never reach the engine."""
-    from deeptutor.services.rag.query_rewrite import RewriteOutcome
+    from wenjin.services.rag.query_rewrite import RewriteOutcome
 
     service, pipeline = service_with_pipeline
     outcome = RewriteOutcome(original="q", rewritten="q2", strategy="standalone")
@@ -117,7 +117,7 @@ async def test_search_no_rewrite_omits_provenance(service_with_pipeline, monkeyp
 @pytest.mark.asyncio
 async def test_search_emits_rewrite_status_event(service_with_pipeline, monkeypatch):
     """A rewrite emits a status event carrying the provenance dict."""
-    from deeptutor.services.rag.query_rewrite import RewriteOutcome
+    from wenjin.services.rag.query_rewrite import RewriteOutcome
 
     service, pipeline = service_with_pipeline
     outcome = RewriteOutcome(original="what is x", rewritten="kw query", strategy="standalone")
@@ -138,7 +138,7 @@ async def test_search_emits_rewrite_status_event(service_with_pipeline, monkeypa
 @pytest.mark.asyncio
 async def test_search_error_path_keeps_rewrite_provenance(service_with_pipeline, monkeypatch):
     """If the engine errors after a rewrite, provenance is still attached."""
-    from deeptutor.services.rag.query_rewrite import RewriteOutcome
+    from wenjin.services.rag.query_rewrite import RewriteOutcome
 
     service, pipeline = service_with_pipeline
     pipeline.search_result = {"error_type": "index_missing", "answer": "reindex needed"}

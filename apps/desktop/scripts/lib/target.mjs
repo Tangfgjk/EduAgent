@@ -7,12 +7,12 @@ export const appRoot = fileURLToPath(new URL('../..', import.meta.url));
 const platforms = path.join(appRoot, 'platforms');
 
 /**
- * The build target from `--target <id>` or OPEN_DEEPTUTOR_TARGET, defaulting to
+ * The build target from `--target <id>` or WENJIN_DESKTOP_TARGET, defaulting to
  * this computer. Every file of a target's build lives under .local/<id>/.
  */
 export async function loadTarget(argv = process.argv) {
   const flag = argv.indexOf('--target');
-  const id = (flag >= 0 ? argv[flag + 1] : undefined) ?? process.env.OPEN_DEEPTUTOR_TARGET ?? targetId();
+  const id = (flag >= 0 ? argv[flag + 1] : undefined) ?? process.env.WENJIN_DESKTOP_TARGET ?? targetId();
   const known = (await readdir(platforms, { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name);
   if (!known.includes(id)) throw new Error(`Unknown target ${id}; expected one of ${known.join(', ')}`);
   const target = (await import(pathToFileURL(path.join(platforms, id, 'target.mjs')).href)).default;

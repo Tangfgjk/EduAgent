@@ -7,16 +7,16 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents._shared.tool_composition import (
+from wenjin.agents._shared.tool_composition import (
     AUTO_MOUNTED_TOOLS,
     ToolMountFlags,
     compose_enabled_tools,
 )
-from deeptutor.tools.builtin import (
+from wenjin.tools.builtin import (
     BUILTIN_TOOL_NAMES,
     KnowledgeFrontierTool,
 )
-from deeptutor.tools.builtin_specs import BUILTIN_TOOL_SPEC_BY_NAME
+from wenjin.tools.builtin_specs import BUILTIN_TOOL_SPEC_BY_NAME
 
 _PAPER = {
     "title": "Grounded Frontier Learning",
@@ -67,7 +67,7 @@ def _stub_runtime(
         else None
     )
     monkeypatch.setattr(
-        "deeptutor.multi_user.knowledge_access.resolve_kb_manifest",
+        "wenjin.multi_user.knowledge_access.resolve_kb_manifest",
         lambda kb_name, **_kwargs: manifest,
         raising=False,
     )
@@ -83,11 +83,11 @@ def _stub_runtime(
             raise reason_error
         return {"answer": reason_answer, "model": "test-model"}
 
-    import deeptutor.tools.reason as reason_module
+    import wenjin.tools.reason as reason_module
 
-    monkeypatch.setattr("deeptutor.tools.rag_tool.rag_search", fake_rag_search)
+    monkeypatch.setattr("wenjin.tools.rag_tool.rag_search", fake_rag_search)
     monkeypatch.setattr(reason_module, "reason", fake_reason)
-    monkeypatch.setattr("deeptutor.tools.knowledge_frontier.ArxivSearchTool", FakeArxivSearchTool)
+    monkeypatch.setattr("wenjin.tools.knowledge_frontier.ArxivSearchTool", FakeArxivSearchTool)
 
 
 class TestRegistration:
@@ -95,7 +95,7 @@ class TestRegistration:
         assert "knowledge_frontier" in BUILTIN_TOOL_NAMES
         assert (
             BUILTIN_TOOL_SPEC_BY_NAME["knowledge_frontier"].class_path
-            == "deeptutor.tools.builtin:KnowledgeFrontierTool"
+            == "wenjin.tools.builtin:KnowledgeFrontierTool"
         )
 
     def test_mounting_is_kb_owned_not_a_user_toggle(self) -> None:

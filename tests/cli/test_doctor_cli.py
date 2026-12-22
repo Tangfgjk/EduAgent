@@ -1,4 +1,4 @@
-"""Tests for the ``deeptutor doctor`` command."""
+"""Tests for the ``wenjin doctor`` command."""
 
 from __future__ import annotations
 
@@ -8,13 +8,13 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-from deeptutor.services.doctor import (
+from wenjin.services.doctor import (
     DoctorCheck,
     DoctorReport,
     _rag_check,
     run_diagnostics,
 )
-from deeptutor_cli.main import app
+from wenjin_cli.main import app
 
 runner = CliRunner()
 
@@ -217,13 +217,13 @@ async def test_online_probe_uses_configured_budget(
         captured["config"] = config
         return "OK"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", fake_complete)
     (tmp_path / "agents.yaml").write_text(
         json.dumps({"diagnostics": {"llm_probe": {"max_tokens": configured_budget}}}),
         encoding="utf-8",
     )
     monkeypatch.setattr(
-        "deeptutor.services.config.loader.get_runtime_settings_dir", lambda _root: tmp_path
+        "wenjin.services.config.loader.get_runtime_settings_dir", lambda _root: tmp_path
     )
 
     report = await run_diagnostics(
@@ -256,8 +256,8 @@ async def test_online_probe_allows_reasoning_before_visible_output(
     def missing_settings(module):
         raise FileNotFoundError("agents.yaml")
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", fake_complete)
-    monkeypatch.setattr("deeptutor.services.config.loader.get_agent_params", missing_settings)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", fake_complete)
+    monkeypatch.setattr("wenjin.services.config.loader.get_agent_params", missing_settings)
     report = await run_diagnostics(
         online=True,
         resolve_llm=lambda: _llm_config(model="gpt-5-mini"),
@@ -278,7 +278,7 @@ async def test_online_probe_preserves_empty_custom_endpoint_api_key(monkeypatch,
         captured["config"] = config
         return "OK"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", fake_complete)
 
     report = await run_diagnostics(
         online=True,
@@ -300,7 +300,7 @@ async def test_online_probe_preserves_empty_custom_endpoint_api_key(monkeypatch,
 
 @pytest.mark.asyncio
 async def test_online_probe_preserves_resolved_provider_protocol(monkeypatch, tmp_path) -> None:
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.services.llm.config import LLMConfig
 
     config = LLMConfig(
         model="custom-reasoner",
@@ -319,7 +319,7 @@ async def test_online_probe_preserves_resolved_provider_protocol(monkeypatch, tm
         captured.update(kwargs)
         return "OK"
 
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", fake_complete)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", fake_complete)
     report = await run_diagnostics(
         online=True,
         resolve_llm=lambda: config,
@@ -528,7 +528,7 @@ def test_doctor_json_exits_nonzero_for_required_failure(monkeypatch) -> None:
             ],
         )
 
-    monkeypatch.setattr("deeptutor_cli.doctor.run_diagnostics", fake_run_diagnostics)
+    monkeypatch.setattr("wenjin_cli.doctor.run_diagnostics", fake_run_diagnostics)
 
     result = runner.invoke(app, ["doctor", "--format", "json"])
 
@@ -563,7 +563,7 @@ def test_doctor_online_rich_output_succeeds(monkeypatch) -> None:
             ],
         )
 
-    monkeypatch.setattr("deeptutor_cli.doctor.run_diagnostics", fake_run_diagnostics)
+    monkeypatch.setattr("wenjin_cli.doctor.run_diagnostics", fake_run_diagnostics)
 
     result = runner.invoke(app, ["doctor", "--online"])
 
@@ -575,8 +575,8 @@ def test_doctor_online_rich_output_succeeds(monkeypatch) -> None:
 @pytest.mark.asyncio
 async def test_online_probe_converts_default_resolved_config(monkeypatch, tmp_path) -> None:
     """The default resolver yields ResolvedLLMConfig; the probe needs an LLMConfig."""
-    from deeptutor.services.config.provider_runtime import ResolvedLLMConfig
-    from deeptutor.services.llm.config import LLMConfig
+    from wenjin.services.config.provider_runtime import ResolvedLLMConfig
+    from wenjin.services.llm.config import LLMConfig
 
     resolved = ResolvedLLMConfig(
         model="gpt-4o-mini",
@@ -593,8 +593,8 @@ async def test_online_probe_converts_default_resolved_config(monkeypatch, tmp_pa
         captured["api_key"] = config.get_api_key()
         return "OK"
 
-    monkeypatch.setattr("deeptutor.services.config.resolve_llm_runtime_config", lambda: resolved)
-    monkeypatch.setattr("deeptutor.services.llm.factory.complete_with_config", fake_complete)
+    monkeypatch.setattr("wenjin.services.config.resolve_llm_runtime_config", lambda: resolved)
+    monkeypatch.setattr("wenjin.services.llm.factory.complete_with_config", fake_complete)
 
     report = await run_diagnostics(
         online=True,

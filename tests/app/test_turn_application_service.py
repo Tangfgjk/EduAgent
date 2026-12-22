@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.app.container import RuntimeRegistry
-from deeptutor.app.service import TurnApplicationService
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.runtime.coordination import MemoryCoordinator
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import _TurnExecution
+from wenjin.app.container import RuntimeRegistry
+from wenjin.app.service import TurnApplicationService
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.runtime.coordination import MemoryCoordinator
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import _TurnExecution
 
 
 class _FixedStoreProvider:
@@ -35,10 +35,10 @@ def _service(
 
 @pytest.fixture
 def submission_service(monkeypatch, tmp_path):
-    from deeptutor.services.path_service import PathService
-    from deeptutor.services.session.turns.title_service import SessionTitleService
+    from wenjin.services.path_service import PathService
+    from wenjin.services.session.turns.title_service import SessionTitleService
 
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     monkeypatch.setattr(PathService, "_instance", PathService(workspace_root=tmp_path / "data"))
     calls = {"count": 0, "fail": False}
 
@@ -59,7 +59,7 @@ def submission_service(monkeypatch, tmp_path):
         async def handle(self, context):
             calls["count"] += 1
             if calls["fail"]:
-                from deeptutor.services.llm.exceptions import LLMProviderTransportError
+                from wenjin.services.llm.exceptions import LLMProviderTransportError
 
                 raise LLMProviderTransportError("controlled upstream failure")
             yield StreamEvent(
@@ -73,11 +73,11 @@ def submission_service(monkeypatch, tmp_path):
     async def noop(*args, **kwargs):
         pass
 
-    monkeypatch.setattr("deeptutor.services.llm.config.get_llm_config", lambda: SimpleNamespace())
-    monkeypatch.setattr("deeptutor.services.session.context_builder.ContextBuilder", Builder)
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", Orchestrator)
+    monkeypatch.setattr("wenjin.services.llm.config.get_llm_config", lambda: SimpleNamespace())
+    monkeypatch.setattr("wenjin.services.session.context_builder.ContextBuilder", Builder)
+    monkeypatch.setattr("wenjin.runtime.orchestrator.ChatOrchestrator", Orchestrator)
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store", lambda: SimpleNamespace(emit=noop)
+        "wenjin.services.memory.get_memory_store", lambda: SimpleNamespace(emit=noop)
     )
     monkeypatch.setattr(SessionTitleService, "_maybe_generate_session_title", noop)
     store = SQLiteSessionStore(tmp_path / "submissions.db")
@@ -145,7 +145,7 @@ async def test_running_turn_flushes_visible_prefix_without_waiting_for_more_even
             await finish.wait()
             yield StreamEvent(type=StreamEventType.DONE, source="chat")
 
-    monkeypatch.setattr("deeptutor.runtime.orchestrator.ChatOrchestrator", SlowOrchestrator)
+    monkeypatch.setattr("wenjin.runtime.orchestrator.ChatOrchestrator", SlowOrchestrator)
     _, turn = await service.start_turn({"content": "Hello"})
     try:
         await asyncio.wait_for(streamed.wait(), 3)
@@ -521,8 +521,8 @@ async def test_replacement_availability_matches_configured_store_before_mutation
 ):
     from fastapi import HTTPException
 
-    from deeptutor.api.routers import sessions
-    from deeptutor.core.turn_request import TurnRequest
+    from wenjin.api.routers import sessions
+    from wenjin.core.turn_request import TurnRequest
 
     service, store, _, _, calls = submission_service
     monkeypatch.setattr(sessions, "get_session_store", lambda: store)
@@ -548,7 +548,7 @@ async def test_replacement_availability_matches_configured_store_before_mutation
 async def test_interrupted_worker_loss_recovery_replays_failure(
     tmp_path, monkeypatch, interruption, after_seq
 ):
-    from deeptutor.runtime.coordination.recovery import TurnRecoveryService
+    from wenjin.runtime.coordination.recovery import TurnRecoveryService
 
     store = SQLiteSessionStore(tmp_path / "interrupted.db")
     coordinator = MemoryCoordinator()

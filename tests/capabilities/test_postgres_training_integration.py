@@ -8,11 +8,11 @@ import uuid
 from psycopg import sql
 import pytest
 
-from deeptutor.learning import personal_training as models
-from deeptutor.learning import training_jobs as jobs
-from deeptutor.learning.diagnosis import _digest
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning import personal_training as models
+from wenjin.learning import training_jobs as jobs
+from wenjin.learning.diagnosis import _digest
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.fixture
@@ -113,14 +113,14 @@ def test_learning_during_fit_preserves_previous_model(isolated, monkeypatch):
 
 def test_student_job_from_receipts_to_recalculation_and_rollback(isolated, tmp_path, monkeypatch):
     """Use isolated identities, workspace roots and PG tables. No real learner records."""
-    from deeptutor.learning.bkt import diagnostic_estimate
-    from deeptutor.learning.diagnostic_datasets import snapshots
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    from deeptutor.multi_user.paths import user_context
     from tests.capabilities.test_learning_support import add, progress
+    from wenjin.learning.bkt import diagnostic_estimate
+    from wenjin.learning.diagnostic_datasets import snapshots
+    from wenjin.multi_user.models import CurrentUser, UserScope
+    from wenjin.multi_user.paths import user_context
 
     monkeypatch.setattr(
-        "deeptutor.multi_user.identity.get_user_by_id", lambda uid: (uid, {"role": "student"})
+        "wenjin.multi_user.identity.get_user_by_id", lambda uid: (uid, {"role": "student"})
     )
     student, peer = [
         CurrentUser(uid, uid, "student", UserScope("user", uid, tmp_path / uid))
@@ -189,7 +189,7 @@ def test_stale_snapshot_never_reaches_agent(monkeypatch):
     def unexpected(*args, **kwargs):
         pytest.fail("Stale snapshot reached planner")
 
-    monkeypatch.setattr("deeptutor.learning.diagnostic_agent.decide", unexpected)
+    monkeypatch.setattr("wenjin.learning.diagnostic_agent.decide", unexpected)
     stale = {"status": "stale_snapshot", "reason": "changed"}
     decision = asyncio.run(jobs.plan(None, "p", stale, "job"))
     assert decision["action"] == "keep" and decision["status"] == "unapplied"
@@ -245,7 +245,7 @@ def test_agent_plan_transaction_and_rollback(isolated):
     )
     result = jobs.apply_decision(store, "p", decision, before.version, "test-job")
     assert store.load("p").modules[0].knowledge_points[0].id == "k1"
-    from deeptutor.learning.plan_versions import history, rollback
+    from wenjin.learning.plan_versions import history, rollback
 
     version = history(store, "p")[0]
     rollback(store, "p", version["id"], result["revision"])
@@ -253,8 +253,8 @@ def test_agent_plan_transaction_and_rollback(isolated):
 
 
 def test_native_model_change_audit_is_committed_with_project_revision(isolated, monkeypatch):
-    from deeptutor.services.storage import postgres_adapter as pg
-    from deeptutor.services.storage.postgres_migration import migrate
+    from wenjin.services.storage import postgres_adapter as pg
+    from wenjin.services.storage.postgres_migration import migrate
 
     store, _, connect = isolated
     migrate(store.db_path)

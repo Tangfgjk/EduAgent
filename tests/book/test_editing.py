@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.engine import BookEngine
-from deeptutor.book.models import Block, BlockStatus, BlockType, Book, Page, PageStatus
+from wenjin.book.engine import BookEngine
+from wenjin.book.models import Block, BlockStatus, BlockType, Book, Page, PageStatus
 
 
 class _Storage:
@@ -38,7 +38,7 @@ class _Storage:
 def _engine(page: Page) -> BookEngine:
     engine = BookEngine.__new__(BookEngine)
     engine.storage = _Storage(page)
-    from deeptutor.book.compiler import BookCompiler, CompilerOptions
+    from wenjin.book.compiler import BookCompiler, CompilerOptions
 
     engine.compiler = BookCompiler.__new__(BookCompiler)
     engine.compiler.options = CompilerOptions()

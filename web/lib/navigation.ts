@@ -44,13 +44,13 @@ export function isNavigationTargetActive(
   search: URLSearchParams
 ): boolean {
   const target = new URL(href, 'http://localhost')
-  const workspace = target.searchParams.get('dt_workspace') ?? target.searchParams.get('workspace')
-  const currentWorkspace = search.get('dt_workspace') ?? search.get('workspace') ?? ''
+  const workspace = target.searchParams.get('wj_workspace') ?? target.searchParams.get('workspace')
+  const currentWorkspace = search.get('wj_workspace') ?? search.get('workspace') ?? ''
   return (
     (pathname === target.pathname || pathname.startsWith(`${target.pathname}/`)) &&
     (workspace === null || workspace === currentWorkspace) &&
     [...target.searchParams].every(
-      ([key, value]) => key === 'dt_workspace' || key === 'workspace' || search.get(key) === value
+      ([key, value]) => key === 'wj_workspace' || key === 'workspace' || search.get(key) === value
     )
   )
 }

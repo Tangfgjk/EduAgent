@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import UnifiedContext
-from deeptutor.services.path_service import PathService
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.core.context import UnifiedContext
+from wenjin.services.path_service import PathService
 
 
 def _augment(tool_name: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict:
     service = PathService(workspace_root=tmp_path)
-    monkeypatch.setattr("deeptutor.services.path_service.get_path_service", lambda: service)
+    monkeypatch.setattr("wenjin.services.path_service.get_path_service", lambda: service)
     pipeline = AgenticChatPipeline.__new__(AgenticChatPipeline)
     monkeypatch.setattr(
         AgenticChatPipeline, "_current_user_id", lambda self: "u_ada", raising=False

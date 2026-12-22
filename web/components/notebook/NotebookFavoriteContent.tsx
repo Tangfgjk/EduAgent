@@ -46,7 +46,7 @@ export default function NotebookFavoriteContent({
   const article = ['research', 'reading', 'co_writer', 'guided_learning'].includes(kind)
   const headingLines = article ? favoriteHeadings(markdown) : []
   return (
-    <div ref={root} className={`dt-favorite-content dt-favorite-content-${kind}`}>
+    <div ref={root} className={`wj-favorite-content wj-favorite-content-${kind}`}>
       {media?.kind === 'video' && (
         <video
           ref={mediaRef}
@@ -70,12 +70,12 @@ export default function NotebookFavoriteContent({
         />
       )}
       {chapters.length > 0 && media?.kind === 'video' && (
-        <div className="dt-fav-chapters" aria-label={t('Video chapters')}>
+        <div className="wj-fav-chapters" aria-label={t('Video chapters')}>
           {chapters.map((chapter, index) => (
             <button
               key={index}
               type="button"
-              className="dt-fav-chapter"
+              className="wj-fav-chapter"
               onClick={() => {
                 if (mediaRef.current)
                   mediaRef.current.currentTime = chapter[1]
@@ -89,7 +89,7 @@ export default function NotebookFavoriteContent({
         </div>
       )}
       {headingLines.length > 2 && (
-        <details className="dt-fav-toc">
+        <details className="wj-fav-toc">
           <summary>{t('Contents')}</summary>
           <nav aria-label={t('Contents')}>
             {headingLines.map((line, i) => (
@@ -114,16 +114,16 @@ export default function NotebookFavoriteContent({
         {transcript.length ? (
           // Drawn the way the conversation looked: the learner's turns as
           // bubbles on the right, the replies as the page they were.
-          <div className="dt-fav-transcript">
+          <div className="wj-fav-transcript">
             {transcript.map((turn, i) => {
               const role = ROLE[turn.role.toLowerCase()] || ''
               return role === 'user' ? (
-                <div key={i} className="dt-fav-turn is-user">
+                <div key={i} className="wj-fav-turn is-user">
                   <Markdown content={turn.content.trim()} variant="compact" />
                 </div>
               ) : (
-                <section key={i} className="dt-fav-turn is-assistant">
-                  {role === 'system' && <div className="dt-fav-turn-role">{t('System')}</div>}
+                <section key={i} className="wj-fav-turn is-assistant">
+                  {role === 'system' && <div className="wj-fav-turn-role">{t('System')}</div>}
                   <Markdown content={turn.content} />
                 </section>
               )
@@ -132,9 +132,9 @@ export default function NotebookFavoriteContent({
         ) : answer ? (
           <>
             <Markdown content={answer.question} />
-            <details className="dt-fav-answer">
+            <details className="wj-fav-answer">
               <summary>{t('Show answer and explanation')}</summary>
-              <div className="dt-fav-answer-body">
+              <div className="wj-fav-answer-body">
                 <Markdown content={answer.answer} />
               </div>
             </details>

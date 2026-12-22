@@ -9,23 +9,23 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.agents.loop import agent_loop as agent_loop_mod
-from deeptutor.agents.loop.agent_loop import InlineThinkFilter
-from deeptutor.capabilities.explore_context import explorer as explorer_mod
-from deeptutor.capabilities.mastery import MASTERY_TOOL_NAMES
-from deeptutor.capabilities.mastery.pipeline import MasteryLoopPipeline
-from deeptutor.capabilities.mastery.tools import MasteryQuizTool
-from deeptutor.capabilities.partner_group.tools import InvokeOtherTool
-from deeptutor.core.context import Attachment, TurnRuntimeContext, UnifiedContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.core.trace import ANSWER_BEARING_CALL_KINDS
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.storage import LearningStore
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.llm import LLMProviderTransportError, LLMReasoningBudgetExhausted
-from deeptutor.services.llm.provider_core.openai_responses import convert_messages
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.agents.loop import agent_loop as agent_loop_mod
+from wenjin.agents.loop.agent_loop import InlineThinkFilter
+from wenjin.capabilities.explore_context import explorer as explorer_mod
+from wenjin.capabilities.mastery import MASTERY_TOOL_NAMES
+from wenjin.capabilities.mastery.pipeline import MasteryLoopPipeline
+from wenjin.capabilities.mastery.tools import MasteryQuizTool
+from wenjin.capabilities.partner_group.tools import InvokeOtherTool
+from wenjin.core.context import Attachment, TurnRuntimeContext, UnifiedContext
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.core.tool_protocol import ToolResult
+from wenjin.core.trace import ANSWER_BEARING_CALL_KINDS
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.storage import LearningStore
+from wenjin.runtime.stream_bus import StreamBus
+from wenjin.services.llm import LLMProviderTransportError, LLMReasoningBudgetExhausted
+from wenjin.services.llm.provider_core.openai_responses import convert_messages
 
 
 async def _collect_bus_events(bus: StreamBus) -> tuple[list[StreamEvent], asyncio.Task[Any]]:
@@ -169,12 +169,12 @@ class _Registry:
 
 @pytest.fixture(autouse=True)
 def _isolated_runtime(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from deeptutor.capabilities.setup.binding import mark_intro_shown
-    from deeptutor.services.path_service import PathService
+    from wenjin.capabilities.setup.binding import mark_intro_shown
+    from wenjin.services.path_service import PathService
 
     # Exercise the loop in an initialized install, independent of developer
     # data or whether another test has already created the default workspace.
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     paths = PathService(workspace_root=tmp_path / "data")
     monkeypatch.setattr(PathService, "_instance", paths)
     paths.ensure_all_directories()
@@ -182,7 +182,7 @@ def _isolated_runtime(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # Replay tests require stable configuration; setup owns onboarding tests.
     mark_intro_shown()
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai",
             model="gpt-test",
@@ -213,11 +213,11 @@ async def test_active_mastery_retrieves_verified_pixels_without_persisting_them(
     """#1611: exercise the active Mastery loop, real RAG tool and verified store."""
     import base64
 
-    from deeptutor.multi_user import knowledge_access
-    from deeptutor.services.rag.visual_assets import VisualAssetStore, collect_visual_assets
-    from deeptutor.tools import rag_tool
-    from deeptutor.tools.builtin import RAGTool
     from tests.services.rag.test_visual_assets import _fixture
+    from wenjin.multi_user import knowledge_access
+    from wenjin.services.rag.visual_assets import VisualAssetStore, collect_visual_assets
+    from wenjin.tools import rag_tool
+    from wenjin.tools.builtin import RAGTool
 
     kb_dir, source, image, parsed = _fixture(tmp_path)
     candidate = collect_visual_assets(parsed, source, kb_dir)[0]
@@ -337,7 +337,7 @@ async def test_active_loop_bounds_source_images_across_rounds_and_retains_fallba
     """Private source evidence is bounded and rejected pixels are not retried each round."""
     from copy import deepcopy
 
-    from deeptutor.services.llm.multimodal import has_image_parts
+    from wenjin.services.llm.multimodal import has_image_parts
 
     class Registry(_Registry):
         async def execute(self, name, **kwargs):
@@ -483,9 +483,9 @@ async def test_context_guard_is_told_which_tool_schemas_each_request_carries(mon
 @pytest.mark.asyncio
 async def test_persisted_tool_turn_extends_request_prefix_after_resume(monkeypatch, tmp_path):
     """A new pipeline/database read must preserve seed, reasoning and tools."""
-    from deeptutor.core.context import WorkspaceRuntimeContext
-    from deeptutor.services.session.context_builder import ContextBuilder
-    from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+    from wenjin.core.context import WorkspaceRuntimeContext
+    from wenjin.services.session.context_builder import ContextBuilder
+    from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
     client = _ScriptedChatClient(
         [
@@ -1021,7 +1021,7 @@ async def test_anthropic_gateway_request_carries_cache_control_breakpoints(
     It now marks system, the last message, and the end of the durable history.
     """
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openrouter",
             model="anthropic/claude-haiku-5.5",
@@ -1083,7 +1083,7 @@ async def test_non_anthropic_gateway_request_gets_no_cache_control(
 ) -> None:
     """A non-Anthropic model on the same gateway must not receive markers."""
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openrouter",
             model="google/gemini-2.0-flash",
@@ -1117,7 +1117,7 @@ async def test_native_anthropic_binding_leaves_markers_to_the_provider(
     would be added on top of the loop's.
     """
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="anthropic",
             model="claude-sonnet-4-5",
@@ -1767,7 +1767,7 @@ async def test_mastery_card_promise_repair_uses_real_question_tool(
     repair: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Only a selected tool operation needs repair; prose remains visible."""
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(tmp_path))
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(tmp_path))
 
     def init_store(self: LearningStore, root: Path | None = None) -> None:
         self._root = tmp_path / "learning"
@@ -1946,10 +1946,10 @@ async def test_mastery_preparation_at_settlement_boundary_gets_one_delivery_roun
     recovery: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A successful source repair gets one restricted chance to deliver its card."""
-    from deeptutor.capabilities.mastery.tools import MasteryPrepareLessonTool
-    from deeptutor.learning import semantic_assessment
+    from wenjin.capabilities.mastery.tools import MasteryPrepareLessonTool
+    from wenjin.learning import semantic_assessment
 
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(tmp_path))
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(tmp_path))
 
     def init_store(self, root=None):
         self._root = tmp_path / "learning"
@@ -3188,7 +3188,7 @@ async def test_context_checkpoint_state_replaces_instead_of_stacking(
 
 @pytest.mark.asyncio
 async def test_solve_checkpoint_fold_keeps_remaining_plan(monkeypatch: pytest.MonkeyPatch) -> None:
-    from deeptutor.capabilities.solve.tools import SolveFinishStepTool, SolvePlanTool
+    from wenjin.capabilities.solve.tools import SolveFinishStepTool, SolvePlanTool
 
     tools = {"solve_plan": SolvePlanTool(), "solve_finish_step": SolveFinishStepTool()}
 
@@ -3933,11 +3933,11 @@ def test_compose_enabled_tools_injects_rag_when_kb_selected(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "wenjin.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_raw=lambda *_args, **_kwargs: ""),
     )
     monkeypatch.setattr(
-        "deeptutor.services.notebook.get_notebook_manager",
+        "wenjin.services.notebook.get_notebook_manager",
         lambda: SimpleNamespace(list_notebooks=lambda: []),
     )
     pipeline = AgenticChatPipeline.__new__(AgenticChatPipeline)
@@ -3959,11 +3959,11 @@ def test_compose_enabled_tools_mounts_mastery_plugin_only_in_mastery_mode(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "deeptutor.services.memory.get_memory_store",
+        "wenjin.services.memory.get_memory_store",
         lambda: SimpleNamespace(read_raw=lambda *_args, **_kwargs: ""),
     )
     monkeypatch.setattr(
-        "deeptutor.services.notebook.get_notebook_manager",
+        "wenjin.services.notebook.get_notebook_manager",
         lambda: SimpleNamespace(list_notebooks=lambda: []),
     )
     pipeline = AgenticChatPipeline.__new__(AgenticChatPipeline)
@@ -4317,7 +4317,7 @@ async def test_request_guard_budgets_projected_images_and_preserves_tool_history
 async def test_image_fallback_strips_all_canonical_copies_after_wire_deduplication(monkeypatch):
     from copy import deepcopy
 
-    from deeptutor.services.llm.multimodal import has_image_parts
+    from wenjin.services.llm.multimodal import has_image_parts
 
     image = {"type": "image_url", "image_url": {"url": "data:image/png;base64,YWJj"}}
     messages = [

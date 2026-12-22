@@ -168,7 +168,7 @@ test("keeps the reading point when annotations toggle and the window resizes", a
     waitUntil: "domcontentloaded",
   });
   const root = page
-    .locator(".dt-reader-scroll")
+    .locator(".wj-reader-scroll")
     .filter({ has: page.locator('[data-reader-unit="99"]') });
   await expect(root).toBeVisible();
   await expect(root.locator('[data-reader-unit="1"] .textLayer')).toContainText(

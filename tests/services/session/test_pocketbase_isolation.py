@@ -17,10 +17,10 @@ import re
 
 import pytest
 
-from deeptutor.api.routers.sessions import _attach_orphaned_failed_turns
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.services.session.pocketbase_store import PocketBaseSessionStore
+from wenjin.api.routers.sessions import _attach_orphaned_failed_turns
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.services.session.pocketbase_store import PocketBaseSessionStore
 
 pytestmark = pytest.mark.asyncio
 
@@ -133,7 +133,7 @@ class _FakeClient:
 def fake_pb(monkeypatch):
     client = _FakeClient()
     monkeypatch.setattr(
-        "deeptutor.services.pocketbase_client.get_pb_client", lambda: client, raising=True
+        "wenjin.services.pocketbase_client.get_pb_client", lambda: client, raising=True
     )
     return client
 
@@ -151,7 +151,7 @@ async def test_context_builder_accepts_pocketbase_message_ids(fake_pb) -> None:
     """The second turn must retain native string-ID history without coercion."""
     from types import SimpleNamespace
 
-    from deeptutor.services.session.context_builder import ContextBuilder
+    from wenjin.services.session.context_builder import ContextBuilder
 
     store = PocketBaseSessionStore()
     with as_user("alice"):
@@ -174,7 +174,7 @@ async def test_pocketbase_summary_preserves_native_message_cursor(fake_pb) -> No
     """Store native cursors without changing the existing numeric server schema."""
     from types import SimpleNamespace
 
-    from deeptutor.services.session.context_builder import ContextBuilder
+    from wenjin.services.session.context_builder import ContextBuilder
 
     store = PocketBaseSessionStore()
     with as_user("alice"):
@@ -208,7 +208,7 @@ async def test_pocketbase_summary_preserves_native_message_cursor(fake_pb) -> No
 
 async def test_source_inventory_accepts_native_parent_ids(fake_pb) -> None:
     """The lineage walker must retain attachments when native IDs are strings."""
-    from deeptutor.services.session.source_inventory import collect_prior_image_attachments
+    from wenjin.services.session.source_inventory import collect_prior_image_attachments
 
     store = PocketBaseSessionStore()
     with as_user("alice"):

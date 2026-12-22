@@ -17,8 +17,8 @@ from typing import Any
 import httpx
 import pytest
 
-from deeptutor.services.embedding.adapters.base import EmbeddingProviderError, EmbeddingRequest
-from deeptutor.services.embedding.adapters.openai_compatible import (
+from wenjin.services.embedding.adapters.base import EmbeddingProviderError, EmbeddingRequest
+from wenjin.services.embedding.adapters.openai_compatible import (
     OpenAICompatibleEmbeddingAdapter,
     rejects_absent_encoding_format,
 )

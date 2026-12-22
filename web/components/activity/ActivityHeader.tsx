@@ -62,7 +62,7 @@ export function ActivityHeader({
   lead?: ReactNode;
   className?: string;
 }) {
-  const breathing = settled ? "" : "dt-breathing-text";
+  const breathing = settled ? "" : "wj-breathing-text";
   const textColor = settled
     ? "text-[var(--muted-foreground)]/70"
     : "text-[var(--muted-foreground)]";

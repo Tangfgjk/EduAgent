@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.reading.catalog_store import ReadingCatalogStore
-from deeptutor.services.path_service import PathService
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
-from deeptutor.services.session.turn_runtime import (
+from wenjin.reading.catalog_store import ReadingCatalogStore
+from wenjin.services.path_service import PathService
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.turn_runtime import (
     READING_SELECTION_MAX_CHARS,
     TurnRuntimeManager,
     _reading_material_id,
@@ -116,7 +116,7 @@ def test_start_turn_accepts_the_video_viewport_the_reader_sends() -> None:
     the protocol boundary left every question about a video unsent."""
     from pydantic import ValidationError
 
-    from deeptutor.api.contracts.turn_protocol import StartTurnCommand
+    from wenjin.api.contracts.turn_protocol import StartTurnCommand
 
     command = StartTurnCommand.model_validate(
         {
@@ -242,7 +242,7 @@ async def test_empty_workspace_starts_in_no_material_mode(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     try:
         workspace = ReadingCatalogStore().create_workspace("Empty reading workspace")

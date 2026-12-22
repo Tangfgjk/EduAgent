@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.knowledge.manager import KnowledgeBaseManager
-from deeptutor.services.path_service import PathService
+from wenjin.knowledge.manager import KnowledgeBaseManager
+from wenjin.services.path_service import PathService
 
 
 def _seed_mn4(manager: KnowledgeBaseManager, name: str, db_path: str = "") -> None:
@@ -99,7 +99,7 @@ def test_mn4_is_connected_but_not_rag_retrievable() -> None:
     returns nothing and reads as "your MN4 notes had no relevant content"
     instead of "this source needs its own tools".
     """
-    from deeptutor.knowledge.kb_types import is_connected_kb, supports_rag_retrieval
+    from wenjin.knowledge.kb_types import is_connected_kb, supports_rag_retrieval
 
     entry = {"type": "marginnote4", "db_path": "/data/mn4/test.db"}
     assert is_connected_kb(entry) is True
@@ -108,7 +108,7 @@ def test_mn4_is_connected_but_not_rag_retrievable() -> None:
 
 def test_connected_kbs_backed_by_an_index_stay_retrievable() -> None:
     """Guard the distinction: "connected" is not the same as "unsearchable"."""
-    from deeptutor.knowledge.kb_types import supports_rag_retrieval
+    from wenjin.knowledge.kb_types import supports_rag_retrieval
 
     for kb_type in ("linked", "lightrag_server", "ima"):
         assert supports_rag_retrieval({"type": kb_type}) is True
@@ -120,10 +120,10 @@ def test_deleting_the_kb_removes_its_synced_store(tmp_path: Path, monkeypatch) -
     Leaving it behind would also resurrect every paired device the moment a
     library of the same name is connected again.
     """
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path / "home"))
     PathService.reset_instance()
     try:
-        from deeptutor.capabilities.marginnote4.store import MarginNoteStore, resolve_db_path
+        from wenjin.capabilities.marginnote4.store import MarginNoteStore, resolve_db_path
 
         manager = KnowledgeBaseManager(base_dir=str(tmp_path / "kbs"))
         manager.register_marginnote4_kb("Lib")
@@ -168,7 +168,7 @@ def test_register_rejects_a_name_that_derives_an_existing_store(
     ``validate_knowledge_base_name`` before this guard is reached, so the
     collision needs a character the name rule allows — a dot does.
     """
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path / "home"))
     PathService.reset_instance()
     try:
         manager = KnowledgeBaseManager(base_dir=str(tmp_path / "kbs"))
@@ -185,7 +185,7 @@ def test_register_rejects_a_name_that_derives_an_existing_store(
 
 
 def test_register_rejects_a_pinned_path_another_library_owns(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path / "home"))
     PathService.reset_instance()
     try:
         shared = tmp_path / "stores" / "shared.db"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
+from wenjin.services.config.runtime_settings import RuntimeSettingsService
 
 
 def test_graphrag_defaults_and_clamp(tmp_path: Path) -> None:
@@ -146,7 +146,7 @@ def test_response_type_capped(tmp_path: Path) -> None:
 
 
 def test_preflight_shape_for_all_engines() -> None:
-    from deeptutor.services.rag.preflight import engine_preflight
+    from wenjin.services.rag.preflight import engine_preflight
 
     for provider in (
         "llamaindex",
@@ -169,8 +169,8 @@ def test_preflight_shape_for_all_engines() -> None:
 def test_graphrag_static_preflight_does_not_guess_structured_output_support(
     monkeypatch,
 ) -> None:
-    from deeptutor.services.rag import preflight
-    from deeptutor.services.rag.pipelines.graphrag import config as graphrag_config
+    from wenjin.services.rag import preflight
+    from wenjin.services.rag.pipelines.graphrag import config as graphrag_config
 
     monkeypatch.setattr(graphrag_config, "is_graphrag_available", lambda: True)
     monkeypatch.setattr(preflight, "_active_chat_model", lambda: ("deepseek-v4-flash", "deepseek"))
@@ -182,7 +182,7 @@ def test_graphrag_static_preflight_does_not_guess_structured_output_support(
 
 
 def test_preflight_unknown_provider_falls_back_to_default() -> None:
-    from deeptutor.services.rag.preflight import engine_preflight
+    from wenjin.services.rag.preflight import engine_preflight
 
     # Unknown providers normalize to the default (llamaindex) engine.
     report = engine_preflight("does-not-exist")

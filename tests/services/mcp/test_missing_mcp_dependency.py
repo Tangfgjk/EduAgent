@@ -23,9 +23,9 @@ import time
 
 import pytest
 
-from deeptutor.services.mcp import manager as manager_mod
-from deeptutor.services.mcp.config import MCPServerConfig
-from deeptutor.services.mcp.manager import SHARED_OWNER, MCPConnectionManager
+from wenjin.services.mcp import manager as manager_mod
+from wenjin.services.mcp.config import MCPServerConfig
+from wenjin.services.mcp.manager import SHARED_OWNER, MCPConnectionManager
 
 # Short enough that a regression (which waits out the full window) is obvious
 # without making the suite slow.

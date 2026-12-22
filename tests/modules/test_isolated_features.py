@@ -16,14 +16,14 @@ ROOT = Path(__file__).resolve().parents[2]
 BOOTSTRAP = """
 import asyncio, importlib.abc, importlib.machinery, sys
 from pathlib import Path
-from deeptutor.modules import catalog
+from wenjin.modules import catalog
 allowed = set(catalog.dependency_order([FEATURE])) | {"core"}
 catalog.installed = lambda name: name in allowed
 catalog.selection = lambda: {}
 root = Path.cwd()
 class Isolate(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if not fullname.startswith(("deeptutor.", "deeptutor_cli.")):
+        if not fullname.startswith(("wenjin.", "wenjin_cli.")):
             return
         relative = fullname.replace(".", "/")
         candidate = relative + ".py"
@@ -39,7 +39,7 @@ class Isolate(importlib.abc.MetaPathFinder):
             return spec
         raise ModuleNotFoundError(f"Undeclared dependency: {FEATURE} -> {owner}: {fullname}")
 sys.meta_path.insert(0, Isolate())
-from deeptutor.services.setup import init_user_directories
+from wenjin.services.setup import init_user_directories
 init_user_directories()
 """
 ASSEMBLY = """
@@ -61,20 +61,20 @@ for owner in sorted(allowed):
 """
 CASES = {
     "core": """
-from deeptutor.services.suggestions import _collect_material
+from wenjin.services.suggestions import _collect_material
 assert not _collect_material(5)
-from deeptutor.services.doctor import run_diagnostics
+from wenjin.services.doctor import run_diagnostics
 report = asyncio.run(run_diagnostics())
 assert next(row for row in report.checks if row.key == "rag").status == "skip"
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
+from wenjin.runtime.registry.tool_registry import ToolRegistry
 registry = ToolRegistry(); registry.load_builtins()
 assert registry.get("paper_search") is None
 assert registry.get("partner_read") is None
 assert registry.get("web_search") is not None
 """,
     "parsing": """
-from deeptutor.services.parsing import get_parse_service
-from deeptutor.runtime.home import get_runtime_home
+from wenjin.services.parsing import get_parse_service
+from wenjin.runtime.home import get_runtime_home
 source = get_runtime_home() / "lesson.txt"
 source.write_text("Independent parsing still works.")
 service = get_parse_service()
@@ -84,20 +84,20 @@ assert "Independent parsing" in first.markdown
 assert first.markdown == second.markdown
 """,
     "research": """
-from deeptutor.agents.research.pipeline import ResearchPipeline
-from deeptutor.tools.research_tools import _client
+from wenjin.agents.research.pipeline import ResearchPipeline
+from wenjin.tools.research_tools import _client
 assert _client() is not None
 pipeline = ResearchPipeline.__new__(ResearchPipeline)
 pipeline.kb_name = None
 asyncio.run(pipeline._prepare_pageindex_tools())
 assert pipeline._pageindex_tool_context is None
-from deeptutor.runtime.registry.tool_registry import ToolRegistry
+from wenjin.runtime.registry.tool_registry import ToolRegistry
 registry = ToolRegistry(); registry.load_builtins()
 assert registry.get("paper_search") is not None
 assert registry.get("knowledge_frontier") is None
 """,
     "questions": """
-from deeptutor.agents.question.pipeline import QuestionPipeline
+from wenjin.agents.question.pipeline import QuestionPipeline
 pipeline = QuestionPipeline.__new__(QuestionPipeline)
 pipeline.kb_name = None
 asyncio.run(pipeline._prepare_pageindex_tools())
@@ -105,8 +105,8 @@ assert pipeline._pageindex_tool_context is None
 """,
     "calendar": """
 from datetime import datetime, timezone, timedelta
-from deeptutor.services.calendar import layers
-from deeptutor.services.cron import service
+from wenjin.services.calendar import layers
+from wenjin.services.cron import service
 from types import SimpleNamespace
 service.get_cron_service = lambda: SimpleNamespace(list_jobs=lambda owner: [])
 layers.owner_key = lambda: "fixture"
@@ -117,7 +117,7 @@ assert not result.reviews
 """,
     "server": """
 from fastapi.testclient import TestClient
-from deeptutor.api.main import app
+from wenjin.api.main import app
 with TestClient(app) as client:
     for path in ("/", "/api/modules", "/api/sessions", "/api/settings/readiness", "/api/dashboard/learning-index"):
         response = client.get(path)
@@ -128,7 +128,7 @@ with TestClient(app) as client:
 
 
 @pytest.mark.parametrize(
-    "feature", sorted(path.stem for path in (ROOT / "deeptutor/modules/manifests").glob("*.json"))
+    "feature", sorted(path.stem for path in (ROOT / "wenjin/modules/manifests").glob("*.json"))
 )
 def test_feature_without_unrelated_modules(feature, tmp_path):
     result = subprocess.run(
@@ -141,7 +141,7 @@ def test_feature_without_unrelated_modules(feature, tmp_path):
             + textwrap.dedent(CASES.get(feature, "")),
         ],
         cwd=ROOT,
-        env={**os.environ, "DEEPTUTOR_HOME": str(tmp_path)},
+        env={**os.environ, "WENJIN_HOME": str(tmp_path)},
         text=True,
         capture_output=True,
         timeout=45,

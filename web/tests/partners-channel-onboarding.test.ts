@@ -91,16 +91,16 @@ test("onboarding client sends the partner-scoped lifecycle requests", async () =
 
     assert.deepEqual(stub.calls[0], {
       method: "POST",
-      url: "/api/partners/partner%20id/channel-onboarding/start?dt_workspace=",
+      url: "/api/partners/partner%20id/channel-onboarding/start?wj_workspace=",
       body: { channel: "feishu" },
     });
     assert.equal(
       stub.calls[1].url,
-      "/api/partners/partner%20id/channel-onboarding/session%20id?dt_workspace=",
+      "/api/partners/partner%20id/channel-onboarding/session%20id?wj_workspace=",
     );
     assert.equal(stub.calls[2].method, "DELETE");
     assert.equal(stub.calls[3].method, "POST");
-    assert.match(stub.calls[3].url, /\/apply\?dt_workspace=$/);
+    assert.match(stub.calls[3].url, /\/apply\?wj_workspace=$/);
   } finally {
     stub.restore();
   }
@@ -113,7 +113,7 @@ test("channel runtime client reads the partner-scoped status endpoint", async ()
     assert.deepEqual(stub.calls, [
       {
         method: "GET",
-        url: "/api/partners/partner%20id/channels/status?dt_workspace=",
+        url: "/api/partners/partner%20id/channels/status?wj_workspace=",
         body: undefined,
       },
     ]);

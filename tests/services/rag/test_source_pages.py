@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from llama_index.core.node_parser import SentenceSplitter
 import pymupdf
 
-from deeptutor.services.rag.source_pages import build_pdf_documents
+from wenjin.services.rag.source_pages import build_pdf_documents
 
 
 def _pdf(path: Path, lines: list[str]) -> None:

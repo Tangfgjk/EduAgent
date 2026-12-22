@@ -47,7 +47,7 @@ export interface Answerers {
 }
 
 export interface AnswerModeProps {
-  /** DeepTutor's own register for this conversation; "" is its usual voice. */
+  /** Wenjin's own register for this conversation; "" is its usual voice. */
   persona?: { value: string; onChange: (persona: string) => void };
   answerers?: Answerers;
   /** Controlled open state, so `/persona` can open this list. */
@@ -59,7 +59,7 @@ export interface PartnerLinkProps {
   partners?: Choice<PartnerInfo>;
   groups?: Choice<PartnerGroup>;
   agents?: Choice<Agent> & {
-    /** Most times DeepTutor may ask the agent in one turn. */
+    /** Most times Wenjin may ask the agent in one turn. */
     budget?: number | null;
     onBudgetChange?: (budget: number) => void;
   };
@@ -87,11 +87,11 @@ function AgentFace({ kind, size }: { kind?: string; size: number }) {
 /**
  * How this conversation is answered — the right end of the composer tray.
  *
- * Two questions in one list: in what voice DeepTutor answers, and who answers
+ * Two questions in one list: in what voice Wenjin answers, and who answers
  * at all. Choosing a partner or a connected agent hands the turn to them
  * whole: they get the message as written, their reply is the answer, and their
- * work shows in the conversation the way DeepTutor's own does. Asking them
- * something on DeepTutor's behalf is a different thing and lives in the
+ * work shows in the conversation the way Wenjin's own does. Asking them
+ * something on Wenjin's behalf is a different thing and lives in the
  * partner menu beside this one.
  */
 export default function AnswerModeMenu({
@@ -107,7 +107,7 @@ export default function AnswerModeMenu({
   const id = kind ? chosen.slice(kind.length + 1) : "";
   const partner = kind === "partner" ? answerers?.partners.find((item) => item.partner_id === id) : undefined;
   const agent = kind === "subagent" ? answerers?.agents.find((item) => item.name === id) : undefined;
-  // The trigger names whoever answers; a voice only when DeepTutor does.
+  // The trigger names whoever answers; a voice only when Wenjin does.
   let icon: ReactNode = <UserRound size={14} strokeWidth={1.7} className="shrink-0" />;
   let value = persona?.value || t("Default");
   if (partner || kind === "partner") {
@@ -210,8 +210,8 @@ function AnswerList({
                 selected={!answerers.value}
                 onSelect={() => pick(null)}
                 leading={<MessageCircle size={14} strokeWidth={1.7} />}
-                title={t("composer.tray.deeptutor")}
-                meta={t("composer.tray.deeptutorAnswers")}
+                title={t("composer.tray.wenjin")}
+                meta={t("composer.tray.wenjinAnswers")}
               />
             )}
             {partnerRows.map((item) => (
@@ -234,19 +234,19 @@ function AnswerList({
                 meta={agentKindLabel(item.kind) || undefined}
               />
             ))}
-            {answerers.loading && <p className="dt-tray-empty">{t("Loading...")}</p>}
+            {answerers.loading && <p className="wj-tray-empty">{t("Loading...")}</p>}
             {answerers.error && !answerers.loading && (
-              <p role="alert" className="dt-tray-empty">
+              <p role="alert" className="wj-tray-empty">
                 {t("Could not load partners")}
               </p>
             )}
             {!answerers.loading && !needle && !partnerRows.length && !agentRows.length && (
-              <p className="dt-tray-empty">{t("composer.tray.noHandOff")}</p>
+              <p className="wj-tray-empty">{t("composer.tray.noHandOff")}</p>
             )}
           </TraySection>
         )}
         {needle && !styleRows.length && !partnerRows.length && !agentRows.length && (
-          <p className="dt-tray-empty">{t("navigation.noResults")}</p>
+          <p className="wj-tray-empty">{t("navigation.noResults")}</p>
         )}
       </TrayList>
       <TrayFoot>
@@ -261,9 +261,9 @@ function AnswerList({
 }
 
 /**
- * DeepTutor working with partners — the tray's partner menu.
+ * Wenjin working with partners — the tray's partner menu.
  *
- * Here DeepTutor still answers: it asks one partner, convenes a partner
+ * Here Wenjin still answers: it asks one partner, convenes a partner
  * group, or puts questions to a connected agent, and writes the reply from
  * what they said. One of these at a time, and none while the turn is handed
  * to someone outright.
@@ -386,17 +386,17 @@ function PartnerLinkList({
             })}
           </TraySection>
         )}
-        {loading && <p className="dt-tray-empty">{t("Loading...")}</p>}
+        {loading && <p className="wj-tray-empty">{t("Loading...")}</p>}
         {failed && !loading && (
-          <p role="alert" className="dt-tray-empty">
+          <p role="alert" className="wj-tray-empty">
             {t("Could not load partners")}
           </p>
         )}
-        {nothing && !loading && !failed && <p className="dt-tray-empty">{t("No partners yet")}</p>}
+        {nothing && !loading && !failed && <p className="wj-tray-empty">{t("No partners yet")}</p>}
       </TrayList>
       <TrayFoot>
         {reuse.length > 0 && <TrayReuse kinds={reuse} />}
-        <span className="dt-tray-foot-end">
+        <span className="wj-tray-foot-end">
           <Link href="/partners/groups/new" prefetch={false} onClick={close}>
             <Plus size={13} strokeWidth={1.9} />
             {t("Create a Partner Group")}
@@ -411,13 +411,13 @@ function PartnerLinkList({
   );
 }
 
-/** How many times DeepTutor may ask the chosen agent this turn. */
+/** How many times Wenjin may ask the chosen agent this turn. */
 function Budget({ value, onChange }: { value: number | null; onChange: (value: number) => void }) {
   const { t } = useTranslation();
   const current = value ?? BUDGET_MIN;
   return (
-    <div className="dt-tray-budget">
-      <span>{t("Max rounds DeepTutor may ask")}</span>
+    <div className="wj-tray-budget">
+      <span>{t("Max rounds Wenjin may ask")}</span>
       <span className="flex items-center gap-1">
         <button
           type="button"
@@ -427,7 +427,7 @@ function Budget({ value, onChange }: { value: number | null; onChange: (value: n
         >
           <Minus size={12} />
         </button>
-        <span className="dt-tray-budget-value">{value ?? "–"}</span>
+        <span className="wj-tray-budget-value">{value ?? "–"}</span>
         <button
           type="button"
           aria-label={t("More rounds")}

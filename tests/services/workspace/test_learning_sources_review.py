@@ -5,15 +5,15 @@ import time
 
 import pytest
 
-from deeptutor.api.routers import dashboard, practice
-from deeptutor.book.inputs import build_book_inputs
-from deeptutor.learning.models import TopicSource
-from deeptutor.learning.topic_materials import build_topic_materials, render_topic_manifest
-from deeptutor.services.practice.storage import PracticeStore
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import current_workspace_id, workspace_context
 from tests.services.workspace.test_data_scope import account as account
 from tests.services.workspace.test_http_scope import scoped_client as scoped_client
+from wenjin.api.routers import dashboard, practice
+from wenjin.book.inputs import build_book_inputs
+from wenjin.learning.models import TopicSource
+from wenjin.learning.topic_materials import build_topic_materials, render_topic_manifest
+from wenjin.services.practice.storage import PracticeStore
+from wenjin.services.session import get_sqlite_session_store
+from wenjin.services.workspace.context import current_workspace_id, workspace_context
 
 
 async def seed_question(origin, text):
@@ -79,9 +79,9 @@ async def test_selected_materials_are_read_from_their_origin_without_moving_dest
 
 @pytest.mark.asyncio
 async def test_created_book_keeps_source_snapshot_in_destination(account, monkeypatch):
-    from deeptutor.book.engine import BookEngine
-    from deeptutor.book.models import BookProposal
-    from deeptutor.book.storage import get_book_storage
+    from wenjin.book.engine import BookEngine
+    from wenjin.book.models import BookProposal
+    from wenjin.book.storage import get_book_storage
 
     await seed_question("", "Original source material")
     target = account.create_workspace("Books")["workspace_id"]
@@ -126,12 +126,12 @@ def test_review_reads_and_updates_only_the_request_workspace(account, scoped_cli
     other = account.create_workspace("Other")["workspace_id"]
     for scope in ("", other):
         asyncio.run(seed_question(scope, f"Question in {scope or 'default'}"))
-    query = {"dt_workspace": other}
+    query = {"wj_workspace": other}
     rows = scoped_client.get("/practice/queue", params=query).json()
     assert [(row["content_workspace_id"], row["entry"]["id"]) for row in rows] == [(other, 1)]
     assert scoped_client.get("/practice/summary", params=query).json()["due"] == 1
     response = scoped_client.post(
-        f"/practice/questions/1/review?dt_workspace={other}",
+        f"/practice/questions/1/review?wj_workspace={other}",
         json={
             "request_id": "known_by_learner_0001",
             "version": 0,
@@ -144,7 +144,7 @@ def test_review_reads_and_updates_only_the_request_workspace(account, scoped_cli
     assert response.json()["correct"] is None  # Self-report is not fabricated grading evidence.
     assert response.json()["mastered"] is True
     assert scoped_client.get("/practice/summary", params=query).json()["due"] == 0
-    assert scoped_client.get("/practice/summary", params={"dt_workspace": ""}).json()["due"] == 1
+    assert scoped_client.get("/practice/summary", params={"wj_workspace": ""}).json()["due"] == 1
     with workspace_context(""):
         assert PracticeStore(get_sqlite_session_store().db_path).state(1)["review_count"] == 0
 

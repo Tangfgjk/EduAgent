@@ -12,8 +12,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.llm.multimodal import has_image_parts
-from deeptutor.services.llm.provider_core.base import LLMProvider, LLMResponse
+from wenjin.services.llm.multimodal import has_image_parts
+from wenjin.services.llm.provider_core.base import LLMProvider, LLMResponse
 
 
 def _image_messages() -> list[dict[str, Any]]:

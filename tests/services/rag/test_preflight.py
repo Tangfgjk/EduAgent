@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-import deeptutor.services.config as config_module
-from deeptutor.services.config.runtime_settings import RuntimeSettingsService
-from deeptutor.services.rag.preflight import engine_preflight
+import wenjin.services.config as config_module
+from wenjin.services.config.runtime_settings import RuntimeSettingsService
+from wenjin.services.rag.preflight import engine_preflight
 
 
 @pytest.fixture

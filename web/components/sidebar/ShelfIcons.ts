@@ -4,10 +4,10 @@ import { createLucideIcon } from 'lucide-react'
  * The five shelves' own marks, drawn as one family: the same 24px grid,
  * rounded joins and optical weight, so the bar reads as a set rather than
  * five icons borrowed from different places. Each has a body
- * (`dt-shelf-fill`) the selected tab tints, so selection shows in the glyph
+ * (`wj-shelf-fill`) the selected tab tints, so selection shows in the glyph
  * itself and not only in the pill behind it.
  */
-const fill = 'dt-shelf-fill'
+const fill = 'wj-shelf-fill'
 
 export const HomeShelfIcon = createLucideIcon('home-shelf', [
   [

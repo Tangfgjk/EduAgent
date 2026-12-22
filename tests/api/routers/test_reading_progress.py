@@ -3,7 +3,7 @@
 These pin the durability contract of the position and bookmark endpoints —
 the two routes a reader trusts to survive a reload. A lost or corrupted
 progress write is invisible until a user opens the book on another device,
-so the suite drives a real :class:`~deeptutor.reading.store.ReadingStore`
+so the suite drives a real :class:`~wenjin.reading.store.ReadingStore`
 through the real ASGI routes and asserts on persisted state, not just on
 response bodies:
 
@@ -24,10 +24,10 @@ import pytest
 
 pytest.importorskip("fastapi")
 
-from deeptutor.api.routers import reading
-from deeptutor.learning.storage import LearningStore
-from deeptutor.reading import ReadingStore
-from deeptutor.services.path_service import PathService
+from wenjin.api.routers import reading
+from wenjin.learning.storage import LearningStore
+from wenjin.reading import ReadingStore
+from wenjin.services.path_service import PathService
 
 MATERIAL_ID = "a1b2c3d4e5f6"
 UNIT_COUNT = 3
@@ -39,7 +39,7 @@ BOOKMARK_BASE = f"/api/reading/materials/{MATERIAL_ID}/bookmarks"
 
 @pytest.fixture
 def client(monkeypatch, tmp_path: Path):
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     app = FastAPI()
     app.include_router(reading.router, prefix="/api/reading")

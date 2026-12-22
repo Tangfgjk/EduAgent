@@ -9,13 +9,13 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.embedding.client import (
+from wenjin.services.embedding.client import (
     EmbeddingClient,
     _resolve_adapter_class,
     get_embedding_client,
     reset_embedding_client,
 )
-from deeptutor.services.embedding.config import EmbeddingConfig
+from wenjin.services.embedding.config import EmbeddingConfig
 
 
 class _FakeAdapter:
@@ -66,7 +66,7 @@ def _build_config(
 async def test_embedding_client_batches_requests(monkeypatch) -> None:
     _FakeAdapter.instances = []
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
+        "wenjin.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
     )
     client = EmbeddingClient(_build_config("openai"))
     vectors = await client.embed(["a", "b", "c"])
@@ -109,7 +109,7 @@ async def test_embedding_client_overlaps_calls_when_batch_delay_is_zero(
 
     _FakeAdapter.instances = []
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class",
+        "wenjin.services.embedding.client._resolve_adapter_class",
         lambda _b: _ConcurrentAdapter,
     )
     monkeypatch.setattr(EmbeddingClient, "_spacing_lock", _NonBlockingOnlyLock())
@@ -161,7 +161,7 @@ async def test_embedding_requests_are_spaced_but_http_can_overlap(monkeypatch, m
             return type("Resp", (), {"embeddings": [[0.1, 0.2] for _ in items]})()
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _: Adapter
+        "wenjin.services.embedding.client._resolve_adapter_class", lambda _: Adapter
     )
     monkeypatch.setattr(EmbeddingClient, "_spacing_lock", None)
     monkeypatch.setattr(EmbeddingClient, "_last_request_monotonic", 0.0)
@@ -208,7 +208,7 @@ async def test_embedding_client_forwards_input_type_to_every_batch(monkeypatch) 
 
     _FakeAdapter.instances = []
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _b: _RoleAwareAdapter
+        "wenjin.services.embedding.client._resolve_adapter_class", lambda _b: _RoleAwareAdapter
     )
     client = EmbeddingClient(_build_config("openai"))
 
@@ -229,7 +229,7 @@ async def test_embedding_client_withholds_input_type_from_opted_out_adapters(
     it returns, which would invalidate every index already built with it."""
     _FakeAdapter.instances = []
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
+        "wenjin.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
     )
     client = EmbeddingClient(_build_config("jina"))
 
@@ -247,7 +247,7 @@ async def test_embedding_client_rejects_null_vector_values(monkeypatch) -> None:
             return type("Resp", (), {"embeddings": [[0.1, None, 0.3]]})()
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class",
+        "wenjin.services.embedding.client._resolve_adapter_class",
         lambda _b: _NullValueAdapter,
     )
     client = EmbeddingClient(_build_config("openai"))
@@ -264,7 +264,7 @@ async def test_embedding_client_rejects_dropped_vectors(monkeypatch) -> None:
             return type("Resp", (), {"embeddings": [[0.1, 0.2]]})()
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class",
+        "wenjin.services.embedding.client._resolve_adapter_class",
         lambda _b: _DroppedVectorAdapter,
     )
     client = EmbeddingClient(_build_config("openai"))
@@ -281,7 +281,7 @@ async def test_embedding_client_rejects_inconsistent_batch_dimensions(monkeypatc
             return type("Resp", (), {"embeddings": [[0.1, 0.2], [0.3]]})()
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class",
+        "wenjin.services.embedding.client._resolve_adapter_class",
         lambda _b: _InconsistentAdapter,
     )
     client = EmbeddingClient(_build_config("openai"))
@@ -353,7 +353,7 @@ def test_embedding_client_redacts_endpoint_query_credentials_in_validation_error
 
 
 def test_get_embedding_client_refreshes_when_config_changes(monkeypatch) -> None:
-    from deeptutor.services.embedding import client as client_module
+    from wenjin.services.embedding import client as client_module
 
     _FakeAdapter.instances = []
     first_config = _build_config("openai")
@@ -391,7 +391,7 @@ def test_embedding_client_propagates_send_dimensions_to_adapter(
     """``EmbeddingConfig.send_dimensions`` must reach the adapter's config dict."""
     _FakeAdapter.instances = []
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
+        "wenjin.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
     )
     EmbeddingClient(_build_config("openai", send_dimensions=flag))
     assert _FakeAdapter.instances[-1].config["send_dimensions"] is flag
@@ -399,7 +399,7 @@ def test_embedding_client_propagates_send_dimensions_to_adapter(
 
 def test_every_registered_provider_has_adapter() -> None:
     """All EMBEDDING_PROVIDERS entries must resolve to a valid adapter class."""
-    from deeptutor.services.config.provider_runtime import EMBEDDING_PROVIDERS
+    from wenjin.services.config.provider_runtime import EMBEDDING_PROVIDERS
 
     for name in EMBEDDING_PROVIDERS:
         cls = _resolve_adapter_class(name)
@@ -444,11 +444,11 @@ async def test_embed_progress_callback_failure_logged_and_not_fatal(monkeypatch,
 
     _FakeAdapter.instances = []
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
+        "wenjin.services.embedding.client._resolve_adapter_class", lambda _b: _FakeAdapter
     )
     client = EmbeddingClient(_build_config("openai"))
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.services.embedding.client"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.services.embedding.client"):
         vectors = await client.embed(["a", "b", "c"], progress_callback=_broken_callback)
 
     assert len(vectors) == 3
@@ -479,12 +479,12 @@ async def test_embed_contents_progress_callback_failure_logged_and_not_fatal(
 
     _FakeAdapter.instances = []
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class",
+        "wenjin.services.embedding.client._resolve_adapter_class",
         lambda _b: _MultimodalAdapter,
     )
     client = EmbeddingClient(_build_config("openai"))
 
-    with caplog.at_level(logging.WARNING, logger="deeptutor.services.embedding.client"):
+    with caplog.at_level(logging.WARNING, logger="wenjin.services.embedding.client"):
         vectors = await client.embed_contents(
             [{"text": "a"}, {"text": "b"}, {"text": "c"}],
             progress_callback=_broken_callback,
@@ -517,7 +517,7 @@ def test_embedding_spacing_shared_across_thread_event_loops(monkeypatch):
             return await super().embed(request)
 
     monkeypatch.setattr(
-        "deeptutor.services.embedding.client._resolve_adapter_class", lambda _: Adapter
+        "wenjin.services.embedding.client._resolve_adapter_class", lambda _: Adapter
     )
     monkeypatch.setattr(EmbeddingClient, "_spacing_lock", None)
     monkeypatch.setattr(EmbeddingClient, "_last_request_monotonic", 0.0)

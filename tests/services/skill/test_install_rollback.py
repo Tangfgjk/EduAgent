@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.skill.service import SkillService
+from wenjin.services.skill.service import SkillService
 
 
 def test_failed_replacement_preserves_package_and_origin(tmp_path: Path, monkeypatch) -> None:

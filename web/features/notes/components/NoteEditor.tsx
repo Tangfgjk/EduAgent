@@ -128,7 +128,7 @@ const math = createReactBlockSpec(
       const { t } = useTranslation()
       const [editing, setEditing] = useState(!block.props.formula)
       return (
-        <div className="dt-note-math" contentEditable={false}>
+        <div className="wj-note-math" contentEditable={false}>
           {editing ? (
             <input
               autoFocus
@@ -198,7 +198,7 @@ const clip = createReactBlockSpec(
           />
         )
       return (
-        <div className="dt-note-clip" contentEditable={false}>
+        <div className="wj-note-clip" contentEditable={false}>
           <details open>
             <summary>{block.props.title || t('Excerpt')}</summary>
             <Markdown content={block.props.markdown} />
@@ -243,7 +243,7 @@ const pageLink = createReactInlineContentSpec(
   },
   {
     render: ({ inlineContent }) => (
-      <a className="dt-note-link" href={`/co-writer/${inlineContent.props.pageId}`}>
+      <a className="wj-note-link" href={`/co-writer/${inlineContent.props.pageId}`}>
         <FileText size={14} aria-hidden="true" />
         <span>{inlineContent.props.title}</span>
         <ArrowUpRight size={12} aria-hidden="true" />
@@ -258,7 +258,7 @@ const inlineMath = createReactInlineContentSpec(
       const { t } = useTranslation()
       const [edit, setEdit] = useState(false)
       return (
-        <span contentEditable={false} className="dt-note-inline-math">
+        <span contentEditable={false} className="wj-note-inline-math">
           {edit ? (
             <input
               aria-label={t('Math formula')}
@@ -439,7 +439,7 @@ function Handles({ editor }: { editor: NotesEditor }) {
   }, [menu, open])
   if (!block) return null
   return (
-    <div ref={handleRoot} className="dt-note-handle">
+    <div ref={handleRoot} className="wj-note-handle">
       <Tooltip label={t('Add below · Option-click to add above')}>
         <button
           aria-label={t('Add block')}
@@ -459,7 +459,7 @@ function Handles({ editor }: { editor: NotesEditor }) {
       <Tooltip label={t('Drag or open block menu')}>
         <button
           aria-label={t('Drag or open block menu')}
-          className="dt-note-drag-handle"
+          className="wj-note-drag-handle"
           onPointerDown={event => drag.start(event, block.id)}
           onPointerMove={drag.move}
           onPointerUp={drag.end}
@@ -478,7 +478,7 @@ function Handles({ editor }: { editor: NotesEditor }) {
       {drag.indicator}
       {open && (
         <div
-          className="dt-note-menu"
+          className="wj-note-menu"
           onMouseLeave={() => {
             setOpen(false)
             menu.unfreezeMenu()
@@ -1262,13 +1262,13 @@ export default function NoteEditor({
     const color = activeStyles.textColor || 'default'
     return (
       <div
-        className="dt-note-toolbar"
+        className="wj-note-toolbar"
         onMouseDown={e => {
           if (!(e.target as HTMLElement).closest('input')) e.preventDefault()
         }}
       >
         <button
-          className={`dt-note-toolbar-ai ${panel === 'ai' ? 'is-open' : ''}`}
+          className={`wj-note-toolbar-ai ${panel === 'ai' ? 'is-open' : ''}`}
           aria-haspopup="menu"
           aria-expanded={panel === 'ai'}
           onMouseDown={keep}
@@ -1278,7 +1278,7 @@ export default function NoteEditor({
           {t('Ask Dito')}
           <ChevronDown size={12} className="opacity-60" />
         </button>
-        <span className="dt-note-toolbar-sep" aria-hidden />
+        <span className="wj-note-toolbar-sep" aria-hidden />
         {(
           [
             ['bold', Bold, 'Bold'],
@@ -1317,14 +1317,14 @@ export default function NoteEditor({
             onMouseDown={keep}
             onClick={() => setPanel(panel === 'color' ? null : 'color')}
           >
-            <span className="dt-note-color-glyph" data-color={color}>
+            <span className="wj-note-color-glyph" data-color={color}>
               A
             </span>
             <ChevronDown size={11} className="opacity-60" />
           </button>
         </Tooltip>
         {panel === 'ai' && (
-          <div className="dt-note-toolbar-panel" role="menu">
+          <div className="wj-note-toolbar-panel" role="menu">
             {(
               [
                 ['Rewrite', 'Rewrite the selected text; preserve the rest of the block', PenLine],
@@ -1347,7 +1347,7 @@ export default function NoteEditor({
                 {t(label)}
               </button>
             ))}
-            <div className="dt-note-toolbar-divider" />
+            <div className="wj-note-toolbar-divider" />
             <button
               role="menuitem"
               onMouseDown={keep}
@@ -1362,7 +1362,7 @@ export default function NoteEditor({
           </div>
         )}
         {panel === 'color' && (
-          <div className="dt-note-toolbar-panel is-colors" role="menu">
+          <div className="wj-note-toolbar-panel is-colors" role="menu">
             {Object.entries({
               default: t('Default color'),
               gray: t('Gray color'),
@@ -1384,7 +1384,7 @@ export default function NoteEditor({
                   else editor.addStyles({ textColor: c })
                 }}
               >
-                <span className="dt-note-color-glyph" data-color={c}>
+                <span className="wj-note-color-glyph" data-color={c}>
                   A
                 </span>
                 {name}
@@ -1394,7 +1394,7 @@ export default function NoteEditor({
         )}
         {panel === 'link' && (
           <form
-            className="dt-note-link-form"
+            className="wj-note-link-form"
             onSubmit={e => {
               e.preventDefault()
               if (!/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(linkUrl.trim())) {
@@ -1429,12 +1429,12 @@ export default function NoteEditor({
   return (
     <div
       ref={attachContainer}
-      className="dt-note-editor"
+      className="wj-note-editor"
       onPointerDownCapture={e => {
         // Cards (learning blocks, embeds) take no text cursor, so a click on
         // one is the only sign the learner is looking at it.
         const target = e.target as HTMLElement
-        if (target.closest('.bn-side-menu, .dt-note-orbs, .dt-note-ask-orb')) return
+        if (target.closest('.bn-side-menu, .wj-note-orbs, .wj-note-ask-orb')) return
         const id = target.closest<HTMLElement>('.bn-block-outer[data-id]')?.dataset.id
         if (id) latest.current.onFocusBlock?.(id)
       }}
@@ -1443,7 +1443,7 @@ export default function NoteEditor({
         // document history accessible while a card button or source has focus.
         const target = e.target as HTMLElement
         if (
-          target.closest('.dt-note-favorite') &&
+          target.closest('.wj-note-favorite') &&
           !target.closest('input, textarea, [contenteditable="true"]:not(.bn-editor)') &&
           !e.nativeEvent.isComposing &&
           !e.altKey &&
@@ -1557,7 +1557,7 @@ export default function NoteEditor({
         />
         {activeThread && (
           // The line the open conversation is about stays marked while it is open.
-          <style>{`.dt-note-editor .bn-block-outer[data-id="${CSS.escape(activeThread.blockId)}"] > .bn-block > .bn-block-content { background: var(--dt-note-anchor-bg); box-shadow: -6px 0 0 var(--dt-note-anchor-bg), 6px 0 0 var(--dt-note-anchor-bg); border-radius: 4px; }`}</style>
+          <style>{`.wj-note-editor .bn-block-outer[data-id="${CSS.escape(activeThread.blockId)}"] > .bn-block > .bn-block-content { background: var(--wj-note-anchor-bg); box-shadow: -6px 0 0 var(--wj-note-anchor-bg), 6px 0 0 var(--wj-note-anchor-bg); border-radius: 4px; }`}</style>
         )}
         <NoteInlineReviews
           editor={editor}

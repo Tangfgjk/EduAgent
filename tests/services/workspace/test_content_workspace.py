@@ -4,19 +4,19 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
-from deeptutor.multi_user.context import reset_current_user, set_current_user
-from deeptutor.multi_user.models import CurrentUser, UserScope
-from deeptutor.runtime.agentic import DispatchOutcome
-from deeptutor.services.path_service import PathService
-from deeptutor.services.workspace import ContentWorkspaceService, WorkspaceError
-from deeptutor.services.workspace.execution import (
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
+from wenjin.multi_user.context import reset_current_user, set_current_user
+from wenjin.multi_user.models import CurrentUser, UserScope
+from wenjin.runtime.agentic import DispatchOutcome
+from wenjin.services.path_service import PathService
+from wenjin.services.workspace import ContentWorkspaceService, WorkspaceError
+from wenjin.services.workspace.execution import (
     logical_workspace_path,
     logicalize_workspace_text,
     prepare_workspace_execution_env,
 )
-from deeptutor.tools.workspace import (
+from wenjin.tools.workspace import (
     WorkspaceExportTool,
     WorkspaceListTool,
     WorkspacePresentTool,
@@ -27,13 +27,13 @@ from deeptutor.tools.workspace import (
 
 @pytest.fixture
 def workspace_service(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    from deeptutor.services.workspace import service as service_module
+    from wenjin.services.workspace import service as service_module
 
     paths = PathService(workspace_root=tmp_path / "runtime")
     paths.ensure_all_directories()
     monkeypatch.setattr(service_module, "get_path_service", lambda: paths)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ROOT", raising=False)
-    monkeypatch.delenv("DEEPTUTOR_WORKSPACE_ALLOWED_ROOTS", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("WENJIN_WORKSPACE_ALLOWED_ROOTS", raising=False)
     return ContentWorkspaceService(), paths
 
 
@@ -129,7 +129,7 @@ def test_presentation_is_a_fixed_content_addressed_version(workspace_service) ->
     assert loaded.title == "Notes"
     assert loaded.url.startswith("/files/workspace-items/")
     assert blob.is_relative_to(paths.get_runtime_state_dir())
-    assert not (binding.root / "outputs" / ".deeptutor").exists()
+    assert not (binding.root / "outputs" / ".wenjin").exists()
 
 
 def test_private_presentation_store_rejects_symlink_redirection(
@@ -183,7 +183,7 @@ def test_artifact_delta_is_applied_before_the_result_limit(
     for index in range(50):
         (workdir / f"a{index:02}.txt").write_text("old", encoding="utf-8")
 
-    from deeptutor.services.sandbox.artifacts import (
+    from wenjin.services.sandbox.artifacts import (
         collect_public_artifact_batch,
         snapshot_public_artifact_files,
     )
@@ -191,7 +191,7 @@ def test_artifact_delta_is_applied_before_the_result_limit(
     before = snapshot_public_artifact_files(workdir)
     (workdir / "z-new.txt").write_text("new", encoding="utf-8")
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service", lambda: service
+        "wenjin.services.workspace.get_content_workspace_service", lambda: service
     )
     batch = collect_public_artifact_batch(
         workdir,
@@ -225,7 +225,7 @@ def test_workspace_traversal_is_bounded_and_skips_symlinks(
     assert listed["truncated"] is True
     assert all(row["name"] != link.name for row in listed["entries"])
 
-    from deeptutor.services.workspace import service as service_module
+    from wenjin.services.workspace import service as service_module
 
     monkeypatch.setattr(service_module, "_MAX_SEARCH_SCAN_ENTRIES", 2)
     searched = service.search_page(binding, "private needle")
@@ -237,7 +237,7 @@ def test_workspace_traversal_is_bounded_and_skips_symlinks(
 def test_question_pipeline_uses_shared_media_and_hidden_exec_binding(
     workspace_service,
 ) -> None:
-    from deeptutor.agents.question.pipeline import QuestionPipeline
+    from wenjin.agents.question.pipeline import QuestionPipeline
 
     service, _paths = workspace_service
     runtime = service.create_runtime_context(
@@ -256,7 +256,7 @@ def test_question_pipeline_uses_shared_media_and_hidden_exec_binding(
 
     assert Path(media["_workspace_dir"]) == Path(runtime.output_dir) / "media"
     assert media["_workspace_id"] == runtime.workspace_id
-    internal = Path(runtime.output_dir) / ".deeptutor" / "execution"
+    internal = Path(runtime.output_dir) / ".wenjin" / "execution"
     state_mount = execution["_sandbox_mounts"][-1]
     assert Path(state_mount.host_path) == internal
     assert Path(execution["_sandbox_source_dir"]) == internal / "exec_calls"
@@ -267,10 +267,10 @@ def test_question_pipeline_uses_shared_media_and_hidden_exec_binding(
 async def test_pipeline_bound_exec_keeps_source_hidden_and_artifact_public(
     workspace_service, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.agents.question.pipeline import QuestionPipeline
-    import deeptutor.services.sandbox as sandbox_package
-    from deeptutor.services.sandbox.backends import RestrictedSubprocessBackend
-    from deeptutor.tools.exec_tool import ExecTool
+    from wenjin.agents.question.pipeline import QuestionPipeline
+    import wenjin.services.sandbox as sandbox_package
+    from wenjin.services.sandbox.backends import RestrictedSubprocessBackend
+    from wenjin.tools.exec_tool import ExecTool
 
     service, _paths = workspace_service
     runtime = service.create_runtime_context(
@@ -281,7 +281,7 @@ async def test_pipeline_bound_exec_keeps_source_hidden_and_artifact_public(
     context = UnifiedContext(runtime=TurnRuntimeContext(workspace=runtime))
     pipeline = QuestionPipeline.__new__(QuestionPipeline)
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service", lambda: service
+        "wenjin.services.workspace.get_content_workspace_service", lambda: service
     )
     backend = RestrictedSubprocessBackend()
 
@@ -323,14 +323,14 @@ def test_internal_manifests_are_hidden_and_invalid_batch_writes_nothing(
 
     with pytest.raises(WorkspaceError, match="not a file"):
         service.publish(binding, [{"path": "missing.md"}])
-    internal = binding.root / "outputs" / ".deeptutor" / "presentations"
+    internal = binding.root / "outputs" / ".wenjin" / "presentations"
     assert not internal.exists()
 
     service.publish(binding, [{"path": "notes.md"}])
     with pytest.raises(WorkspaceError, match="not listable"):
-        service.list_entries(binding, "outputs/.deeptutor")
+        service.list_entries(binding, "outputs/.wenjin")
     with pytest.raises(WorkspaceError, match="not searchable"):
-        service.search(binding, "notes", path="outputs/.deeptutor")
+        service.search(binding, "notes", path="outputs/.wenjin")
 
 
 def test_one_time_export_copies_only_the_approved_output(workspace_service) -> None:
@@ -489,7 +489,7 @@ async def test_workspace_export_resume_requires_the_exact_approval(
         )
     )
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service", lambda: service
+        "wenjin.services.workspace.get_content_workspace_service", lambda: service
     )
 
     denied = await AgenticChatPipeline._resolve_workspace_export(
@@ -522,7 +522,7 @@ def test_deployment_root_locks_user_selection(
     service, _paths = workspace_service
     deployment = tmp_path / "mounted-workspace"
     deployment.mkdir()
-    monkeypatch.setenv("DEEPTUTOR_WORKSPACE_ROOT", str(deployment))
+    monkeypatch.setenv("WENJIN_WORKSPACE_ROOT", str(deployment))
 
     binding = service.current_binding(ensure_output=True)
 
@@ -561,7 +561,7 @@ def test_execution_environment_keeps_mutable_tool_state_in_the_turn(
     exec_env = prepare_workspace_execution_env(turn_dir, workspace_root=workspace_root)
     code_env = prepare_workspace_execution_env(turn_dir, workspace_root=workspace_root)
 
-    internal = (turn_dir / ".deeptutor" / "execution").resolve()
+    internal = (turn_dir / ".wenjin" / "execution").resolve()
     for key in (
         "HOME",
         "TMPDIR",
@@ -580,7 +580,7 @@ def test_execution_environment_keeps_mutable_tool_state_in_the_turn(
         Path(exec_env[key]).resolve().relative_to(internal)
         assert exec_env[key] == code_env[key]
     assert exec_env["PYTHONPATH"] == exec_env["PIP_TARGET"]
-    assert exec_env["DEEPTUTOR_WORKSPACE_ROOT"] == str(workspace_root.resolve())
+    assert exec_env["WENJIN_WORKSPACE_ROOT"] == str(workspace_root.resolve())
 
 
 def test_execution_environment_requests_utf8_mode(
@@ -607,7 +607,7 @@ def test_execution_environment_rejects_hidden_state_symlink(
     outside = tmp_path / "outside-execution"
     outside.mkdir()
     try:
-        (turn_dir / ".deeptutor").symlink_to(outside, target_is_directory=True)
+        (turn_dir / ".wenjin").symlink_to(outside, target_is_directory=True)
     except OSError:
         pytest.skip("symlinks are unavailable")
 

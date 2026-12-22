@@ -46,9 +46,9 @@ it('lists conversations by day with pinned ones first and filters them by search
   const view = { sort: 'updatedAt' as const, query: '', searching: false, limit: 30, setSort: vi.fn(), setQuery: vi.fn(), setSearching: vi.fn(), more: vi.fn() }
   const props = { sessions, activeSessionId: null, onSelect: vi.fn(), onRename: vi.fn(), onDelete: vi.fn(), onOrganize: vi.fn() }
   const { container, rerender } = render(<OrganizedSessionList {...props} timeline={view} />)
-  const headings = () => [...container.querySelectorAll('.dt-record-group > h2')].map(node => node.textContent)
+  const headings = () => [...container.querySelectorAll('.wj-record-group > h2')].map(node => node.textContent)
   expect(headings()).toEqual(['navigation.pinned', 'Today', 'Earlier'])
-  expect(container.querySelectorAll('time.dt-record-time')).toHaveLength(3)
+  expect(container.querySelectorAll('time.wj-record-time')).toHaveLength(3)
   // Ordered by creation, the conversation active today was started last week.
   rerender(<OrganizedSessionList {...props} timeline={{ ...view, sort: 'createdAt' }} />)
   expect(headings()).toEqual(['navigation.pinned', 'Earlier'])

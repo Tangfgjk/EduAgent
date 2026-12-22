@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from deeptutor.runtime.background_leader import BackgroundLeaderSupervisor
-from deeptutor.runtime.coordination import MemoryCoordinator
+from wenjin.runtime.background_leader import BackgroundLeaderSupervisor
+from wenjin.runtime.coordination import MemoryCoordinator
 
 
 @pytest.mark.asyncio

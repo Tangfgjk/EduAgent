@@ -419,7 +419,7 @@ export function PdfDocumentView({
   // Tagged with the nonce that produced it, so the previous jump's highlight is
   // superseded by derivation — no timer, and no way for a stale highlight to
   // outlive the request behind it. The mark itself persists until then; see the
-  // `dt-reader-flash` rules for why it does not fade out.
+  // `wj-reader-flash` rules for why it does not fade out.
   const activeFlash =
     flash && jump && flash.nonce === jump.nonce ? flash : null;
 
@@ -505,7 +505,7 @@ export function PdfDocumentView({
       // `/NN` modifier to reach into, so the rule was dropped and the desk
       // rendered the same white as the paper on it. `--secondary` is the
       // token for exactly this: one step back from the page.
-      className="dt-reader-scroll h-full overflow-y-auto overscroll-contain bg-[var(--secondary)] px-6 py-4"
+      className="wj-reader-scroll h-full overflow-y-auto overscroll-contain bg-[var(--secondary)] px-6 py-4"
     >
       {!doc ? (
         <div className="flex h-full items-center justify-center gap-2 text-[12px] text-[var(--muted-foreground)]">

@@ -7,8 +7,8 @@ import fitz
 import httpx
 import pytest
 
-import deeptutor.services.research.primitives as primitives
-from deeptutor.services.research.primitives import (
+import wenjin.services.research.primitives as primitives
+from wenjin.services.research.primitives import (
     ResearchClient,
     ResearchError,
     arxiv_id,
@@ -16,7 +16,7 @@ from deeptutor.services.research.primitives import (
     literature,
     read_pdf,
 )
-from deeptutor.tools.research_tools import PreprintTool, ResearchAuditTool
+from wenjin.tools.research_tools import PreprintTool, ResearchAuditTool
 
 
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
@@ -71,7 +71,7 @@ def sources(tmp_path, monkeypatch):
         client_factory=lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler)),
         cache_root=tmp_path,
     )
-    monkeypatch.setattr("deeptutor.tools.research_tools._client", lambda: client)
+    monkeypatch.setattr("wenjin.tools.research_tools._client", lambda: client)
     return client, requests, pdf
 
 
@@ -271,20 +271,20 @@ async def test_github_credential_is_never_sent_to_a_paper_host_or_redirect(monke
 def test_other_accounts_do_not_borrow_deployment_github_credentials(monkeypatch, tmp_path):
     from types import SimpleNamespace
 
-    from deeptutor.tools.research_tools import _client
+    from wenjin.tools.research_tools import _client
 
     monkeypatch.setattr(
-        "deeptutor.tools.research_tools.get_path_service",
+        "wenjin.tools.research_tools.get_path_service",
         lambda: SimpleNamespace(get_parse_cache_root=lambda: tmp_path),
     )
     monkeypatch.setenv("GITHUB_TOKEN", "deployment-private-token")
     monkeypatch.setattr(
-        "deeptutor.multi_user.context.get_current_user_or_none",
+        "wenjin.multi_user.context.get_current_user_or_none",
         lambda: SimpleNamespace(role="user"),
     )
     assert _client().github_token is None
     monkeypatch.setattr(
-        "deeptutor.multi_user.context.get_current_user_or_none",
+        "wenjin.multi_user.context.get_current_user_or_none",
         lambda: SimpleNamespace(role="admin"),
     )
     assert _client().github_token == "deployment-private-token"

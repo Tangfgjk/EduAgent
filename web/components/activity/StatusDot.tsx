@@ -50,7 +50,7 @@ export function StatusDot({
     >
       <span
         className={`h-[5px] w-[5px] rounded-full transition-colors ${tone} ${
-          state === "running" ? "dt-dot-live" : ""
+          state === "running" ? "wj-dot-live" : ""
         }`}
       />
     </span>

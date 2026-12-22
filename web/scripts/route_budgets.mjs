@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const NEXT_OUTPUT_DIR = path.resolve(WEB_ROOT, process.env.DEEPTUTOR_NEXT_DIST_DIR || ".next");
+const NEXT_OUTPUT_DIR = path.resolve(WEB_ROOT, process.env.WENJIN_NEXT_DIST_DIR || ".next");
 const BUILD_MANIFEST_PATH = path.join(NEXT_OUTPUT_DIR, "build-manifest.json");
 const NEXT_BIN = path.join(WEB_ROOT, "node_modules", "next", "dist", "bin", "next");
 
@@ -83,9 +83,9 @@ async function startBuildServer() {
         NEXT_TELEMETRY_DISABLED: "1",
         // This isolated bundle-measurement server has no usable backend. Do not
         // measure the login redirect in place of the requested page bundle.
-        DEEPTUTOR_AUTH_ENABLED: "false",
+        WENJIN_AUTH_ENABLED: "false",
         NEXT_PUBLIC_AUTH_ENABLED: "false",
-        DEEPTUTOR_API_BASE_URL: "http://127.0.0.1:9",
+        WENJIN_API_BASE_URL: "http://127.0.0.1:9",
       },
       stdio: ["ignore", "pipe", "pipe"],
     },

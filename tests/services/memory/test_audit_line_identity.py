@@ -6,11 +6,11 @@ import re
 
 import pytest
 
-from deeptutor.services.memory import paths
-from deeptutor.services.memory.consolidator.modes import audit
-from deeptutor.services.memory.document import Document, Entry, parse, serialize
-from deeptutor.services.memory.ids import new_entry_id
-from deeptutor.services.memory.settings import ChunkingSettings, MemorySettings, MergeSettings
+from wenjin.services.memory import paths
+from wenjin.services.memory.consolidator.modes import audit
+from wenjin.services.memory.document import Document, Entry, parse, serialize
+from wenjin.services.memory.ids import new_entry_id
+from wenjin.services.memory.settings import ChunkingSettings, MemorySettings, MergeSettings
 
 
 @pytest.mark.asyncio

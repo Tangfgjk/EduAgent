@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from deeptutor.modules import catalog, lifecycle
+from wenjin.modules import catalog, lifecycle
 
 
 @pytest.fixture(autouse=True)
@@ -28,9 +28,9 @@ def test_dependent_disable_requires_explicit_order():
 
 
 def test_disable_enable_preserves_files_and_assembles_consistently(tmp_path):
-    from deeptutor.capabilities.registry import all_loop_capabilities
-    from deeptutor.runtime.registry.capability_registry import CapabilityRegistry
-    from deeptutor.runtime.request_contracts import CAPABILITY_CONFIG_MODELS
+    from wenjin.capabilities.registry import all_loop_capabilities
+    from wenjin.runtime.registry.capability_registry import CapabilityRegistry
+    from wenjin.runtime.request_contracts import CAPABILITY_CONFIG_MODELS
 
     data = tmp_path / "user-content.json"
     data.write_text('{"preserve": true}')
@@ -57,7 +57,7 @@ def test_environment_lock_crosses_process_boundaries():
     command = [
         sys.executable,
         "-c",
-        "from deeptutor.modules.lifecycle import environment_lease; "
+        "from wenjin.modules.lifecycle import environment_lease; "
         "lease=environment_lease(exclusive=True); lease.__enter__()",
     ]
     with lifecycle.environment_lease():
@@ -81,7 +81,7 @@ def test_core_cannot_be_removed():
 
 
 def test_core_does_not_offer_tools_owned_by_missing_features(monkeypatch):
-    from deeptutor.runtime.registry.tool_registry import ToolRegistry
+    from wenjin.runtime.registry.tool_registry import ToolRegistry
 
     monkeypatch.setattr(catalog, "installed", lambda name: name == "core")
     registry = ToolRegistry()
@@ -99,8 +99,8 @@ def test_source_install_has_no_pip_side_effect(monkeypatch):
 
 
 def test_per_turn_factory_once_and_state_isolation(monkeypatch):
-    from deeptutor.capabilities import registry
-    from deeptutor.core.context import UnifiedContext
+    from wenjin.capabilities import registry
+    from wenjin.core.context import UnifiedContext
 
     calls = []
 
@@ -146,7 +146,7 @@ def test_manifest_dependency_order_and_path_ownership():
 
 
 def test_service_callbacks_remain_paired_for_partial_startup():
-    from deeptutor.modules.services import module_service_callbacks
+    from wenjin.modules.services import module_service_callbacks
 
     starts = module_service_callbacks("start", None)
     stops = module_service_callbacks("stop", None)
@@ -161,10 +161,10 @@ def test_failed_install_rolls_back_new_packages_without_touching_selection(
 ):
     from types import SimpleNamespace
 
-    from deeptutor.__version__ import __version__
+    from wenjin.__version__ import __version__
 
     monkeypatch.setattr(lifecycle, "source_checkout", lambda: False)
-    packages = [SimpleNamespace(metadata={"Name": "deeptutor"}, version=__version__)]
+    packages = [SimpleNamespace(metadata={"Name": "wenjin"}, version=__version__)]
     monkeypatch.setattr(lifecycle.metadata, "distributions", lambda: list(packages))
     calls = []
 
@@ -176,7 +176,7 @@ def test_failed_install_rolls_back_new_packages_without_touching_selection(
                     {
                         "install": [
                             {
-                                "metadata": {"name": "deeptutor-solve", "version": __version__},
+                                "metadata": {"name": "wenjin-solve", "version": __version__},
                                 "download_info": {"url": "file:///fixture.whl"},
                             }
                         ]
@@ -187,12 +187,12 @@ def test_failed_install_rolls_back_new_packages_without_touching_selection(
             (Path(argv[argv.index("--wheel-dir") + 1]) / "fixture.whl").touch()
         elif "install" in argv:
             packages.append(
-                SimpleNamespace(metadata={"Name": "deeptutor-solve"}, version=__version__)
+                SimpleNamespace(metadata={"Name": "wenjin-solve"}, version=__version__)
             )
             if failure_stage == "install":
                 raise lifecycle.ModuleLifecycleError("fixture install failed")
         elif "uninstall" in argv:
-            assert argv[-1] == "deeptutor-solve"
+            assert argv[-1] == "wenjin-solve"
             packages.pop()
         return ""
 
@@ -256,7 +256,7 @@ def test_uninstall_checks_external_distribution_dependents(monkeypatch):
         "distributions",
         lambda: [
             SimpleNamespace(
-                metadata={"Name": "third-party-tutor"}, requires=["deeptutor-solve>=1.0"]
+                metadata={"Name": "third-party-tutor"}, requires=["wenjin-solve>=1.0"]
             )
         ],
     )

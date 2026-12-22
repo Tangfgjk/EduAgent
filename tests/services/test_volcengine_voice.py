@@ -9,15 +9,15 @@ import wave
 import httpx
 import pytest
 
-from deeptutor.services.config.provider_runtime import (
+from wenjin.services.config.provider_runtime import (
     resolve_stt_runtime_config,
     resolve_tts_runtime_config,
 )
-from deeptutor.services.voice.adapters.volcengine import VolcengineSTTAdapter, VolcengineTTSAdapter
-from deeptutor.services.voice.audio import pcm_to_wav
-from deeptutor.services.voice.base import VoiceProviderError
-from deeptutor.services.voice.config import STTConfig, TTSConfig
-from deeptutor.services.voice.options import voice_model_options
+from wenjin.services.voice.adapters.volcengine import VolcengineSTTAdapter, VolcengineTTSAdapter
+from wenjin.services.voice.audio import pcm_to_wav
+from wenjin.services.voice.base import VoiceProviderError
+from wenjin.services.voice.config import STTConfig, TTSConfig
+from wenjin.services.voice.options import voice_model_options
 
 
 def transport(monkeypatch, handler):
@@ -248,8 +248,8 @@ def test_qwen_audio_defaults_and_hints_match_the_selected_model():
     ],
 )
 def test_native_full_endpoint_is_preserved_and_shared_base_is_derived(suffix, service):
-    from deeptutor.services.config.provider_links import provider_endpoint
-    from deeptutor.services.voice.base import join_audio_path
+    from wenjin.services.config.provider_links import provider_endpoint
+    from wenjin.services.voice.base import join_audio_path
 
     base = "https://speech.example/api/v3"
     endpoint = f"{base}/{suffix}"
@@ -259,7 +259,7 @@ def test_native_full_endpoint_is_preserved_and_shared_base_is_derived(suffix, se
 
 @pytest.mark.asyncio
 async def test_preview_enforces_model_text_limit_before_sending():
-    from deeptutor.services.voice.preview import synthesize_preview
+    from wenjin.services.voice.preview import synthesize_preview
 
     with pytest.raises(ValueError, match="at most 200"):
         await synthesize_preview(
@@ -268,7 +268,7 @@ async def test_preview_enforces_model_text_limit_before_sending():
 
 
 def test_native_speech_credentials_and_model_options_survive_catalog_save(tmp_path):
-    from deeptutor.services.config.model_catalog import (
+    from wenjin.services.config.model_catalog import (
         ModelCatalogService,
         redact_catalog_secrets,
         restore_catalog_secrets,

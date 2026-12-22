@@ -6,9 +6,9 @@ from fastapi.testclient import TestClient
 import httpx
 import pytest
 
-from deeptutor.api.routers import settings
-from deeptutor.services.voice import preview
-from deeptutor.services.voice.base import VoiceProviderError, VoiceProviderHTTPError
+from wenjin.api.routers import settings
+from wenjin.services.voice import preview
+from wenjin.services.voice.base import VoiceProviderError, VoiceProviderHTTPError
 
 
 def fixture_catalog(secret="secret"):

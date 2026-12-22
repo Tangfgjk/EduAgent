@@ -7,20 +7,20 @@ import json
 
 import pytest
 
-from deeptutor.multi_user.paths import get_current_path_service
-from deeptutor.services.session import get_sqlite_session_store
-from deeptutor.services.workspace.context import workspace_context
 from tests.services.workspace.test_data_scope import account as account
+from wenjin.multi_user.paths import get_current_path_service
+from wenjin.services.session import get_sqlite_session_store
+from wenjin.services.workspace.context import workspace_context
 
 
 @pytest.mark.asyncio
 async def test_cron_reminder_runs_in_the_workspace_it_was_scheduled_from(account, monkeypatch):
-    from deeptutor.core.stream import StreamEvent, StreamEventType
-    from deeptutor.multi_user import paths
-    from deeptutor.multi_user.context import get_current_user
-    from deeptutor.runtime import turn_engine
-    from deeptutor.services.cron import executor
-    from deeptutor.services.cron.service import CronJob, CronOwner, CronSchedule
+    from wenjin.core.stream import StreamEvent, StreamEventType
+    from wenjin.multi_user import paths
+    from wenjin.multi_user.context import get_current_user
+    from wenjin.runtime import turn_engine
+    from wenjin.services.cron import executor
+    from wenjin.services.cron.service import CronJob, CronOwner, CronSchedule
 
     target = account.create_workspace("Reminders")["workspace_id"]
     with workspace_context(target):
@@ -56,9 +56,9 @@ async def _noop():
 
 
 def test_partner_groups_are_shared_and_adopt_groups_once_stored_per_workspace(account):
-    from deeptutor.multi_user.context import get_current_user
-    from deeptutor.services.partner_groups import store as group_store
-    from deeptutor.services.partner_groups.models import PartnerGroupConfig
+    from wenjin.multi_user.context import get_current_user
+    from wenjin.services.partner_groups import store as group_store
+    from wenjin.services.partner_groups.models import PartnerGroupConfig
 
     target = account.create_workspace("Groups")["workspace_id"]
     owner = get_current_user().id
@@ -79,8 +79,8 @@ def test_partner_groups_are_shared_and_adopt_groups_once_stored_per_workspace(ac
 
 
 def test_knowledge_library_lists_only_the_viewing_workspace(account, monkeypatch):
-    from deeptutor.multi_user import knowledge_access
-    from deeptutor.services.workspace import knowledge
+    from wenjin.multi_user import knowledge_access
+    from wenjin.services.workspace import knowledge
 
     catalog = [
         {"id": "account:kb:general", "name": "general", "workspace_id": ""},
@@ -105,8 +105,8 @@ def test_knowledge_library_lists_only_the_viewing_workspace(account, monkeypatch
 
 
 def test_learning_journal_moves_with_workspace_data(account):
-    from deeptutor.services.path_service import get_path_service
-    from deeptutor.services.workspace.data_migration import FEATURES, _feature_path
+    from wenjin.services.path_service import get_path_service
+    from wenjin.services.workspace.data_migration import FEATURES, _feature_path
 
     target = account.create_workspace("Journal")["workspace_id"]
     assert "learning_journal" in FEATURES
@@ -120,7 +120,7 @@ def test_learning_journal_moves_with_workspace_data(account):
 
 
 def test_dashboard_rows_name_the_request_workspace(account):
-    from deeptutor.api.routers import dashboard
+    from wenjin.api.routers import dashboard
 
     target = account.create_workspace("Named")["workspace_id"]
 
@@ -133,7 +133,7 @@ def test_dashboard_rows_name_the_request_workspace(account):
 
 
 def test_personas_are_shared_and_adopt_personas_written_in_a_workspace(account):
-    from deeptutor.services.persona import service as persona_service
+    from wenjin.services.persona import service as persona_service
 
     target = account.create_workspace("Personas")["workspace_id"]
     with workspace_context(target):
@@ -154,14 +154,14 @@ def test_personas_are_shared_and_adopt_personas_written_in_a_workspace(account):
 async def test_page_chats_name_their_book_without_looking_recently_used(account, monkeypatch):
     from types import SimpleNamespace
 
-    from deeptutor.book import chat_sessions
+    from wenjin.book import chat_sessions
 
     store = get_sqlite_session_store()
     session = await store.create_session(title="Page chat")
     before = (await store.get_session(session["id"]))["updated_at"]
     book = SimpleNamespace(id="bk_1", metadata={"page_chat_sessions": {"pg_1": session["id"]}})
     monkeypatch.setattr(
-        "deeptutor.multi_user.book_access.accessible_books",
+        "wenjin.multi_user.book_access.accessible_books",
         lambda: [(book, SimpleNamespace(is_shared=False))],
     )
     assert await chat_sessions.adopt_book_chat_sessions(store) == 1

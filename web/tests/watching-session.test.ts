@@ -12,7 +12,7 @@ test("Watching links retain their owning workspace, including legacy sessions", 
   ]) {
     assert.equal(
       sessionRoute({ session_id: "lesson 1", preferences } as SessionSummary),
-      "/learning/watching/lesson%201?dt_workspace=",
+      "/learning/watching/lesson%201?wj_workspace=",
     );
   }
   assert.equal(
@@ -20,7 +20,7 @@ test("Watching links retain their owning workspace, including legacy sessions", 
       session_id: "chat",
       preferences: { timed_media_id: "stale" },
     } as SessionSummary),
-    "/chat/chat?dt_workspace=",
+    "/chat/chat?wj_workspace=",
   );
   assert.equal(
     normalizeWorkspaceMode("", "immersive_watching"),

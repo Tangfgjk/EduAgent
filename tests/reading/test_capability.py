@@ -1,6 +1,6 @@
 """Capability-level tests: activation, prompt, kwarg binding, locate pass, tools.
 
-The store is isolated by pointing ``DEEPTUTOR_HOME`` at a temp dir and resetting
+The store is isolated by pointing ``WENJIN_HOME`` at a temp dir and resetting
 the path-service singleton, so the tools exercise their real resolution path
 (``ReadingStore()`` with no arguments) rather than a hand-injected store.
 """
@@ -11,24 +11,24 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.capabilities.explore_context import ExploreContextCapability
-from deeptutor.capabilities.reading import (
+from wenjin.capabilities.explore_context import ExploreContextCapability
+from wenjin.capabilities.reading import (
     MATERIAL_ID_KEY,
     MATERIAL_KWARG,
     READING_TOOL_NAMES,
     VIEWPORT_KEY,
     ReadingCapability,
 )
-from deeptutor.capabilities.reading.tools import (
+from wenjin.capabilities.reading.tools import (
     MaterialOutlineTool,
     ReaderAnnotateTool,
     ReaderGotoTool,
     ReadMaterialTool,
     SearchMaterialTool,
 )
-from deeptutor.core.context import UnifiedContext
-from deeptutor.runtime.stream_bus import StreamBus
-from deeptutor.services.path_service import PathService
+from wenjin.core.context import UnifiedContext
+from wenjin.runtime.stream_bus import StreamBus
+from wenjin.services.path_service import PathService
 
 pymupdf = pytest.importorskip("pymupdf")
 
@@ -42,8 +42,8 @@ PAGES = [
 
 @pytest.fixture
 def reading_home(monkeypatch, tmp_path: Path):
-    """A real per-user store rooted in a temp DEEPTUTOR_HOME."""
-    monkeypatch.setenv("DEEPTUTOR_HOME", str(tmp_path))
+    """A real per-user store rooted in a temp WENJIN_HOME."""
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     PathService.reset_instance()
     yield tmp_path
     PathService.reset_instance()
@@ -51,7 +51,7 @@ def reading_home(monkeypatch, tmp_path: Path):
 
 @pytest.fixture
 def material(reading_home: Path):
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     source = reading_home / "attention.pdf"
     doc = pymupdf.open()
@@ -68,7 +68,7 @@ def material(reading_home: Path):
 
 @pytest.fixture
 def timed_material(reading_home: Path):
-    from deeptutor.reading import ReadingStore, UnitReference
+    from wenjin.reading import ReadingStore, UnitReference
 
     return ReadingStore().ingest_units(
         "a" * 16,
@@ -171,7 +171,7 @@ def test_timed_media_prompt_uses_timestamp_security_boundary(timed_material) -> 
 
 
 def test_no_caption_video_stays_playable_but_not_transcript_grounded(reading_home) -> None:
-    from deeptutor.reading import ReadingStore, UnitReference
+    from wenjin.reading import ReadingStore, UnitReference
 
     material = ReadingStore().ingest_units(
         "b" * 16,
@@ -192,7 +192,7 @@ def test_no_caption_video_stays_playable_but_not_transcript_grounded(reading_hom
 
 
 def test_system_block_reports_a_material_that_disappeared(material) -> None:
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     ReadingStore().delete(material.material_id)
 
@@ -307,7 +307,7 @@ async def test_locate_pre_pass_costs_no_tokens(material) -> None:
 
 @pytest.mark.asyncio
 async def test_locate_pre_pass_survives_a_deleted_material(material) -> None:
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     ReadingStore().delete(material.material_id)
     context = _context(material.material_id, user_message="attention")
@@ -459,7 +459,7 @@ async def test_goto_rejects_an_out_of_range_locator(material) -> None:
 
 @pytest.mark.asyncio
 async def test_annotate_persists_a_mark_attributed_to_the_assistant(material) -> None:
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     result = await ReaderAnnotateTool().execute(
         **{
@@ -482,7 +482,7 @@ async def test_annotate_persists_a_mark_attributed_to_the_assistant(material) ->
 
 @pytest.mark.asyncio
 async def test_annotate_refuses_a_quote_that_is_not_in_the_document(material) -> None:
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     result = await ReaderAnnotateTool().execute(
         **{
@@ -498,7 +498,7 @@ async def test_annotate_refuses_a_quote_that_is_not_in_the_document(material) ->
 
 @pytest.mark.asyncio
 async def test_annotate_falls_back_to_a_valid_colour(material) -> None:
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     await ReaderAnnotateTool().execute(
         **{
@@ -540,7 +540,7 @@ async def test_tool_definitions_never_expose_the_material_id() -> None:
 
 
 def _mode_context(**metadata) -> UnifiedContext:
-    from deeptutor.capabilities.reading.capability import MODE_KEY
+    from wenjin.capabilities.reading.capability import MODE_KEY
 
     return _context(**{MODE_KEY: True, **metadata})
 
@@ -572,7 +572,7 @@ def test_the_empty_reader_prompt_is_localised() -> None:
 
 
 def test_nothing_open_means_no_viewport_seed_and_no_locate_pass() -> None:
-    from deeptutor.capabilities.reading.capability import VIEWPORT_KEY
+    from wenjin.capabilities.reading.capability import VIEWPORT_KEY
 
     context = _mode_context(**{VIEWPORT_KEY: {"locator": 4, "selection": "stale"}})
 
@@ -666,7 +666,7 @@ async def test_an_out_of_range_locator_is_still_refused(material) -> None:
 @pytest.mark.asyncio
 async def test_saved_annotations_stay_strict(material) -> None:
     """A mark persists and is exported, so it may not land on unverified text."""
-    from deeptutor.reading import ReadingStore
+    from wenjin.reading import ReadingStore
 
     result = await ReaderAnnotateTool().execute(
         **{

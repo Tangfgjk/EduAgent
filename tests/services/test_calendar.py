@@ -7,14 +7,14 @@ import sqlite3
 from pydantic import ValidationError
 import pytest
 
-from deeptutor.services.calendar.models import (
+from wenjin.services.calendar.models import (
     CreateCalendar,
     EventInput,
     EventPatch,
     EventPatchRequest,
 )
-from deeptutor.services.calendar.recurrence import parse_instant
-from deeptutor.services.calendar.store import CalendarStore
+from wenjin.services.calendar.recurrence import parse_instant
+from wenjin.services.calendar.store import CalendarStore
 
 
 @pytest.fixture
@@ -168,7 +168,7 @@ def test_invalid_repeat_rejected_before_expansion(store, rule):
 
 
 def test_legacy_task_database_gets_due_date_without_losing_cards(tmp_path):
-    from deeptutor.services.task_board import TaskBoardStore, UpdateCard
+    from wenjin.services.task_board import TaskBoardStore, UpdateCard
 
     path = tmp_path / "tasks.sqlite"
     with sqlite3.connect(path) as db:

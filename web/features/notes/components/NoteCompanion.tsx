@@ -177,8 +177,8 @@ export default function NoteCompanion(props: NoteCompanionProps) {
 function EmbeddedNotice({ pageId, onClose }: NoteCompanionProps) {
   const { t } = useTranslation()
   return (
-    <aside className="dt-note-companion" aria-label={t('Dito')}>
-      <header className="dt-note-companion-head">
+    <aside className="wj-note-companion" aria-label={t('Dito')}>
+      <header className="wj-note-companion-head">
         <Sparkles
           size={15}
           strokeWidth={1.8}
@@ -186,13 +186,13 @@ function EmbeddedNotice({ pageId, onClose }: NoteCompanionProps) {
           aria-hidden
         />
         <h2 className="flex-1">{t('Dito')}</h2>
-        <button className="dt-note-icon-button" aria-label={t('Close')} onClick={onClose}>
+        <button className="wj-note-icon-button" aria-label={t('Close')} onClick={onClose}>
           <X size={16} strokeWidth={1.7} />
         </button>
       </header>
-      <div className="dt-note-companion-welcome">
+      <div className="wj-note-companion-welcome">
         <p>{t('Dito works beside the page in the notebook, so this conversation stays yours.')}</p>
-        <Link className="dt-note-companion-link" href={`/co-writer/${encodeURIComponent(pageId)}`}>
+        <Link className="wj-note-companion-link" href={`/co-writer/${encodeURIComponent(pageId)}`}>
           {t('Open in the notebook')} →
         </Link>
       </div>
@@ -349,8 +349,8 @@ function ThreadPanel({
   const [make, setMake] = useState<string | null>(thread.regenerate?.kind ?? null)
   const [again, setAgain] = useState(Boolean(thread.regenerate))
   return (
-    <aside className="dt-note-companion" aria-label={t('Dito')}>
-      <header className="dt-note-companion-head">
+    <aside className="wj-note-companion" aria-label={t('Dito')}>
+      <header className="wj-note-companion-head">
         <Sparkles
           size={15}
           strokeWidth={1.8}
@@ -375,7 +375,7 @@ function ThreadPanel({
         />
         <Tooltip label={t('New conversation at this line')} side="bottom">
           <button
-            className="dt-note-icon-button"
+            className="wj-note-icon-button"
             aria-label={t('New conversation at this line')}
             disabled={!messages.length}
             onClick={onNewHere}
@@ -384,13 +384,13 @@ function ThreadPanel({
           </button>
         </Tooltip>
         <Tooltip label={t('Fold into the page')} side="bottom">
-          <button className="dt-note-icon-button" aria-label={t('Close')} onClick={onClose}>
+          <button className="wj-note-icon-button" aria-label={t('Close')} onClick={onClose}>
             <X size={16} strokeWidth={1.7} />
           </button>
         </Tooltip>
       </header>
       <button
-        className="dt-note-anchor"
+        className="wj-note-anchor"
         data-gone={anchorText === null || undefined}
         onClick={onJump}
         disabled={anchorText === null}
@@ -405,7 +405,7 @@ function ThreadPanel({
       <div
         ref={containerRef}
         data-chat-scroll-root="true"
-        className="dt-note-companion-thread"
+        className="wj-note-companion-thread"
         onScroll={() => {
           const el = containerRef.current
           if (!el) return
@@ -444,8 +444,8 @@ function ThreadPanel({
             assistantActions={replyActions}
           />
         ) : (
-          <div className="dt-note-companion-welcome">
-            <div className="dt-note-starters">
+          <div className="wj-note-companion-welcome">
+            <div className="wj-note-starters">
               {starters.map(({ label, prompt, Icon }) => (
                 <button key={label} disabled={!bound} onClick={() => submit(t(prompt), null)}>
                   <Icon size={15} strokeWidth={1.7} />
@@ -453,8 +453,8 @@ function ThreadPanel({
                 </button>
               ))}
             </div>
-            <p className="dt-note-make-title">{t('Make something here')}</p>
-            <div className="dt-note-make-chips">
+            <p className="wj-note-make-title">{t('Make something here')}</p>
+            <div className="wj-note-make-chips">
               {MAKE_KINDS.slice(0, 6).map(kind => (
                 <button
                   key={kind.kind}
@@ -472,18 +472,18 @@ function ThreadPanel({
           </div>
         )}
         {savedPage && (
-          <Link className="dt-note-companion-link" href={`/co-writer/${savedPage}`}>
+          <Link className="wj-note-companion-link" href={`/co-writer/${savedPage}`}>
             {t('Open saved subpage')} →
           </Link>
         )}
         {error && (
-          <p role="alert" className="dt-note-companion-error">
+          <p role="alert" className="wj-note-companion-error">
             {error}
           </p>
         )}
         <div ref={endRef} className="h-px" />
       </div>
-      <div ref={composerBoxRef} className="dt-note-companion-composer">
+      <div ref={composerBoxRef} className="wj-note-companion-composer">
         <ThreadComposer
           key={thread.key}
           disabled={!bound}
@@ -560,7 +560,7 @@ function ThreadSwitcher({
     <div ref={menu}>
       <Tooltip label={t('Conversations on this page')} side="bottom" suppressed={open}>
         <button
-          className="dt-note-thread-switch"
+          className="wj-note-thread-switch"
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
@@ -571,11 +571,11 @@ function ThreadSwitcher({
       </Tooltip>
       {open && (
         <div
-          className="dt-popover dt-note-thread-list"
+          className="wj-popover wj-note-thread-list"
           role="dialog"
           aria-label={t('Conversations on this page')}
         >
-          <label className="dt-note-thread-search">
+          <label className="wj-note-thread-search">
             <Search size={13} strokeWidth={1.8} aria-hidden />
             <input
               autoFocus
@@ -584,13 +584,13 @@ function ThreadSwitcher({
               onChange={e => setQuery(e.target.value)}
             />
           </label>
-          <div className="dt-note-thread-list-rows">
+          <div className="wj-note-thread-list-rows">
             {rows.map(thread => {
               const line = blockText(thread.block_id)
               return (
                 <button
                   key={thread.session_id}
-                  className="dt-note-thread-row-main"
+                  className="wj-note-thread-row-main"
                   aria-current={thread.session_id === currentId || undefined}
                   onClick={() => {
                     setOpen(false)
@@ -598,19 +598,19 @@ function ThreadSwitcher({
                     onSelect(thread.session_id)
                   }}
                 >
-                  <span className="dt-note-thread-row-head">
-                    <span className="dt-note-orb is-static" data-state={thread.state} aria-hidden />
+                  <span className="wj-note-thread-row-head">
+                    <span className="wj-note-orb is-static" data-state={thread.state} aria-hidden />
                     <strong>{thread.label}</strong>
                     <time>{relativeTime(thread.updated_at, i18n.language)}</time>
                   </span>
-                  <span className="dt-note-thread-row-line">
+                  <span className="wj-note-thread-row-line">
                     {line === null ? t('Deleted line') : thread.quote || line || t('Empty line')}
                   </span>
                 </button>
               )
             })}
             {!rows.length && (
-              <p className="dt-note-menu-empty">
+              <p className="wj-note-menu-empty">
                 {t(
                   threads.length ? 'No matching conversations' : 'No conversations on this page yet'
                 )}
@@ -713,19 +713,19 @@ function ThreadComposer({
     setText('')
   }
   return (
-    <div className="dt-note-composer" data-disabled={disabled || undefined}>
+    <div className="wj-note-composer" data-disabled={disabled || undefined}>
       {focus && !target && (
-        <div className="dt-note-composer-focus">
+        <div className="wj-note-composer-focus">
           <button
-            className="dt-note-composer-focus-ask"
+            className="wj-note-composer-focus-ask"
             onClick={() => {
               onAskFocus(text.trim())
               setText('')
             }}
           >
             <BlockIcon kind={focus.kind} />
-            <span className="dt-note-composer-focus-label">{focus.label}</span>
-            <span className="dt-note-composer-focus-cta">{t('Ask about this')}</span>
+            <span className="wj-note-composer-focus-label">{focus.label}</span>
+            <span className="wj-note-composer-focus-cta">{t('Ask about this')}</span>
           </button>
           <button aria-label={t('Dismiss')} onClick={onDismissFocus}>
             <X size={12} strokeWidth={2} />
@@ -733,7 +733,7 @@ function ThreadComposer({
         </div>
       )}
       {target && (
-        <div className="dt-note-composer-target">
+        <div className="wj-note-composer-target">
           <target.Icon size={13} strokeWidth={1.8} aria-hidden />
           <span>
             {again
@@ -771,10 +771,10 @@ function ThreadComposer({
           if (e.key === 'Backspace' && !text && make) onMake(null)
         }}
       />
-      <div className="dt-note-composer-bar">
+      <div className="wj-note-composer-bar">
         <div ref={menu} className="relative">
           <button
-            className="dt-note-composer-make"
+            className="wj-note-composer-make"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-pressed={Boolean(make)}
@@ -785,14 +785,14 @@ function ThreadComposer({
             {t('Make')}
           </button>
           {menuOpen && (
-            <div className="dt-popover dt-note-kind-menu is-up" role="menu">
-              <p className="dt-note-kind-menu-title">{t('Make below this line')}</p>
+            <div className="wj-popover wj-note-kind-menu is-up" role="menu">
+              <p className="wj-note-kind-menu-title">{t('Make below this line')}</p>
               {MAKE_KINDS.map(kind => (
                 <button
                   key={kind.kind}
                   role="menuitemradio"
                   aria-checked={make === kind.kind}
-                  className="dt-menu-item"
+                  className="wj-menu-item"
                   onClick={() => {
                     setMenuOpen(false)
                     onMake(kind.kind)
@@ -822,7 +822,7 @@ function ThreadComposer({
         {streaming && !awaitingUserReply ? (
           <Tooltip label={t('Stop')}>
             <button
-              className="dt-note-composer-send is-stop"
+              className="wj-note-composer-send is-stop"
               aria-label={t('Stop')}
               onClick={onStop}
             >
@@ -831,7 +831,7 @@ function ThreadComposer({
           </Tooltip>
         ) : (
           <button
-            className="dt-note-composer-send"
+            className="wj-note-composer-send"
             aria-label={t(make ? 'Make' : 'Send')}
             disabled={!canSend}
             onClick={submit}

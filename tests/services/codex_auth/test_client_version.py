@@ -8,8 +8,8 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
-from deeptutor.services.codex_auth.client_version import latest_client_version
-from deeptutor.services.codex_auth.constants import CODEX_MAX_VERSION_BYTES
+from wenjin.services.codex_auth.client_version import latest_client_version
+from wenjin.services.codex_auth.constants import CODEX_MAX_VERSION_BYTES
 
 
 @pytest.mark.asyncio
@@ -110,7 +110,7 @@ async def test_json_recursion_failure_is_unavailable_and_closes_response(
         raise RecursionError("JSON nesting exceeded the decoder limit")
 
     monkeypatch.setattr(
-        "deeptutor.services.codex_auth.client_version.json.loads", reject_nested_json
+        "wenjin.services.codex_auth.client_version.json.loads", reject_nested_json
     )
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda _: response)) as http:
         assert await latest_client_version(http) is None

@@ -146,7 +146,7 @@ export function ReadingBar({
   );
   const activeDocument = documents.find((tab) => tab.material.material_id === activeDocumentId);
   return (
-    <header className="dt-reading-bar flex h-12 min-w-0 shrink-0 items-center gap-1 bg-[var(--background)] px-3">
+    <header className="wj-reading-bar flex h-12 min-w-0 shrink-0 items-center gap-1 bg-[var(--background)] px-3">
       {/* The outline opens on the left, so its switch lives on the left. */}
       <BarButton
         label={navigatorOpen ? t("Collapse contents") : t("Expand contents")}
@@ -156,9 +156,9 @@ export function ReadingBar({
       >
         {navigatorOpen ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
       </BarButton>
-      <nav aria-label={t("navigation.location")} className="dt-reading-crumbs ml-0.5 flex min-w-0 shrink items-center">
-        {feature && <span className="dt-reading-feature hidden md:contents"><FeatureCrumb section={feature.section} page={feature.page} /></span>}
-        <span className="dt-reading-collection hidden min-w-0 max-w-[220px] shrink-[2] items-center md:inline-flex">
+      <nav aria-label={t("navigation.location")} className="wj-reading-crumbs ml-0.5 flex min-w-0 shrink items-center">
+        {feature && <span className="wj-reading-feature hidden md:contents"><FeatureCrumb section={feature.section} page={feature.page} /></span>}
+        <span className="wj-reading-collection hidden min-w-0 max-w-[220px] shrink-[2] items-center md:inline-flex">
           <InstanceCrumb
             label={title || t("Untitled collection")}
             menuLabel={t("Collections")}
@@ -184,7 +184,7 @@ export function ReadingBar({
         </span>
       </nav>
       {/* The open document's place, history and bookmark render here. */}
-      <div ref={docSlot} className="dt-reader-head-slot ml-1 flex shrink-0 items-center gap-1" />
+      <div ref={docSlot} className="wj-reader-head-slot ml-1 flex shrink-0 items-center gap-1" />
 
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
         {notice && (
@@ -233,7 +233,7 @@ export function CompanionHead({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="dt-companion-head flex h-12 shrink-0 items-center gap-1 pl-4 pr-2">
+    <div className="wj-companion-head flex h-12 shrink-0 items-center gap-1 pl-4 pr-2">
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--foreground)]">
         {title?.trim() || t("Reading companion title")}
       </span>

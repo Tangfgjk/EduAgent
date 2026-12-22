@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.book.blocks.code import _CHECKABLE, _syntax_error
+from wenjin.book.blocks.code import _CHECKABLE, _syntax_error
 
 
 @pytest.mark.parametrize(

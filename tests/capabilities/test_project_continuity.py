@@ -1,5 +1,5 @@
-from deeptutor.learning.models import KnowledgePoint, LearningModule, LearningProgress
-from deeptutor.learning.project_continuity import project_handoff
+from wenjin.learning.models import KnowledgePoint, LearningModule, LearningProgress
+from wenjin.learning.project_continuity import project_handoff
 
 
 def test_handoff_tracks_live_revision_without_granting_credit():

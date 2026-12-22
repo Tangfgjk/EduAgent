@@ -9,9 +9,9 @@ from typing import Any, Dict
 
 import pytest
 
-import deeptutor.services.rag.service as rag_service_module
-from deeptutor.services.rag.service import RAGService
-from deeptutor.services.rag.smart_retriever import SmartRetriever
+import wenjin.services.rag.service as rag_service_module
+from wenjin.services.rag.service import RAGService
+from wenjin.services.rag.smart_retriever import SmartRetriever
 
 
 class _FakePipeline:
@@ -44,7 +44,7 @@ class _FakePipeline:
 
 @pytest.fixture
 def fake_service(tmp_path, monkeypatch) -> tuple[RAGService, _FakePipeline]:
-    from deeptutor.services.rag import index_probe
+    from wenjin.services.rag import index_probe
 
     monkeypatch.setattr(
         index_probe, "latest_ready_provider_version", lambda *args: {"version": "fake"}
@@ -249,7 +249,7 @@ async def test_search_filters_noisy_vector_and_embedding_logs(
         logging.getLogger("nano-vectordb").info(
             "Init {'embedding_dim': 4096, 'metric': 'cosine'} 13 data"
         )
-        logging.getLogger("deeptutor.services.embedding.adapters.openai_compatible").info(
+        logging.getLogger("wenjin.services.embedding.adapters.openai_compatible").info(
             "Successfully generated 1 embeddings (model: Qwen/Qwen3-Embedding-8B, dimensions: 4096)"
         )
         logging.getLogger("lightrag").info(
@@ -358,7 +358,7 @@ async def test_generate_queries_strips_list_markers_not_leading_numbers(
     # A query that itself begins with a number ("2024 ...", "5G ...") must keep
     # it — lstrip("0123456789.-) ") ate those because it is a char set, not a
     # prefix.
-    import deeptutor.services.llm as llm_module
+    import wenjin.services.llm as llm_module
 
     async def _fake_complete(_prompt: str, *, system_prompt: str | None = None) -> str:
         return "1. 2024 budget forecast\n2. 5G network rollout\n- climate policy"

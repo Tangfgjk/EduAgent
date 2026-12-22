@@ -92,7 +92,7 @@ function ActionCard({
     <article
       ref={ref}
       data-reading-action-card={card.status}
-      className="overflow-hidden rounded-2xl bg-[rgb(var(--dt-ink,55_53_47)/0.035)]"
+      className="overflow-hidden rounded-2xl bg-[rgb(var(--wj-ink,55_53_47)/0.035)]"
     >
       <header className="flex items-center gap-2 px-3 pb-1 pt-2.5">
         <Sparkles size={12} className="shrink-0 text-[var(--primary)]" />

@@ -13,9 +13,9 @@ pytest.importorskip("fastapi")
 
 FastAPI = pytest.importorskip("fastapi").FastAPI
 TestClient = pytest.importorskip("fastapi.testclient").TestClient
-notebook_router = importlib.import_module("deeptutor.api.routers.question_notebook").router
+notebook_router = importlib.import_module("wenjin.api.routers.question_notebook").router
 
-from deeptutor.services.session.sqlite_store import SQLiteSessionStore
+from wenjin.services.session.sqlite_store import SQLiteSessionStore
 
 PREFIX = "/api/question-notebook"
 
@@ -24,7 +24,7 @@ PREFIX = "/api/question-notebook"
 def client(tmp_path: Path, monkeypatch):
     store = SQLiteSessionStore(db_path=tmp_path / "bank.db")
     monkeypatch.setattr(
-        "deeptutor.api.routers.question_notebook.get_sqlite_session_store",
+        "wenjin.api.routers.question_notebook.get_sqlite_session_store",
         lambda: store,
     )
     app = FastAPI()
@@ -80,7 +80,7 @@ def test_stats_reports_the_triage_counts(client):
 
 @pytest.mark.parametrize(
     "source",
-    get_args(importlib.import_module("deeptutor.api.routers.question_notebook").AssessmentSource),
+    get_args(importlib.import_module("wenjin.api.routers.question_notebook").AssessmentSource),
 )
 def test_every_assessment_source_can_be_saved_and_filtered(client, source):
     _seed(client)

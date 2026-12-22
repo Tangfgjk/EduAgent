@@ -214,7 +214,7 @@ it('new teaching deck follows original curriculum and has no second confirmation
 
 
 test('delete requires confirmation and returns to setup for a fresh classroom', async () => {
-  window.history.replaceState({}, '', '/?classroom=c&scene=scene-0&dt_workspace=')
+  window.history.replaceState({}, '', '/?classroom=c&scene=scene-0&wj_workspace=')
   request.mockClear()
   const course = { ...base, state: 'cancelled', pages: [{ id: 'scene-0', title: '旧课件', kind: 'slide', content: '定义说明', steps: [], source_ids: [] }] }
   request.mockImplementation(async (path: string, init?: RequestInit) => {
@@ -234,7 +234,7 @@ test('delete requires confirmation and returns to setup for a fresh classroom', 
   expect(screen.queryByRole('button', { name: '删除课堂' })).toBeNull()
   expect(window.location.search).not.toContain('classroom=')
   expect(window.location.search).not.toContain('scene=')
-  expect(window.location.search).toContain('dt_workspace=')
+  expect(window.location.search).toContain('wj_workspace=')
   expect(screen.getByText('准备一堂新课 / 选择历史课堂').closest('details')).toHaveAttribute('open')
   fireEvent.click(screen.getByRole('button', { name: '按已有目录生成详解PPT' }))
   await waitFor(() => expect(request).toHaveBeenCalledWith('/topics/p/classrooms', expect.objectContaining({

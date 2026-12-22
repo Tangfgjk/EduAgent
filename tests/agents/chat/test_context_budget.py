@@ -14,19 +14,19 @@ from typing import Any
 
 import pytest
 
-from deeptutor.agents.chat.agentic_pipeline import AgenticChatPipeline
-from deeptutor.agents.loop.agent_loop import MAX_SETTLEMENT_ROUNDS
-from deeptutor.agents.loop.context_budget import (
+from wenjin.agents.chat.agentic_pipeline import AgenticChatPipeline
+from wenjin.agents.loop.agent_loop import MAX_SETTLEMENT_ROUNDS
+from wenjin.agents.loop.context_budget import (
     LLMRequestSnapshot,
     build_context_budget,
     count_conversation_tokens,
     resolve_window_info,
 )
-from deeptutor.capabilities import PromptBlock
-from deeptutor.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.core.tool_protocol import ToolResult
-from deeptutor.runtime.stream_bus import StreamBus
+from wenjin.capabilities import PromptBlock
+from wenjin.core.context import TurnRuntimeContext, UnifiedContext, WorkspaceRuntimeContext
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.core.tool_protocol import ToolResult
+from wenjin.runtime.stream_bus import StreamBus
 
 
 def _chars(text: str) -> int:
@@ -419,7 +419,7 @@ async def _stream(chunks: list[SimpleNamespace]):
 @pytest.mark.asyncio
 async def test_turn_result_carries_the_context_budget(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai",
             model="gpt-test",
@@ -492,7 +492,7 @@ async def test_forced_finish_still_reports_the_tools_the_turn_carried(
     # available, so the model must keep requesting them to reach the hard
     # finish.
     monkeypatch.setattr(
-        "deeptutor.agents.loop.pipeline.get_llm_config",
+        "wenjin.agents.loop.pipeline.get_llm_config",
         lambda: SimpleNamespace(
             binding="openai",
             model="gpt-test",

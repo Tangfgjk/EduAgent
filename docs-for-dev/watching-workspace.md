@@ -18,7 +18,7 @@ In administrator settings, open video-learning settings, enter the instance's ba
 
 `invidious.api_base_url` must be reachable by the backend; `invidious.public_base_url` must be reachable by the browser. Private HTTP origins can use loopback, LAN or overlay addresses under the existing configured-instance policy. Public instances require HTTPS. Keep settings in `video_learning.json`; project `.env` files are ignored.
 
-Use **Browse Invidious** in the add-material dialog to search or select from an account's subscriptions and playlists. Account tokens remain owner-private. Older tokens without `GET:feed`, `GET:playlists` and `GET:playlists/*` require reconnection; no subscription or playlist mutations are requested. DeepTutor never asks for the Invidious password. Authorization occurs on the configured instance, and callback feedback returns to Reading without placing a token in the redirect target. Disconnect failure preserves the token for retry.
+Use **Browse Invidious** in the add-material dialog to search or select from an account's subscriptions and playlists. Account tokens remain owner-private. Older tokens without `GET:feed`, `GET:playlists` and `GET:playlists/*` require reconnection; no subscription or playlist mutations are requested. Wenjin never asks for the Invidious password. Authorization occurs on the configured instance, and callback feedback returns to Reading without placing a token in the redirect target. Disconnect failure preserves the token for retry.
 
 ## Verification and recovery
 
@@ -26,5 +26,5 @@ Check playback, seeking, transcript search/follow, timestamp citations, and note
 
 ## Implementation and verification
 
-- [deeptutor/reading/](../deeptutor/reading/)
+- [wenjin/reading/](../wenjin/reading/)
 - [web/components/reading/](../web/components/reading/)

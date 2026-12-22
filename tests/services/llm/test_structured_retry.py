@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from deeptutor.services.llm.reasoning_params import RETRY_REASONING_EFFORT
-from deeptutor.services.llm.structured_retry import (
+from wenjin.services.llm.reasoning_params import RETRY_REASONING_EFFORT
+from wenjin.services.llm.structured_retry import (
     json_payload_is_usable,
     json_with_reasoning_retry,
     payload_with_reasoning_retry,

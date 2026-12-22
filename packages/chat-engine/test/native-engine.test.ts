@@ -382,7 +382,7 @@ test("native reads reject traversal, internal state and symlinks outside the adm
   const value = input("http://fixture");
   value.workspace = { root, id: "owner-a" };
   try {
-    for (const path of ["../secret.txt", ".deeptutor/settings.json", "escape"])
+    for (const path of ["../secret.txt", ".wenjin/settings.json", "escape"])
       await assert.rejects(
         workspaceTool(
           "workspace_read",

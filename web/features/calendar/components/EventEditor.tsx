@@ -58,7 +58,7 @@ export function EventEditor({
   const calendarColor = calendars.find(c => c.id === calendarId)?.color ?? CALENDAR_COLORS[0]
   return (
     <form
-      className="dt-cal-editor is-quick"
+      className="wj-cal-editor is-quick"
       onSubmit={event => {
         event.preventDefault()
         if (valid && !busy)
@@ -68,24 +68,24 @@ export function EventEditor({
           )
       }}
     >
-      <div className="dt-cal-editor-head">
-        <span className="dt-cal-editor-kicker">{t(recurring ? 'Edit event' : 'New event')}</span>
+      <div className="wj-cal-editor-head">
+        <span className="wj-cal-editor-kicker">{t(recurring ? 'Edit event' : 'New event')}</span>
         <HeaderActionButton icon={X} label={t('Close')} onClick={onClose} />
       </div>
       <fieldset disabled={busy}>
         <input
           autoFocus
-          className="dt-cal-title-input"
+          className="wj-cal-title-input"
           aria-label={t('Event title')}
           placeholder={t('Add a title')}
           maxLength={200}
           value={draft.title}
           onChange={e => change({ title: e.target.value })}
         />
-        <div className="dt-cal-field">
+        <div className="wj-cal-field">
           <Clock aria-hidden size={15} />
-          <div className="dt-cal-field-body">
-            <div className="dt-cal-when">
+          <div className="wj-cal-field-body">
+            <div className="wj-cal-when">
               <input
                 required
                 aria-label={t('Starts')}
@@ -119,8 +119,8 @@ export function EventEditor({
                 }}
               />
             </div>
-            <div className="dt-cal-when-options">
-              <label className="dt-cal-switch">
+            <div className="wj-cal-when-options">
+              <label className="wj-cal-switch">
                 <input
                   type="checkbox"
                   checked={draft.allDay}
@@ -131,7 +131,7 @@ export function EventEditor({
               </label>
               <select
                 aria-label={t('Repeat')}
-                className="dt-cal-inline-select"
+                className="wj-cal-inline-select"
                 value={preset}
                 onChange={e => {
                   const p = e.target.value as RepeatPreset
@@ -164,8 +164,8 @@ export function EventEditor({
               </select>
             </div>
             {preset === 'custom' && (
-              <div className="dt-cal-repeat-editor">
-                <div className="dt-cal-repeat-line">
+              <div className="wj-cal-repeat-editor">
+                <div className="wj-cal-repeat-line">
                   {t('Every')}
                   <input
                     aria-label={t('Every')}
@@ -179,7 +179,7 @@ export function EventEditor({
                   />
                   <select
                     aria-label={t('Frequency')}
-                    className="dt-cal-inline-select"
+                    className="wj-cal-inline-select"
                     value={rule.freq}
                     onChange={e => applyRule({ ...rule, freq: e.target.value as Frequency })}
                   >
@@ -191,7 +191,7 @@ export function EventEditor({
                   </select>
                 </div>
                 {rule.freq === 'WEEKLY' && (
-                  <div className="dt-cal-weekdays">
+                  <div className="wj-cal-weekdays">
                     {Array.from({ length: 7 }, (_, i) => (
                       <button
                         key={i}
@@ -211,11 +211,11 @@ export function EventEditor({
                     ))}
                   </div>
                 )}
-                <div className="dt-cal-repeat-line">
+                <div className="wj-cal-repeat-line">
                   {t('Repeat ends')}
                   <select
                     aria-label={t('Repeat ends')}
-                    className="dt-cal-inline-select"
+                    className="wj-cal-inline-select"
                     value={rule.end.kind}
                     onChange={e =>
                       applyRule({
@@ -264,16 +264,16 @@ export function EventEditor({
             )}
           </div>
         </div>
-        <div className="dt-cal-field">
+        <div className="wj-cal-field">
           <span
             aria-hidden
-            className="dt-cal-field-dot"
+            className="wj-cal-field-dot"
             style={{ background: draft.color ?? calendarColor }}
           />
-          <div className="dt-cal-field-body dt-cal-field-row">
+          <div className="wj-cal-field-body wj-cal-field-row">
             <select
               aria-label={t('Calendar')}
-              className="dt-cal-inline-select"
+              className="wj-cal-inline-select"
               value={calendarId}
               onChange={e => change({ calendarId: e.target.value })}
             >
@@ -283,7 +283,7 @@ export function EventEditor({
                 </option>
               ))}
             </select>
-            <div className="dt-cal-colors" role="radiogroup" aria-label={t('Event color')}>
+            <div className="wj-cal-colors" role="radiogroup" aria-label={t('Event color')}>
               <button
                 type="button"
                 role="radio"
@@ -307,10 +307,10 @@ export function EventEditor({
             </div>
           </div>
         </div>
-        <div className="dt-cal-field">
+        <div className="wj-cal-field">
           <MapPin aria-hidden size={15} />
           <input
-            className="dt-cal-field-input"
+            className="wj-cal-field-input"
             aria-label={t('Location')}
             placeholder={t('Add location')}
             value={draft.location}
@@ -318,10 +318,10 @@ export function EventEditor({
             onChange={e => change({ location: e.target.value })}
           />
         </div>
-        <div className="dt-cal-field is-top">
+        <div className="wj-cal-field is-top">
           <AlignLeft aria-hidden size={15} />
           <textarea
-            className="dt-cal-field-input"
+            className="wj-cal-field-input"
             aria-label={t('Notes')}
             placeholder={t('Add notes')}
             rows={2}
@@ -330,11 +330,11 @@ export function EventEditor({
             onChange={e => change({ notes: e.target.value })}
           />
         </div>
-        <div className="dt-cal-field">
+        <div className="wj-cal-field">
           <Bell aria-hidden size={15} />
-          <div className="dt-cal-field-body dt-cal-reminder-chips" aria-label={t('Reminders')}>
+          <div className="wj-cal-field-body wj-cal-reminder-chips" aria-label={t('Reminders')}>
             {draft.reminders.map(minutes => (
-              <span className="dt-cal-reminder-chip" key={minutes}>
+              <span className="wj-cal-reminder-chip" key={minutes}>
                 {minutes < 0
                   ? t('On the day at 09:00')
                   : t('{{minutes}} minutes before', { minutes })}
@@ -349,7 +349,7 @@ export function EventEditor({
             ))}
             {draft.reminders.length < 5 &&
               (addingReminder ? (
-                <span className="dt-cal-reminder-add">
+                <span className="wj-cal-reminder-add">
                   <input
                     autoFocus
                     aria-label={t('Minutes before')}
@@ -381,7 +381,7 @@ export function EventEditor({
               ) : (
                 <button
                   type="button"
-                  className="dt-cal-ghost-button"
+                  className="wj-cal-ghost-button"
                   onClick={() => setAddingReminder(true)}
                 >
                   <Plus size={13} />
@@ -391,7 +391,7 @@ export function EventEditor({
             {draft.allDay && !draft.reminders.includes(-540) && draft.reminders.length < 5 && (
               <button
                 type="button"
-                className="dt-cal-ghost-button"
+                className="wj-cal-ghost-button"
                 onClick={() => change({ reminders: [...draft.reminders, -540] })}
               >
                 {t('On the day at 09:00')}
@@ -400,7 +400,7 @@ export function EventEditor({
           </div>
         </div>
         {recurring && (
-          <div className="dt-cal-field">
+          <div className="wj-cal-field">
             <Repeat2 aria-hidden size={15} />
             <ScopeSelect
               scope={scope}
@@ -411,20 +411,20 @@ export function EventEditor({
         )}
       </fieldset>
       {!valid && (
-        <p role="alert" className="dt-cal-editor-error">
+        <p role="alert" className="wj-cal-editor-error">
           {t('The end must be after the start.')}
         </p>
       )}
       {error && (
-        <p role="alert" className="dt-cal-editor-error">
+        <p role="alert" className="wj-cal-editor-error">
           {error}
         </p>
       )}
-      <div className="dt-cal-editor-footer">
+      <div className="wj-cal-editor-footer">
         <button type="button" onClick={onClose} disabled={busy}>
           {t('Cancel')}
         </button>
-        <button className="dt-cal-primary" disabled={busy || !valid} type="submit">
+        <button className="wj-cal-primary" disabled={busy || !valid} type="submit">
           {t(busy ? 'Saving…' : 'Save')}
         </button>
       </div>

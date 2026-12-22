@@ -1,13 +1,13 @@
 from fastapi import HTTPException
 import pytest
 
-from deeptutor.learning.models import LearningProgress
-from deeptutor.learning.storage import LearningStore
+from wenjin.learning.models import LearningProgress
+from wenjin.learning.storage import LearningStore
 
 
 @pytest.mark.asyncio
 async def test_catalogue_and_snapshot_access_is_owner_scoped(as_user):
-    from deeptutor.api.routers.mastery_path import (
+    from wenjin.api.routers.mastery_path import (
         diagnostic_catalogue,
         diagnostic_dataset_get,
         diagnostic_source,
@@ -29,7 +29,7 @@ async def test_catalogue_and_snapshot_access_is_owner_scoped(as_user):
 
 @pytest.mark.asyncio
 async def test_process_and_training_readiness_stay_owner_scoped(as_user):
-    from deeptutor.api.routers.mastery_path import (
+    from wenjin.api.routers.mastery_path import (
         ProcessReviewRequest,
         learning_process,
         personal_training_readiness,

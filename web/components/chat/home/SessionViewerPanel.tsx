@@ -1136,14 +1136,14 @@ function SessionViewerPanelInner(
      (`max-md:!w-full`) rather than `useDevice()` so it is right on the first
      paint and follows an orientation change for free — the var-driven width
      and its drag handle stay desktop-only machinery. The slide, the inset
-     sheet shape, and the shadow live in `.dt-viewer-panel` (globals.css),
+     sheet shape, and the shadow live in `.wj-viewer-panel` (globals.css),
      sharing one curve with the chat column's squeeze. */
   return (
     <div
       role="dialog"
       aria-hidden={!visible}
       data-open={visible ? "true" : "false"}
-      className="dt-viewer-panel fixed right-0 top-0 z-[30] flex h-dvh flex-col bg-[var(--card)] max-md:!w-full md:max-w-[92vw]"
+      className="wj-viewer-panel fixed right-0 top-0 z-[30] flex h-dvh flex-col bg-[var(--card)] max-md:!w-full md:max-w-[92vw]"
       style={{
         // Constant string (not a state value) so SSR and the first client
         // render agree; the real width lives in the var, updated imperatively.

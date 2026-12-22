@@ -1,8 +1,8 @@
 """WebSocket routes must not inherit HTTP-only application dependencies."""
 
-from deeptutor.api.main import app
-from deeptutor.api.routers.auth import require_learning_surface
 from tests.api.route_introspection import iter_effective_websocket_routes
+from wenjin.api.main import app
+from wenjin.api.routers.auth import require_learning_surface
 
 
 def test_websocket_routes_share_one_canonical_namespace() -> None:

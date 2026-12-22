@@ -622,7 +622,7 @@ function PartnerDetail() {
                 />
               }
             />
-            <div role="tablist" aria-label={partner.name} className="dt-bar-tabs">
+            <div role="tablist" aria-label={partner.name} className="wj-bar-tabs">
               {tabs.map(({ key, label, icon: Icon }) => (
                 <button
                   key={key}
@@ -630,7 +630,7 @@ function PartnerDetail() {
                   role="tab"
                   aria-selected={activeTab === key}
                   onClick={() => setTab(key)}
-                  className="dt-bar-tab"
+                  className="wj-bar-tab"
                 >
                   <Icon size={14} strokeWidth={1.7} />
                   {label}
@@ -662,7 +662,7 @@ function PartnerDetail() {
             <Link
               href="/partners"
               aria-label={t("Back to Partners")}
-              className="dt-section-back rounded-md p-1.5 text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+              className="wj-section-back rounded-md p-1.5 text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>

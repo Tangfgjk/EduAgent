@@ -153,7 +153,7 @@ test("linkify binds a citation to its turn material", () => {
       materialId: "0123456789abcdef",
       allowedLocators: [12],
     }),
-    "Grounded [p.12](#dt-material-0123456789abcdef-locator-12) claim.",
+    "Grounded [p.12](#wj-material-0123456789abcdef-locator-12) claim.",
   );
 });
 
@@ -163,7 +163,7 @@ test("unsupported citations remain plain text instead of blind links", () => {
       materialId: "0123456789abcdef",
       allowedLocators: [12],
     }),
-    "Grounded [p.12](#dt-material-0123456789abcdef-locator-12), guessed [p.13].",
+    "Grounded [p.12](#wj-material-0123456789abcdef-locator-12), guessed [p.13].",
   );
   assert.equal(
     linkifyLocatorCitations("Mixed [p.12,13].", {
@@ -234,7 +234,7 @@ test("locatorFromHref only accepts the reader's own anchors", () => {
 test("citationTargetFromHref restores material-aware and legacy targets", () => {
   assert.deepEqual(
     citationTargetFromHref(
-      "#dt-material-0123456789ABCDEF-revision-4-locator-12",
+      "#wj-material-0123456789ABCDEF-revision-4-locator-12",
     ),
     {
       materialId: "0123456789abcdef",
@@ -243,19 +243,19 @@ test("citationTargetFromHref restores material-aware and legacy targets", () => 
     },
   );
   assert.deepEqual(
-    citationTargetFromHref("#dt-material-0123456789ABCDEF-locator-12"),
+    citationTargetFromHref("#wj-material-0123456789ABCDEF-locator-12"),
     { materialId: "0123456789abcdef", locator: 12 },
   );
   assert.deepEqual(citationTargetFromHref(`${LOCATOR_HREF_PREFIX}3`), {
     locator: 3,
   });
   assert.equal(
-    citationTargetFromHref("#dt-material-not-an-id-locator-3"),
+    citationTargetFromHref("#wj-material-not-an-id-locator-3"),
     null,
   );
   assert.equal(
     citationTargetFromHref(
-      "#dt-material-0123456789abcdef-revision-0-locator-3",
+      "#wj-material-0123456789abcdef-revision-0-locator-3",
     ),
     null,
   );
@@ -268,7 +268,7 @@ test("linkify binds material-aware citations to an immutable revision", () => {
       materialRevision: 4,
       allowedLocators: [12],
     }),
-    "Grounded [p.12](#dt-material-0123456789abcdef-revision-4-locator-12).",
+    "Grounded [p.12](#wj-material-0123456789abcdef-revision-4-locator-12).",
   );
 });
 

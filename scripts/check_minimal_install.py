@@ -24,18 +24,18 @@ parser.add_argument("--full", action="store_true", help="Allow the full applicat
 parser.add_argument("--save-replay", type=Path, help="Save a durable turn to verify after upgrade")
 parser.add_argument("--verify-replay", type=Path, help="Replay a turn saved before the upgrade")
 args = parser.parse_args()
-runtime_home = tempfile.TemporaryDirectory(prefix="deeptutor-core-smoke-")
-os.environ["DEEPTUTOR_HOME"] = str(args.home) if args.home else runtime_home.name
+runtime_home = tempfile.TemporaryDirectory(prefix="wenjin-core-smoke-")
+os.environ["WENJIN_HOME"] = str(args.home) if args.home else runtime_home.name
 if args.source_core:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 if args.source_core:
-    from deeptutor.modules import catalog
+    from wenjin.modules import catalog
 
     catalog.installed = lambda name: name == "core"
 
     class BlockOptional(importlib.abc.MetaPathFinder):
         def find_spec(self, fullname, path=None, target=None):
-            if fullname.startswith(("deeptutor.", "deeptutor_cli.")):
+            if fullname.startswith(("wenjin.", "wenjin_cli.")):
                 relative = fullname.replace(".", "/")
                 owner = catalog.module_for_path(relative + ".py")
                 if not (Path(__file__).resolve().parents[1] / (relative + ".py")).is_file():
@@ -57,11 +57,11 @@ if args.source_core:
                     raise ModuleNotFoundError(f"Absent module {owner}: {fullname}", name=fullname)
 
     sys.meta_path.insert(0, BlockOptional())
-from deeptutor.app import DeepTutorApp
+from wenjin.app import WenjinApp
 
 
 async def main():
-    app = DeepTutorApp()
+    app = WenjinApp()
     try:
         if args.verify_replay:
             saved = json.loads(args.verify_replay.read_text())
@@ -89,10 +89,10 @@ async def main():
         assert terminal["metadata"]["status"] == "completed", events
         assert await app.get_session(session["id"]) is not None
         await app.container.close()
-        from deeptutor.app.container import set_application_container
+        from wenjin.app.container import set_application_container
 
         set_application_container(None)
-        app = DeepTutorApp()
+        app = WenjinApp()
         replay = [item async for item in app.stream_turn(turn["id"])]
         assert [
             (e["seq"], e["type"], e["content"]) for e in replay if e["seq"] <= terminal["seq"]
@@ -172,7 +172,7 @@ class Handler(BaseHTTPRequestHandler):
 
 server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
-import deeptutor.services.llm.config as config
+import wenjin.services.llm.config as config
 
 config._LLM_CONFIG_CACHE = config.LLMConfig(
     model="smoke",

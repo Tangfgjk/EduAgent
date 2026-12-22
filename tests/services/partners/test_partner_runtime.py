@@ -7,19 +7,19 @@ from typing import Any
 
 import pytest
 
-from deeptutor.core.stream import StreamEvent, StreamEventType
-from deeptutor.partners.bus.events import InboundMessage
-from deeptutor.partners.bus.queue import MessageBus
-from deeptutor.services.partners.interaction import session_store_for
-from deeptutor.services.partners.manager import PartnerConfig
-from deeptutor.services.partners.runtime import PartnerRunner, PartnerTurnOptions
-from deeptutor.services.partners.sessions import PartnerSessionStore
 from tests.services.partners.scripts import (
     answer_visible_narration,
     event,
     finish,
     narration_round,
 )
+from wenjin.core.stream import StreamEvent, StreamEventType
+from wenjin.partners.bus.events import InboundMessage
+from wenjin.partners.bus.queue import MessageBus
+from wenjin.services.partners.interaction import session_store_for
+from wenjin.services.partners.manager import PartnerConfig
+from wenjin.services.partners.runtime import PartnerRunner, PartnerTurnOptions
+from wenjin.services.partners.sessions import PartnerSessionStore
 
 
 def _runner(partners_root, config: PartnerConfig | None = None) -> PartnerRunner:
@@ -86,7 +86,7 @@ class TestTurnExecution:
     def test_auto_reply_language_follows_the_account_response_language(
         self, partners_root, monkeypatch
     ):
-        from deeptutor.services.settings import interface_settings
+        from wenjin.services.settings import interface_settings
 
         monkeypatch.setattr(
             interface_settings,
@@ -100,7 +100,7 @@ class TestTurnExecution:
     def test_explicit_reply_language_wins_over_the_account_default(
         self, partners_root, monkeypatch
     ):
-        from deeptutor.services.settings import interface_settings
+        from wenjin.services.settings import interface_settings
 
         monkeypatch.setattr(
             interface_settings,
@@ -116,7 +116,7 @@ class TestTurnExecution:
     async def test_turkish_thinking_notice_follows_explicit_or_account_language(
         self, partners_root, monkeypatch, language
     ):
-        from deeptutor.services.settings import interface_settings
+        from wenjin.services.settings import interface_settings
 
         monkeypatch.setattr(
             interface_settings, "get_response_language", lambda default="en": "tr_TR"
@@ -504,7 +504,7 @@ class TestTurnExecution:
     async def test_group_collaboration_publishes_saved_formal_answer_not_decision_ack(
         self, partners_root, fake_orchestrator, monkeypatch
     ):
-        import deeptutor.runtime.orchestrator as orchestrator_module
+        import wenjin.runtime.orchestrator as orchestrator_module
 
         seen_contexts = []
 
@@ -608,8 +608,8 @@ class TestTurnExecution:
         # A setup failure with no resolvable LLM model (LLMConfigError) must
         # fold into the turn's error path — an apology carrying the real reason
         # — instead of propagating as an opaque crash / bare "Internal error".
-        from deeptutor.services.llm.exceptions import LLMConfigError
-        from deeptutor.services.model_selection import runtime as selection_runtime
+        from wenjin.services.llm.exceptions import LLMConfigError
+        from wenjin.services.model_selection import runtime as selection_runtime
 
         def _raise(selection):
             raise LLMConfigError("No active LLM model is configured.")
@@ -629,8 +629,8 @@ class TestTurnExecution:
         # Selection resolution now runs inside the turn's try, so a primary
         # model that no longer resolves falls back to the backup model instead
         # of crashing the turn outright.
-        from deeptutor.services.llm.exceptions import LLMConfigError
-        from deeptutor.services.model_selection import runtime as selection_runtime
+        from wenjin.services.llm.exceptions import LLMConfigError
+        from wenjin.services.model_selection import runtime as selection_runtime
 
         primary = {"profile_id": "p1", "model_id": "m1"}
         backup = {"profile_id": "p2", "model_id": "m2"}
@@ -819,7 +819,7 @@ class TestOutboundThreadRouting:
 class TestContextAssembly:
     @pytest.mark.asyncio
     async def test_context_carries_soul_tools_and_metadata(self, partners_root, fake_orchestrator):
-        from deeptutor.services.partners.workspace import write_soul
+        from wenjin.services.partners.workspace import write_soul
 
         write_soul("ada", "# Soul\nBe kind.")
         fake_orchestrator.script = finish("ok")
@@ -864,7 +864,7 @@ class TestContextAssembly:
     async def test_default_tools_resolve_to_full_toggleable_set(
         self, partners_root, fake_orchestrator
     ):
-        from deeptutor.agents._shared.tool_composition import default_optional_tools
+        from wenjin.agents._shared.tool_composition import default_optional_tools
 
         fake_orchestrator.script = finish("ok")
         runner = _runner(partners_root)  # enabled_tools=None
@@ -883,7 +883,7 @@ class TestContextAssembly:
         isolated admin workspace, using the same path the runtime reads."""
         import json
 
-        from deeptutor.multi_user.paths import get_admin_path_service
+        from wenjin.multi_user.paths import get_admin_path_service
 
         path = get_admin_path_service().get_settings_file("interface")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -907,7 +907,7 @@ class TestContextAssembly:
         assert runner._resolved_enabled_tools() == ["reason"]
 
     def test_missing_admin_settings_fall_open_to_full_set(self, partners_root):
-        from deeptutor.agents._shared.tool_composition import default_optional_tools
+        from wenjin.agents._shared.tool_composition import default_optional_tools
 
         # No interface.json → fail-open: the partner's saved selection stands.
         runner = _runner(partners_root, PartnerConfig(name="Ada", enabled_tools=["web_search"]))
@@ -1015,7 +1015,7 @@ class TestBuiltinToolsAndMemory:
         the owner's. The partner_* tools (force-mounted) own the split-memory
         model: partner_read folds in the owner's shared L3 on top, while
         partner_memorize writes only the partner's own scope."""
-        from deeptutor.partners.config.paths import get_partner_workspace
+        from wenjin.partners.config.paths import get_partner_workspace
 
         fake_orchestrator.script = finish("ok")
         runner = _runner(partners_root)
@@ -1029,7 +1029,7 @@ class TestBuiltinToolsAndMemory:
 
     @pytest.mark.asyncio
     async def test_memory_override_is_reset_after_turn(self, partners_root, fake_orchestrator):
-        from deeptutor.services.memory.paths import memory_root
+        from wenjin.services.memory.paths import memory_root
 
         fake_orchestrator.script = finish("ok")
         runner = _runner(partners_root)
@@ -1044,9 +1044,9 @@ class TestBuiltinToolsAndMemory:
     async def test_authenticated_users_get_isolated_session_history(
         self, partners_root, fake_orchestrator
     ):
-        from deeptutor.multi_user.models import CurrentUser
-        from deeptutor.multi_user.paths import scope_for_user
-        from deeptutor.partners.config.paths import get_partner_user_sessions_dir
+        from wenjin.multi_user.models import CurrentUser
+        from wenjin.multi_user.paths import scope_for_user
+        from wenjin.partners.config.paths import get_partner_user_sessions_dir
 
         alice = CurrentUser("u_alice", "alice", "user", scope_for_user("u_alice", is_admin=False))
         bob = CurrentUser("u_bob", "bob", "user", scope_for_user("u_bob", is_admin=False))
@@ -1142,7 +1142,7 @@ class TestSessionStoreOps:
 
 class TestLiveTurn:
     def test_channel_activity_feed_broadcasts_replays_and_isolates_accounts(self):
-        from deeptutor.services.partners.manager import PartnerActivityFeed
+        from wenjin.services.partners.manager import PartnerActivityFeed
 
         feed = PartnerActivityFeed(max_recent=2)
         first = feed.subscribe("alice")
@@ -1178,9 +1178,9 @@ class TestLiveTurn:
     def test_owner_activity_history_can_merge_private_and_unlinked_channel_sessions(
         self, partners_root
     ):
-        from deeptutor.multi_user.models import CurrentUser
-        from deeptutor.multi_user.paths import scope_for_user, user_context
-        from deeptutor.services.partners.manager import PartnerManager
+        from wenjin.multi_user.models import CurrentUser
+        from wenjin.multi_user.paths import scope_for_user, user_context
+        from wenjin.services.partners.manager import PartnerManager
 
         actor = CurrentUser("owner", "owner", "user", scope_for_user("owner", is_admin=False))
         private = session_store_for("ada", actor)
@@ -1201,10 +1201,10 @@ class TestLiveTurn:
     async def test_group_boundary_returns_trace_and_invocation_metadata(
         self, partners_root, fake_orchestrator, monkeypatch
     ):
-        from deeptutor.capabilities.partner_group import PartnerGroupCapability
-        from deeptutor.capabilities.partner_group.tools import InvokeOtherTool
-        import deeptutor.runtime.orchestrator as orchestrator_module
-        from deeptutor.services.partners.manager import PartnerManager
+        from wenjin.capabilities.partner_group import PartnerGroupCapability
+        from wenjin.capabilities.partner_group.tools import InvokeOtherTool
+        import wenjin.runtime.orchestrator as orchestrator_module
+        from wenjin.services.partners.manager import PartnerManager
 
         proposal = {
             "target_partner_id": "bob",
@@ -1280,7 +1280,7 @@ class TestLiveTurn:
         assert context.metadata["partner_group"]["members"][1]["partner_id"] == "bob"
 
     def test_buffer_replays_for_late_subscriber(self):
-        from deeptutor.services.partners.manager import LiveTurn
+        from wenjin.services.partners.manager import LiveTurn
 
         turn = LiveTurn(user_content="q")
         turn.emit({"type": "stream_event", "event": {"i": 1}})
@@ -1293,7 +1293,7 @@ class TestLiveTurn:
         assert late.get_nowait()["event"]["i"] == 3
 
     def test_finish_pushes_terminal_and_marks_done(self):
-        from deeptutor.services.partners.manager import LiveTurn
+        from wenjin.services.partners.manager import LiveTurn
 
         turn = LiveTurn()
         q = turn.subscribe()
@@ -1310,7 +1310,7 @@ class TestLiveTurn:
     async def test_web_turn_runs_on_instance_and_survives_resubscribe(
         self, partners_root, fake_orchestrator
     ):
-        from deeptutor.services.partners.manager import PartnerManager
+        from wenjin.services.partners.manager import PartnerManager
 
         fake_orchestrator.script = narration_round("c1", "working") + finish("done!")
         mgr = PartnerManager()
@@ -1339,7 +1339,7 @@ class TestLiveTurn:
     async def test_second_browser_cannot_replace_an_active_web_turn(
         self, partners_root, fake_orchestrator, monkeypatch
     ):
-        from deeptutor.services.partners.manager import PartnerManager, PartnerTurnBusyError
+        from wenjin.services.partners.manager import PartnerManager, PartnerTurnBusyError
 
         mgr = PartnerManager()
         mgr.save_config("ada", PartnerConfig(name="Ada"), auto_start=True)
@@ -1382,11 +1382,11 @@ class TestLiveTurn:
     async def test_stale_browser_send_does_not_append_to_old_shared_session(
         self, partners_root, fake_orchestrator, monkeypatch
     ):
-        from deeptutor.services.partners.manager import (
+        from wenjin.services.partners.manager import (
             PartnerManager,
             PartnerStaleSessionError,
         )
-        from deeptutor.services.partners.web_continuity import set_web_continuity
+        from wenjin.services.partners.web_continuity import set_web_continuity
 
         mgr = PartnerManager()
         mgr.save_config("ada", PartnerConfig(name="Ada"), auto_start=True)
@@ -1418,10 +1418,10 @@ class TestLiveTurn:
     async def test_manager_captures_authenticated_actor_for_private_history(
         self, partners_root, fake_orchestrator
     ):
-        from deeptutor.multi_user.models import CurrentUser
-        from deeptutor.multi_user.paths import scope_for_user, user_context
-        from deeptutor.partners.config.paths import get_partner_user_sessions_dir
-        from deeptutor.services.partners.manager import PartnerManager
+        from wenjin.multi_user.models import CurrentUser
+        from wenjin.multi_user.paths import scope_for_user, user_context
+        from wenjin.partners.config.paths import get_partner_user_sessions_dir
+        from wenjin.services.partners.manager import PartnerManager
 
         fake_orchestrator.script = finish("private reply")
         mgr = PartnerManager()
@@ -1444,7 +1444,7 @@ class TestLiveTurn:
 class TestPartnerCommands:
     @pytest.mark.asyncio
     async def test_sessions_resume_delete_commands(self, partners_root, fake_orchestrator):
-        from deeptutor.services.partners.commands import PartnerCommandHandler
+        from wenjin.services.partners.commands import PartnerCommandHandler
 
         runner = _runner(partners_root)
         fake_orchestrator.script = finish("ok")
@@ -1466,7 +1466,7 @@ class TestPartnerCommands:
 
     @pytest.mark.asyncio
     async def test_stop_command_is_a_noop_on_im(self, partners_root, fake_orchestrator):
-        from deeptutor.services.partners.commands import PartnerCommandHandler
+        from wenjin.services.partners.commands import PartnerCommandHandler
 
         runner = _runner(partners_root)
         handler = PartnerCommandHandler(
@@ -1513,14 +1513,14 @@ class TestPartnerCommands:
         runner = _runner(partners_root)
         await runner.process_message(_msg("first question"))
 
-        reply = await runner.process_message(_msg("/new@DeepTutorBot"))
+        reply = await runner.process_message(_msg("/new@WenjinBot"))
 
         assert "Started a new conversation" in reply
         assert len(fake_orchestrator.seen_contexts) == 1
 
 
 def test_a_finished_activity_keeps_its_question_and_answer_not_every_delta() -> None:
-    from deeptutor.services.partners.manager import PartnerActivityFeed
+    from wenjin.services.partners.manager import PartnerActivityFeed
 
     feed = PartnerActivityFeed()
     live = feed.subscribe("ada")
@@ -1547,7 +1547,7 @@ def test_a_finished_activity_keeps_its_question_and_answer_not_every_delta() -> 
 def test_a_finished_web_turn_is_not_kept() -> None:
     import asyncio
 
-    from deeptutor.services.partners.manager import LiveTurn, PartnerManager
+    from wenjin.services.partners.manager import LiveTurn, PartnerManager
 
     async def run() -> None:
         manager = object.__new__(PartnerManager)

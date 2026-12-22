@@ -1,4 +1,4 @@
-"""Tests for the RAG query rewrite layer (``deeptutor.services.rag.query_rewrite``)."""
+"""Tests for the RAG query rewrite layer (``wenjin.services.rag.query_rewrite``)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from collections.abc import Awaitable, Callable
 
 import pytest
 
-from deeptutor.services.rag.query_rewrite import (
+from wenjin.services.rag.query_rewrite import (
     STRATEGY_OFF,
     STRATEGY_STANDALONE,
     RewriteOutcome,
@@ -302,8 +302,8 @@ async def test_per_call_enable_preserves_runtime_rewrite_configuration(monkeypat
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
 
-    from deeptutor.services import config
-    from deeptutor.services.rag import query_rewrite
+    from wenjin.services import config
+    from wenjin.services.rag import query_rewrite
 
     settings = _enabled_settings(
         enabled=False, model="configured-rewrite-model", min_query_chars=20, timeout_seconds=0.25
@@ -333,7 +333,7 @@ async def test_per_call_enable_preserves_runtime_rewrite_configuration(monkeypat
 async def test_settings_load_failure_keeps_retrieval_query_and_records_diagnostic(
     monkeypatch, caplog
 ):
-    from deeptutor.services import config
+    from wenjin.services import config
 
     def broken_settings():
         raise OSError("settings unavailable")

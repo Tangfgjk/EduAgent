@@ -90,7 +90,7 @@ test("reading is reachable only through its own workspace", () => {
   // shell must not carry the retired split-pane layout.
   assert.doesNotMatch(chat, /immersive_reading|ReaderPane/);
   assert.doesNotMatch(chat, /data-reader-open/);
-  assert.doesNotMatch(css, /dt-reader-shell|--reader-width/);
+  assert.doesNotMatch(css, /wj-reader-shell|--reader-width/);
 });
 
 test("reading reuses the workspace runtime without nesting another provider", () => {

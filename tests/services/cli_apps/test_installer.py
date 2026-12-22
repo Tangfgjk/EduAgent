@@ -13,23 +13,23 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.cli_apps import get_entry
-from deeptutor.services.cli_apps.installer import install_app, uninstall_app
-from deeptutor.services.cli_apps.models import (
+from wenjin.services.cli_apps import get_entry
+from wenjin.services.cli_apps.installer import install_app, uninstall_app
+from wenjin.services.cli_apps.models import (
     AppRuntime,
     AppTrust,
     CliAppEntry,
     InstallKind,
     InstallPlan,
 )
-from deeptutor.services.cli_apps.paths import (
+from wenjin.services.cli_apps.paths import (
     abi_stamp,
     app_dir,
     bin_dir,
     install_log_path,
     runtime_dir,
 )
-from deeptutor.services.cli_apps.state import load_installed
+from wenjin.services.cli_apps.state import load_installed
 
 
 def _entry(
@@ -97,7 +97,7 @@ class _Recorder:
 @pytest.fixture
 def run(monkeypatch: pytest.MonkeyPatch) -> _Recorder:
     recorder = _Recorder()
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer._run", recorder)
+    monkeypatch.setattr("wenjin.services.cli_apps.installer._run", recorder)
     return recorder
 
 
@@ -170,7 +170,7 @@ def test_a_failed_install_records_nothing_and_leaves_no_environment(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     recorder = _Recorder(fail_at=1)
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer._run", recorder)
+    monkeypatch.setattr("wenjin.services.cli_apps.installer._run", recorder)
 
     outcome = asyncio.run(install_app(_entry()))
 
@@ -185,7 +185,7 @@ def test_an_install_that_produces_no_entry_point_is_a_failure(
 ) -> None:
     """pip exiting 0 does not mean the command we promised the model exists."""
     monkeypatch.setattr(
-        "deeptutor.services.cli_apps.installer._run", _Recorder(make_executable=False)
+        "wenjin.services.cli_apps.installer._run", _Recorder(make_executable=False)
     )
 
     outcome = asyncio.run(install_app(_entry()))
@@ -199,12 +199,12 @@ def test_a_failed_update_puts_the_working_install_back(monkeypatch: pytest.Monke
     """A venv's console scripts hard-code their own absolute path, so the rollback
     has to restore *that* path — promoting a staging directory would leave every
     shebang pointing at a directory that no longer exists."""
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer._run", _Recorder())
+    monkeypatch.setattr("wenjin.services.cli_apps.installer._run", _Recorder())
     assert asyncio.run(install_app(_entry())).ok
     executable = bin_dir("demo", AppRuntime.PYTHON) / "cli-anything-demo"
     executable.write_text("#!/bin/sh\necho original\n", encoding="utf-8")
 
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer._run", _Recorder(fail_at=1))
+    monkeypatch.setattr("wenjin.services.cli_apps.installer._run", _Recorder(fail_at=1))
     outcome = asyncio.run(install_app(_entry()))
 
     assert not outcome.ok
@@ -214,7 +214,7 @@ def test_a_failed_update_puts_the_working_install_back(monkeypatch: pytest.Monke
 
 
 def test_no_backup_directory_survives_a_successful_install(monkeypatch) -> None:
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer._run", _Recorder())
+    monkeypatch.setattr("wenjin.services.cli_apps.installer._run", _Recorder())
     asyncio.run(install_app(_entry()))
     asyncio.run(install_app(_entry()))
 
@@ -249,7 +249,7 @@ def test_the_install_log_is_kept_and_returned(run: _Recorder) -> None:
 
 def test_a_failed_installs_log_travels_with_the_refusal(monkeypatch) -> None:
     """It is the only actionable thing about a failed install."""
-    monkeypatch.setattr("deeptutor.services.cli_apps.installer._run", _Recorder(fail_at=1))
+    monkeypatch.setattr("wenjin.services.cli_apps.installer._run", _Recorder(fail_at=1))
     outcome = asyncio.run(install_app(_entry()))
 
     assert "boom" in outcome.log

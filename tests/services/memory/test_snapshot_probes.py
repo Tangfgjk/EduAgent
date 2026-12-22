@@ -15,14 +15,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.services.memory.snapshot import adapters
+from wenjin.services.memory.snapshot import adapters
 
 
 @pytest.fixture(autouse=True)
 def default_workspace_only(monkeypatch: pytest.MonkeyPatch) -> None:
     """Probe equivalence uses one fixture DB; aggregation has its own test module."""
     monkeypatch.setattr(
-        "deeptutor.services.workspace.get_content_workspace_service",
+        "wenjin.services.workspace.get_content_workspace_service",
         lambda: SimpleNamespace(registered_bindings=lambda: []),
     )
 
@@ -153,7 +153,7 @@ def test_read_stamps_falls_back_for_surfaces_without_a_probe(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A surface with no probe is slower, never unsupported."""
-    from deeptutor.services.memory.snapshot.entity import Entity
+    from wenjin.services.memory.snapshot.entity import Entity
 
     monkeypatch.setitem(
         adapters._READERS,

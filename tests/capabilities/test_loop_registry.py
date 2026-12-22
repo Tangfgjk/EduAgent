@@ -1,4 +1,4 @@
-"""Tests for loop-capability registry + ``deeptutor.loop_capabilities`` discovery."""
+"""Tests for loop-capability registry + ``wenjin.loop_capabilities`` discovery."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.capabilities.registry import LOOP_CAPABILITIES, discover_external_loop_capabilities
-from deeptutor.core.context import UnifiedContext
-import deeptutor.plugins.entry_points as ep_module
+from wenjin.capabilities.registry import LOOP_CAPABILITIES, discover_external_loop_capabilities
+from wenjin.core.context import UnifiedContext
+import wenjin.plugins.entry_points as ep_module
 
 
 @pytest.fixture(autouse=True)
@@ -62,7 +62,7 @@ def _ep(name: str, load):
 
 
 def _no_plugins(*, group: str):
-    assert group == "deeptutor.loop_capabilities"
+    assert group == "wenjin.loop_capabilities"
     return []
 
 
@@ -96,7 +96,7 @@ def test_loop_capabilities_tuple_is_builtins_only() -> None:
 
 
 def test_all_loop_capabilities_equals_builtins_without_plugins(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     monkeypatch.setattr(ep_module, "entry_points", _no_plugins)
 
@@ -105,10 +105,10 @@ def test_all_loop_capabilities_equals_builtins_without_plugins(monkeypatch) -> N
 
 
 def test_external_class_is_appended(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     def fake_entry_points(*, group: str):
-        assert group == "deeptutor.loop_capabilities"
+        assert group == "wenjin.loop_capabilities"
         return [_ep("demo_loop", lambda: _DemoLoop)]
 
     monkeypatch.setattr(ep_module, "entry_points", fake_entry_points)
@@ -122,10 +122,10 @@ def test_external_class_is_appended(monkeypatch) -> None:
 
 
 def test_factory_callable_returning_instance(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     def fake_entry_points(*, group: str):
-        assert group == "deeptutor.loop_capabilities"
+        assert group == "wenjin.loop_capabilities"
         return [_ep("demo_loop", lambda: lambda: _DemoLoop())]
 
     monkeypatch.setattr(ep_module, "entry_points", fake_entry_points)
@@ -135,7 +135,7 @@ def test_factory_callable_returning_instance(monkeypatch) -> None:
 
 
 def test_builtin_name_wins_and_warns(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     def fake_entry_points(*, group: str):
         return [_ep("mastery", lambda: _ShadowMastery)]
@@ -153,7 +153,7 @@ def test_builtin_name_wins_and_warns(monkeypatch) -> None:
 
 
 def test_broken_entry_point_is_skipped(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     def boom():
         raise RuntimeError("cannot load")
@@ -171,7 +171,7 @@ def test_broken_entry_point_is_skipped(monkeypatch) -> None:
 
 
 def test_invalid_object_is_skipped(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     def fake_entry_points(*, group: str):
         return [_ep("not_a_cap", lambda: object)]
@@ -185,7 +185,7 @@ def test_invalid_object_is_skipped(monkeypatch) -> None:
 
 
 def test_duplicate_external_name_first_wins(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     class _Other:
         name = "demo_loop"
@@ -218,10 +218,10 @@ def test_duplicate_external_name_first_wins(monkeypatch) -> None:
 
 
 def test_active_loop_capabilities_includes_external(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     # External activation is independent of the install's first-run setup gaps.
-    monkeypatch.setattr("deeptutor.capabilities.setup.binding.setup_gaps", lambda: ())
+    monkeypatch.setattr("wenjin.capabilities.setup.binding.setup_gaps", lambda: ())
 
     def fake_entry_points(*, group: str):
         return [_ep("demo_loop", lambda: _DemoLoop)]
@@ -236,7 +236,7 @@ def test_active_loop_capabilities_includes_external(monkeypatch) -> None:
 
 
 def test_capability_tool_owners_includes_external(monkeypatch) -> None:
-    from deeptutor.capabilities import registry
+    from wenjin.capabilities import registry
 
     def fake_entry_points(*, group: str):
         return [_ep("demo_loop", lambda: _DemoLoop)]

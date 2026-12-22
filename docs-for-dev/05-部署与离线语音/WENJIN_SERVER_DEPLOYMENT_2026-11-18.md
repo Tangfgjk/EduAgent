@@ -28,7 +28,7 @@ npm run build
 cd ..
 ```
 
-前端构建脚本会准备standalone所需的静态文件。保留源码安装的web/node_modules和web/scripts/render-slide-formula.mjs，后端公式渲染依赖它们。不要直接用上游DeepTutor镜像代替此分支，现有通用Dockerfile没有完整纳入本次新增服务及公式脚本。
+前端构建脚本会准备standalone所需的静态文件。保留源码安装的web/node_modules和web/scripts/render-slide-formula.mjs，后端公式渲染依赖它们。不要直接用上游Wenjin镜像代替此分支，现有通用Dockerfile没有完整纳入本次新增服务及公式脚本。
 
 ## 2. 一致性迁移本地数据
 
@@ -62,7 +62,7 @@ systemctl daemon-reload
 systemctl enable --now wenjin-backend wenjin-frontend
 ```
 
-HTTP校内预验收时AUTH_COOKIE_SECURE=false；公网HTTPS启用前必须改为true并重启两个应用服务，保持AUTH_ENABLED、NEXT_PUBLIC_AUTH_ENABLED、DEEPTUTOR_AUTH_ENABLED为true。CORS_ORIGINS只填写实际批准的HTTPS来源；备用域名未批准时不加入。前端DEEPTUTOR_API_BASE_URL继续使用127.0.0.1:8001，不改成公网域名。根目录.env不会自动代替这些配置。
+HTTP校内预验收时AUTH_COOKIE_SECURE=false；公网HTTPS启用前必须改为true并重启两个应用服务，保持AUTH_ENABLED、NEXT_PUBLIC_AUTH_ENABLED、WENJIN_AUTH_ENABLED为true。CORS_ORIGINS只填写实际批准的HTTPS来源；备用域名未批准时不加入。前端WENJIN_API_BASE_URL继续使用127.0.0.1:8001，不改成公网域名。根目录.env不会自动代替这些配置。
 
 systemd服务以wenjin用户运行，数据库与应用日志独立。生产launcher固定绑定回环地址，默认单后端worker；先验证并发与资源占用再扩展。
 

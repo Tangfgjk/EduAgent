@@ -38,7 +38,7 @@ it('hands the turn to a partner or an agent, and takes it back', () => {
   fireEvent.click(screen.getByRole('option', { name: /Claude Code/ }))
   expect(onChange).toHaveBeenLastCalledWith('subagent:Claude Code')
   fireEvent.click(screen.getByRole('button', { name: /Preferences/ }))
-  fireEvent.click(screen.getByRole('option', { name: /composer\.tray\.deeptutor/ }))
+  fireEvent.click(screen.getByRole('option', { name: /composer\.tray\.wenjin/ }))
   expect(onChange).toHaveBeenLastCalledWith(null)
 })
 

@@ -3,7 +3,7 @@
 from _pytest.monkeypatch import MonkeyPatch
 import pytest
 
-from deeptutor.services.llm import telemetry
+from wenjin.services.llm import telemetry
 
 
 class _FakeLogger:

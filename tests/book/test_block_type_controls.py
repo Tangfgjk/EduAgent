@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from deeptutor.api.routers import book as book_router
-from deeptutor.book.agents import page_planner
-from deeptutor.book.agents.page_planner import SectionArchitect
-from deeptutor.book.compiler import BookCompiler
-from deeptutor.book.models import BlockType, Book, Chapter, ContentType, Page
+from wenjin.api.routers import book as book_router
+from wenjin.book.agents import page_planner
+from wenjin.book.agents.page_planner import SectionArchitect
+from wenjin.book.compiler import BookCompiler
+from wenjin.book.models import BlockType, Book, Chapter, ContentType, Page
 
 
 def _chapter() -> Chapter:

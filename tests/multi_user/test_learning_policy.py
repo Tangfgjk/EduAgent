@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from deeptutor.multi_user.grants import normalize_grant, save_grant, validate_grant
-from deeptutor.multi_user.identity import set_preset
-from deeptutor.multi_user.learning_access import (
+from wenjin.multi_user.grants import normalize_grant, save_grant, validate_grant
+from wenjin.multi_user.identity import set_preset
+from wenjin.multi_user.learning_access import (
     allowed_reading_extensions,
     apply_learning_policy,
     assert_learning_material,

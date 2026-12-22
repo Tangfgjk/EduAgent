@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from deeptutor.services.memory.snapshot import adapters
+from wenjin.services.memory.snapshot import adapters
 
 
 class _FakePathService:
@@ -40,7 +40,7 @@ def _write_session(sessions_dir: Path, key: str, turns: list[tuple[str, str]]) -
 def partner_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Make ``tmp_path`` the admin root and route both path services there."""
     monkeypatch.setattr(adapters, "get_path_service", lambda: _FakePathService(tmp_path))
-    import deeptutor.multi_user.paths as mu_paths
+    import wenjin.multi_user.paths as mu_paths
 
     monkeypatch.setattr(mu_paths, "get_admin_path_service", lambda: _FakePathService(tmp_path))
     return tmp_path
@@ -119,7 +119,7 @@ def test_non_admin_scope_sees_no_partners(tmp_path: Path, monkeypatch: pytest.Mo
     _write_session(pdir / "sessions", "web:s", [("user", "q"), ("assistant", "a")])
 
     monkeypatch.setattr(adapters, "get_path_service", lambda: _FakePathService(user_root))
-    import deeptutor.multi_user.paths as mu_paths
+    import wenjin.multi_user.paths as mu_paths
 
     monkeypatch.setattr(mu_paths, "get_admin_path_service", lambda: _FakePathService(admin_root))
 
@@ -129,8 +129,8 @@ def test_non_admin_scope_sees_no_partners(tmp_path: Path, monkeypatch: pytest.Mo
 def test_non_admin_sees_only_assigned_private_partner_sessions(
     partner_tree: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from deeptutor.multi_user.models import CurrentUser, UserScope
-    from deeptutor.multi_user.paths import user_context
+    from wenjin.multi_user.models import CurrentUser, UserScope
+    from wenjin.multi_user.paths import user_context
 
     pdir = partner_tree / "partners" / "bot1"
     pdir.mkdir(parents=True)
@@ -138,7 +138,7 @@ def test_non_admin_sees_only_assigned_private_partner_sessions(
     _write_session(pdir / "users" / "u1" / "sessions", "mine", [("user", "my chat")])
     _write_session(pdir / "users" / "u2" / "sessions", "theirs", [("user", "their chat")])
 
-    import deeptutor.multi_user.partner_access as partner_access
+    import wenjin.multi_user.partner_access as partner_access
 
     monkeypatch.setattr(
         partner_access,
@@ -205,7 +205,7 @@ def _warn_records(caplog: pytest.LogCaptureFixture) -> list[str]:
         rec.getMessage()
         for rec in caplog.records
         if rec.levelno == logging.WARNING
-        and rec.name == "deeptutor.services.memory.snapshot.adapters"
+        and rec.name == "wenjin.services.memory.snapshot.adapters"
     ]
 
 
