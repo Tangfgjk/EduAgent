@@ -1,10 +1,18 @@
-"""Single-process OAuth grants for the Wenjin MCP gateway. No persistent credentials."""
+"""OAuth grants for the Wenjin MCP gateway, with optional SQLite persistence."""
 
 from __future__ import annotations
 
+import base64
 from dataclasses import dataclass, field
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
 import re
 import secrets
+import sqlite3
+import stat
 import time
 from urllib.parse import urlsplit
 
@@ -25,6 +33,76 @@ WRITE = "wenjin.write"
 SCOPES = [READ, WRITE]
 ACCESS_SECONDS = 900
 GRANT_SECONDS = 8 * 3600
+CLIENT_SECONDS = 86400
+
+
+def _token_hash(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+class _SecretBox:
+    """Encrypt-then-MAC session wrapper using stdlib HMAC-SHA256 CTR."""
+
+    def __init__(self, master_key: bytes):
+        self._enc = hmac.new(master_key, b"wenjin-mcp-oauth:enc:v1", hashlib.sha256).digest()
+        self._mac = hmac.new(master_key, b"wenjin-mcp-oauth:mac:v1", hashlib.sha256).digest()
+
+    def _keystream(self, nonce: bytes, length: int) -> bytes:
+        blocks = []
+        counter = 0
+        while counter * 32 < length:
+            blocks.append(
+                hmac.new(
+                    self._enc, nonce + counter.to_bytes(4, "big"), hashlib.sha256
+                ).digest()
+            )
+            counter += 1
+        return b"".join(blocks)[:length]
+
+    def seal(self, plaintext: str) -> str:
+        raw = plaintext.encode("utf-8")
+        nonce = secrets.token_bytes(16)
+        stream = self._keystream(nonce, len(raw))
+        ciphertext = bytes(a ^ b for a, b in zip(raw, stream, strict=True))
+        tag = hmac.new(self._mac, b"v1" + nonce + ciphertext, hashlib.sha256).digest()
+        return "v1:" + base64.urlsafe_b64encode(nonce + ciphertext + tag).decode("ascii")
+
+    def open(self, token: str) -> str | None:
+        if not token.startswith("v1:"):
+            return None
+        try:
+            blob = base64.urlsafe_b64decode(token[3:].encode("ascii"))
+        except Exception:
+            return None
+        if len(blob) < 48:
+            return None
+        nonce, ciphertext, tag = blob[:16], blob[16:-32], blob[-32:]
+        expected = hmac.new(self._mac, b"v1" + nonce + ciphertext, hashlib.sha256).digest()
+        if not hmac.compare_digest(expected, tag):
+            return None
+        stream = self._keystream(nonce, len(ciphertext))
+        try:
+            return bytes(a ^ b for a, b in zip(ciphertext, stream, strict=True)).decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+
+
+def _load_or_create_key(db_path: Path, state_key: str | None) -> bytes:
+    if state_key:
+        return hashlib.sha256(state_key.encode("utf-8")).digest()
+    key_file = db_path.with_suffix(db_path.suffix + ".key")
+    if key_file.exists():
+        raw = key_file.read_bytes()
+        if len(raw) == 32:
+            return raw
+    key = secrets.token_bytes(32)
+    key_file.parent.mkdir(parents=True, exist_ok=True)
+    key_file.write_bytes(key)
+    try:
+        os.chmod(key_file, stat.S_IRUSR | stat.S_IWUSR)
+    except OSError:
+        pass
+    return key
 
 
 @dataclass
@@ -39,25 +117,249 @@ class Approval:
 
 @dataclass
 class Grant:
+    grant_id: str
+    client_name: str
+    created_at: int
     access: AccessToken
     refresh: RefreshToken
     session: str = field(repr=False)
 
 
-class Grants:
-    """One event loop. Consume codes and rotate pairs without an intervening await."""
+class _GrantStore:
+    """SQLite persistence for registered OAuth clients and active grants."""
 
-    def __init__(self, issuer: str, callbacks: set[str], *, workbuddy=False, loopback=False):
+    def __init__(self, path: Path, state_key: str | None = None):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(self.path.parent, stat.S_IRWXU)
+        except OSError:
+            pass
+        self._box = _SecretBox(_load_or_create_key(self.path, state_key))
+        self._init_schema()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.path, timeout=5)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=5000")
+        return conn
+
+    def _init_schema(self) -> None:
+        with self._connect() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS oauth_clients (
+                    client_id TEXT PRIMARY KEY,
+                    issued_at REAL NOT NULL,
+                    body TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS oauth_grants (
+                    grant_id TEXT PRIMARY KEY,
+                    client_id TEXT NOT NULL,
+                    client_name TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    scopes TEXT NOT NULL,
+                    resource TEXT NOT NULL,
+                    access_hash TEXT UNIQUE NOT NULL,
+                    access_expires_at INTEGER NOT NULL,
+                    refresh_hash TEXT UNIQUE NOT NULL,
+                    refresh_expires_at INTEGER NOT NULL,
+                    created_at INTEGER NOT NULL,
+                    session_enc TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_oauth_grants_subject
+                    ON oauth_grants(subject);
+                CREATE INDEX IF NOT EXISTS idx_oauth_grants_refresh_exp
+                    ON oauth_grants(refresh_expires_at);
+                """
+            )
+        try:
+            os.chmod(self.path, stat.S_IRUSR | stat.S_IWUSR)
+        except OSError:
+            pass
+
+    def save_client(self, client: OAuthClientInformationFull) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO oauth_clients (client_id, issued_at, body) VALUES (?, ?, ?)",
+                (
+                    client.client_id,
+                    float(client.client_id_issued_at or time.time()),
+                    client.model_dump_json(),
+                ),
+            )
+
+    def load_client(self, client_id: str, now: float) -> OAuthClientInformationFull | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT issued_at, body FROM oauth_clients WHERE client_id = ?",
+                (client_id,),
+            ).fetchone()
+            if not row or row["issued_at"] + CLIENT_SECONDS <= now:
+                return None
+            return OAuthClientInformationFull.model_validate_json(row["body"])
+
+    def count_clients(self, now: float) -> int:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS n FROM oauth_clients WHERE issued_at + ? > ?",
+                (CLIENT_SECONDS, now),
+            ).fetchone()
+            return int(row["n"])
+
+    def save_grant(self, grant: Grant) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO oauth_grants (
+                    grant_id, client_id, client_name, subject, scopes, resource,
+                    access_hash, access_expires_at, refresh_hash, refresh_expires_at,
+                    created_at, session_enc
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    grant.grant_id,
+                    grant.access.client_id,
+                    grant.client_name,
+                    grant.access.subject,
+                    json.dumps(grant.access.scopes),
+                    grant.access.resource or "",
+                    _token_hash(grant.access.token),
+                    int(grant.access.expires_at or 0),
+                    _token_hash(grant.refresh.token),
+                    int(grant.refresh.expires_at or 0),
+                    grant.created_at,
+                    self._box.seal(grant.session),
+                ),
+            )
+
+    def _hydrate(self, row: sqlite3.Row, *, access_token: str = "", refresh_token: str = "") -> Grant | None:
+        session = self._box.open(row["session_enc"])
+        if session is None:
+            return None
+        scopes = json.loads(row["scopes"])
+        details = dict(
+            client_id=row["client_id"],
+            subject=row["subject"],
+            scopes=scopes,
+            resource=row["resource"],
+        )
+        access = AccessToken(
+            token=access_token or row["access_hash"],
+            expires_at=int(row["access_expires_at"]),
+            **details,
+        )
+        refresh = RefreshToken(
+            token=refresh_token or row["refresh_hash"],
+            expires_at=int(row["refresh_expires_at"]),
+            **details,
+        )
+        return Grant(
+            grant_id=row["grant_id"],
+            client_name=row["client_name"],
+            created_at=int(row["created_at"]),
+            access=access,
+            refresh=refresh,
+            session=session,
+        )
+
+    def find_by_access(self, token: str) -> Grant | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM oauth_grants WHERE access_hash = ?", (_token_hash(token),)
+            ).fetchone()
+            return self._hydrate(row, access_token=token) if row else None
+
+    def find_by_refresh(self, token: str) -> Grant | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM oauth_grants WHERE refresh_hash = ?", (_token_hash(token),)
+            ).fetchone()
+            return self._hydrate(row, refresh_token=token) if row else None
+
+    def count_grants(self, now: float) -> int:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS n FROM oauth_grants WHERE refresh_expires_at > ?", (now,)
+            ).fetchone()
+            return int(row["n"])
+
+    def delete_grant(self, grant_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM oauth_grants WHERE grant_id = ?", (grant_id,))
+            return cur.rowcount > 0
+
+    def delete_grant_for_subject(self, subject: str, grant_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM oauth_grants WHERE grant_id = ? AND subject = ?",
+                (grant_id, subject),
+            )
+            return cur.rowcount > 0
+
+    def delete_all_for_subject(self, subject: str) -> int:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM oauth_grants WHERE subject = ?", (subject,))
+            return cur.rowcount
+
+    def list_for_subject(self, subject: str, now: float) -> list[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT grant_id, client_id, client_name, scopes, created_at, refresh_expires_at
+                FROM oauth_grants
+                WHERE subject = ? AND refresh_expires_at > ?
+                ORDER BY created_at DESC
+                """,
+                (subject, now),
+            ).fetchall()
+            return [
+                {
+                    "grant_id": r["grant_id"],
+                    "client_id": r["client_id"],
+                    "client_name": r["client_name"],
+                    "scopes": json.loads(r["scopes"]),
+                    "created_at": int(r["created_at"]),
+                    "expires_at": int(r["refresh_expires_at"]),
+                }
+                for r in rows
+            ]
+
+    def expire(self, now: float) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM oauth_grants WHERE refresh_expires_at <= ?", (now,))
+            conn.execute("DELETE FROM oauth_clients WHERE issued_at + ? <= ?", (CLIENT_SECONDS, now))
+
+
+class Grants:
+    """OAuth state manager. Supports in-memory mode or persistent SQLite backing."""
+
+    def __init__(
+        self,
+        issuer: str,
+        callbacks: set[str],
+        *,
+        workbuddy: bool = False,
+        loopback: bool = False,
+        state_db: Path | str | None = None,
+        state_key: str | None = None,
+    ):
         self.issuer = issuer
         self.resource = issuer + "/mcp"
         self.callbacks = callbacks
         self.workbuddy = workbuddy
         self.loopback = loopback or urlsplit(issuer).scheme == "http"
+        self._store = _GrantStore(Path(state_db), state_key=state_key) if state_db else None
         self.clients: dict[str, OAuthClientInformationFull] = {}
         self.pending: dict[str, Approval] = {}
         self.codes: dict[str, tuple[AuthorizationCode, str]] = {}
         self.access: dict[str, Grant] = {}
         self.refresh: dict[str, Grant] = {}
+
+    @property
+    def persistent(self) -> bool:
+        return self._store is not None
 
     def allowed_callback(self, uri, name):
         parsed = urlsplit(uri)
@@ -96,10 +398,20 @@ class Grants:
                 del self.codes[key]
         for grant in list(self.refresh.values()):
             if grant.refresh.expires_at <= now:
-                self.drop(grant)
+                self._evict_memory(grant)
         for key, client in list(self.clients.items()):
-            if client.client_id_issued_at + 86400 <= now:
+            if (client.client_id_issued_at or 0) + CLIENT_SECONDS <= now:
                 del self.clients[key]
+        if self._store:
+            self._store.expire(now)
+
+    def _evict_memory(self, grant: Grant) -> None:
+        for k, g in list(self.access.items()):
+            if g.grant_id == grant.grant_id:
+                del self.access[k]
+        for k, g in list(self.refresh.items()):
+            if g.grant_id == grant.grant_id:
+                del self.refresh[k]
 
     async def register_client(self, client_info):
         self.expire()
@@ -114,13 +426,24 @@ class Grants:
             for uri in client_info.redirect_uris
         ):
             raise RegistrationError("invalid_redirect_uri", "Use an approved callback URI")
-        if len(self.clients) >= 1024:
+        count = self._store.count_clients(time.time()) if self._store else len(self.clients)
+        if count >= 1024:
             raise RegistrationError("invalid_client_metadata", "Registration limit reached")
         self.clients[client_info.client_id] = client_info
+        if self._store:
+            self._store.save_client(client_info)
 
     async def get_client(self, client_id):
         self.expire()
-        return self.clients.get(client_id)
+        client = self.clients.get(client_id)
+        if client is not None:
+            return client
+        if self._store:
+            client = self._store.load_client(client_id, time.time())
+            if client is not None:
+                self.clients[client_id] = client
+            return client
+        return None
 
     async def authorize(self, client, params):
         scopes = params.scopes if params.scopes is not None else [READ]
@@ -173,7 +496,8 @@ class Grants:
 
     def issue(self, client, subject, scopes, session, deadline):
         now = int(time.time())
-        if deadline <= now or READ not in scopes or len(self.refresh) >= 2048:
+        count = self._store.count_grants(now) if self._store else len(self.refresh)
+        if deadline <= now or READ not in scopes or count >= 2048:
             raise TokenError("invalid_grant", "Reauthorize the connection")
         details = dict(
             client_id=client.client_id, subject=subject, scopes=scopes, resource=self.resource
@@ -184,8 +508,17 @@ class Grants:
             **details,
         )
         refresh = RefreshToken(token=secrets.token_urlsafe(32), expires_at=deadline, **details)
-        grant = Grant(access, refresh, session)
+        grant = Grant(
+            grant_id="grant_" + secrets.token_urlsafe(12),
+            client_name=(client.client_name or "未命名客户端")[:120],
+            created_at=now,
+            access=access,
+            refresh=refresh,
+            session=session,
+        )
         self.access[access.token] = self.refresh[refresh.token] = grant
+        if self._store:
+            self._store.save_grant(grant)
         return OAuthToken(
             access_token=access.token,
             expires_in=access.expires_at - now,
@@ -209,14 +542,29 @@ class Grants:
             int(time.time()) + GRANT_SECONDS,
         )
 
-    async def load_access_token(self, token):
+    def lookup_access(self, token: str) -> Grant | None:
         grant = self.access.get(token)
+        if grant is None and self._store:
+            grant = self._store.find_by_access(token)
+        return grant
+
+    def lookup_refresh(self, token: str) -> Grant | None:
+        grant = self.refresh.get(token)
+        if grant is None and self._store:
+            grant = self._store.find_by_refresh(token)
+        return grant
+
+    def lookup_token(self, token: str) -> Grant | None:
+        return self.lookup_access(token) or self.lookup_refresh(token)
+
+    async def load_access_token(self, token):
+        grant = self.lookup_access(token)
         if grant and grant.access.expires_at > time.time():
             return grant.access
         return None
 
     async def load_refresh_token(self, client, refresh_token):
-        grant = self.refresh.get(refresh_token)
+        grant = self.lookup_refresh(refresh_token)
         if (
             grant
             and grant.refresh.client_id == client.client_id
@@ -225,13 +573,14 @@ class Grants:
             return grant.refresh
         return None
 
-    def drop(self, grant):
-        self.access.pop(grant.access.token, None)
-        self.refresh.pop(grant.refresh.token, None)
+    def drop(self, grant: Grant):
+        self._evict_memory(grant)
+        if self._store:
+            self._store.delete_grant(grant.grant_id)
 
     async def exchange_refresh_token(self, client, refresh_token, scopes):
-        grant = self.refresh.get(refresh_token.token)
-        if not grant or grant.refresh is not refresh_token:
+        grant = self.lookup_refresh(refresh_token.token)
+        if not grant or grant.refresh.token != refresh_token.token:
             raise TokenError("invalid_grant", "Refresh token already used")
         if READ not in scopes or not set(scopes).issubset(refresh_token.scopes):
             raise TokenError("invalid_scope", "Scope exceeds the original authorization")
@@ -241,6 +590,45 @@ class Grants:
         )
 
     async def revoke_token(self, token):
-        grant = self.refresh.get(token.token) or self.access.get(token.token)
+        grant = self.lookup_token(token.token)
         if grant:
             self.drop(grant)
+
+    def list_grants_for_subject(self, subject: str) -> list[dict]:
+        self.expire()
+        now = time.time()
+        if self._store:
+            return self._store.list_for_subject(subject, now)
+        seen = {}
+        for grant in self.refresh.values():
+            if grant.access.subject == subject and grant.refresh.expires_at > now:
+                seen[grant.grant_id] = {
+                    "grant_id": grant.grant_id,
+                    "client_id": grant.access.client_id,
+                    "client_name": grant.client_name,
+                    "scopes": list(grant.access.scopes),
+                    "created_at": grant.created_at,
+                    "expires_at": int(grant.refresh.expires_at),
+                }
+        return sorted(seen.values(), key=lambda item: item["created_at"], reverse=True)
+
+    def revoke_grant_for_subject(self, subject: str, grant_id: str) -> bool:
+        removed = False
+        for grant in list(self.refresh.values()):
+            if grant.grant_id == grant_id and grant.access.subject == subject:
+                self._evict_memory(grant)
+                removed = True
+        if self._store:
+            removed = self._store.delete_grant_for_subject(subject, grant_id) or removed
+        return removed
+
+    def revoke_all_for_subject(self, subject: str) -> int:
+        count = 0
+        for grant in list(self.refresh.values()):
+            if grant.access.subject == subject:
+                self._evict_memory(grant)
+                count += 1
+        if self._store:
+            db_count = self._store.delete_all_for_subject(subject)
+            count = max(count, db_count)
+        return count

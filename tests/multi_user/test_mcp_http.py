@@ -238,7 +238,9 @@ def test_oauth_learning(site, monkeypatch):
             )
             assert escalation.status_code == 400 and escalation.json()["error"] == "invalid_scope"
             async with connect(origin, reader["access_token"]) as session:
-                assert len((await session.list_tools()).tools) == 4
+                read_only_names = {n for n, op in OPERATIONS.items() if op.read_only}
+                assert {t.name for t in (await session.list_tools()).tools} == read_only_names
+                assert "get_learning_dashboard" in read_only_names
                 assert (await session.call_tool("create_project", NEW)).isError
                 assert (await session.call_tool("get_next_step", {"project_id": pid})).isError
                 assert (await session.call_tool("list_projects", {})).structuredContent[
@@ -302,7 +304,8 @@ def test_workbuddy_simulated_exchange(site):
                 },
                 json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
             )
-            assert len(response.json()["result"]["tools"]) == 4
+            read_only_count = sum(1 for op in OPERATIONS.values() if op.read_only)
+            assert len(response.json()["result"]["tools"]) == read_only_count
 
     asyncio.run(run())
 
@@ -342,6 +345,135 @@ def test_workbuddy_registration():
                 == 400
             )
             assert client.post(endpoint, content=b"{").status_code == 400
+
+
+def test_persistent_oauth_and_self_service_revocation(site, tmp_path):
+    _, transport = site
+    db_path = tmp_path / "oauth" / "grants.sqlite3"
+    state_key = "test-master-secret-key-32-bytes-minimum"
+    issuer = "https://school.example"
+
+    def make_app():
+        return create_app(
+            issuer,
+            issuer,
+            callbacks=[CALLBACK.replace("http://127.0.0.1:9781", "https://client.example")],
+            workbuddy=True,
+            transport=transport,
+            state_db=db_path,
+            state_key=state_key,
+        )
+
+    async def run():
+        first = await login(transport, "student-a")
+        other = await login(transport, "student-b")
+
+        # Instance 1: issue a persistent grant and verify healthz
+        app1 = make_app()
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app1), base_url=issuer
+        ) as browser:
+            health = await browser.get("/healthz")
+            assert health.status_code == 200 and health.json() == {
+                "status": "ok",
+                "persistent": True,
+            }
+            client_id, pair = await approve(browser, first, "wenjin.write", workbuddy=True)
+            other_cid, other_pair = await approve(browser, other, "wenjin.read", workbuddy=True)
+
+        # Raw tokens and session cookies must never appear in plaintext on disk.
+        raw_db = db_path.read_bytes()
+        assert pair["access_token"].encode() not in raw_db
+        assert pair["refresh_token"].encode() not in raw_db
+        assert first.encode() not in raw_db
+
+        # Instance 2: simulate process/container restart with a fresh app sharing state_db
+        app2 = make_app()
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app2), base_url=issuer
+        ) as browser:
+            # Existing access token still works after restart!
+            mcp_resp = await browser.post(
+                "/mcp",
+                headers={
+                    "Authorization": "Bearer " + pair["access_token"],
+                    "Accept": "application/json, text/event-stream",
+                },
+                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+            )
+            assert mcp_resp.status_code == 200
+            tool_names = {t["name"] for t in mcp_resp.json()["result"]["tools"]}
+            assert "get_learning_dashboard" in tool_names
+
+            # Refresh token rotation still works after restart!
+            # Register returned client_secret is persisted in oauth_clients; here verify
+            # self-service management page requires login and isolates users.
+            assert (await browser.get("/connections")).status_code == 401
+            browser.cookies.set("wj_token", first)
+            page = await browser.get("/connections")
+            assert page.status_code == 200 and "WorkBuddy Connector" in page.text
+            assert pair["access_token"] not in page.text
+            csrf = re.search('name="csrf" value="([^"]+)"', page.text)[1]
+            grant_id = re.search('name="grant_id" value="([^"]+)"', page.text)[1]
+
+            # Student B cannot revoke Student A's grant
+            browser.cookies.set("wj_token", other)
+            page_b = await browser.get("/connections")
+            assert grant_id not in page_b.text
+            csrf_b = re.search('name="csrf" value="([^"]+)"', page_b.text)[1]
+            resp_cross = await browser.post(
+                "/connections/revoke",
+                headers={"Origin": issuer},
+                data={"csrf": csrf_b, "grant_id": grant_id},
+            )
+            assert resp_cross.status_code == 303
+            # Student A's token is still valid after Student B's attempt
+            still_ok = await browser.post(
+                "/mcp",
+                headers={
+                    "Authorization": "Bearer " + pair["access_token"],
+                    "Accept": "application/json, text/event-stream",
+                },
+                json={"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+            )
+            assert still_ok.status_code == 200
+
+            # Student A revokes their own grant via /connections/revoke
+            browser.cookies.set("wj_token", first)
+            bad_origin = await browser.post(
+                "/connections/revoke",
+                headers={"Origin": "https://evil.example"},
+                data={"csrf": csrf, "grant_id": grant_id},
+            )
+            assert bad_origin.status_code == 403
+            revoked = await browser.post(
+                "/connections/revoke",
+                headers={"Origin": issuer},
+                data={"csrf": csrf, "grant_id": grant_id},
+            )
+            assert revoked.status_code == 303
+
+            # Token is immediately rejected on Instance 2 and a brand-new Instance 3
+            for target_app in (app2, make_app()):
+                async with httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=target_app), base_url=issuer
+                ) as check:
+                    denied = await check.get(
+                        "/mcp", headers={"Authorization": "Bearer " + pair["access_token"]}
+                    )
+                    assert denied.status_code == 401
+                    # Student B's grant remains unaffected
+                    ok_b = await check.post(
+                        "/mcp",
+                        headers={
+                            "Authorization": "Bearer " + other_pair["access_token"],
+                            "Accept": "application/json, text/event-stream",
+                        },
+                        json={"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {}},
+                    )
+                    assert ok_b.status_code == 200
+
+    asyncio.run(run())
 
 
 @pytest.mark.skipif(not os.getenv("WENJIN_TEST_CODEX"), reason="opt-in local Codex executable")

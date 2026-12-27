@@ -36,6 +36,35 @@ services:
     mem_limit: 2300m
     restart: unless-stopped
     logging: *logging
+  mcp-gateway:
+    profiles: ["mcp"]
+    image: guiziwenjin:20261123
+    env_file: /etc/guiziwenjin/mcp.env
+    environment:
+      WENJIN_MCP_HOST: "0.0.0.0"
+      WENJIN_MCP_PORT: "8791"
+      WENJIN_MCP_API: "http://app:8001"
+      WENJIN_MCP_STATE_DB: "/opt/guiziwenjin/data/system/mcp-oauth/grants.sqlite3"
+    command: ["python", "-m", "wenjin.mcp_http"]
+    volumes:
+      - /opt/guiziwenjin/data/system/mcp-oauth:/opt/guiziwenjin/data/system/mcp-oauth
+    ports: ["127.0.0.1:8791:8791"]
+    depends_on:
+      app: {condition: service_started}
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8791/healthz', timeout=2)\""]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *logging
 networks:
   private: {internal: true}
   internet: {}
