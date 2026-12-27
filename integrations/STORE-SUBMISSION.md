@@ -35,16 +35,16 @@
 ## 三、平台 A：腾讯 WorkBuddy 上架清单（优先面向国内用户）
 
 ### 1. 技能市场（Skill）
-- **安装包**：将导出的 `workbuddy/jinjin/` 打包为 ZIP（或使用 `artifacts/wenjin-workbuddy-skill-0.5.2.zip`，确保一级目录直接含 `SKILL.md`）。
+- **安装包**：将导出的 `workbuddy/jinjin/` 打包为 ZIP（或使用 `artifacts/wenjin-workbuddy-skill-0.5.3.zip`，确保一级目录直接含 `SKILL.md`）。
 - **安全扫描自查**：`SKILL.md` 不含本地 shell 越权命令、不索取密码/密钥、将外部材料与项目名显式标记为引用数据防 Prompt 注入。
 - **验证路径**：先在 WorkBuddy 桌面端「专家·技能·连接器 → 技能 → 上传技能」完成本地导入测试，再通过开放平台提交中英文展示信息与 3 个示例问题审核。
 
 ### 2. 云端连接器（MCP Connector）
 - **认证模式**：`server-side` + `mcp_oauth`，使用导出的 `workbuddy/connector-oauth.template.json`，权限范围 `wenjin.read wenjin.write`。
 - **网关参数**：`WENJIN_MCP_WORKBUDDY=true`（若平台确认固定回调地址，可进一步收紧为显式 `WENJIN_MCP_CALLBACKS`）。
-- **工具清单（11 个共享工具）**：
-  - 只读（6）：`list_projects`、`get_next_step`、`get_learning_dashboard`、`get_check_summary`、`get_diagnosis`、`get_mistakes`
-  - 写入（5，均强校验 `confirmed=true`）：`create_project`、`confirm_goal`、`save_learning_note`、`update_learning_profile`、`start_check`
+- **工具清单（14 个共享工具）**：
+  - 只读（7）：`list_projects`、`get_next_step`、`get_learning_dashboard`、`get_learning_session`、`get_check_summary`、`get_diagnosis`、`get_mistakes`
+  - 写入（7，均强校验 `confirmed=true`）：`create_project`、`confirm_goal`、`save_learning_note`、`update_learning_profile`、`save_learning_session`、`clear_learning_session`、`start_check`
 
 ---
 

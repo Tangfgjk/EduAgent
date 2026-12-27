@@ -2454,6 +2454,7 @@ class LearningService:
             progress.review_queue = []
             progress.check_cycles = {}
             progress.check_intent = {}
+            progress.companion_sessions = {}
             progress.learner_mastery_overrides = {}
             progress.deferred_objectives = {}
             progress.explained_objectives = {}

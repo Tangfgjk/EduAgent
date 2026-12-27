@@ -56,6 +56,9 @@ def test_distributions(tmp_path):
     assert "get_learning_dashboard" in bodies[0]
     assert "get_mistakes" in bodies[0]
     assert "update_learning_profile" in bodies[0]
+    assert "get_learning_session" in bodies[0]
+    assert "save_learning_session" in bodies[0]
+    assert "clear_learning_session" in bodies[0]
     assert "list_mcp_resources" in bodies[0]
     assert "不要要求学习者说出 MCP" in bodies[0]
 

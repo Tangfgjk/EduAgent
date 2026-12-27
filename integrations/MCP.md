@@ -1,4 +1,4 @@
-# Wenjin MCP Server 0.5.2
+# Wenjin MCP Server 0.5.3
 
 希望试用者免装 Python 和后端时，请先看[远程 MCP 与网页授权](MCP-HTTP.md)。以下为本地 stdio 方案。
 
@@ -44,7 +44,10 @@ codex mcp get wenjin
 | open_learning_session | 本地 stdio 写权限工具。明确同意后传 project_id、confirmed=true，返回可核查和回写的单项目工作台入口，10 分钟内限首次打开。本人在页面登记和提交，不要预先调用 start_check |
 | create_project | 创建一个含 1 至 7 个知识点的项目。建项目与确认目标分别执行 |
 | get_next_step | 目标、版本、学习建议、待答状态、复习及最后一条学习者自述 |
-| get_learning_dashboard | 通过项目 ID 读取自适应路径、画像摘要、待复习与接续标记，不返回答卷 |
+| get_learning_dashboard | 通过项目 ID 读取自适应路径、画像摘要、待复习、错题计数与跨端接续数，不返回答卷 |
+| get_learning_session | 查询并恢复上次跨端陪学/我教 AI 的教学断点（含焦点问题、提示次数、未解疑问与下一步）；有待答题时自动拦截 |
+| save_learning_session | 经明确确认按 revision 保存当前跨端教学断点（本地与云端均支持），绝不计入成绩或掌握度 |
+| clear_learning_session | 经明确确认按 revision 清理指定知识点或全部教学断点（不删除正式成绩或学习画像） |
 | get_mistakes | 查询错题、已交作答和反馈，有未完成核查时暂停返回明细 |
 | update_learning_profile | 携带最新 revision 更新已确认的画像，不计成绩 |
 | confirm_goal | 按最新 revision 确认理解、应用或迁移目标 |
@@ -53,7 +56,20 @@ codex mcp get wenjin
 | get_diagnosis | V25 的 BKT 样本、估计、近期表现及支持信息。没有样本时不推断掌握 |
 | start_check | 开启或恢复一轮核查，保留未完成题目，不接受分数或答卷 |
 
-五个共享写操作和本地 open_learning_session 均要求 confirmed 为布尔值 true。该字段是客户端声明，无法单独证明学习者本人操作。请保留客户端的写入审批。创建、目标和学习记录的 request_id 使用 8 至 100 位字母、数字、下划线或连字符，重试时沿用。目标和笔记遇到版本冲突后先重新读项目，再让学习者核实。学习记录与目标文字会发给当前宿主，避免记录个人敏感信息。
+七个共享写操作和本地 open_learning_session 均要求 confirmed 为布尔值 true。该字段是客户端声明，无法单独证明学习者本人操作。请保留客户端的写入审批。创建、目标、学习记录和跨端教学接续的 request_id 使用 8 至 100 位字母、数字、下划线或连字符，重试时沿用。目标和笔记遇到版本冲突后先重新读项目，再让学习者核实。学习记录与目标文字会发给当前宿主，避免记录个人敏感信息。
+
+## 个人学习记录导出与本地迁移至云端
+
+支持显式导出或迁移单个本地项目（默认干跑预览，传 `--confirm` 才写入；绝不自动合并，也不把本地成绩伪造为云端掌握度）：
+
+```powershell
+# 导出为 Markdown 个人学习档案（或 --format json）
+.venv/Scripts/python.exe -m wenjin.learning.companion_migration export --project-id <项目ID> --format markdown --output study-export.md
+
+# 预览将本机项目迁移到已登录的问津云端账号（加 --confirm 正式执行，幂等防重复）
+$env:WENJIN_MCP_TOKEN = '<你的登录令牌>'
+.venv/Scripts/python.exe -m wenjin.learning.companion_migration migrate --project-id <项目ID> --target-api https://<域名>
+```
 
 正式判分由 V25 原有答题流程完成。聊天回复不会生成正式作答证据。纯本地模式支持在[工作台](WORKSPACE.md)提交受支持的核查题，Web 账号模式通过 check_url 在问津网页提交。项目、反思和目标等数据不会在两种模式间自动合并。
 

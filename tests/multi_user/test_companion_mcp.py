@@ -68,6 +68,7 @@ def test_stdio_two_clients(tmp_path):
                 "list_projects",
                 "get_next_step",
                 "get_learning_dashboard",
+                "get_learning_session",
                 "get_mistakes",
                 "get_diagnosis",
                 "get_check_summary",
@@ -179,6 +180,52 @@ def test_stdio_two_clients(tmp_path):
             assert prof["profile"]["preferences"] == "先给生活例子再追问步骤"
             dash_after = await call(b, "get_learning_dashboard", project_id=pid)
             assert dash_after["profile"]["preferences"] == "先给生活例子再追问步骤"
+            assert dash_after["space_label"] and dash_after["active_sessions_count"] == 0
+            obj0 = dash_after["objectives"][0]["objective_id"]
+            sess_args = dict(
+                project_id=pid,
+                revision=dash_after["revision"],
+                objective_id=obj0,
+                request_id="sess-save-123",
+                activity="tutoring",
+                stage="guided_hint",
+                topic_focus="代入法去括号变号",
+                last_prompt="把 y = 2x - 1 代入 3x - 2y = 5 时括号怎么去？",
+                learner_response_summary="漏乘了 -2 到 -1",
+                hints_given=1,
+                unresolved_question="负负得正何时生效",
+                next_step="换一道同类系数题独立去括号",
+                source_client="codex",
+                confirmed=True,
+            )
+            saved_sess = await call(b, "save_learning_session", **sess_args)
+            assert saved_sess["saved"] and saved_sess["basis"] == "learning_session_checkpoint"
+            # Idempotent retry with same request_id + payload returns same revision
+            assert (await call(b, "save_learning_session", **sess_args))["revision"] == saved_sess[
+                "revision"
+            ]
+            # Conflicting payload with same request_id is rejected
+            assert (
+                await b.call_tool(
+                    "save_learning_session", sess_args | {"topic_focus": "另一个焦点"}
+                )
+            ).isError
+            dash_with_sess = await call(b, "get_learning_dashboard", project_id=pid)
+            assert dash_with_sess["active_sessions_count"] == 1
+            assert dash_with_sess["objectives"][0]["has_session_checkpoint"] is True
+            resumed = await call(b, "get_learning_session", project_id=pid, objective_id=obj0)
+            assert resumed["total"] == 1 and resumed["sessions"][0]["topic_focus"] == "代入法去括号变号"
+            assert resumed["sessions"][0]["source_client"] == "codex"
+            cleared = await call(
+                b,
+                "clear_learning_session",
+                project_id=pid,
+                revision=saved_sess["revision"],
+                objective_id=obj0,
+                confirmed=True,
+            )
+            assert cleared["cleared"] and cleared["removed"] == 1
+            assert (await call(b, "get_learning_session", project_id=pid))["total"] == 0
             result = await b.call_tool("get_check_summary", {"project_id": pid})
             assert result.meta["ui"]["resourceUri"] == CARD_URI
             summary = result.structuredContent
@@ -279,6 +326,9 @@ def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
                 assert (await session.call_tool("list_projects", {})).isError
                 client.headers["Authorization"] = "Bearer " + tokens[0]
                 pid = (await call(session, "create_project", **NEW))["project_id"]
+                listed = await call(session, "list_projects")
+                assert listed["space_label"] == "问津云端账号"
+                assert listed["projects"][0]["project_url"] == f"https://school.example/learning/projects/{pid}"
                 assert (await client.get("/api/mastery-paths/topics/index")).json()["topics"][0][
                     "path_id"
                 ] == pid
@@ -307,6 +357,21 @@ def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
                 blocked_mistakes = await call(session, "get_mistakes", project_id=pid)
                 assert blocked_mistakes["pending"] and blocked_mistakes["mistakes"] == []
                 assert "PRIVATE_" not in json.dumps(blocked_mistakes)
+                blocked_sess = await call(session, "get_learning_session", project_id=pid)
+                assert blocked_sess["pending"] and blocked_sess["sessions"] == []
+                assert (
+                    await session.call_tool(
+                        "save_learning_session",
+                        {
+                            "project_id": pid,
+                            "revision": pending_dash["revision"],
+                            "objective_id": kp.id,
+                            "request_id": "blocked-sess-1",
+                            "topic_focus": "核查期间禁存",
+                            "confirmed": True,
+                        },
+                    )
+                ).isError
                 assert (
                     await session.call_tool(
                         "update_learning_profile",

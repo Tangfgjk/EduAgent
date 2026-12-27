@@ -281,7 +281,7 @@ async def verify(root, home, pid):
 
     async with codex(root, args) as (tools, call):
         assert set(tools) == set(OPERATIONS) | {"open_workspace", "open_learning_session"}
-        print("Codex app-server: 13/13", flush=True)
+        print(f"Codex app-server: {len(tools)}/{len(tools)}", flush=True)
         with local_server():
             data = await route("codex", tools, call, pid)
         assert not data["pending"]

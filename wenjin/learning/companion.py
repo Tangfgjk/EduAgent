@@ -293,8 +293,54 @@ class StartCheck(Project):
         }
 
 
+MAX_COMPANION_SESSIONS = 20
+SESSION_FIELDS = (
+    "objective_id",
+    "activity",
+    "stage",
+    "topic_focus",
+    "last_prompt",
+    "learner_response_summary",
+    "hints_given",
+    "unresolved_question",
+    "next_step",
+    "source_client",
+)
+
+
+def _valid_companion_sessions(p) -> dict[str, dict]:
+    """Return only session checkpoints matching current objective scopes & material revision."""
+    points = {k.id: k for m in p.modules for k in m.knowledge_points}
+    valid: dict[str, dict] = {}
+    for objective_id, raw in (p.companion_sessions or {}).items():
+        kp = points.get(objective_id)
+        if not kp or not isinstance(raw, dict):
+            continue
+        if (
+            raw.get("objective_scope") != check_cycles.objective_scope(kp, p)
+            or raw.get("material_revision") != p.material_revision
+        ):
+            continue
+        valid[objective_id] = {
+            "objective_id": kp.id,
+            "objective_name": kp.name,
+            "activity": str(raw.get("activity") or "tutoring"),
+            "stage": str(raw.get("stage") or "practice"),
+            "topic_focus": str(raw.get("topic_focus") or ""),
+            "last_prompt": str(raw.get("last_prompt") or ""),
+            "learner_response_summary": str(raw.get("learner_response_summary") or ""),
+            "hints_given": int(raw.get("hints_given") or 0),
+            "unresolved_question": str(raw.get("unresolved_question") or ""),
+            "next_step": str(raw.get("next_step") or ""),
+            "source_client": str(raw.get("source_client") or ""),
+            "updated_at": float(raw.get("updated_at") or 0.0),
+            "basis": "learning_session_checkpoint",
+        }
+    return valid
+
+
 class LearningDashboard(Project):
-    """继续学习、查看进度、薄弱点或复习安排。用 list_projects 返回的真实 project_id 读取画像、路径、错题计数与接续情况，不含原始题干和答卷。"""
+    """继续学习、查看进度、薄弱点或复习安排。用 list_projects 返回的真实 project_id 读取画像、路径、错题计数与跨端接续状态，不含原始题干和答卷。"""
 
     offset: int = Field(default=0, ge=0)
 
@@ -306,7 +352,14 @@ class LearningDashboard(Project):
         step = NextStep(project_id=self.project_id).snapshot(store, p)
         saved = workspace_memory.bookmarks(store, p) if store.supports_practice_bookmarks() else {}
         planned = workspace_memory.plan(p, summary, saved)
+        sessions = _valid_companion_sessions(p)
         objectives = planned["objectives"]
+        for row in objectives:
+            cp = sessions.get(row["objective_id"])
+            row["has_session_checkpoint"] = cp is not None
+            if cp is not None:
+                row["session_activity"] = cp["activity"]
+                row["session_updated_at"] = cp["updated_at"]
         return {
             "project_id": self.project_id,
             "name": planned["name"],
@@ -321,11 +374,184 @@ class LearningDashboard(Project):
             "mistakes_total": sum(row["mistakes"] for row in objectives),
             "achieved_count": sum(1 for row in objectives if row["goal_achieved"]),
             "saved_bookmarks_count": sum(1 for row in objectives if row.get("saved")),
+            "active_sessions_count": len(sessions),
             "supports_bookmarks": store.supports_practice_bookmarks(),
             "last_self_report": None if p.pending_question else step["last_self_report"],
             "offset": self.offset,
             "total": len(objectives),
             "objectives": objectives[self.offset : self.offset + 30],
+        }
+
+
+class LearningSession(Project):
+    """查询并恢复上次跨端陪学、我教 AI 或练习的断点接续（含焦点问题、提示次数、未解疑问和下一步）。正式核查进行中自动拦截；不代表掌握度。"""
+
+    objective_id: Identifier | None = None
+
+    def run(self, store):
+        from wenjin.learning import workspace_memory
+
+        p = self.load(store)
+        if self.objective_id is not None:
+            kp = policy.find_knowledge_point(p, self.objective_id)[0]
+            if kp is None:
+                raise LookupError("知识点不存在")
+        if p.pending_question:
+            return {
+                "project_id": self.project_id,
+                "revision": p.version,
+                "pending": True,
+                "total": 0,
+                "sessions": [],
+                "local_practice_bookmarks": [],
+                "message": "当前有未完成的正式核查，请先完成待答题后再恢复陪学接续。",
+            }
+        sessions = _valid_companion_sessions(p)
+        if self.objective_id is not None:
+            items = [sessions[self.objective_id]] if self.objective_id in sessions else []
+        else:
+            items = sorted(sessions.values(), key=lambda row: row["updated_at"], reverse=True)
+        local_marks = []
+        if store.supports_practice_bookmarks():
+            bookmarks = workspace_memory.bookmarks(store, p)
+            for oid, note in bookmarks.items():
+                if self.objective_id is not None and oid != self.objective_id:
+                    continue
+                local_marks.append(
+                    {
+                        "objective_id": oid,
+                        "stage": note.stage,
+                        "attempts": note.attempts,
+                        "hints": note.help_count,
+                        "saved_at": note.saved_at,
+                    }
+                )
+        return {
+            "project_id": self.project_id,
+            "revision": p.version,
+            "pending": False,
+            "total": len(items),
+            "sessions": items,
+            "local_practice_bookmarks": local_marks,
+        }
+
+
+class SaveLearningSession(Project):
+    """在学习者明确确认后保存当前跨端陪学/我教 AI 的接续断点（支持 Codex、WorkBuddy 和云端账号共享）。仅记录教学接续，绝不计入成绩或掌握度。"""
+
+    read_only = False
+    revision: Revision
+    objective_id: Identifier
+    request_id: RequestId
+    activity: Literal["tutoring", "teach_ai", "practice"] = "tutoring"
+    stage: str = Field(default="practice", min_length=1, max_length=60)
+    topic_focus: str = Field(min_length=1, max_length=240)
+    last_prompt: str = Field(default="", max_length=800)
+    learner_response_summary: str = Field(default="", max_length=600)
+    hints_given: int = Field(default=0, ge=0, le=20)
+    unresolved_question: str = Field(default="", max_length=400)
+    next_step: str = Field(default="", max_length=400)
+    source_client: str = Field(default="", max_length=60)
+    confirmed: Confirmation
+
+    def run(self, store):
+        self.load(store)
+        fingerprint_payload = {field: getattr(self, field) for field in SESSION_FIELDS}
+
+        def apply(tx):
+            p = tx.progress
+            kp = policy.find_knowledge_point(p, self.objective_id)[0]
+            if kp is None:
+                raise LookupError("知识点不存在")
+            existing = (p.companion_sessions or {}).get(self.objective_id)
+            if existing and existing.get("request_id") == self.request_id:
+                existing_payload = {field: existing.get(field) for field in SESSION_FIELDS}
+                if existing_payload != fingerprint_payload:
+                    raise ValueError("请求编号已用于其他教学接续记录")
+                return existing
+            for oid, entry in (p.companion_sessions or {}).items():
+                if oid != self.objective_id and entry.get("request_id") == self.request_id:
+                    raise ValueError("请求编号已用于其他知识点的教学接续记录")
+            if p.version != self.revision or p.pending_question:
+                raise RuntimeError("学习记录已变化或有进行中的正式核查，请刷新后再保存接续")
+            if (
+                self.objective_id not in p.companion_sessions
+                and len(p.companion_sessions) >= MAX_COMPANION_SESSIONS
+            ):
+                raise ValueError("该项目已保存的接续断点已达上限，请先清理旧接续")
+            record = {
+                **fingerprint_payload,
+                "request_id": self.request_id,
+                "objective_scope": check_cycles.objective_scope(kp, p),
+                "material_revision": p.material_revision,
+                "updated_at": time.time(),
+            }
+            p.companion_sessions[self.objective_id] = record
+            tx.touch()
+            tx.emit(
+                "companion.session_saved",
+                {
+                    "objective_id": self.objective_id,
+                    "activity": self.activity,
+                    "request_id": self.request_id,
+                    "basis": "learning_session_checkpoint",
+                },
+            )
+            return record
+
+        p, record = store.mutate(self.project_id, apply)
+        return {
+            "project_id": self.project_id,
+            "objective_id": self.objective_id,
+            "revision": p.version,
+            "saved": True,
+            "basis": "learning_session_checkpoint",
+            "updated_at": record["updated_at"],
+        }
+
+
+class ClearLearningSession(Project):
+    """在学习者明确确认后清理已保存的教学接续断点（支持按知识点清理或清空该项目全部接续）。不删除正式成绩、掌握证据或学习画像。"""
+
+    read_only = False
+    revision: Revision
+    objective_id: Identifier | None = None
+    clear_all: bool = False
+    confirmed: Confirmation
+
+    def run(self, store):
+        if bool(self.objective_id) == bool(self.clear_all):
+            raise ValueError("请指定单个 objective_id，或将 clear_all 设为 true（不可同时指定）")
+        self.load(store)
+
+        def apply(tx):
+            p = tx.progress
+            if p.version != self.revision or p.pending_question:
+                raise RuntimeError("学习记录已变化或有进行中的正式核查，请刷新后再清理接续")
+            if self.clear_all:
+                removed = len(p.companion_sessions)
+                p.companion_sessions = {}
+                if store.supports_practice_bookmarks():
+                    tx.clear_practice_bookmarks()
+            else:
+                if policy.find_knowledge_point(p, self.objective_id)[0] is None:
+                    raise LookupError("知识点不存在")
+                removed = 1 if p.companion_sessions.pop(self.objective_id, None) is not None else 0
+                if store.supports_practice_bookmarks():
+                    tx.set_practice_bookmark(self.objective_id, None)
+            tx.touch()
+            tx.emit(
+                "companion.session_cleared",
+                {"objective_id": self.objective_id, "clear_all": self.clear_all, "removed": removed},
+            )
+            return removed
+
+        p, removed = store.mutate(self.project_id, apply)
+        return {
+            "project_id": self.project_id,
+            "revision": p.version,
+            "cleared": True,
+            "removed": removed,
         }
 
 
@@ -415,6 +641,9 @@ OPERATIONS = {
     "create_project": CreateProject,
     "get_next_step": NextStep,
     "get_learning_dashboard": LearningDashboard,
+    "get_learning_session": LearningSession,
+    "save_learning_session": SaveLearningSession,
+    "clear_learning_session": ClearLearningSession,
     "get_mistakes": Mistakes,
     "confirm_goal": ConfirmGoal,
     "save_learning_note": SaveNote,

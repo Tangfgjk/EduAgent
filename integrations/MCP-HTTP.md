@@ -7,7 +7,7 @@
 | [本地 stdio](MCP.md) | 当前系统账号的专用库 | 无需部署，适合个人试用 |
 | Streamable HTTP + OAuth | 授权时选中的问津 Web 账号 | 两端可接续项目，正式核查在问津网页完成 |
 
-两套空间不自动同步。只想查看项目时选择“仅允许读取”。需要创建项目、确认目标、记录反思、更新画像或启动核查时，客户端需要申请两项权限，学习者还要在授权页选择“允许读取和写入”。[11 个共享工具的输入要求](MCP.md#工具与边界)沿用本地版本（含 `get_learning_dashboard`、`get_mistakes`、`update_learning_profile`）。只有 6 个只读工具时，直接构造写调用也会被拒绝。
+两套空间不自动同步（如需将本机项目显式迁移到云端账号，参见 [MCP.md](MCP.md#个人学习记录导出与本地迁移至云端)）。只想查看项目时选择“仅允许读取”。需要创建项目、确认目标、记录反思、更新画像、保存/清理跨端教学接续或启动核查时，客户端需要申请两项权限，学习者还要在授权页选择“允许读取和写入”。[14 个共享工具的输入要求](MCP.md#工具与边界)沿用本地版本（含 `get_learning_dashboard`、`get_learning_session`、`save_learning_session`、`clear_learning_session`、`get_mistakes`、`update_learning_profile`）。只有 7 个只读工具时，直接构造写调用也会被拒绝。
 
 ## 本机启动
 
