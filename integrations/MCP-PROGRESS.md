@@ -2,6 +2,8 @@
 
 2026 年 12 月 27 日 · V26 阶段记录 · 津津 0.5.3
 
+**4.3.2 插件产品化与双平台正式送审包已完成开发与自动校验。** 明确区分「津津轻量版（纯技能，零服务器）」与「桂子问津完整版（远程 MCP + OAuth）」双版本矩阵；升级 [独立轻量插件仓导出器](export_plugin_repo.py) 与基础清单（补齐 `author`、`developerName`、`capabilities`、矢量图标 `wenjin.svg`、`TERMS.md`、`SUPPORT.md`），带 `--mcp-url` 导出时自动产出并通过规则校验的 **OpenAI 官方插件目录平铺送审包**（`wenjin-openai-plugin-0.5.3.zip`，含标准 `plugin.json` + `.codex-plugin/plugin.json` + `mcp.json`）和 **WorkBuddy 连接器平铺送审包**（`wenjin-workbuddy-connector-0.5.3.zip`，根目录直出 `connector-meta.json` + 单服务 `mcp.json` + `icon.svg` + `skills/jinjin/SKILL.md`），详见 [双平台插件产品化与上架送审清单](STORE-SUBMISSION.md)。
+
 **4.3.1 统一学习空间与跨端教学接续已完成本地开发与回归。** 新增共享 MCP 工具 `get_learning_session`、`save_learning_session`、`clear_learning_session`（共享工具升至 14 个，本机 stdio 共 16 个），支持在 Codex、WorkBuddy 与云端账号间直接保存、恢复和清理陪学/我教 AI 断点（带范围与资料版本失效校验、待答拦截和严格证据隔离）；MCP 返回统一附带 `space_label` 与云端 `project_url`；新增 [个人学习记录导出与迁移工具](../wenjin/learning/companion_migration.py)，支持 JSON/Markdown 个人档案导出及带确认、幂等的本地→云端项目迁移（不伪造掌握度）。
 
 **4.3.0 工程修复与本机验收**　[验收范围、使用方式与未通过项目](ACCEPTANCE-430.md)。已修复生产模板网关寻址，增加就绪检查、共享库选择与模型按需启动。下方为历史阶段记录，旧版“已全部完成本地验证”的表述不能作为公网部署和宿主在线模型已验收的依据。

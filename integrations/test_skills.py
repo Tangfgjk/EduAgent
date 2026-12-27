@@ -8,7 +8,13 @@ import yaml
 
 from integrations.build_skills import build, install
 from integrations.check_clients import flatten_namespace_request, restore_namespace_event
+from integrations.export_plugin_repo import (
+    OPENAI_PLUGIN_SCHEMA,
+    PublisherMetadata,
+    validate_store_packages,
+)
 from integrations.export_plugin_repo import export as export_plugin_repo
+from integrations.export_plugin_repo import export_all as export_plugin_packages
 
 
 def unpack(skill):
@@ -113,30 +119,120 @@ def test_codex_namespace_adapter_roundtrip():
 
 
 def test_export_standalone_plugin_repo(tmp_path):
-    preview_dir, preview_zip = export_plugin_repo(tmp_path / "preview")
+    preview_res = export_plugin_packages(tmp_path / "preview")
+    preview_dir, preview_zip = preview_res.repo_dir, preview_res.repo_zip
+    assert preview_res.mode == "preview"
+    assert preview_res.openai_plugin_zip is None and preview_res.workbuddy_connector_zip is None
     assert preview_zip.stat().st_size < 50_000
-    assert (preview_dir / "PRIVACY.md").is_file()
+    for doc in ("README.md", "PRIVACY.md", "TERMS.md", "SUPPORT.md"):
+        assert (preview_dir / doc).is_file()
     assert (preview_dir / "workbuddy/jinjin/SKILL.md").is_file()
+    assert (preview_dir / "workbuddy/connector/connector-meta.json").is_file()
+    assert (preview_dir / "workbuddy/connector/mcp.json").is_file()
+    assert (preview_dir / "workbuddy/connector/icon.svg").is_file()
     preview_manifest = json.loads(
         (preview_dir / "plugins/wenjin-preview/.codex-plugin/plugin.json").read_text("utf-8")
     )
     assert "mcpServers" not in preview_manifest
+    assert preview_manifest["author"]["name"] == "桂子问津"
+    assert preview_manifest["interface"]["developerName"] == "桂子问津"
+    assert preview_manifest["interface"]["capabilities"] == ["Read", "Write", "Interactive"]
 
-    prod_dir, prod_zip = export_plugin_repo(
-        tmp_path / "prod", mcp_url="https://learn.example.org/mcp"
+    prod_res = export_plugin_packages(
+        tmp_path / "prod",
+        mcp_url="https://learn.example.org/mcp",
+        metadata=PublisherMetadata(
+            author_name="桂子问津团队",
+            developer_name="桂子问津",
+            support_email="support@example.org",
+        ),
     )
+    prod_dir, prod_zip = prod_res.repo_dir, prod_res.repo_zip
+    assert prod_res.mode == "production" and not prod_res.warnings
     assert prod_zip.stat().st_size < 50_000
-    prod_manifest = json.loads(
-        (prod_dir / "plugins/wenjin/.codex-plugin/plugin.json").read_text("utf-8")
-    )
-    assert prod_manifest["name"] == "wenjin" and prod_manifest["mcpServers"] == "./mcp.json"
-    prod_mcp = json.loads((prod_dir / "plugins/wenjin/mcp.json").read_text("utf-8"))
+    assert prod_res.openai_plugin_zip is not None and prod_res.workbuddy_connector_zip is not None
+    assert prod_res.openai_plugin_zip.stat().st_size < 50_000
+    assert prod_res.workbuddy_connector_zip.stat().st_size < 50_000
+
+    # Verify flat-root OpenAI Plugin Directory package
+    with ZipFile(prod_res.openai_plugin_zip) as zf:
+        portable = json.loads(zf.read("plugin.json").decode("utf-8"))
+        codex_m = json.loads(zf.read(".codex-plugin/plugin.json").decode("utf-8"))
+        prod_mcp = json.loads(zf.read("mcp.json").decode("utf-8"))
+    assert portable["$schema"] == OPENAI_PLUGIN_SCHEMA
+    assert portable["name"] == "wenjin" and portable["mcpServers"] == "./mcp.json"
+    assert portable["author"] == {
+        "name": "桂子问津团队",
+        "email": "support@example.org",
+        "url": "https://learn.example.org",
+    }
+    iface = portable["extensions"]["com.openai"]["interface"]
+    assert iface["developerName"] == "桂子问津"
+    assert iface["websiteURL"] == "https://learn.example.org"
+    assert iface["supportURL"] == "https://learn.example.org/support"
+    assert iface["privacyPolicyURL"] == "https://learn.example.org/privacy"
+    assert iface["termsOfServiceURL"] == "https://learn.example.org/terms"
+    assert codex_m["interface"]["privacyPolicyURL"] == "https://learn.example.org/privacy"
     assert prod_mcp["mcpServers"]["wenjin"]["url"] == "https://learn.example.org/mcp"
+
+    # Verify flat-root WorkBuddy Connector package
+    with ZipFile(prod_res.workbuddy_connector_zip) as zf:
+        assert "connector-meta.json" in zf.namelist()
+        assert "mcp.json" in zf.namelist()
+        assert "icon.svg" in zf.namelist()
+        assert "skills/jinjin/SKILL.md" in zf.namelist()
+        wb_meta = json.loads(zf.read("connector-meta.json").decode("utf-8"))
+        wb_mcp = json.loads(zf.read("mcp.json").decode("utf-8"))
+    assert wb_meta["type"] == "mcp" and wb_meta["auth_mode"] == "server-side"
+    assert wb_meta["server_auth"] == {
+        "auth_type": "mcp_oauth",
+        "data": {
+            "mcp_oauth": {
+                "server_url": "https://learn.example.org/mcp",
+                "scopes": "wenjin.read wenjin.write",
+            }
+        },
+    }
+    assert list(wb_mcp["mcpServers"]) == ["wenjin"]
+    assert wb_mcp["mcpServers"]["wenjin"]["type"] == "streamableHttp"
+    assert wb_mcp["mcpServers"]["wenjin"]["url"] == "https://learn.example.org/mcp"
+
+    # Backwards-compatible tuple return & template check
+    compat_dir, compat_zip = export_plugin_repo(
+        tmp_path / "compat", mcp_url="https://learn.example.org/mcp"
+    )
+    assert compat_dir.is_dir() and compat_zip.is_file()
     wb_cfg = json.loads((prod_dir / "workbuddy/connector-oauth.template.json").read_text("utf-8"))
     assert wb_cfg["data"]["mcp_oauth"]["server_url"] == "https://learn.example.org/mcp"
 
+    # Explicit IP URL warns about store domain preference without blocking staging export
+    ip_res = export_plugin_packages(tmp_path / "ip", mcp_url="https://47.111.38.174/mcp")
+    assert any("公网 IP" in w for w in ip_res.warnings)
+    assert ip_res.openai_plugin_zip and ip_res.workbuddy_connector_zip
+
+    # Validation guards reject insecure or non-compliant inputs
     with pytest.raises(ValueError):
-        export_plugin_repo(tmp_path / "bad", mcp_url="http://learn.example.org/mcp")
+        export_plugin_repo(tmp_path / "bad-http", mcp_url="http://learn.example.org/mcp")
+    with pytest.raises(ValueError):
+        export_plugin_repo(tmp_path / "bad-local", mcp_url="https://localhost/mcp")
+    with pytest.raises(ValueError):
+        export_plugin_packages(
+            tmp_path / "bad-dev",
+            mcp_url="https://learn.example.org/mcp",
+            metadata=PublisherMetadata(developer_name="x" * 81),
+        )
+    with pytest.raises(ValueError):
+        export_plugin_packages(
+            tmp_path / "bad-email",
+            mcp_url="https://learn.example.org/mcp",
+            metadata=PublisherMetadata(support_email="not-an-email"),
+        )
+    with pytest.raises(ValueError):
+        validate_store_packages(
+            openai_zip=prod_res.openai_plugin_zip,
+            workbuddy_zip=prod_res.workbuddy_connector_zip,
+            mcp_url="https://other.example.org/mcp",
+        )
 
 
 @pytest.mark.parametrize("platform", ["codex", "workbuddy"])
