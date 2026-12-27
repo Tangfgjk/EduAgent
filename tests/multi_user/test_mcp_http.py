@@ -194,6 +194,45 @@ async def connect(origin, token):
         yield session
 
 
+def test_gateway_readiness_distinguishes_live_from_usable(tmp_path):
+    import sqlite3
+
+    db = tmp_path / "grants.sqlite3"
+    status = 200
+
+    def respond(request):
+        assert str(request.url) == "http://127.0.0.1:8001/health/ready"
+        assert "authorization" not in request.headers
+        if status is None:
+            raise httpx.ConnectError("unavailable")
+        return httpx.Response(status, json={"status": "ready"})
+
+    async def run():
+        nonlocal status
+        gateway = create_app(
+            "https://qa.example.org",
+            "http://127.0.0.1:8001",
+            state_db=db,
+            transport=httpx.MockTransport(respond),
+        )
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=gateway), base_url="http://127.0.0.1:8791"
+        ) as client:
+            assert (await client.get("/readyz")).json() == {"status": "ready", "persistent": True}
+            for status in (503, 302, None):
+                assert (await client.get("/readyz")).status_code == 503
+                assert (await client.get("/healthz")).status_code == 200
+            status = 200
+            with sqlite3.connect(db) as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                assert (await client.get("/readyz")).status_code == 503
+            conn.close()
+            assert (await client.get("/readyz")).status_code == 200
+            assert (await client.get("/connections")).status_code == 400
+
+    asyncio.run(run())
+
+
 def test_oauth_learning(site, monkeypatch):
     origin, transport = site
 

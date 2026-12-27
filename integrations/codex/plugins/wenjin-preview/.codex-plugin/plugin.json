@@ -1,6 +1,6 @@
 {
   "name": "wenjin-preview",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "围绕学习目标进行分步讲解、反向讲授和新题核查。连接 wenjin MCP 后可自主查询与接续学习项目、复习计划和薄弱点。",
   "skills": "./skills/",
   "interface": {

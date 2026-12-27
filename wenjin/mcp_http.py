@@ -108,6 +108,22 @@ class Gateway:
     async def healthz(self, _request: Request):
         return JSONResponse({"status": "ok", "persistent": self.grants.persistent})
 
+    async def readyz(self, _request: Request):
+        ready = False
+        if await asyncio.to_thread(self.grants.storage_ready):
+            try:
+                async with httpx.AsyncClient(
+                    base_url=self.api, transport=self.transport, trust_env=False, timeout=1.5
+                ) as client:
+                    response = await client.get("/health/ready")
+                    ready = response.status_code == 200 and response.json() == {"status": "ready"}
+            except (httpx.HTTPError, ValueError):
+                pass
+        return JSONResponse(
+            {"status": "ready" if ready else "not_ready", "persistent": self.grants.persistent},
+            status_code=200 if ready else 503,
+        )
+
     async def revoke(self, request):
         # SDK 1.30's RevocationRequest requires a client_secret form key even
         # for public PKCE clients. Authenticate with the SDK, then revoke both
@@ -325,7 +341,7 @@ class Guard:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
         request = Request(scope)
-        if request.url.path != "/healthz" and request.headers.getlist("host") != [self.authority]:
+        if request.url.path not in ("/healthz", "/readyz") and request.headers.getlist("host") != [self.authority]:
             return await PlainTextResponse("Invalid host", 400)(scope, receive, send)
 
         async def secure(message):
@@ -425,6 +441,7 @@ def create_app(
             Route("/connections", gateway.connections, methods=["GET"]),
             Route("/connections/revoke", gateway.connections, methods=["POST"]),
             Route("/healthz", gateway.healthz, methods=["GET"]),
+            Route("/readyz", gateway.readyz, methods=["GET"]),
             Route("/mcp", protected, methods=["GET", "POST", "DELETE"]),
         ]
     )

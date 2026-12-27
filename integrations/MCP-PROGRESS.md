@@ -1,6 +1,8 @@
 # 问津 MCP 开发进度与下一步计划
 
-2026 年 12 月 27 日 · V26 阶段记录 · 津津 0.5.1
+2026 年 12 月 27 日 · V26 阶段记录 · 津津 0.5.2
+
+**4.3.0 工程修复与本机验收**　[验收范围、使用方式与未通过项目](ACCEPTANCE-430.md)。已修复生产模板网关寻址，增加就绪检查、共享库选择与模型按需启动。下方为历史阶段记录，旧版“已全部完成本地验证”的表述不能作为公网部署和宿主在线模型已验收的依据。
 
 **4.1、远程能力对齐、独立轻量分发导出与网关生产加固已全部完成本地验证。** 新增 `get_learning_dashboard`、`get_mistakes` 与 `update_learning_profile`（共享 MCP 工具升至 11 个，本机 stdio 共 13 个），将目标、画像、错题待办、到期复习与自适应路径全面反哺给本地和远程客户端；双平台 Skill 升级至 `0.5.1` 支持自然语言自主只读调度；新增 [独立轻量插件仓导出器](export_plugin_repo.py)（< 50 KB）与 [商店送审清单](STORE-SUBMISSION.md)；远程网关 [mcp_oauth.py](../wenjin/mcp_oauth.py) / [mcp_http.py](../wenjin/mcp_http.py) 新增加密 SQLite 授权持久化、`/connections` 自助撤销页、`/healthz` 健康检查以及 [compose.production.yaml](../deploy/wenjin/compose.production.yaml) 的可选 `mcp-gateway` 服务配置。
 

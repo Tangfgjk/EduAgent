@@ -38,7 +38,7 @@ class Operation(BaseModel):
 
 
 class ListProjects(Operation):
-    """列出当前学习空间的活跃项目，按最近更新排序。只返回项目名称、ID 和版本。"""
+    """接续上次学习、询问进度或系统学习时先调用。按最近更新列出当前空间的项目，匹配唯一项目后再读取 get_learning_dashboard。"""
 
     offset: int = Field(default=0, ge=0)
 
@@ -294,7 +294,7 @@ class StartCheck(Project):
 
 
 class LearningDashboard(Project):
-    """一次读取项目学习总览：目标契约、自适应推荐路径、知识点掌握与错题计数、到期复习、学习画像和最近自述。不含原始题干和答卷。"""
+    """继续学习、查看进度、薄弱点或复习安排。用 list_projects 返回的真实 project_id 读取画像、路径、错题计数与接续情况，不含原始题干和答卷。"""
 
     offset: int = Field(default=0, ge=0)
 
@@ -401,13 +401,12 @@ class UpdateLearningProfile(Project):
         data = learning_support.edit_profile(
             store, self.project_id, fields, self.revision, require_idle=True
         )
-        updated = self.load(store)
         return {
             "project_id": self.project_id,
             "revision": data["source_revision"],
             "saved": True,
             "basis": "learner_self_report",
-            "profile": workspace_memory.learner_context(updated),
+            "profile": workspace_memory.profile_context(data["self_report"]),
         }
 
 

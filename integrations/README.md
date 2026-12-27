@@ -1,10 +1,10 @@
-# 津津陪学 · 双平台 Skill 0.5.1
+# 津津陪学 · 双平台 Skill 0.5.2
 
 Windows 本机体验开放题可双击 [Open-Demo.cmd](Open-Demo.cmd)。这是独立的临时演示库，使用预设回复，详见[开放问答说明](WORKSPACE.md)。
 
 已配置新版本地 MCP 时，向津津说“打开我的 Python 项目工作台”，即可通过浏览器进入[学习空间与报告](WORKSPACE.md)。Windows 本机开发环境也可双击 [Open-Wenjin.cmd](Open-Wenjin.cmd)。
 
-普通入口只读。需要在页面做正式核查时，说“我同意在本机启用正式核查和进度回写，请用 open_learning_session 打开我的 Python 项目”。Windows 启动器也支持核查。只有本人确认开始及提交时才记录，陪学对话不计分。
+普通入口只读。需要在页面做正式核查时，说“我同意在本机启用正式核查和进度回写，请打开我的 Python 学习项目”。Windows 启动器也支持核查。只有本人确认开始及提交时才记录，陪学对话不计分。
 
 查看 [MCP 开发进度与下一步计划](MCP-PROGRESS.md)，了解双平台实测范围、公网部署前的准备工作和验收标准。
 
@@ -16,8 +16,8 @@ Windows 本机体验开放题可双击 [Open-Demo.cmd](Open-Demo.cmd)。这是�
 
 | 平台 | 发给试用者的文件 | 安装方法 |
 | --- | --- | --- |
-| Codex | `artifacts/wenjin-codex-skill-0.5.1.zip` | 解压，将整个 `jinjin` 文件夹放到 `~/.codex/skills/`。自定义了 CODEX_HOME 的用户放到该目录下的 `skills/`。重开会话，输入 `$jinjin` |
-| WorkBuddy | `artifacts/wenjin-workbuddy-skill-0.5.1.zip` | 进入「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选择 ZIP。也可将压缩包里的 `jinjin` 文件夹解压到 `~/.workbuddy/skills/` 并重启客户端。点「已安装」→「jinjin」→「去试试」 |
+| Codex | `artifacts/wenjin-codex-skill-0.5.2.zip` | 解压，将整个 `jinjin` 文件夹放到 `~/.codex/skills/`。自定义了 CODEX_HOME 的用户放到该目录下的 `skills/`。重开会话，输入 `$jinjin` |
+| WorkBuddy | `artifacts/wenjin-workbuddy-skill-0.5.2.zip` | 进入「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选择 ZIP。也可将压缩包里的 `jinjin` 文件夹解压到 `~/.workbuddy/skills/` 并重启客户端。点「已安装」→「jinjin」→「去试试」 |
 
 确认目标文件为 `skills/jinjin/SKILL.md`，避免多套一层目录。若已安装同名自定义技能，先保留原文件。Codex 独立技能与[本地插件体验源](codex/README.md)包含相同的教学内容，任选一种即可。WorkBuddy 5.9.3 的本地技能卡片标题显示为 `jinjin`。
 

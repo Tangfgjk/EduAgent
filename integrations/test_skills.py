@@ -7,6 +7,7 @@ import pytest
 import yaml
 
 from integrations.build_skills import build, install
+from integrations.check_clients import flatten_namespace_request, restore_namespace_event
 from integrations.export_plugin_repo import export as export_plugin_repo
 
 
@@ -55,7 +56,57 @@ def test_distributions(tmp_path):
     assert "get_learning_dashboard" in bodies[0]
     assert "get_mistakes" in bodies[0]
     assert "update_learning_profile" in bodies[0]
+    assert "list_mcp_resources" in bodies[0]
     assert "不要要求学习者说出 MCP" in bodies[0]
+
+
+def test_codex_namespace_adapter_roundtrip():
+    req = {
+        "tools": [
+            {"type": "function", "name": "list_mcp_resources"},
+            {
+                "type": "namespace",
+                "name": "mcp__wenjin",
+                "tools": [
+                    {"type": "function", "name": "list_projects", "parameters": {}},
+                    {"type": "function", "name": "get_learning_dashboard", "parameters": {}},
+                ],
+            },
+        ],
+        "input": [
+            {
+                "type": "function_call",
+                "namespace": "mcp__wenjin",
+                "name": "list_projects",
+                "arguments": "{}",
+            }
+        ],
+    }
+    flat, mapping = flatten_namespace_request(req)
+    assert [t["name"] for t in flat["tools"]] == [
+        "list_mcp_resources",
+        "mcp__wenjin__list_projects",
+        "mcp__wenjin__get_learning_dashboard",
+    ]
+    assert flat["input"][0]["name"] == "mcp__wenjin__list_projects"
+    assert "namespace" not in flat["input"][0]
+
+    streamed = (
+        "data: "
+        + json.dumps(
+            {
+                "type": "response.output_item.done",
+                "item": {
+                    "type": "function_call",
+                    "name": "mcp__wenjin__list_projects",
+                    "arguments": "{}",
+                },
+            }
+        )
+    )
+    restored = json.loads(restore_namespace_event(streamed, mapping)[6:])
+    assert restored["item"]["namespace"] == "mcp__wenjin"
+    assert restored["item"]["name"] == "list_projects"
 
 
 def test_export_standalone_plugin_repo(tmp_path):

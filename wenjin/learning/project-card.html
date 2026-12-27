@@ -63,7 +63,7 @@ function send(packet) {
 function rpc(method, params) {
   return new Promise((resolve,reject)=>{
     const id = ++seq;
-    const timer = setTimeout(()=>{pending.delete(id); reject(Error("timeout"));},30000);
+    const timer = setTimeout(()=>{pending.delete(id); reject(Error("timeout"));},method==="tools/call"?7000:30000);
     pending.set(id,{resolve,reject,timer});
     send({method,params,id});
   });
@@ -142,7 +142,16 @@ async function query(action,offset){
         "知识追踪样本 "+n+" 次，近期独立答对 "+independent.correct+" / "+independent.n+" 次。"+(data.evidence.goal_achieved?"已达到目标。":"仍需更多独立证据。");
       $("details").hidden=false; $("status").textContent="记录版本 "+data.revision;
     }
-  }catch{ $("details").hidden=true;$("status").textContent="未获取数据，请在对话中重试"; }
+  }catch{
+    if(summary!==snapshot) return;
+    $("status").textContent="未连接实时数据 · 快照版本 "+snapshot.revision;
+    $("heading").textContent=(point?.objective_name || "学习进度")+" · 历史快照";
+    const recorded=point && Number.isInteger(point.independent_successes) && Number.isInteger(point.assisted_successes);
+    $("report").textContent=(recorded
+      ? "当时独立答对 "+point.independent_successes+" 次，有帮助时答对 "+point.assisted_successes+" 次。"
+      : "")+"这张卡片未能获取最新记录。请重新连接问津后打开工作台查看。";
+    $("details").hidden=false;
+  }
   finally{busy=false; controls();}
 }
 $("diagnose").onclick=()=>query("get_diagnosis");
@@ -166,7 +175,7 @@ window.addEventListener("message",event=>{
 new ResizeObserver(resize).observe(document.querySelector("main"));
 async function start(){
   if(parentWindow===window) return;
-  const info=await rpc("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"wenjin",version:"0.4.0"},appCapabilities:{}});
+  const info=await rpc("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"wenjin",version:"0.5.2"},appCapabilities:{}});
   theme(info.hostContext); ready=true;send({method:"ui/notifications/initialized",params:{}});resize();
 }
 start().catch(()=>{$("loading").textContent="当前客户端未连接卡片，请查看对话中的进度摘要。"});

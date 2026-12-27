@@ -361,6 +361,23 @@ class Grants:
     def persistent(self) -> bool:
         return self._store is not None
 
+    def storage_ready(self) -> bool:
+        """Probe existing tables without creating an empty DB after a lost mount."""
+        if not self._store:
+            return True
+        uri = self._store.path.resolve().as_uri() + "?mode=rw"
+        try:
+            conn = sqlite3.connect(uri, uri=True, timeout=0.25)
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for table in ("oauth_clients", "oauth_grants"):
+                    conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            return False
+        return True
+
     def allowed_callback(self, uri, name):
         parsed = urlsplit(uri)
         if parsed.username is not None or parsed.fragment:

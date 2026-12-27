@@ -272,6 +272,7 @@ async function check() {
               : diagnoses[m.params.arguments.objective_id];
           post({ id: m.id, result: answer });
         } else if (m.method === "tools/call") {
+          if (window.silentHost) return;
           try {
             post({ id: m.id, result: await window.readTool(m.params) });
           } catch {
@@ -327,11 +328,20 @@ async function check() {
         .evaluate((el) => el.scrollWidth <= el.clientWidth),
     );
     await shot("mobile");
+    await page.evaluate(() => { window.silentHost = true; });
+    await frame.getByText("查看诊断").click();
+    await frame.getByText(/历史快照/).waitFor({ timeout: 12000 });
+    await frame.getByText(/未连接实时数据/).waitFor();
+    await shot("offline430");
+    await page.evaluate(() => { window.silentHost = false; });
+    await frame.getByText("刷新进度").click();
+    await frame.getByText(/已刷新/).waitFor();
     assert.deepEqual(requests, [
       "get_check_summary",
       "get_check_summary",
       "get_diagnosis",
       "get_diagnosis",
+      "get_check_summary",
     ]);
     if (process.argv.includes("--snapshot")) {
       assert.equal(

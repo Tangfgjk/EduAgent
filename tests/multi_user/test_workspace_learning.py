@@ -1,7 +1,7 @@
 """End-to-end local project checks, without a paid provider or real learner data."""
 
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 import json
 from unittest.mock import patch
 
@@ -36,9 +36,9 @@ def project(tmp_path, monkeypatch):
 
 
 @asynccontextmanager
-async def connect(pair, write=True):
+async def connect(pair, write=True, model_factory=None):
     store, pid = pair
-    ws = Workspace(store)
+    ws = Workspace(store, model_factory=model_factory)
     try:
         req = (
             OpenLearningSession(project_id=pid, confirmed=True)
@@ -319,6 +319,61 @@ def test_saved_practice_expires_on_scope_change_and_reset(project, monkeypatch):
             assert not store.practice_bookmarks(pid)
 
     asyncio.run(run())
+
+
+def test_local_model_requires_confirmed_writable_workspace(project, monkeypatch):
+    events = []
+
+    @contextmanager
+    def factory():
+        events.append("start")
+        monkeypatch.setenv("WENJIN_TUTOR_PORT", "8181")
+        try:
+            yield
+        finally:
+            events.append("stop")
+            monkeypatch.delenv("WENJIN_TUTOR_PORT")
+
+    async def run():
+        async with connect(project, False, factory) as reader:
+            assert not (await reader.post("/overview")).json()["can_start_model"]
+            assert (await reader.post("/model/start", json={"confirmed": True})).status_code == 403
+        async with connect(project, True, factory) as writer:
+            assert (await writer.post("/overview")).json()["can_start_model"]
+            for value in (False, 1, "true"):
+                assert (
+                    await writer.post("/model/start", json={"confirmed": value})
+                ).status_code == 422
+            assert not events
+            for _ in range(2):
+                assert (
+                    await writer.post("/model/start", json={"confirmed": True})
+                ).status_code == 200
+            assert not (await writer.post("/overview")).json()["can_start_model"]
+            assert events == ["start"]
+        assert events == ["start", "stop"]
+
+    asyncio.run(run())
+
+
+def test_choose_library_never_merges_or_silently_switches(tmp_path):
+    from argparse import Namespace
+
+    from integrations.local_qwen import choose_library
+
+    def choose(answer):
+        args = Namespace(choose=True, study=False, workspace=None)
+        return choose_library(tmp_path, args, lambda _: answer), args.workspace
+
+    assert choose("1") == (tmp_path / "study", None)
+    shared = tmp_path / "companion/learning"
+    shared.mkdir(parents=True)
+    (shared / "mastery.sqlite3").touch()
+    assert choose("1") == (tmp_path / "companion", "auto")
+    assert choose("2") == (tmp_path / "study", None)
+    with pytest.raises(SystemExit):
+        choose("")
+    assert not (tmp_path / "study").exists()
 
 
 def test_study_launcher_reopens_the_same_project(tmp_path, monkeypatch):

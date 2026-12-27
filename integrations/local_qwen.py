@@ -2,7 +2,7 @@
 
 import argparse
 import asyncio
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import os
 from pathlib import Path
 import secrets
@@ -64,7 +64,8 @@ def local_server():
         "0",
         "--jinja",
     ]
-    print("正在加载本地 Qwen 并预热显卡…", flush=True)
+    # stdout belongs to the MCP stdio protocol when launched from the workspace.
+    print("正在加载本地 Qwen 并预热显卡…", file=sys.stderr, flush=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("LLAMA_")}
     env.update(GGML_VK_VISIBLE_DEVICES="0", LLAMA_API_KEY=key)
     proc = subprocess.Popen(
@@ -153,7 +154,7 @@ async def workspace(home, args):
     if args.test:
         from wenjin.learning.workspace_server import OpenLearningSession, Workspace
 
-        ws = Workspace(store)
+        ws = Workspace(store, model_factory=local_server)
         try:
             link = await ws.issue(OpenLearningSession(project_id=pid, confirmed=True))
             print(link["workspace_url"], flush=True)
@@ -164,23 +165,44 @@ async def workspace(home, args):
         await launch(store, pid, args.browser, True)
 
 
+def choose_library(root, args, ask=input):
+    """Never silently change the project used by an existing study shortcut."""
+    if args.choose:
+        if (root / "companion" / "learning" / "mastery.sqlite3").is_file():
+            print("1  继续 Codex / WorkBuddy 的本机项目（与津津共享）")
+            print("2  打开原来的独立长期学习库（不与津津共享）")
+            choice = ask("请选择学习库 [1/2]，其他输入退出 > ").strip()
+            if choice not in ("1", "2"):
+                raise SystemExit("已取消，未打开学习库。")
+            if choice == "1":
+                args.workspace = "auto"
+            else:
+                args.study = True
+        else:
+            args.study = True
+    if args.study:
+        return root / "study"
+    if args.workspace:
+        return root / "companion"
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--test", action="store_true", help="临时库浏览器测试，标准输入关闭即退出")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--test", action="store_true", help="临时库浏览器测试，标准输入关闭即退出")
     parser.add_argument("--browser", action="store_true")
-    parser.add_argument("--study", action="store_true", help="打开独立的本机长期学习库")
-    parser.add_argument("--workspace", metavar="PROJECT_ID", help="启用本机学习库并保存核查")
+    source.add_argument("--choose", action="store_true", help="选择津津项目或独立长期学习库")
+    source.add_argument("--study", action="store_true", help="打开独立的本机长期学习库")
+    source.add_argument("--workspace", metavar="PROJECT_ID", help="启用本机学习库并保存核查")
     args = parser.parse_args()
-    if args.study and (args.workspace or args.test):
-        parser.error("--study cannot be combined with --workspace or --test")
-    if args.test and (args.workspace or args.browser):
+    if args.test and args.browser:
         parser.error("--test only supports an isolated temporary project")
     sys.path.insert(0, str(ROOT))
-    with local_server():
-        if args.study:
-            asyncio.run(workspace(Path.home() / ".wenjin" / "study", args))
-        elif args.workspace:
-            asyncio.run(workspace(Path.home() / ".wenjin" / "companion", args))
+    home = choose_library(Path.home() / ".wenjin", args)
+    with nullcontext() if args.test else local_server():
+        if home:
+            asyncio.run(workspace(home, args))
         else:
             with tempfile.TemporaryDirectory(prefix="wenjin-qwen-") as home:
                 asyncio.run(workspace(Path(home), args))

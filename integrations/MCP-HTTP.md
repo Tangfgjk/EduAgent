@@ -53,6 +53,10 @@ codex mcp get wenjin
 
 ## 管理员部署
 
+**4.3.0 容器说明**　从仓库根目录使用 `docker build -f deploy/wenjin/Dockerfile -t guiziwenjin:v26-mcp .` 构建当前源码，或通过 `WENJIN_IMAGE` 指向经过验证的相同版本镜像。旧标签可能只有旧包名。应用和网关共用网络命名空间，API 固定监听容器内 `127.0.0.1:8001`，仅由应用容器向主机回环映射 3782 和 8791。关闭 mcp profile 时 8791 仍预留。不要单独复制网关段。应用重建时同一 Compose 项目内一起重建网关。
+
+先按原生产流程配置应用、数据库和持久卷。为 UID/GID 10001 预建专用目录 `/opt/guiziwenjin/data/system/mcp-oauth`，限制目录为 0700，替换示例中的域名和密钥，保留稳定密钥。网关在应用健康后启动。`/healthz` 只反映进程存活，`/readyz` 检查授权库可开启事务、上游 `/health/ready` 返回就绪。生产要求 `persistent=true`。两个探针都只在内部访问，不经 Nginx 暴露。启动前可按[4.3.0 验收记录](ACCEPTANCE-430.md)复测。
+
 1. 准备已有有效证书的问津 HTTPS 站点，保留原有登录和学习页面。先部署包含本分支的问津 API，开启身份认证，检查反向代理仅允许可信的登录入口。确认目标站点没有其他服务占用下述路由。
 2. 在同一台机器启动网关，示例命令为 `python -m wenjin.mcp_http --issuer https://learn.example.org --api http://127.0.0.1:8001 --state-db /opt/guiziwenjin/data/system/mcp-oauth/grants.sqlite3 --allow-loopback --workbuddy`；或使用 [compose.production.yaml](../deploy/wenjin/compose.production.yaml) 中的可选 `mcp` profile（复制 [mcp.env.example](../deploy/wenjin/mcp.env.example) 到 `/etc/guiziwenjin/mcp.env` 后执行 `docker compose -f deploy/wenjin/compose.production.yaml --profile mcp up -d`）。默认只监听 `127.0.0.1:8791`，并提供内部健康检查 `/healthz` 与登录用户自助撤销页 `/connections`。
 3. 参考 [Nginx 片段](../deploy/wenjin/mcp-locations.conf)（已包含 `/connections` 与 `/connections/revoke`）。在 Nginx 的 http 块定义 `limit_req_zone $binary_remote_addr zone=wenjin_oauth:10m rate=5r/s;`，在对应 TLS server 块包含片段。检查 `nginx -t` 后再安排加载。保留原始 Host 和非标准端口，关闭缓存和访问日志，避免网关前的代理、监控和错误日志记录密钥、授权码、Cookie、票据或表单。按试用人数调整限流。

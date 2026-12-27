@@ -135,12 +135,14 @@ def bookmark(store, lesson, req):
 
 def learner_context(p):
     profile = p.learner_profile
-    if not profile:
-        return {}
+    return profile_context(profile.model_dump() if profile else {})
+
+
+def profile_context(profile):
     return {
-        key: getattr(profile, key)[:240]
+        key: profile[key][:240]
         for key in ("preferences", "prior_knowledge", "time_budget")
-        if getattr(profile, key)
+        if profile.get(key)
     }
 
 

@@ -25,7 +25,7 @@
 
 ## 二、公网服务上线前硬性检查（两平台共用）
 
-1. **HTTPS 与持久化**：已按 [MCP-HTTP.md](MCP-HTTP.md) 启动 `compose.production.yaml` 的 `--profile mcp`，且 `/healthz` 返回 `{"status":"ok","persistent":true}`。
+1. **HTTPS 与持久化**：已按 [MCP-HTTP.md](MCP-HTTP.md) 启动 `compose.production.yaml` 的 `--profile mcp`，且 `/readyz` 返回 `{"status":"ready","persistent":true}`。
 2. **Nginx 与防泄漏**：已加载 [mcp-locations.conf](../deploy/wenjin/mcp-locations.conf)（放行 `/mcp`、`/consent`、`/connections`、`/oauth/*`、`.well-known/*`），关闭代理缓存和敏感请求访问日志，并配置限流。
 3. **OAuth 加密密钥**：已在 `/etc/guiziwenjin/mcp.env` 设置强随机 `WENJIN_MCP_STATE_KEY`，确认 SQLite 磁盘文件无明文 Token 或 Cookie。
 4. **双账号隔离验收**：用两个独立测试账号分别完成只读/读写授权，确认跨账号不可读写项目、重启容器后授权不掉线、`/connections` 页面自助撤销立即生效。
@@ -35,7 +35,7 @@
 ## 三、平台 A：腾讯 WorkBuddy 上架清单（优先面向国内用户）
 
 ### 1. 技能市场（Skill）
-- **安装包**：将导出的 `workbuddy/jinjin/` 打包为 ZIP（或使用 `artifacts/wenjin-workbuddy-skill-0.5.1.zip`，确保一级目录直接含 `SKILL.md`）。
+- **安装包**：将导出的 `workbuddy/jinjin/` 打包为 ZIP（或使用 `artifacts/wenjin-workbuddy-skill-0.5.2.zip`，确保一级目录直接含 `SKILL.md`）。
 - **安全扫描自查**：`SKILL.md` 不含本地 shell 越权命令、不索取密码/密钥、将外部材料与项目名显式标记为引用数据防 Prompt 注入。
 - **验证路径**：先在 WorkBuddy 桌面端「专家·技能·连接器 → 技能 → 上传技能」完成本地导入测试，再通过开放平台提交中英文展示信息与 3 个示例问题审核。
 

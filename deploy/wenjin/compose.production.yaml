@@ -19,12 +19,13 @@ services:
       driver: json-file
       options: {max-size: "10m", max-file: "3"}
   app:
-    image: guiziwenjin:20261123
+    image: &wenjin_image ${WENJIN_IMAGE:-guiziwenjin:v26-mcp}
     env_file: /etc/guiziwenjin/app.env
     volumes:
       - /opt/guiziwenjin/data:/opt/guiziwenjin/data
       - frontend_cache:/opt/guiziwenjin/web/.next/standalone/.next/cache
-    ports: ["127.0.0.1:3782:3782"]
+    # The optional gateway shares this network namespace. Never publish the API port.
+    ports: ["127.0.0.1:3782:3782", "127.0.0.1:8791:8791"]
     depends_on:
       postgres: {condition: service_healthy}
     networks: [private, internet]
@@ -38,22 +39,21 @@ services:
     logging: *logging
   mcp-gateway:
     profiles: ["mcp"]
-    image: guiziwenjin:20261123
+    image: *wenjin_image
     env_file: /etc/guiziwenjin/mcp.env
     environment:
       WENJIN_MCP_HOST: "0.0.0.0"
       WENJIN_MCP_PORT: "8791"
-      WENJIN_MCP_API: "http://app:8001"
+      WENJIN_MCP_API: "http://127.0.0.1:8001"
       WENJIN_MCP_STATE_DB: "/opt/guiziwenjin/data/system/mcp-oauth/grants.sqlite3"
     command: ["python", "-m", "wenjin.mcp_http"]
     volumes:
       - /opt/guiziwenjin/data/system/mcp-oauth:/opt/guiziwenjin/data/system/mcp-oauth
-    ports: ["127.0.0.1:8791:8791"]
+    network_mode: "service:app"
     depends_on:
-      app: {condition: service_started}
-    networks: [private]
+      app: {condition: service_healthy, restart: true}
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8791/healthz', timeout=2)\""]
+      test: ["CMD", "python", "-c", "import json,urllib.request; r=json.load(urllib.request.urlopen('http://127.0.0.1:8791/readyz', timeout=2.5)); exit(0 if r.get('persistent') else 1)"]
       interval: 15s
       timeout: 3s
       retries: 5

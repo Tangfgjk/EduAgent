@@ -26,7 +26,9 @@ async function read(path, key = session, body) {
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(body ? 35000 : 12000),
+    signal: AbortSignal.timeout(
+      path === "/model/start" ? 180000 : body ? 35000 : 12000,
+    ),
     redirect: "error",
   });
   if (!response.ok) throw Error(String(response.status));
@@ -376,7 +378,7 @@ async function refresh(silent = false) {
       " · " +
       new Date().toLocaleTimeString("zh-CN") +
       " 更新";
-    $("connection").textContent = "本地学习库";
+    $("connection").textContent = data.library || "本地学习库";
     $("connection").className = "live";
     $("notice").hidden = true;
     $("app").hidden = false;
@@ -555,12 +557,31 @@ async function init() {
     $("reload").disabled = false;
   }
 }
+$("startModel").onclick = async () => {
+  const button = $("startModel");
+  button.disabled = true;
+  button.textContent = "正在加载本地模型…";
+  try {
+    await read("/model/start", session, { confirmed: true });
+    await refresh(true);
+  } catch {
+    toast("本地模型启动失败，请检查显存和模型文件后重试。");
+  } finally {
+    button.disabled = false;
+    button.textContent = "启用本机 Qwen · 支持练习接续";
+  }
+};
 function updateActions(p) {
+  $("startModel").hidden = !data.can_start_model;
   const canResume = data.check?.objective_id === p.objective_id;
   $("mode").textContent =
     data.tutor +
     " · " +
-    (data.allow_checks ? "练习不计分 · 可保存接续" : "只读工作台");
+    (!data.allow_checks
+      ? "只读工作台"
+      : data.can_bookmark && p.can_open
+        ? "练习不计分 · 可保存接续"
+        : "自练不计分");
   $("tutor").disabled = data.pending;
   $("openTutor").disabled = data.pending || sending;
   $("tutor").hidden = !warmup(p) && p.can_open;

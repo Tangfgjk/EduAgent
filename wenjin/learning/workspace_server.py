@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import ExitStack
 import os
 from pathlib import Path
 import secrets
@@ -59,6 +60,7 @@ def overview(store, project_id, *, writable=False):
         )
     result = {
         **data,
+        "library": library_label(),
         **{key: step[key] for key in ("goal", "next", "reviews_due")},
         "check": learning.public_check(project.pending_question),
         "tutor": (
@@ -83,9 +85,23 @@ def overview(store, project_id, *, writable=False):
     return workspace_memory.plan(project, result, saved)
 
 
+def library_label():
+    home = Path(os.environ.get("WENJIN_HOME", ".")).resolve()
+    root = Path.home() / ".wenjin"
+    if home == (root / "companion").resolve():
+        return "津津共享库 · 本机"
+    if home == (root / "study").resolve():
+        return "独立长期库 · 本机"
+    return "本地学习库"
+
+
 class Workspace:
-    def __init__(self, store):
+    def __init__(self, store, *, model_factory=None):
         self.store = store
+        self.model_factory = model_factory
+        self.models = ExitStack()
+        self.model_lock = asyncio.Lock()
+        self.model_timeout = None
         self.runner = None
         self.lock = asyncio.Lock()
         self.tickets = {}
@@ -111,6 +127,36 @@ class Workspace:
             self.runner = None
         self.sessions.clear()
         self.tickets.clear()
+        if self.model_timeout:
+            self.model_timeout.cancel()
+        async with self.model_lock:
+            await asyncio.to_thread(self.models.close)
+
+    def touch_model(self):
+        if self.model_timeout:
+            self.model_timeout.cancel()
+        self.model_timeout = asyncio.get_running_loop().call_later(
+            900, lambda: asyncio.create_task(self.stop_idle_model())
+        )
+
+    async def stop_idle_model(self):
+        async with self.model_lock:
+            if (
+                self.model_timeout
+                and self.model_timeout.when() <= asyncio.get_running_loop().time()
+            ):
+                self.model_timeout = None
+                await asyncio.to_thread(self.models.close)
+
+    async def enable_model(self):
+        async with self.model_lock:
+            if not workspace_open.configured():
+                try:
+                    await asyncio.to_thread(self.models.enter_context, self.model_factory())
+                except (SystemExit, Exception):
+                    return web.Response(status=503)
+                self.touch_model()
+            return web.json_response({"enabled": True})
 
     def _grant(self, pool, project_id, lifetime):
         now = time.monotonic()
@@ -190,6 +236,21 @@ class Workspace:
         if not lesson or expires <= time.monotonic():
             return web.Response(status=401)
         project = lesson.project
+        if self.model_timeout:
+            self.touch_model()
+        if request.path == "/model/start" and not request.query:
+            if not lesson.writable or not self.model_factory:
+                return web.Response(status=403)
+            if request.content_type != "application/json":
+                return web.Response(status=415)
+            body = await request.json()
+            if (
+                not isinstance(body, dict)
+                or list(body) != ["confirmed"]
+                or body["confirmed"] is not True
+            ):
+                return web.Response(status=422)
+            return await self.enable_model()
         if request.path == "/overview" and not request.query:
             result = await asyncio.to_thread(
                 overview, self.store, project, writable=lesson.writable
@@ -201,7 +262,15 @@ class Workspace:
                 )
                 if row and row.result.get("final") is False:
                     check["draft"] = row.user_answer
-            return web.json_response({**result, "allow_checks": lesson.writable})
+            return web.json_response(
+                {
+                    **result,
+                    "allow_checks": lesson.writable,
+                    "can_start_model": bool(
+                        lesson.writable and self.model_factory and not workspace_open.configured()
+                    ),
+                }
+            )
         if request.path == "/mistakes" and not request.query:
             if not lesson.writable:
                 return web.Response(status=403)
@@ -274,13 +343,20 @@ class Workspace:
 async def launch(store, project_id, browser, allow_checks=False):
     """Convenience entry point for local preview without a running MCP host."""
     if project_id == "auto":
-        rows = ListProjects().run(store)["projects"]
+        page = ListProjects().run(store)
+        rows = page["projects"]
+        while rows and len(rows) < page["total"]:
+            page = ListProjects(offset=len(rows)).run(store)
+            if not page["projects"]:
+                break
+            rows.extend(page["projects"])
         if not rows:
             raise SystemExit("本机学习库中没有活跃项目，请先在问津创建项目。")
         index = 0
         if len(rows) > 1:
             for i, row in enumerate(rows, 1):
-                print(i, row["name"].isprintable() and row["name"] or row["project_id"])
+                label = row["name"] if row["name"].isprintable() else "未命名"
+                print(i, label, "·", row["project_id"][-8:], "· 版本", row["revision"])
             choice = input("请选择最近项目的编号 > ").strip()
             if not choice.isdecimal() or not 1 <= int(choice) <= len(rows):
                 raise SystemExit("编号无效。")

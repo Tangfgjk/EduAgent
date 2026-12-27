@@ -75,6 +75,15 @@ async function run() {
       return data.revision;
     }
     const version = await revisionAfter(() => page.goto(url));
+    await el("startModel").waitFor();
+    await page.screenshot({ path: path.join(out, "start430.png"), fullPage: true });
+    const started = page.waitForResponse((r) => r.url().endsWith("/model/start"), {
+      timeout: 180000,
+    });
+    await el("startModel").click();
+    assert.equal((await started).status(), 200);
+    await el("startModel").waitFor({ state: "hidden" });
+    assert.match(await el("mode").innerText(), /本地模型/);
     await page.locator(".row").filter({ hasText: "平均数与中位数" }).click();
     const { reply } = await chat("#openTutor");
     const values = reply
@@ -112,8 +121,10 @@ async function run() {
     await el("portrait").click()
     await el("time_budget").fill("每天 15 分钟")
     await el("preferences").fill("先用生活例子，再让我分步解释。")
-    await el("saveProfile").click()
+    const savedVersion = await revisionAfter(() => el("saveProfile").click());
+    assert.equal(savedVersion, version + 2);
     await el("portraitDialog").waitFor({state:"hidden"})
+    await el("toast").filter({hasText:"学习画像已保存"}).waitFor();
     const reloaded = await revisionAfter(() => page.reload());
     await page.locator(".row").first().waitFor();
     assert.equal(reloaded, version+2);

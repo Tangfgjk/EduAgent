@@ -6,7 +6,7 @@
 
 | 入口 | 适用场景 | 保存位置 |
 | --- | --- | --- |
-| 双击 [Open-Study.cmd](Open-Study.cmd) | 第一次创建「问津 · 长期学习」，之后重开同一个七知识点项目 | `~/.wenjin/study/learning` |
+| 双击 [Open-Study.cmd](Open-Study.cmd) | 4.3.0 起若已有本机 MCP 库，可选 1 接续津津项目，选 2 重开原七知识点项目。没有本机 MCP 库时直接打开独立库 | 选 1 为 `~/.wenjin/companion/learning`，独立库为 `~/.wenjin/study/learning` |
 | 双击 [Open-Local-Qwen.cmd](Open-Local-Qwen.cmd) | 临时体验 | 正常退出后清理临时库 |
 | 在仓库根目录运行 `.\integrations\Open-Local-Qwen.cmd --workspace 项目ID` | 打开已有的本机 MCP 项目，将「项目ID」替换为 list_projects 返回的 ID。正式核查会写入该项目 | `~/.wenjin/companion/learning` |
 
