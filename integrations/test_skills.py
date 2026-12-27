@@ -50,6 +50,8 @@ def test_distributions(tmp_path):
             for name in names:
                 assert (root / name).read_bytes() == package.read(name)
     assert len(bodies) == 2 and bodies[0] and bodies[0] == bodies[1]
+    assert "get_learning_dashboard" in bodies[0]
+    assert "不要要求学习者说出 MCP" in bodies[0]
 
 
 @pytest.mark.parametrize("platform", ["codex", "workbuddy"])

@@ -67,6 +67,7 @@ def test_stdio_two_clients(tmp_path):
             assert {t.name for t in tools if t.annotations.readOnlyHint} == {
                 "list_projects",
                 "get_next_step",
+                "get_learning_dashboard",
                 "get_diagnosis",
                 "get_check_summary",
                 "open_workspace",
@@ -150,6 +151,12 @@ def test_stdio_two_clients(tmp_path):
             step = await call(b, "get_next_step", project_id=pid)
             assert step["last_self_report"]["text"] == note["text"]
             assert step["goal"]["confirmed"]
+            dash = await call(b, "get_learning_dashboard", project_id=pid)
+            assert dash["project_id"] == pid and dash["goal"]["confirmed"]
+            assert dash["last_self_report"]["text"] == note["text"]
+            assert dash["total"] == 2 and dash["mistakes_total"] == 0 and dash["achieved_count"] == 0
+            assert dash["path"] and dash["path"][0]["objective_id"] == dash["next_objective_id"]
+            assert dash["supports_bookmarks"] is True
             result = await b.call_tool("get_check_summary", {"project_id": pid})
             assert result.meta["ui"]["resourceUri"] == CARD_URI
             summary = result.structuredContent
@@ -271,6 +278,10 @@ def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
                 service.register_question(pid, question, session_id="lesson")
                 step = await call(session, "get_next_step", project_id=pid)
                 assert step["pending"] and "PRIVATE_" not in json.dumps(step)
+                pending_dash = await call(session, "get_learning_dashboard", project_id=pid)
+                assert pending_dash["pending"] and pending_dash["last_self_report"] is None
+                assert pending_dash["next"]["action"] == "pending"
+                assert "PRIVATE_" not in json.dumps(pending_dash)
                 assert (await call(session, "start_check", **target, confirmed=True))["pending"]
                 service.record_question_answer(pid, "5", interaction_id="q", session_id="lesson")
                 service.grade_interaction(pid, question_id="q", answer="5", session_id="lesson")
@@ -281,13 +292,18 @@ def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
                 assert not row["goal_achieved"]
                 diagnosis = await call(session, "get_diagnosis", **target)
                 assert diagnosis["bkt"]["n"] == 1
-                assert "PRIVATE_" not in json.dumps([report, diagnosis])
+                dash = await call(session, "get_learning_dashboard", project_id=pid)
+                assert dash["mistakes_total"] == 0 and dash["objectives"][0]["independent_correct"] == 1
+                assert "PRIVATE_" not in json.dumps([report, diagnosis, dash])
                 assert (
                     await session.call_tool("start_check", target | {"confirmed": True})
                 ).isError
                 client.headers["Authorization"] = "Bearer " + tokens[1]
                 assert (await call(session, "list_projects"))["total"] == 0
                 assert (await session.call_tool("get_next_step", {"project_id": pid})).isError
+                assert (
+                    await session.call_tool("get_learning_dashboard", {"project_id": pid})
+                ).isError
                 assert (
                     await session.call_tool("start_check", target | {"confirmed": True})
                 ).isError

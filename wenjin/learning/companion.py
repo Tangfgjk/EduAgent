@@ -293,10 +293,47 @@ class StartCheck(Project):
         }
 
 
+class LearningDashboard(Project):
+    """一次读取项目学习总览：目标契约、自适应推荐路径、知识点掌握与错题计数、到期复习、学习画像和最近自述。不含原始题干和答卷。"""
+
+    offset: int = Field(default=0, ge=0)
+
+    def run(self, store):
+        from wenjin.learning import workspace_memory
+
+        p = self.load(store)
+        summary = CheckSummary(project_id=self.project_id).snapshot(p, limit=None)
+        step = NextStep(project_id=self.project_id).snapshot(store, p)
+        saved = workspace_memory.bookmarks(store, p) if store.supports_practice_bookmarks() else {}
+        planned = workspace_memory.plan(p, summary, saved)
+        objectives = planned["objectives"]
+        return {
+            "project_id": self.project_id,
+            "name": planned["name"],
+            "revision": planned["revision"],
+            "goal": step["goal"],
+            "profile": workspace_memory.learner_context(p),
+            "pending": planned["pending"],
+            "next": planned["next"],
+            "next_objective_id": planned["next_objective_id"],
+            "path": planned["path"][:10],
+            "reviews_due": planned["reviews_due"],
+            "mistakes_total": sum(row["mistakes"] for row in objectives),
+            "achieved_count": sum(1 for row in objectives if row["goal_achieved"]),
+            "saved_bookmarks_count": sum(1 for row in objectives if row.get("saved")),
+            "supports_bookmarks": store.supports_practice_bookmarks(),
+            "last_self_report": None if p.pending_question else step["last_self_report"],
+            "offset": self.offset,
+            "total": len(objectives),
+            "objectives": objectives[self.offset : self.offset + 30],
+        }
+
+
 OPERATIONS = {
     "list_projects": ListProjects,
     "create_project": CreateProject,
     "get_next_step": NextStep,
+    "get_learning_dashboard": LearningDashboard,
     "confirm_goal": ConfirmGoal,
     "save_learning_note": SaveNote,
     "get_check_summary": CheckSummary,
