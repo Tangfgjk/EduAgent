@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问津 · 学习进度</title>
+<style>
+:root{color-scheme:light dark;--ink:#172f35;--soft:#53676a;--accent:#116854;--paper:#fff;
+ --rule:#dfE8e5;--mint:#edf7f2;--tag:#e2f2eb;--point:#13805f;--ring:#d9e9e3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#eaf5f3;--soft:#afc3bc;--accent:#82dfbf;--paper:#182725;--rule:#314340;--mint:#203d35;--tag:#2c4c43;--point:#78d4b3;--ring:#36564c}}
+:root[data-theme=dark]{color-scheme:dark;--ink:#eaf5f3;--soft:#afc3bc;--accent:#82dfbf;--paper:#182725;--rule:#314340;--mint:#203d35;--tag:#2c4c43;--point:#78d4b3;--ring:#36564c}
+*{box-sizing:border-box}body{font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);margin:0}
+main{border:1px solid var(--rule);border-radius:18px;background:var(--paper);overflow:hidden;overflow-wrap:anywhere}
+header{padding:18px 20px;display:flex;align-items:center;gap:12px;background:var(--mint)}
+header>div:first-child{flex:1;min-width:0}
+.brand{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--accent);letter-spacing:.04em;font-weight:650}
+svg{flex:none;vertical-align:middle}h1{font-size:20px;letter-spacing:-.02em;line-height:1.4;margin:12px 0 5px}
+small,#status,.state{color:var(--soft);font-size:12px}#ring{width:72px;height:72px;background:conic-gradient(var(--point) var(--progress,0%),var(--ring) 0);border-radius:50%;display:grid;place-items:center;flex:none}
+#ring>div{background:var(--mint);width:62px;height:62px;border-radius:50%;text-align:center;display:grid;align-content:center}
+#ratio{font:650 17px/1.35 system-ui}section{padding:14px 20px 0}
+.line,footer,.row{display:flex;align-items:center;gap:10px}.line,footer{justify-content:space-between}
+button{cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:inherit;font-weight:550;padding:8px 12px}
+button:hover{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--point);outline-offset:2px}button:disabled{opacity:.52;cursor:default}
+.row{width:100%;text-align:left;font-size:14px;margin:5px 0;min-height:42px;border-color:transparent}
+.row[aria-pressed=true]{color:var(--accent);border-color:var(--point);background:var(--mint)}
+.no{font:12px ui-monospace,monospace;color:var(--soft)}.title{flex:1;min-width:0}.state{flex:none}
+.row[aria-pressed=true] .state{color:var(--accent);font-weight:600}
+#details{background:var(--mint);border-radius:11px;margin:10px 0 0;padding:12px 14px}
+#details p{margin:4px 0 0;font-size:13px;color:var(--soft)}#details b{color:var(--accent)}
+footer{padding:14px 20px;flex-wrap:wrap}#status{flex:1;min-width:82px}
+#diagnose{background:#116854;border-color:#116854;color:#fff}#diagnose:hover{background:#0d503f}
+#pages button{font-size:12px;padding:4px 8px}#loading{padding:24px;color:var(--soft)}
+[hidden]{display:none!important}
+@media(max-width:405px){header,footer,section{padding-left:13px;padding-right:13px}#status{flex-basis:100%}footer button{flex:1;padding:8px}h1{font-size:18px}.row{padding:8px;gap:7px}}
+@media(max-width:405px){.brand{gap:4px;font-size:11px;white-space:nowrap}.brand svg{width:17px}#ring{width:61px;height:61px}#ring>div{width:53px;height:53px}#ratio{font-size:15px}}
+@media(max-width:320px){header{align-items:flex-start;flex-wrap:wrap}.brand{white-space:normal}}
+</style>
+<main>
+<div id="loading" role="status">正在读取问津学习进度…</div>
+<div id="view" hidden>
+<header><div>
+<div class="brand"><svg width="22" height="21" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 5q5-1 10 3 5-4 10-3v13q-5-1-10 2-5-3-10-2zM12 8v12M8 2l4 2 4-2"/></svg>桂子问津 <span>·</span><span id="space"></span></div>
+<h1 id="name"></h1><small id="goal"></small>
+</div><div id="ring"><div><b id="ratio"></b><small id="measure">已达标</small></div></div></header>
+<section>
+<div class="line"><b>学习路径</b><small id="count"></small><div id="pages" hidden><button id="prev">上一页</button> <button id="next">下一页</button></div></div>
+<div id="rows"></div>
+<div id="details" aria-live="polite" hidden><b id="heading"></b><p id="report"></p></div>
+</section>
+<footer><span id="status" role="status"></span>
+<button id="refresh"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 9a7 7 0 1 0-2 6M17 3v6h-6"/></svg>刷新进度</button>
+<button id="diagnose">查看诊断</button></footer>
+</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const parentWindow = window.parent;
+const pending = new Map();
+let seq = 0, summary, selected, ready = false, busy = false, height = 0;
+function send(packet) {
+  parentWindow.postMessage({jsonrpc:"2.0", ...packet}, "*");
+}
+function rpc(method, params) {
+  return new Promise((resolve,reject)=>{
+    const id = ++seq;
+    const timer = setTimeout(()=>{pending.delete(id); reject(Error("timeout"));},30000);
+    pending.set(id,{resolve,reject,timer});
+    send({method,params,id});
+  });
+}
+function resize(){
+  const h = Math.ceil(document.querySelector("main").getBoundingClientRect().height);
+  if(ready && height !== h){height=h; send({method:"ui/notifications/size-changed",params:{height:h}})}
+}
+function value(result){
+  if(!result || result.isError) throw Error("tool");
+  return result.structuredContent ?? JSON.parse(result.content.find(c=>c.type==="text").text);
+}
+function node(cls,text){
+  const el=document.createElement("span"); el.className=cls; el.textContent=text; return el;
+}
+function controls(){
+  $("refresh").disabled=busy;
+  $("diagnose").disabled=busy || !selected;
+  $("prev").disabled=busy || !summary.offset;
+  $("next").disabled=busy || (summary.offset||0)+summary.objectives.length>=summary.total;
+  for(const el of $("rows").children) el.disabled=busy;
+}
+function select(item){
+  selected=item;
+  $("details").hidden=true;
+  for(const [i,el] of Array.from($("rows").children).entries())
+    el.setAttribute("aria-pressed",String(summary.objectives[i]===item));
+  controls();
+}
+function display(data, keep){
+  if(!data?.project_id || !Array.isArray(data.objectives)) throw Error("data");
+  summary=data;
+  const points=data.objectives, offset=data.offset||0;
+  $("name").textContent=data.name||"学习项目";
+  $("space").textContent=data.space==="web"?"问津账号":"本地学习库";
+  $("goal").textContent=data.pending?"有待答题，请回原会话继续":({apply:"目标 · 独立应用",understand:"目标 · 理解",transfer:"目标 · 迁移"}[data.level]||"目标程度待确认");
+  const count=points.filter(x=>x.goal_achieved).length;
+  $("ratio").textContent=count+" / "+points.length;
+  $("measure").textContent=data.total>points.length?"本页达标":"已达标";
+  $("ring").style.setProperty("--progress",100*count/Math.max(1,points.length)+"%");
+  $("count").textContent="共 "+data.total+" 个知识点";
+  $("pages").hidden=data.total<=20;
+  $("rows").replaceChildren();
+  points.forEach((p,i)=>{
+    const el=document.createElement("button"); el.className="row";
+    const current=p.objective_id===data.next_objective_id;
+    const label=p.status==="waiting"?"待复习":p.status==="in_progress"?"核查中":p.goal_achieved?"已达标":current?"下一步":p.latest_result?"待核查":"待学习";
+    el.append(node("no",String(offset+i+1).padStart(2,"0")),node("title",p.objective_name),node("state",label));
+    el.onclick=()=>select(p); $("rows").append(el);
+  });
+  select(points.find(p=>p.objective_id===keep)||points.find(p=>p.objective_id===data.next_objective_id)||points[0]);
+  $("status").textContent="记录版本 "+data.revision;
+  $("loading").hidden=true; $("view").hidden=false;
+}
+async function query(action,offset){
+  if(busy || !summary) return;
+  busy=true; controls(); $("status").textContent="读取中…";
+  const snapshot=summary, point=selected;
+  try{
+    const args={project_id:snapshot.project_id};
+    if(action==="get_diagnosis") args.objective_id=point.objective_id;
+    else args.offset=offset;
+    const data=value(await rpc("tools/call",{name:action,arguments:args}));
+    if(summary!==snapshot) return;
+    if(data.space!==snapshot.space) throw Error("space");
+    if(action==="get_check_summary"){
+      if(data.project_id!==snapshot.project_id) throw Error("project");
+      display(data,point?.objective_id);
+      $("status").textContent="已刷新 · 版本 "+data.revision;
+    }else{
+      if(data.objective_id!==point.objective_id) throw Error("point");
+      if(data.revision!==snapshot.revision){$("details").hidden=true;$("status").textContent="记录有更新，请刷新进度";return}
+      const n=data.bkt.n, independent=data.recent_native.independent;
+      $("heading").textContent=point.objective_name+" · 学习诊断";
+      $("report").textContent=n===0?"尚无正式作答证据，暂不判断掌握程度。":
+        "知识追踪样本 "+n+" 次，近期独立答对 "+independent.correct+" / "+independent.n+" 次。"+(data.evidence.goal_achieved?"已达到目标。":"仍需更多独立证据。");
+      $("details").hidden=false; $("status").textContent="记录版本 "+data.revision;
+    }
+  }catch{ $("details").hidden=true;$("status").textContent="未获取数据，请在对话中重试"; }
+  finally{busy=false; controls();}
+}
+$("diagnose").onclick=()=>query("get_diagnosis");
+$("refresh").onclick=()=>query("get_check_summary",summary.offset||0);
+$("prev").onclick=()=>query("get_check_summary",Math.max(0,summary.offset-20));
+$("next").onclick=()=>query("get_check_summary",summary.offset+20);
+function theme(ctx){
+  if(["light","dark"].includes(ctx?.theme)) document.documentElement.dataset.theme=ctx.theme;
+}
+window.addEventListener("message",event=>{
+  const m=event.data;
+  if(event.source!==parentWindow || m?.jsonrpc!=="2.0") return;
+  if(!m.method && pending.has(m.id)){
+    const call=pending.get(m.id);clearTimeout(call.timer);pending.delete(m.id);
+    if(m.error) call.reject(Error("rpc")); else call.resolve(m.result);
+  }else if(m.method==="ui/notifications/tool-result"){
+    try{display(value(m.params))}catch{$("loading").textContent="未获取进度，请在对话中重试。"}
+  }else if(m.method==="ui/notifications/host-context-changed") theme(m.params);
+  else if(m.method==="ui/resource-teardown") send({id:m.id,result:{}});
+});
+new ResizeObserver(resize).observe(document.querySelector("main"));
+async function start(){
+  if(parentWindow===window) return;
+  const info=await rpc("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"wenjin",version:"0.4.0"},appCapabilities:{}});
+  theme(info.hostContext); ready=true;send({method:"ui/notifications/initialized",params:{}});resize();
+}
+start().catch(()=>{$("loading").textContent="当前客户端未连接卡片，请查看对话中的进度摘要。"});
+setTimeout(()=>{if(!summary)$("loading").textContent="等待客户端提供进度，可在对话中重新查询。"},8000);
+</script>
+</html>

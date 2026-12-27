@@ -15,12 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def project(path="pyproject.toml"):
-    return tomllib.loads((ROOT / path).read_text())["project"]
+    return tomllib.loads((ROOT / path).read_text(encoding="utf-8"))["project"]
 
 
 def test_core_and_cli_have_one_code_owner():
     assert project()["dependencies"] == manifests()["core"]["requirements"]
-    cli = tomllib.loads((ROOT / "packaging/wenjin-cli/pyproject.toml").read_text())
+    cli = tomllib.loads((ROOT / "packaging/wenjin-cli/pyproject.toml").read_text(encoding="utf-8"))
     assert set(cli["project"]["dynamic"]) == {"version", "dependencies"}
     assert project_version() == __version__
     assert cli["tool"]["setuptools"]["packages"] == []
@@ -31,13 +31,13 @@ def test_core_and_cli_have_one_code_owner():
 
 def test_generated_source_dependency_files_are_current():
     for filename, content in generated().items():
-        assert (ROOT / "requirements" / filename).read_text() == content
+        assert (ROOT / "requirements" / filename).read_text(encoding="utf-8") == content
 
 
 @pytest.mark.parametrize(
     "module,requirement",
     [
-        ("core", "mcp>=1.26.0,<2.0.0"),
+        ("core", "mcp>=1.30.0,<2.0.0"),
         ("core", "typer>=0.9.0"),
         ("core", "tzdata>=2024.1"),
         ("core", "packaging>=24.2"),

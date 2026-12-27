@@ -323,7 +323,7 @@ def strategy_view(progress):
     return state
 
 
-def edit_profile(store, project, fields, revision):
+def edit_profile(store, project, fields, revision, *, require_idle=False):
     from wenjin.learning.models import LearnerProfile
 
     allowed = {"prior_knowledge", "target_level", "time_budget", "preferences"}
@@ -333,7 +333,7 @@ def edit_profile(store, project, fields, revision):
         raise ValueError("请填写2000字以内的学习信息")
 
     def change(tx):
-        if tx.progress.version != revision:
+        if tx.progress.version != revision or (require_idle and tx.progress.pending_question):
             raise RuntimeError("学习记录已变化，请刷新画像后再保存")
         profile = tx.progress.learner_profile or LearnerProfile()
         changed = {k: v.strip() for k, v in fields.items() if getattr(profile, k) != v.strip()}

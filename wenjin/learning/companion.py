@@ -1,0 +1,305 @@
+"""Narrow, model-free V25 operations shared by the local and signed-in companions."""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from typing import Annotated, ClassVar, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from wenjin.learning import check_cycles, goal_contract, policy, self_regulation
+from wenjin.learning.models import TopicMetadata
+from wenjin.learning.scheduler import review_sort_key
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.learning.topic_generation import materialize_modules
+from wenjin.learning.wenjin import objective_evidence
+
+Identifier = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[\w-]+$")]
+RequestId = Annotated[str, Field(min_length=8, max_length=100, pattern=r"^[a-zA-Z0-9_-]+$")]
+Revision = Annotated[int, Field(ge=0)]
+Confirmation = Annotated[Literal[True], Field(description="仅在学习者明确同意这次操作后传 true")]
+
+
+class Operation(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    read_only: ClassVar[bool] = True
+
+    @field_validator("confirmed", mode="before", check_fields=False)
+    @classmethod
+    def check_confirmation(cls, value):
+        if value is not True:
+            raise ValueError("仅接受学习者明确授权后的布尔值 true")
+        return value
+
+    def run(self, store: LearningStore) -> dict:
+        raise NotImplementedError
+
+
+class ListProjects(Operation):
+    """列出当前学习空间的活跃项目，按最近更新排序。只返回项目名称、ID 和版本。"""
+
+    offset: int = Field(default=0, ge=0)
+
+    def run(self, store):
+        rows = store.list_topic_snapshots(status="active")
+        return {
+            "total": len(rows),
+            "projects": [
+                dict(project_id=p.book_id, name=policy.path_display_name(p), revision=p.version)
+                for p, *_ in rows[self.offset : self.offset + 30]
+            ],
+        }
+
+
+class Project(Operation):
+    project_id: Identifier
+
+    def load(self, store):
+        p = store.load(self.project_id)
+        if p is None:
+            raise LookupError("找不到学习项目")
+        return p
+
+
+class CreateProject(Operation):
+    """学习者同意后创建含 1 至 7 个知识点的项目。每次新建使用新的 request_id，重试沿用原值。"""
+
+    read_only = False
+    name: str = Field(min_length=1, max_length=100)
+    goal: str = Field(min_length=1, max_length=500)
+    objectives: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
+        min_length=1, max_length=7
+    )
+    request_id: RequestId
+    confirmed: Confirmation
+
+    def run(self, store):
+        if len(set(self.objectives)) != len(self.objectives):
+            raise ValueError("知识点不可重复")
+        project = (
+            "topic_" + hashlib.sha256(("wenjin-mcp/" + self.request_id).encode()).hexdigest()[:32]
+        )
+        p = store.load(project)
+        if p is None:
+            modules = materialize_modules(
+                project,
+                [
+                    {
+                        "name": self.name,
+                        "knowledge_points": [
+                            {"name": name, "type": "concept"} for name in self.objectives
+                        ],
+                    }
+                ],
+                strict=True,
+            )
+            p = LearningService(store).create_topic(
+                project,
+                name=self.name,
+                modules=modules,
+                metadata=TopicMetadata(path_id=project, goal=self.goal),
+                sources=[],
+            )
+        else:
+            topic = store.get_topic(project, progress=p)
+            if (
+                p.name != self.name
+                or topic.metadata.goal != self.goal
+                or [k.name for m in p.modules for k in m.knowledge_points] != self.objectives
+            ):
+                raise ValueError("请求编号已用于其他项目")
+        return dict(project_id=project, revision=p.version, name=p.name)
+
+
+class NextStep(Project):
+    """接续项目。返回目标、建议、待答状态、复习时间及最近一次学习者自述。自述不代表成绩。"""
+
+    def run(self, store):
+        return self.snapshot(store, self.load(store))
+
+    def snapshot(self, store, p):
+        now = time.time()
+        step = policy.next_objective(p, now=now)
+        goal = goal_contract.active(p)
+        topic = store.get_topic(self.project_id, progress=p)
+        tasks = sorted(policy.reviewable_tasks(p), key=lambda t: review_sort_key(t, now=now))
+        note = p.process_notes[-1] if p.process_notes else None
+        return {
+            "project_id": self.project_id,
+            "name": policy.path_display_name(p),
+            "revision": p.version,
+            "goal": {
+                "confirmed": bool(goal),
+                "level": goal.level if goal else None,
+                "summary": goal.summary if goal else topic.metadata.goal[:500],
+            },
+            "next": {
+                "action": step.action,
+                "objective_id": step.knowledge_point_id,
+                "objective_name": step.knowledge_point_name,
+                "reason": step.reason if not p.pending_question else "请在原学习会话中继续待答题。",
+            },
+            "pending": bool(p.pending_question),
+            "last_self_report": {"kind": note.kind, "text": note.text, "next_step": note.next_step}
+            if note
+            else None,
+            "reviews_due": sum(t.due_at <= now for t in tasks),
+            "reviews": [
+                dict(objective_id=t.knowledge_point_id, due_at=t.due_at, due=t.due_at <= now)
+                for t in tasks[:10]
+            ],
+        }
+
+
+class ConfirmGoal(Project):
+    """仅在学习者明确确认目标原文和程度后调用。程度为理解、应用或迁移。用最新 revision，重试复用 request_id。"""
+
+    read_only = False
+    revision: Revision
+    level: Literal["understand", "apply", "transfer"]
+    summary: str = Field(min_length=1, max_length=1500)
+    request_id: RequestId
+    confirmed: Confirmation
+
+    def run(self, store):
+        self.load(store)
+        data = goal_contract.confirm(
+            store,
+            self.project_id,
+            revision=self.revision,
+            level=self.level,
+            summary=self.summary,
+            request_id=self.request_id,
+        )
+        return dict(
+            revision=data["source_revision"], status=data["status"], progress=data["progress"]
+        )
+
+
+class SaveNote(Project):
+    """保存学习者确认过的计划、监控、反思或调整。只写自述，不计成绩。重试复用 request_id。"""
+
+    read_only = False
+    revision: Revision
+    request_id: RequestId
+    kind: Literal["plan", "monitor", "reflect", "adjust"]
+    text: str = Field(min_length=1, max_length=1500)
+    next_step: str = Field(default="", max_length=600)
+    confirmed: Confirmation
+
+    def run(self, store):
+        self.load(store)
+        data = self_regulation.record(
+            store,
+            self.project_id,
+            self.revision,
+            self.request_id,
+            self.kind,
+            self.text,
+            self.next_step,
+        )
+        return dict(revision=data["source_revision"], saved=True, basis="learner_self_report")
+
+
+class CheckSummary(Project):
+    """展示或刷新学习进度卡片，分页查看知识点、证据缺口和核查状态。到期时间为 Unix 秒。不会返回原始答卷。"""
+
+    offset: int = Field(default=0, ge=0)
+
+    def run(self, store):
+        return self.snapshot(self.load(store), limit=20)
+
+    def snapshot(self, p, *, limit: int | None):
+        points = [k for m in sorted(p.modules, key=lambda m: m.order) for k in m.knowledge_points]
+        rows = []
+        end = self.offset + limit if limit is not None else None
+        for k in points[self.offset : end]:
+            state = check_cycles.state_for(p, k)
+            evidence = objective_evidence(p, k)
+            rows.append(
+                {
+                    key: state[key]
+                    for key in (
+                        "objective_id",
+                        "objective_name",
+                        "phase",
+                        "status",
+                        "due_at",
+                        "completed_cycles",
+                        "required_evidence_kind",
+                    )
+                }
+                | {
+                    key: evidence[key]
+                    for key in (
+                        "goal_achieved",
+                        "missing",
+                        "latest_result",
+                        "latest_assistance",
+                        "independent_successes",
+                        "assisted_successes",
+                    )
+                }
+            )
+        step = policy.next_objective(p, now=time.time())
+        goal = goal_contract.active(p)
+        return dict(
+            project_id=self.project_id,
+            revision=p.version,
+            name=policy.path_display_name(p),
+            level=goal.level if goal else None,
+            next_objective_id=step.knowledge_point_id,
+            pending=bool(p.pending_question),
+            offset=self.offset,
+            total=len(points),
+            objectives=rows,
+        )
+
+
+class Diagnosis(Project):
+    """查询一个知识点的 V25 BKT 估计、近期表现和支持建议。样本不足时不可据此断言掌握。"""
+
+    objective_id: Identifier
+
+    def run(self, store):
+        from wenjin.learning.diagnostic_summary import point_summary
+
+        p = self.load(store)
+        kp = policy.find_knowledge_point(p, self.objective_id)[0]
+        if kp is None:
+            raise LookupError("知识点不存在")
+        data = point_summary(p, kp, store)
+        return {
+            "objective_id": kp.id,
+            "revision": p.version,
+            **{key: data[key] for key in ("evidence", "recent_native", "bkt", "support", "review")},
+        }
+
+
+class StartCheck(Project):
+    """学习者要求核查后启动或接续一轮，已有待答题优先。此操作不出题、不判分，聊天练习不能充当正式答卷。"""
+
+    read_only = False
+    objective_id: Identifier
+    confirmed: Confirmation
+
+    def run(self, store):
+        self.load(store)
+        data = check_cycles.start(store, self.project_id, self.objective_id)
+        return {
+            key: data[key] for key in ("pending", "phase", "round_id", "message") if key in data
+        }
+
+
+OPERATIONS = {
+    "list_projects": ListProjects,
+    "create_project": CreateProject,
+    "get_next_step": NextStep,
+    "confirm_goal": ConfirmGoal,
+    "save_learning_note": SaveNote,
+    "get_check_summary": CheckSummary,
+    "get_diagnosis": Diagnosis,
+    "start_check": StartCheck,
+}

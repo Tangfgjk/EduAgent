@@ -1,0 +1,20 @@
+{
+  "name": "wenjin-lab",
+  "interface": {
+    "displayName": "桂子问津 · 体验区"
+  },
+  "plugins": [
+    {
+      "name": "wenjin-preview",
+      "source": {
+        "source": "local",
+        "path": "./plugins/wenjin-preview"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education"
+    }
+  ]
+}

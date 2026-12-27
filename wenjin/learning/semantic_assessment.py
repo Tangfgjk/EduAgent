@@ -7,6 +7,8 @@ the question, source access and answer again before committing a decision.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 import hashlib
 import json
 import re
@@ -156,7 +158,19 @@ def deterministic_receipt(question, answer, verdict):
     )
 
 
+@dataclass(frozen=True)
+class TextAssessment:
+    """An isolated text transport. Never fall back to the account's default provider."""
+
+    request: Callable[[str, object], Awaitable[dict]]
+
+
 async def _request(config, instruction, payload, sources=None, native_images=None):
+    if isinstance(config, TextAssessment):
+        if sources or native_images:
+            raise AssessmentUnavailable("Text-only assessment cannot verify source images.")
+        return await config.request(instruction, payload)
+
     from wenjin.learning.lesson_evidence import _json_response
     from wenjin.services.llm.config import get_llm_config
     from wenjin.services.llm.factory import complete_with_config

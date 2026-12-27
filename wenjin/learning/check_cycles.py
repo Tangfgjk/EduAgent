@@ -172,6 +172,14 @@ def snapshot(store, project, *, now=None):
 
 
 def start(store, project, objective_id, *, now=None, roundtable_focus=None):
+    _, result = store.mutate(
+        project, prepare_start(objective_id, now=now, roundtable_focus=roundtable_focus)
+    )
+    return result
+
+
+def prepare_start(objective_id, *, now=None, roundtable_focus=None):
+    """Build a mutation so a new round and its question can commit together."""
     moment = time.time() if now is None else now
 
     def change(tx):
@@ -235,7 +243,8 @@ def start(store, project, objective_id, *, now=None, roundtable_focus=None):
             )
         elif origin is not None and not r.get("roundtable_origin"):
             r["roundtable_origin"] = origin
-        tx.progress.check_intent = {
+            tx.touch()
+        intent = {
             "objective_id": kp.id,
             "round_id": r["id"],
             **(
@@ -244,7 +253,9 @@ def start(store, project, objective_id, *, now=None, roundtable_focus=None):
                 else {}
             ),
         }
-        tx.touch()
+        if tx.progress.check_intent != intent:
+            tx.progress.check_intent = intent
+            tx.touch()
         seen = [
             o.question_id
             for o in project_facts(tx.progress).observations
@@ -279,8 +290,7 @@ def start(store, project, objective_id, *, now=None, roundtable_focus=None):
             **({"roundtable_focus": effective_origin} if effective_origin else {}),
         }
 
-    _, result = store.mutate(project, change)
-    return result
+    return change
 
 
 def bind(tx, questions, *, session_id="", turn_id=""):

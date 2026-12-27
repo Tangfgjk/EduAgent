@@ -1,0 +1,318 @@
+"""The MCP client has no authority to select a web account or certify answers."""
+
+import asyncio
+import json
+from pathlib import Path
+import secrets
+import sys
+
+from fastapi import Depends, FastAPI
+import httpx
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.shared.memory import create_connected_server_and_client_session
+import pytest
+
+from wenjin.api.routers import auth, mastery_path
+from wenjin.learning.companion import OPERATIONS
+from wenjin.learning.models import PendingQuestion
+from wenjin.learning.service import LearningService
+from wenjin.learning.storage import LearningStore
+from wenjin.mcp_server import CARD_MIME, CARD_URI, create_server, validate_origin
+from wenjin.multi_user.context import get_current_user_or_none
+from wenjin.services import auth as auth_service
+
+NEW = dict(
+    name="代数",
+    goal="用方程解应用题",
+    objectives=["代入", "消元"],
+    request_id="create-123",
+    confirmed=True,
+)
+
+
+async def call(session, tool, **args):
+    result = await session.call_tool(tool, args)
+    assert not result.isError, result.content
+    return result.structuredContent
+
+
+def test_stdio_two_clients(tmp_path):
+    async def run():
+        params = StdioServerParameters(
+            command=sys.executable,
+            args=[
+                "-I",
+                str(Path(__file__).resolve().parents[2] / "integrations/run_mcp.py"),
+                "--home",
+                str(tmp_path),
+            ],
+            cwd=tmp_path,
+        )
+        async with stdio_client(params) as streams, ClientSession(*streams) as a:
+            await a.initialize()
+            tools = (await a.list_tools()).tools
+            assert {t.name for t in tools} == set(OPERATIONS) | {
+                "open_workspace",
+                "open_learning_session",
+            }
+            assert [t.name for t in tools if t.meta and t.meta.get("ui")] == ["get_check_summary"]
+            card = next(t for t in tools if t.name == "get_check_summary")
+            assert card.meta["ui"]["resourceUri"] == CARD_URI
+            resources = (await a.list_resources()).resources
+            assert [(str(r.uri), r.mimeType) for r in resources] == [(CARD_URI, CARD_MIME)]
+            html = (await a.read_resource(resources[0].uri)).contents[0]
+            assert html.mimeType == CARD_MIME and "ui/initialize" in html.text
+            assert "https://" not in html.text and "innerHTML" not in html.text
+            assert {t.name for t in tools if t.annotations.readOnlyHint} == {
+                "list_projects",
+                "get_next_step",
+                "get_diagnosis",
+                "get_check_summary",
+                "open_workspace",
+            }
+            for bad in (
+                dict(confirmed=False),
+                dict(confirmed=1),
+                dict(user_id="other"),
+                dict(objectives=[" "]),
+            ):
+                assert (await a.call_tool("create_project", NEW | bad)).isError
+            assert (await call(a, "list_projects"))["total"] == 0
+            p = await call(a, "create_project", **NEW)
+            assert p == await call(a, "create_project", **NEW)
+            assert (await a.call_tool("create_project", NEW | {"name": "other"})).isError
+            pid = p["project_id"]
+            assert (await a.call_tool("open_workspace", {"project_id": "missing"})).isError
+            launch = await call(a, "open_workspace", project_id=pid)
+            assert not launch["allow_checks"]
+            assert (await a.call_tool("open_learning_session", {"project_id": pid})).isError
+            assert (await call(a, "open_learning_session", project_id=pid, confirmed=True))[
+                "allow_checks"
+            ]
+            url, ticket = launch["workspace_url"].split("/#")
+            assert url.startswith("http://127.0.0.1:") and launch["single_use"]
+            async with httpx.AsyncClient(
+                base_url=url, trust_env=False, headers={"Origin": url}
+            ) as browser:
+                page = await browser.get("/")
+                assert page.status_code == 200 and pid not in page.text
+                assert page.headers["Cache-Control"] == "no-store"
+                assert "frame-ancestors 'none'" in page.headers["Content-Security-Policy"]
+                assert (await browser.post("/overview")).status_code == 401
+                browser.headers["Authorization"] = "Bearer " + ticket
+                for headers in ({"Origin": "https://example.org"}, {"Host": "example.org"}):
+                    assert (await browser.post("/session", headers=headers)).status_code == 403
+                assert (await browser.post("/overview")).status_code == 401
+                auth = (await browser.post("/session")).json()
+                assert (await browser.post("/session")).status_code == 401
+                browser.headers["Authorization"] = "Bearer " + auth["session"]
+                initial = (await browser.post("/overview")).json()
+                assert initial["project_id"] == pid and not initial["goal"]["confirmed"]
+                assert (await browser.post("/overview?project_id=other")).status_code == 404
+                assert (await browser.post("/save_learning_note")).status_code == 404
+                assert (await browser.get("/overview")).status_code == 403
+            goal = dict(
+                project_id=pid,
+                revision=p["revision"],
+                level="apply",
+                summary=NEW["goal"],
+                request_id="goal-123",
+                confirmed=True,
+            )
+            g = await call(a, "confirm_goal", **goal)
+            assert g == await call(a, "confirm_goal", **goal)
+            note = dict(
+                project_id=pid,
+                revision=g["revision"],
+                kind="reflect",
+                text="代入时忘记括号",
+                next_step="先检查符号",
+                request_id="save-123",
+                confirmed=True,
+            )
+            saved = await call(a, "save_learning_note", **note)
+            async with httpx.AsyncClient(
+                base_url=url,
+                trust_env=False,
+                headers={"Origin": url, "Authorization": "Bearer " + auth["session"]},
+            ) as browser:
+                fresh = (await browser.post("/overview")).json()
+                assert fresh["revision"] == saved["revision"] and fresh["goal"]["confirmed"]
+                assert note["text"] not in str(fresh)
+            assert saved == await call(a, "save_learning_note", **note)
+            assert (
+                await a.call_tool("save_learning_note", note | {"request_id": "stale-123"})
+            ).isError
+            assert (await a.call_tool("get_next_step", {"project_id": "../private"})).isError
+        async with stdio_client(params) as streams, ClientSession(*streams) as b:
+            await b.initialize()
+            step = await call(b, "get_next_step", project_id=pid)
+            assert step["last_self_report"]["text"] == note["text"]
+            assert step["goal"]["confirmed"]
+            result = await b.call_tool("get_check_summary", {"project_id": pid})
+            assert result.meta["ui"]["resourceUri"] == CARD_URI
+            summary = result.structuredContent
+            assert summary == json.loads(result.content[0].text)
+            assert summary["name"] == NEW["name"] and summary["level"] == "apply"
+            assert summary["next_objective_id"] == step["next"]["objective_id"]
+            assert pid not in html.text and note["text"] not in str(summary)
+            target = dict(project_id=pid, objective_id=summary["objectives"][0]["objective_id"])
+            diagnosis = await call(b, "get_diagnosis", **target)
+            assert not diagnosis["evidence"]["goal_achieved"]
+            assert diagnosis["bkt"]["n"] == 0
+            check = await call(b, "start_check", **target, confirmed=True)
+            assert check["phase"] == "initial"
+            revision = (await call(b, "get_next_step", project_id=pid))["revision"]
+            assert check == await call(b, "start_check", **target, confirmed=True)
+            assert (await call(b, "get_next_step", project_id=pid))["revision"] == revision
+            assert (await call(b, "get_check_summary", project_id=pid))["objectives"][0][
+                "status"
+            ] == "in_progress"
+            assert (
+                await b.call_tool("start_check", target | {"confirmed": True, "grade": "correct"})
+            ).isError
+        state = LearningStore(tmp_path / "learning").load(pid)
+        assert len(state.process_notes) == 1
+        assert not state.learning_evidence and not state.quiz_attempts
+
+    asyncio.run(run())
+
+
+def test_workspace_expiry_and_scope(tmp_path, monkeypatch):
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
+    from wenjin.learning import workspace_server as ws
+    from wenjin.learning.companion import CreateProject
+
+    async def run():
+        store = LearningStore(tmp_path / "learning")
+        a = CreateProject(**NEW).run(store)["project_id"]
+        b = CreateProject(**(NEW | {"request_id": "create-456"})).run(store)["project_id"]
+        workspace = ws.Workspace(store)
+
+        async def issue():
+            result = await workspace.issue(ws.OpenWorkspace(project_id=a))
+            return {"Authorization": "Bearer " + result["workspace_url"].split("#")[1]}
+
+        try:
+            monkeypatch.setattr(ws, "TICKET_SECONDS", 0)
+            expired = await issue()
+            monkeypatch.setattr(ws, "TICKET_SECONDS", 60)
+            async with httpx.AsyncClient(
+                base_url=workspace.origin, headers={"Origin": workspace.origin}, trust_env=False
+            ) as client:
+                assert (await client.post("/session", headers=expired)).status_code == 401
+                for ttl in (0, 60):
+                    monkeypatch.setattr(ws, "SESSION_SECONDS", ttl)
+                    session = (await client.post("/session", headers=await issue())).json()
+                    client.headers["Authorization"] = "Bearer " + session["session"]
+                    assert (await client.post("/overview")).status_code == (200 if ttl else 401)
+                for pid in (a, b):
+                    point = ws.overview(store, pid)["objectives"][0]["objective_id"]
+                    r = await client.post("/diagnosis", params={"objective_id": point})
+                    assert r.status_code == (200 if pid == a else 404)
+        finally:
+            await workspace.close()
+        assert not workspace.sessions and not workspace.tickets
+
+    asyncio.run(run())
+
+
+def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
+    for mod in (auth, auth_service):
+        monkeypatch.setattr(mod, "AUTH_ENABLED", True)
+        monkeypatch.setattr(mod, "POCKETBASE_ENABLED", False)
+    monkeypatch.setattr(auth_service, "AUTH_SECRET", secrets.token_urlsafe(32))
+    seed_user("teacher-root", role="admin")
+    tokens = []
+    users = []
+    for name in ("student-a", "student-b"):
+        user = seed_user(name, role="student")
+        users.append(user["id"])
+        tokens.append(auth_service.create_token(name, "student", user["id"]))
+    monkeypatch.setattr(
+        mastery_path,
+        "LearningStore",
+        lambda: LearningStore(tmp_path / get_current_user_or_none().id),
+    )
+    app = FastAPI()
+    app.include_router(
+        mastery_path.router, prefix="/api/mastery-paths", dependencies=[Depends(auth.require_auth)]
+    )
+
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="https://localhost"
+        ) as client:
+            server = create_server(client=client, web="https://school.example")
+            async with create_connected_server_and_client_session(server) as session:
+                assert (await session.call_tool("list_projects", {})).isError
+                client.headers["Authorization"] = "Bearer " + tokens[0]
+                pid = (await call(session, "create_project", **NEW))["project_id"]
+                assert (await client.get("/api/mastery-paths/topics/index")).json()["topics"][0][
+                    "path_id"
+                ] == pid
+                store = LearningStore(tmp_path / users[0])
+                p = store.load(pid)
+                kp = p.modules[0].knowledge_points[0]
+                target = dict(project_id=pid, objective_id=kp.id)
+                check = await call(session, "start_check", **target, confirmed=True)
+                assert check["check_url"].endswith(f"/{pid}/checks?objective={kp.id}")
+                service = LearningService(store)
+                question = PendingQuestion(
+                    question_id="q",
+                    prompt="PRIVATE_PROMPT: 2x = 10",
+                    expected_answer="5",
+                    evidence_kind="application",
+                    knowledge_point_id=kp.id,
+                    module_id=kp.module_id,
+                )
+                service.register_question(pid, question, session_id="lesson")
+                step = await call(session, "get_next_step", project_id=pid)
+                assert step["pending"] and "PRIVATE_" not in json.dumps(step)
+                assert (await call(session, "start_check", **target, confirmed=True))["pending"]
+                service.record_question_answer(pid, "5", interaction_id="q", session_id="lesson")
+                service.grade_interaction(pid, question_id="q", answer="5", session_id="lesson")
+                report = await call(session, "get_check_summary", project_id=pid)
+                row = report["objectives"][0]
+                assert row["latest_result"] == "correct" and row["independent_successes"] == 1
+                assert row["phase"] == "review" and row["status"] == "waiting" and row["due_at"]
+                assert not row["goal_achieved"]
+                diagnosis = await call(session, "get_diagnosis", **target)
+                assert diagnosis["bkt"]["n"] == 1
+                assert "PRIVATE_" not in json.dumps([report, diagnosis])
+                assert (
+                    await session.call_tool("start_check", target | {"confirmed": True})
+                ).isError
+                client.headers["Authorization"] = "Bearer " + tokens[1]
+                assert (await call(session, "list_projects"))["total"] == 0
+                assert (await session.call_tool("get_next_step", {"project_id": pid})).isError
+                assert (
+                    await session.call_tool("start_check", target | {"confirmed": True})
+                ).isError
+                assert (
+                    await client.post(
+                        "/api/mastery-paths/companion/list_projects", json={"user_id": users[0]}
+                    )
+                ).status_code == 422
+                client.headers["Authorization"] = "Bearer invalid"
+                assert (await session.call_tool("list_projects", {})).isError
+                monkeypatch.setattr(auth, "AUTH_ENABLED", False)
+                assert (await session.call_tool("list_projects", {})).isError
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://school.example",
+        "https://name:password@site.example",
+        "https://site.example/?token=abc",
+        "file:///data",
+    ],
+)
+def test_reject_unsafe_api_origin(url):
+    with pytest.raises(ValueError):
+        validate_origin(url)

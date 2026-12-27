@@ -1,0 +1,4 @@
+interface:
+  display_name: "桂子问津 · 津津陪学"
+  short_description: "一次学一个知识点，通过反向讲授和独立新题检验理解并生成接续卡"
+  default_prompt: "用 $jinjin 陪我学习方程组，请先出一道题，等我回答后再给提示。"

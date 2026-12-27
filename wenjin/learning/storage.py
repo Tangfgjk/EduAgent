@@ -124,6 +124,7 @@ class LearningTransaction:
         self._conn = conn
         self.progress = progress
         self.base_revision = int(progress.version)
+        self.created = created
         self.changed = created
         self._events: list[tuple[str, dict[str, Any], str, str]] = []
         if created:
@@ -131,6 +132,32 @@ class LearningTransaction:
 
     def touch(self) -> None:
         self.changed = True
+
+    def clear_practice_bookmarks(self) -> None:
+        if isinstance(self._conn, sqlite3.Connection):
+            self._conn.execute(
+                "DELETE FROM workspace_bookmarks WHERE path_id = ?", (self.progress.book_id,)
+            )
+
+    def set_practice_bookmark(self, objective_id: str, payload: str | None) -> None:
+        """Keep private practice material out of progress projections and public events."""
+        if not isinstance(self._conn, sqlite3.Connection):
+            raise RuntimeError("仅本机 SQLite 学习库支持练习接续")
+        args = (self.progress.book_id, objective_id)
+        if payload is None:
+            self._conn.execute(
+                "DELETE FROM workspace_bookmarks WHERE path_id = ? AND objective_id = ?", args
+            )
+        else:
+            self._conn.execute(
+                """INSERT INTO workspace_bookmarks(path_id, objective_id, payload)
+                   VALUES(?, ?, ?) ON CONFLICT(path_id, objective_id)
+                   DO UPDATE SET payload = excluded.payload""",
+                (*args, payload),
+            )
+        self.emit(
+            "practice.bookmark_changed", {"objective_id": objective_id, "saved": payload is not None}
+        )
 
     def emit(
         self,
@@ -487,6 +514,13 @@ class LearningStore:
                         created_at REAL NOT NULL,
                         updated_at REAL NOT NULL,
                         owner_session_id TEXT NOT NULL DEFAULT ''
+                    );
+
+                    CREATE TABLE IF NOT EXISTS workspace_bookmarks (
+                        path_id TEXT NOT NULL REFERENCES mastery_paths(path_id) ON DELETE CASCADE,
+                        objective_id TEXT NOT NULL,
+                        payload TEXT NOT NULL,
+                        PRIMARY KEY(path_id, objective_id)
                     );
 
                     -- Membership, not history: at most one row per session.
@@ -2202,6 +2236,23 @@ class LearningStore:
         return bool(cursor.rowcount)
 
     # ---- durable interaction/event reads --------------------------------
+
+    def supports_practice_bookmarks(self) -> bool:
+        from wenjin.services.storage.postgres_adapter import enabled
+
+        return not enabled(self.db_path)
+
+    def practice_bookmarks(self, path_id: str) -> dict[str, str]:
+        if not self.supports_practice_bookmarks():
+            return {}
+        with self._connect() as conn:
+            return {
+                row["objective_id"]: row["payload"]
+                for row in conn.execute(
+                    "SELECT objective_id, payload FROM workspace_bookmarks WHERE path_id = ?",
+                    (self._validate_id(path_id),),
+                )
+            }
 
     def get_interaction(self, path_id: str, interaction_id: str) -> MasteryInteraction | None:
         path_id = self._validate_id(path_id)

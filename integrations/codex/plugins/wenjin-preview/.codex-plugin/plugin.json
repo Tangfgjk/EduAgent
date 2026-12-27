@@ -1,0 +1,19 @@
+{
+  "name": "wenjin-preview",
+  "version": "0.4.3",
+  "description": "围绕学习目标进行分步讲解、反向讲授和新题核查。可搭配另行配置的 wenjin MCP 服务接续学习项目。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "桂子问津 · 津津体验版",
+    "shortDescription": "和津津学一个知识点，再用新题检验理解",
+    "longDescription": "输入主题或一段材料。津津会问一个起点问题，按需要给提示，邀请你用自己的话解释，再换一道题检验。结束时可生成接续学习卡。单独安装仅使用当前会话，另配 wenjin MCP 可读写学习项目。",
+    "category": "Education",
+    "defaultPrompt": [
+      "我想学会用二元一次方程组解决和差问题，请先让我试一题。",
+      "我来教你什么是递归。请当一个会追问的学生。",
+      "请根据我给的材料出一道迁移题，等我回答后再讲解。"
+    ],
+    "composerIcon": "./assets/wenjin.png",
+    "logo": "./assets/wenjin.png"
+  }
+}

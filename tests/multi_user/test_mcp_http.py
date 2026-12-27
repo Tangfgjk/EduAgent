@@ -1,0 +1,473 @@
+"""OAuth consent and real Streamable HTTP calls against isolated Wenjin users."""
+
+import asyncio
+import base64
+from contextlib import asynccontextmanager
+import hashlib
+import json
+import os
+import re
+import secrets
+import socket
+import threading
+import time
+from urllib.parse import parse_qs, urlsplit
+
+from fastapi import Depends, FastAPI
+import httpx
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+import pytest
+import uvicorn
+
+from wenjin.api.routers import auth, mastery_path
+from wenjin.learning.companion import OPERATIONS
+from wenjin.learning.storage import LearningStore
+from wenjin.mcp_http import create_app
+from wenjin.multi_user.context import get_current_user_or_none
+from wenjin.services import auth as auth_service
+
+CALLBACK = "http://127.0.0.1:9781/callback"
+NEW = dict(name="代数", goal="解方程", objectives=["代入"], request_id="create-123", confirmed=True)
+
+
+@pytest.fixture()
+def site(tmp_path, seed_user, monkeypatch):
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
+    for module in (auth, auth_service):
+        monkeypatch.setattr(module, "AUTH_ENABLED", True)
+        monkeypatch.setattr(module, "POCKETBASE_ENABLED", False)
+    monkeypatch.setattr(auth_service, "AUTH_SECRET", secrets.token_urlsafe(32))
+    seed_user("teacher-root", role="admin")
+    for name in ("student-a", "student-b"):
+        seed_user(name, role="student")
+    monkeypatch.setattr(
+        mastery_path,
+        "LearningStore",
+        lambda: LearningStore(tmp_path / get_current_user_or_none().id),
+    )
+    api = FastAPI()
+    api.include_router(auth.router, prefix="/api/auth")
+    api.include_router(
+        mastery_path.router, prefix="/api/mastery-paths", dependencies=[Depends(auth.require_auth)]
+    )
+    transport = httpx.ASGITransport(app=api)
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
+        app = create_app(
+            origin, "http://127.0.0.1:8001", web="http://127.0.0.1:3782", transport=transport
+        )
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app, log_level="warning", access_log=False, lifespan="on", log_config=None
+            )
+        )
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+        try:
+            for _ in range(250):
+                if server.started:
+                    break
+                time.sleep(0.02)
+            assert server.started
+            yield origin, transport
+        finally:
+            server.should_exit = True
+            thread.join(5)
+            assert not thread.is_alive()
+
+
+async def login(transport, username):
+    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1:3782") as browser:
+        result = await browser.post(
+            "/api/auth/login", json={"username": username, "password": "password1234"}
+        )
+        assert result.status_code == 200
+        return result.cookies["wj_token"]
+
+
+async def register(browser, callback=CALLBACK, workbuddy=False):
+    return await browser.post(
+        "/oauth/register",
+        json={
+            "client_name": "WorkBuddy Connector" if workbuddy else "<Test>",
+            "redirect_uris": [callback],
+            "token_endpoint_auth_method": "client_secret_post" if workbuddy else "none",
+            "grant_types": ["authorization_code", "refresh_token"],
+            "response_types": ["code"],
+        },
+    )
+
+
+async def approve(
+    browser, session, decision, other=None, scope="wenjin.read wenjin.write", *, workbuddy=False
+):
+    callback = "https://a.b.workbuddy.cn/oauth/callback" if workbuddy else CALLBACK
+    registered = await register(browser, callback, workbuddy)
+    assert registered.status_code == 201, registered.text
+    client_id = registered.json()["client_id"]
+    verifier = secrets.token_urlsafe(48)
+    challenge = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    )
+    origin = str(browser.base_url).rstrip("/")
+    params = dict(
+        response_type="code",
+        redirect_uri=callback,
+        client_id=client_id,
+        state="test-state",
+        code_challenge_method="S256",
+        code_challenge=challenge,
+        resource=origin + "/mcp",
+    )
+    if scope:
+        params["scope"] = scope
+    start = await browser.get("/oauth/authorize", params=params)
+    location = start.headers["location"]
+    assert location.startswith(origin + "/consent?")
+    browser.cookies.clear()
+    assert (await browser.get(location)).status_code == 401
+    browser.cookies.set("wj_token", session)
+    page = await browser.get(location)
+    assert page.status_code == 200, page.text
+    assert session not in page.text
+    assert ("WorkBuddy Connector" if workbuddy else "&lt;Test&gt;") in page.text
+    assert page.headers["referrer-policy"] == "strict-origin"
+    assert ("允许读取和写入" in page.text) == ("wenjin.write" in scope)
+    csrf = re.search('name="csrf" value="([^"]+)"', page.text)[1]
+    form = dict(csrf=csrf, decision=decision)
+    headers = {"Origin": origin}
+    if other:
+        assert (await browser.post(location, data=form)).status_code == 403
+        assert (
+            await browser.post(location, data=form | {"csrf": "x"}, headers=headers)
+        ).status_code == 403
+        browser.cookies.set("wj_token", other)
+        assert (await browser.post(location, data=form, headers=headers)).status_code == 403
+        browser.cookies.set("wj_token", session)
+    response = await browser.post(location, data=form, headers=headers)
+    assert (await browser.post(location, data=form, headers=headers)).status_code == 400
+    if decision == "wenjin.write" and not scope:
+        assert response.status_code == 400
+        return
+    assert response.status_code == 303
+    url = response.headers["location"]
+    assert url.startswith(callback + "?") and session not in url
+    result = parse_qs(urlsplit(url).query)
+    assert result.pop("state") == ["test-state"]
+    if decision == "deny":
+        assert result == {"error": ["access_denied"]}
+        return
+    data = dict(
+        grant_type="authorization_code",
+        code=result["code"][0],
+        client_id=client_id,
+        redirect_uri=callback,
+        code_verifier=verifier,
+        resource=origin + "/mcp",
+    )
+    if workbuddy:
+        assert (await browser.post("/oauth/token", data=data)).status_code == 401
+        data["client_secret"] = registered.json()["client_secret"]
+    assert (
+        await browser.post("/oauth/token", data=data | {"resource": origin + "/other"})
+    ).status_code == 400
+    assert (
+        await browser.post("/oauth/token", data=data | {"code_verifier": "X" * 48})
+    ).status_code == 400
+    token = await browser.post("/oauth/token", data=data)
+    assert token.status_code == 200, token.text
+    assert session not in token.text
+    assert (await browser.post("/oauth/token", data=data)).status_code == 400
+    return client_id, token.json()
+
+
+@asynccontextmanager
+async def connect(origin, token):
+    async with (
+        httpx.AsyncClient(trust_env=False, headers={"Authorization": "Bearer " + token}) as client,
+        streamable_http_client(origin + "/mcp", http_client=client) as (read, write, _),
+        ClientSession(read, write) as session,
+    ):
+        await session.initialize()
+        yield session
+
+
+def test_oauth_learning(site, monkeypatch):
+    origin, transport = site
+
+    async def run():
+        first = await login(transport, "student-a")
+        other = await login(transport, "student-b")
+        async with httpx.AsyncClient(base_url=origin, trust_env=False) as browser:
+            denied = await browser.get("/mcp")
+            assert denied.status_code == 401
+            assert (
+                origin + "/.well-known/oauth-protected-resource/mcp"
+                in denied.headers["www-authenticate"]
+            )
+            resource = (await browser.get("/.well-known/oauth-protected-resource/mcp")).json()
+            metadata = (await browser.get("/.well-known/oauth-authorization-server")).json()
+            assert (
+                resource["resource"] == origin + "/mcp"
+                and metadata["issuer"] in resource["authorization_servers"]
+            )
+            assert metadata["code_challenge_methods_supported"] == ["S256"]
+            assert (await browser.get("/mcp", headers={"Host": "bad.example"})).status_code == 400
+            assert (await register(browser, "https://unlisted.example/callback")).status_code == 400
+            await approve(browser, first, "deny", other)
+            await approve(browser, first, "wenjin.write", scope="")
+            client, pair = await approve(browser, first, "wenjin.write")
+            assert pair["scope"] == "wenjin.read wenjin.write"
+            async with connect(origin, pair["access_token"]) as session:
+                assert {t.name for t in (await session.list_tools()).tools} == set(OPERATIONS)
+                saved = await session.call_tool("create_project", NEW)
+                assert not saved.isError, saved.content
+                pid = saved.structuredContent["project_id"]
+            reader_id, reader = await approve(browser, other, "wenjin.read")
+            assert reader["scope"] == "wenjin.read"
+            escalation = await browser.post(
+                "/oauth/token",
+                data=dict(
+                    client_id=reader_id,
+                    grant_type="refresh_token",
+                    refresh_token=reader["refresh_token"],
+                    scope="wenjin.read wenjin.write",
+                ),
+            )
+            assert escalation.status_code == 400 and escalation.json()["error"] == "invalid_scope"
+            async with connect(origin, reader["access_token"]) as session:
+                assert len((await session.list_tools()).tools) == 4
+                assert (await session.call_tool("create_project", NEW)).isError
+                assert (await session.call_tool("get_next_step", {"project_id": pid})).isError
+                assert (await session.call_tool("list_projects", {})).structuredContent[
+                    "total"
+                ] == 0
+
+            async def rejected(token):
+                assert (
+                    await browser.get("/mcp", headers={"Authorization": "Bearer " + token})
+                ).status_code == 401
+
+            refresh = dict(
+                grant_type="refresh_token", client_id=client, refresh_token=pair["refresh_token"]
+            )
+            rotated = await browser.post("/oauth/token", data=refresh)
+            assert rotated.status_code == 200, rotated.text
+            assert (await browser.post("/oauth/token", data=refresh)).status_code == 400
+            await rejected(pair["access_token"])
+            # Another registered client cannot revoke this grant.
+            assert (
+                await browser.post(
+                    "/oauth/revoke",
+                    data=dict(client_id=reader_id, token=rotated.json()["access_token"]),
+                )
+            ).status_code == 200
+            async with connect(origin, rotated.json()["access_token"]) as session:
+                assert (await session.call_tool("list_projects", {})).structuredContent[
+                    "total"
+                ] == 1
+            revoke = await browser.post(
+                "/oauth/revoke", data=dict(client_id=client, token=rotated.json()["refresh_token"])
+            )
+            assert revoke.status_code == 200
+            await rejected(rotated.json()["access_token"])
+            monkeypatch.setattr(auth, "AUTH_ENABLED", False)
+            await rejected(reader["access_token"])
+            monkeypatch.setattr(auth, "AUTH_ENABLED", True)
+            await rejected(reader["access_token"])
+
+    asyncio.run(run())
+
+
+def test_workbuddy_simulated_exchange(site):
+    _, transport = site
+    issuer = "https://school.example"
+    app = create_app(issuer, issuer, workbuddy=True, transport=transport)
+
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url=issuer
+        ) as client:
+            _, pair = await approve(
+                client, await login(transport, "student-b"), "wenjin.read", workbuddy=True
+            )
+            client.cookies.clear()
+            response = await client.post(
+                "/mcp",
+                headers={
+                    "Authorization": "Bearer " + pair["access_token"],
+                    "Accept": "application/json, text/event-stream",
+                },
+                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+            )
+            assert len(response.json()["result"]["tools"]) == 4
+
+    asyncio.run(run())
+
+
+def test_workbuddy_registration():
+    from starlette.testclient import TestClient
+
+    issuer = "https://school.example"
+    registration = {
+        "client_name": "WorkBuddy Connector",
+        "redirect_uris": ["https://a.b.workbuddy.cn/oauth/callback"],
+        "token_endpoint_auth_method": "client_secret_post",
+        "grant_types": ["authorization_code", "refresh_token"],
+    }
+    for enabled in (False, True):
+        with TestClient(create_app(issuer, issuer, workbuddy=enabled), base_url=issuer) as client:
+            assert (
+                client.get("/.well-known/oauth-protected-resource").json()
+                == client.get("/.well-known/oauth-protected-resource/mcp").json()
+            )
+            endpoint = client.get("/.well-known/oauth-authorization-server").json()[
+                "registration_endpoint"
+            ]
+            result = client.post(endpoint, json=registration)
+            assert result.status_code == (201 if enabled else 400)
+            for bad in (
+                "https://fakeworkbuddy.cn/cb",
+                "https://a.workbuddy.cn.evil.example/callback",
+                CALLBACK,
+            ):
+                assert (
+                    client.post(endpoint, json=registration | {"redirect_uris": [bad]}).status_code
+                    == 400
+                )
+            assert (
+                client.post(endpoint, json=registration | {"client_name": "unknown"}).status_code
+                == 400
+            )
+            assert client.post(endpoint, content=b"{").status_code == 400
+
+
+@pytest.mark.skipif(not os.getenv("WENJIN_TEST_CODEX"), reason="opt-in local Codex executable")
+def test_codex_oauth(site, tmp_path):
+    """Use the installed app-server in a temporary home. No chat or model calls."""
+    origin, transport = site
+    home = tmp_path / "codex"
+    home.mkdir()
+    (home / "config.toml").write_text(
+        f'''mcp_oauth_credentials_store = "file"
+model_provider = "test"
+[model_providers.test]
+name = "local"
+base_url = "http://127.0.0.1:1/v1"
+wire_api = "responses"
+[mcp_servers.wenjin]
+url = "{origin}/mcp"
+''',
+        encoding="utf-8",
+    )
+
+    async def run():
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("OPENAI_", "CODEX_"))}
+        env.update(CODEX_HOME=str(home), NO_PROXY="localhost,127.0.0.1,::1")
+        proc = await asyncio.create_subprocess_exec(
+            os.environ["WENJIN_TEST_CODEX"],
+            "app-server",
+            cwd=home,
+            env=env,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+            limit=2**22,
+        )
+
+        async def receive():
+            line = await asyncio.wait_for(proc.stdout.readline(), timeout=22)
+            assert line, "Codex stopped"
+            return json.loads(line)
+
+        async def rpc(index, method, **params):
+            msg = dict(method=method, params=params)
+            if index is not None:
+                msg["id"] = index
+            proc.stdin.write((json.dumps(msg) + "\n").encode())
+            await proc.stdin.drain()
+            if index is not None:
+                while True:
+                    reply = await receive()
+                    if reply.get("id") == index:
+                        assert "error" not in reply, reply.get("error")
+                        return reply["result"]
+
+        try:
+            await rpc(
+                1,
+                "initialize",
+                clientInfo=dict(name="wenjin_test", version="1.0"),
+                capabilities=dict(experimentalApi=True),
+            )
+            await rpc(None, "initialized")
+            start = await rpc(
+                2,
+                "mcpServer/oauth/login",
+                name="wenjin",
+                scopes=["wenjin.read", "wenjin.write"],
+                clientRegistration="dcr",
+                timeoutSecs=30,
+            )
+            assert start["authorizationUrl"].startswith(origin + "/oauth/authorize?")
+            async with httpx.AsyncClient(trust_env=False) as browser:
+                browser.cookies.set(
+                    "wj_token", await login(transport, "student-a"), domain="127.0.0.1"
+                )
+                redirect = await browser.get(start["authorizationUrl"])
+                url = redirect.headers["location"]
+                assert url.startswith(origin + "/consent?")
+                page = await browser.get(url)
+                csrf = re.search('name="csrf" value="([^"]+)"', page.text)[1]
+                response = await browser.post(
+                    url, headers={"Origin": origin}, data={"csrf": csrf, "decision": "wenjin.write"}
+                )
+                callback = response.headers["location"]
+                assert urlsplit(callback).hostname in ("localhost", "127.0.0.1", "::1")
+                browser.cookies.clear()
+                result = await browser.get(callback)
+                assert result.status_code < 400
+            while True:
+                event = await receive()
+                if event.get("method") == "mcpServer/oauthLogin/completed":
+                    assert event["params"]["success"], event["params"].get("error")
+                    break
+            await rpc(3, "config/mcpServer/reload")
+            status = await rpc(4, "mcpServerStatus/list")
+            entry = next(s for s in status["data"] if s["name"] == "wenjin")
+            assert set(entry["tools"]) == set(OPERATIONS), entry["authStatus"]
+            thread = await rpc(5, "thread/start", ephemeral=True, cwd=str(home))
+            result = await rpc(
+                6,
+                "mcpServer/tool/call",
+                threadId=thread["thread"]["id"],
+                server="wenjin",
+                tool="list_projects",
+                arguments={},
+            )
+            assert result["structuredContent"]["total"] == 0
+            created = await rpc(
+                7,
+                "mcpServer/tool/call",
+                threadId=thread["thread"]["id"],
+                server="wenjin",
+                tool="create_project",
+                arguments=NEW,
+            )
+            project = created["structuredContent"]
+            assert project["space"] == "web" and project["project_id"]
+            async with httpx.AsyncClient(transport=transport, base_url=origin) as web:
+                web.cookies.set("wj_token", await login(transport, "student-a"))
+                index = await web.get("/api/mastery-paths/topics/index")
+                assert index.json()["topics"][0]["path_id"] == project["project_id"]
+        finally:
+            proc.stdin.close()
+            try:
+                await asyncio.wait_for(proc.wait(), 5)
+            except TimeoutError:
+                proc.kill()
+                await proc.wait()
+
+    asyncio.run(asyncio.wait_for(run(), 65))

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "33405968e4209879800d23633f3fce1e52709cd480020bb8214a3186e2616b6e",
+  "fingerprint": "c8d913802197703001800cfbb6def263bd3962cf0480961dca868ee94232e1d0",
   "routers": {
     "wenjin.api.routers.auth:router": [
       {
@@ -1209,6 +1209,14 @@
       }
     ],
     "wenjin.api.routers.mastery_path:router": [
+      {
+        "path": "/companion/{operation}",
+        "name": "companion_operation",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
       {
         "path": "/topics",
         "name": "list_topics",

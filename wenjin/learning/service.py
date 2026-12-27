@@ -868,6 +868,7 @@ class LearningService:
         resume_question_id: str = "",
         session_id: str = "",
         turn_id: str = "",
+        start_check_revision: int | None = None,
     ) -> tuple[LearningProgress, MasteryInteraction, bool]:
         """Atomically register one outstanding question.
 
@@ -889,6 +890,28 @@ class LearningService:
 
         def register(tx):
             active = tx.active_interaction()
+            if start_check_revision is not None:
+                from wenjin.learning.check_cycles import prepare_start, state_for
+
+                if (
+                    tx.base_revision != start_check_revision
+                    or active
+                    or tx.progress.pending_question
+                    or pending_action != "retain"
+                    or not pending
+                    or pending.questions
+                ):
+                    raise MasteryInteractionError("请刷新进度后再开始核查")
+                kp = next(
+                    (k for m in tx.progress.modules for k in m.knowledge_points
+                     if k.id == pending.knowledge_point_id),
+                    None,
+                )
+                if not kp or (
+                    state_for(tx.progress, kp)["required_evidence_kind"] != pending.evidence_kind
+                ):
+                    raise MasteryInteractionError("核查目标已改变")
+                prepare_start(kp.id)(tx)
             if active is None:
                 active = self._interaction_from_legacy_pending(
                     tx.progress, session_id=session_id, turn_id=turn_id
@@ -1276,6 +1299,7 @@ class LearningService:
         session_id: str = "",
         turn_id: str = "",
         _assessment: dict | None = None,
+        expected_revision: int | None = None,
     ) -> tuple[LearningProgress, MasteryInteraction, bool]:
         """Grade and resolve an interaction in one idempotent transaction.
 
@@ -1306,6 +1330,20 @@ class LearningService:
                 if interaction.question.questions and answers is not None:
                     self._merge_group_answers(interaction, answers)
                 return interaction, True
+            revision_of_answer = (
+                expected_revision is not None
+                and _assessment is not None
+                and interaction.status == InteractionStatus.ANSWERED
+                and interaction.result.get("final") is False
+                and interaction.question.question_type == "open"
+            )
+            if expected_revision is not None and (
+                tx.base_revision != expected_revision
+                or not tx.progress.pending_question
+                or tx.progress.pending_question.question_id != question_id
+                or (interaction.status == InteractionStatus.ANSWERED and not revision_of_answer)
+            ):
+                raise MasteryInteractionError("进度已变化，请刷新后核对待答题")
             if interaction.status == InteractionStatus.ABANDONED:
                 raise NoPendingInteractionError("The question was abandoned")
             if _assessment:
@@ -1343,6 +1381,16 @@ class LearningService:
             except LessonUnavailable as exc:
                 raise MasteryInteractionError(str(exc)) from exc
 
+            if revision_of_answer:
+                # The original answer and question were checked against the fingerprint above.
+                # Replace the tentative reply only inside the successful assessment transaction.
+                tx.emit(
+                    "assessment.revised",
+                    {"question_id": question_id, "previous_answer": interaction.user_answer,
+                     "previous_result": interaction.result},
+                    session_id=session_id, turn_id=turn_id,
+                )
+                interaction.user_answer = answer
             raw_answer, is_correct, visual_result, visual_diagnosis = self._evaluate_question(
                 tx,
                 interaction,
@@ -2188,6 +2236,9 @@ class LearningService:
             raise ValueError(f"Mastery topic {book_id!r} already exists")
 
         def create(tx):
+            # Two clients can retry the same creation between exists() and BEGIN IMMEDIATE.
+            if not tx.created:
+                raise ValueError(f"Mastery topic {book_id!r} already exists")
             tx.progress.name = str(name or "").strip()[:_MAX_PATH_NAME_LEN]
             tx.progress.wenjin_enabled = True
             tx.put_topic(metadata, sources)
@@ -2391,6 +2442,7 @@ class LearningService:
 
     def reset_path(self, book_id: str) -> LearningProgress:
         def reset(tx):
+            tx.clear_practice_bookmarks()
             progress = tx.progress
             progress.current_stage = LearningStage.DIAGNOSTIC
             progress.mastery_levels = {}
@@ -3323,6 +3375,13 @@ class LearningService:
                 else kwargs.get("answer", "")
             }
         )
+        if (
+            kwargs.get("expected_revision") is not None
+            and pending.question_type == "open"
+            and interaction.status == InteractionStatus.ANSWERED
+            and interaction.result.get("final") is False
+        ):
+            answers[pending.question_id] = kwargs["answer"]
         if not pending.questions and pending.question_type == "choice":
             from wenjin.learning.pending import is_readable_choice_answer
 
