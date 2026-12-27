@@ -92,6 +92,19 @@ def receipt(s, name, ability, *, at=101, assisted=False, goal_version=None):
     s.mutate("p", record)
 
 
+def test_initial_goal_uses_the_student_text_instead_of_the_generated_title(store):
+    from wenjin.learning.models import TopicMetadata
+
+    original = "能独立列出二元一次方程组，并解释变量的含义"
+    store.mutate("p", lambda tx: tx.put_topic(TopicMetadata(path_id="p", goal=original), []))
+    initial = goals.load(store, "p")
+    assert initial["suggested_summary"] == original
+    assert initial["status"] == "needs_confirmation"
+    confirm(store)
+    saved = goals.load(store, "p")
+    assert saved["suggested_summary"] == saved["current"]["summary"]
+
+
 def test_goal_proposal_never_confirms_or_grants_ability(store):
     before = store.load("p")
     view = goals.propose(

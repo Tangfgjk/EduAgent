@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import time
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from wenjin.learning.models import TopicSource, TopicSourceKind
 from wenjin.services.file_io import atomic_write_bytes, atomic_write_text
@@ -76,12 +77,17 @@ async def import_file(filename: str, data: bytes) -> TopicSource:
     )
 
 
+def attachment_id(path_id: str, source_id: str) -> str:
+    """A project-local attachment stays addressable even after replacing its file."""
+    return "upload_" + uuid5(NAMESPACE_URL, f"wenjin:project/{path_id}/upload/{source_id}").hex
+
+
 def attach_upload(store, path_id: str, source_id: str):
     from wenjin.learning.storage import LearningConflictError
 
     parsed = read_upload(source_id)
     source = TopicSource(
-        id="upload_" + source_id,
+        id=attachment_id(path_id, source_id),
         kind=TopicSourceKind.PROJECT_FILE,
         source_id=source_id,
         label=parsed["filename"],
@@ -97,22 +103,22 @@ def attach_upload(store, path_id: str, source_id: str):
             if tx.progress.version != progress.version:
                 raise LearningConflictError(path_id, progress.version, tx.progress.version)
             sources = tx.topic_sources()
-            if not any(
-                item.source_id == source.source_id and item.kind == source.kind for item in sources
-            ):
-                if len([s for s in sources if s.kind != TopicSourceKind.GOAL]) >= 16:
-                    raise ValueError("每个项目最多添加 16 份资料。")
-                source.position = len(sources)
-                if any(item.id == source.id for item in sources):
-                    from uuid import uuid4
-
-                    source.id = "upload_" + uuid4().hex
-                tx.put_topic(topic.metadata, [*sources, source])
-                tx.emit("project.material_attached", {"source_id": source.id})
+            for item in sources:
+                if item.source_id == source.source_id and item.kind == source.kind:
+                    return item
+            if len([s for s in sources if s.kind != TopicSourceKind.GOAL]) >= 16:
+                raise ValueError("每个项目最多添加 16 份资料。")
+            source.position = len(sources)
+            # A previous attachment may now point to a replacement file.
+            if any(item.id == source.id for item in sources):
+                source.id = "upload_" + uuid4().hex
+            tx.put_topic(topic.metadata, [*sources, source])
+            tx.emit("project.material_attached", {"source_id": source.id})
+            return source
 
         try:
-            store.mutate(path_id, attach)
-            return source
+            _, attached = store.mutate(path_id, attach)
+            return attached
         except LearningConflictError:
             continue
     raise ValueError("The project changed. Please retry adding the material.")
@@ -133,6 +139,18 @@ def change_upload(store, path_id, current_id, revision, replacement=None):
             (s for s in sources if s.id == current_id and s.kind == TopicSourceKind.PROJECT_FILE),
             None,
         )
+        # Older clients send the upload receipt rather than the attachment id.
+        # Resolve it only against files still attached to this project.
+        if source is None and re.fullmatch(r"upload_[a-f0-9]{32}", current_id):
+            scoped_id = attachment_id(path_id, current_id.removeprefix("upload_"))
+            source = next(
+                (
+                    s
+                    for s in sources
+                    if s.kind == TopicSourceKind.PROJECT_FILE and s.id == scoped_id
+                ),
+                None,
+            )
         if not source:
             raise ValueError("该文件不属于当前项目。")
         if parsed is not None:
@@ -152,12 +170,12 @@ def change_upload(store, path_id, current_id, revision, replacement=None):
             for module in tx.progress.modules:
                 for point in module.knowledge_points:
                     point.topic_source_ids = [
-                        sid for sid in point.topic_source_ids if sid != current_id
+                        sid for sid in point.topic_source_ids if sid != source.id
                     ]
         tx.put_topic(topic.metadata, sources)
         tx.emit(
             "project.material_replaced" if parsed else "project.material_detached",
-            {"source": current_id, "revision": tx.progress.material_revision},
+            {"source": source.id, "revision": tx.progress.material_revision},
         )
         return {"revision": tx.progress.material_revision}
 

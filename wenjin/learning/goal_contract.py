@@ -88,6 +88,16 @@ def load(store, project):
     if p is None:
         raise LookupError("学习项目不存在")
     data = view(p)
+    # The generated display name can omit constraints from the learner's own goal.
+    if not (
+        p.goal_contract
+        or p.goal_proposal
+        or p.goal_needs_confirmation
+        or (p.learner_profile and p.learner_profile.target_level)
+    ):
+        topic = store.get_topic(project, progress=p)
+        if topic and topic.metadata.goal.strip():
+            data["suggested_summary"] = topic.metadata.goal.strip()
     from wenjin.learning.diagnosis import project_facts
     from wenjin.learning.wenjin import objective_evidence
 

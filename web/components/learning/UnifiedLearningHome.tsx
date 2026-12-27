@@ -87,7 +87,12 @@ export default function UnifiedLearningHome() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">{topics.map(topic => <Link key={topic.path_id} href={learningProjectRoute(topic.path_id, undefined, topic.content_workspace_id)} className="rounded-xl border border-border bg-card p-5 transition hover:border-primary">
           <h3 className="font-semibold">{topic.name || topic.metadata.goal}</h3>
           <p className="mt-2 text-sm text-muted-foreground">{topic.next.knowledge_point_name || (topic.map.counts.total ? tr('可以复习或继续探索', 'Review or explore further') : tr('先和津津确认目标与大纲', 'Agree on your goal and outline'))}</p>
-          <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground"><span>{tr('独立能力已确认', 'Abilities confirmed')} {topic.map.counts.mastered}/{topic.map.counts.total}</span><ArrowRight size={16} /></div>
+          <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+            <span>{topic.map.counts.total > 0
+              ? <>{tr('独立能力已确认', 'Abilities confirmed')} {topic.map.counts.mastered}/{topic.map.counts.total}</>
+              : tr('待制定大纲', 'Outline pending')}</span>
+            <ArrowRight size={16} />
+          </div>
         </Link>)}</div>
       </section>
       <details className="mt-8 text-sm"><summary className="cursor-pointer text-muted-foreground">{tr('其他学习记录与工具', 'Other learning records and tools')}</summary>

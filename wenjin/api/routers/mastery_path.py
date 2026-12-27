@@ -343,8 +343,11 @@ def _topic_source_aliases(
 ) -> dict[str, str]:
     aliases: dict[str, str] = {}
     for item, source in zip(items, sources, strict=True):
-        alias = item.client_ref.strip()
-        if alias:
+        aliases_for_source = [item.client_ref.strip()]
+        if item.kind == TopicSourceKind.PROJECT_FILE:
+            # The upload id may already be referenced by a draft's knowledge points.
+            aliases_for_source.append(item.id.strip())
+        for alias in filter(None, aliases_for_source):
             if alias in aliases and aliases[alias] != source.id:
                 raise ObjectiveRelationError(f"Source reference {alias!r} is ambiguous")
             aliases[alias] = source.id
@@ -613,6 +616,7 @@ def _provisional_name(goal: str) -> str:
 
 @router.post("/topics")
 async def create_topic(body: ConfirmTopicRequest):
+    from wenjin.learning.projects import attachment_id
     from wenjin.learning.topic_generation import (
         TopicGenerationError,
         materialize_modules,
@@ -631,7 +635,18 @@ async def create_topic(body: ConfirmTopicRequest):
         except TopicGenerationError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
     sources = _topic_sources(body.sources)
-    source_aliases = _topic_source_aliases(body.sources, sources)
+    # Parsed files are shared within a workspace. Each project owns its attachment.
+    seen_uploads = set()
+    for source in sources:
+        if source.kind == TopicSourceKind.PROJECT_FILE:
+            if source.source_id in seen_uploads:
+                raise HTTPException(status_code=422, detail="同一项目不能重复添加相同资料。")
+            seen_uploads.add(source.source_id)
+            source.id = attachment_id(path_id, source.source_id)
+    try:
+        source_aliases = _topic_source_aliases(body.sources, sources)
+    except ObjectiveRelationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     store = LearningStore()
     metadata = TopicMetadata(
         path_id=path_id,

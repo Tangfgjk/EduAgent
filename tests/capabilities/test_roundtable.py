@@ -23,6 +23,18 @@ from wenjin.learning.storage import LearningStore
 # ---------------------------------------------------------------------------
 
 
+def test_retryable_step_errors_never_echo_model_input_to_the_learner():
+    with pytest.raises(ValidationError) as caught:
+        rt.ModeratorTurnPlan.model_validate(
+            {"action": "call_seat", "next_seat": {"id": "private-value"}, "reason": "选席"}
+        )
+    for error in (caught.value, ValueError("private-value")):
+        message, retryable = rt._format_step_error(error)
+        assert retryable and "校验" in message and "重试" in message
+        assert "private-value" not in message
+        assert "pydantic" not in message
+
+
 def test_validate_seats_enforces_sealed_pool_and_bounds():
     assert rt.validate_seats(None) == ["example", "skeptic", "boundary"]
     assert rt.validate_seats(["example", "skeptic"]) == ["example", "skeptic"]
@@ -350,6 +362,9 @@ def test_public_view_redacts_private_fields_and_hides_stale_excerpts():
     assert fresh["ai_turn_count"] == 1
     assert fresh["human_turn_count"] == 1
     assert fresh["disclaimer"] == rt.NON_MASTERY_DISCLAIMER
+    legacy = dict(raw, state="failed", error="本步生成未通过结构或引用校验（private-value）")
+    assert rt.public(legacy)["error"] == rt.STEP_VALIDATION_ERROR
+    assert "private-value" in legacy["error"]
 
     stale_view = rt.public(raw, stale=True, excerpts_map={"S1": "不应泄露的旧资料"})
     assert stale_view["stale"] is True

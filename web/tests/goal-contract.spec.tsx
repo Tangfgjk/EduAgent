@@ -66,6 +66,23 @@ beforeEach(async () => {
   await ensureLanguage('zh')
   await translations.changeLanguage('zh')
 })
+it('requires the learner to shorten long goals without truncating them silently', async () => {
+  const full = '学'.repeat(1501)
+  m.request.mockResolvedValue({ ...pending, suggested_summary: full })
+  render(<GoalContractPanel pathId="p" />)
+  const summary = await screen.findByLabelText('我希望最终能做到什么')
+  expect(summary).toHaveValue(full)
+  const confirm = screen.getByRole('button', { name: '确认目标与标准' })
+  expect(confirm).toBeDisabled()
+  fireEvent.change(summary, { target: { value: '独立列方程' } })
+  expect(confirm).toBeEnabled()
+})
+it('does not show a zero denominator before the first outline', async () => {
+  m.request.mockResolvedValue({ ...confirmed, progress: { ...confirmed.progress, total: 0 } })
+  render(<GoalContractPanel pathId="p" />)
+  await screen.findByText('目标已由你确认')
+  expect(screen.queryByText(/0 \/ 0/)).toBeNull()
+})
 it('shows an agent proposal without confirming it and explains the selected criteria', async () => {
   m.request.mockResolvedValue(pending)
   render(<GoalContractPanel pathId="p" />)

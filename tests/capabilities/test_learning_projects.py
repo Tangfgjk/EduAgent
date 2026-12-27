@@ -66,6 +66,46 @@ async def test_bad_upload_is_clear_error(store, filename, data):
         await projects.import_file(filename, data)
 
 
+@pytest.mark.asyncio
+async def test_reuse_upload_when_creating_projects_preserves_objective_links(store, monkeypatch):
+    from wenjin.api.routers import mastery_path as api
+
+    monkeypatch.setattr(api, "LearningStore", lambda: store)
+    upload = await projects.import_file("shared.txt", b"Shared equations")
+    body = api.ConfirmTopicRequest(
+        name="Equations",
+        goal="Set up equations",
+        sources=[upload.model_dump(mode="json")],
+        modules=[
+            {
+                "name": "Basics",
+                "objective": "Write an equation",
+                "knowledge_points": [{"name": "Equality", "topic_source_ids": [upload.id]}],
+            }
+        ],
+    )
+    first = await api.create_topic(body)
+    second = await api.create_topic(body)
+    assert first["sources"][0]["id"] != second["sources"][0]["id"]
+    for topic in (first, second):
+        point = store.load(topic["path_id"]).modules[0].knowledge_points[0]
+        assert point.topic_source_ids == [topic["sources"][0]["id"]]
+        assert topic["sources"][0]["source_id"] == upload.source_id
+
+
+@pytest.mark.asyncio
+async def test_attach_shared_upload_is_idempotent_and_detaches_only_one_project(store):
+    store.save(LearningProgress(book_id="second"))
+    upload = await projects.import_file("shared.txt", b"Shared equations")
+    one = projects.attach_upload(store, "p", upload.source_id)
+    two = projects.attach_upload(store, "second", upload.source_id)
+    assert one.id != two.id
+    assert projects.attach_upload(store, "second", upload.source_id).id == two.id
+    projects.change_upload(store, "p", one.id, store.load("p").material_revision)
+    assert not store.get_topic("p").sources
+    assert [s.id for s in store.get_topic("second").sources] == [two.id]
+
+
 def test_traversal_and_missing_upload_are_rejected(store):
     for sid in ("../private", "a" * 32):
         with pytest.raises(ValueError):

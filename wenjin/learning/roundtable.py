@@ -78,6 +78,8 @@ CONCLUDE_TIMEOUT_SECONDS = 180
 LEASE_SECONDS = 240
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_:-]{8,120}$")
 
+STEP_VALIDATION_ERROR = "本轮回复未通过格式或引用校验。此前发言已保留，请重试当前步骤。"
+
 NON_MASTERY_DISCLAIMER = (
     "圆桌研讨用于多视角辨析，AI 席位发言为模拟立场；结论卡不等于独立掌握证据，"
     "也不会写入个人训练样本或教学策略评估。"
@@ -640,6 +642,9 @@ def public(
     excerpts_map: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     view = copy.deepcopy(d)
+    # Older failed sessions stored raw exception messages, including model inputs.
+    if str(view.get("error") or "").startswith("本步生成未通过结构或引用校验（"):
+        view["error"] = STEP_VALIDATION_ERROR
     hits = (d.get("input") or {}).get("hits", [])
     for key in _PRIVATE_FIELDS:
         view.pop(key, None)
@@ -1352,7 +1357,7 @@ async def model_reply(role: str, payload: dict[str, Any], schema: type[BaseModel
             "剩余可点名席位 remaining_seats 以及学生参与情况 learner_participation 决定下一步："
             "1）若 can_yield 为 false，必须选择 action='call_seat'，从 remaining_seats 中挑选最能制造有效碰撞或直接回应学生插话的 next_seat，给出具体 speaking_focus 与 reason。"
             "2）若 can_yield 为 true 且本轮核心认知冲突已经充分展开，或学生多轮尚未发言需要动态邀请其表态，可选择 action='yield_to_student'，next_seat 为 null，写一句低门槛、有针对性的 student_invitation。"
-            "严禁选择不在 remaining_seats 中的席位。"
+            "next_seat 必须使用 remaining_seat_ids 里的字符串 ID，不得填写席位对象；让学生发言时填 null。"
             '只输出中文 JSON: {"action":"call_seat","next_seat":"skeptic","speaking_focus":"具体追问角度","reason":"调度理由","student_invitation":""}。'
         ),
         "round_review": (
@@ -1403,7 +1408,7 @@ async def model_reply(role: str, payload: dict[str, Any], schema: type[BaseModel
             schema.model_validate(value)
             return True
         except ValidationError as exc:
-            logger.warning("Roundtable %s structured payload unusable: %s", role, exc.errors()[:2])
+            logger.warning("Roundtable %s rejected %d invalid fields", role, exc.error_count())
             return False
 
     async def run(effort: str | None) -> str:
@@ -1669,7 +1674,7 @@ def _format_step_error(exc: Exception) -> tuple[str, bool]:
     if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
         return ("模型响应超时，已保留此前发言，可点击重试继续当前步骤。", True)
     if isinstance(exc, (ValidationError, ValueError)):
-        return (f"本步生成未通过结构或引用校验（{exc}），已保留此前发言，请点击重试。", True)
+        return (STEP_VALIDATION_ERROR, True)
     return ("圆桌生成服务暂时不可用，已保留此前发言，请稍后重试。", True)
 
 
@@ -1941,7 +1946,12 @@ async def worker(stop: asyncio.Event) -> None:
                     if published_event is not None:
                         roundtable_event_hub.publish(*published_event)
                 except Exception as exc:
-                    logger.exception("Roundtable step failed for %s", claimed["id"])
+                    if isinstance(exc, ValueError):
+                        logger.warning(
+                            "Roundtable step rejected for %s (%s)", claimed["id"], type(exc).__name__
+                        )
+                    else:
+                        logger.exception("Roundtable step failed for %s", claimed["id"])
                     msg, retryable = _format_step_error(exc)
                     published_err: tuple[str, str, str, str, dict[str, Any]] | None = None
                     with connection() as c:

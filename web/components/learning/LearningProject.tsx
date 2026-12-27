@@ -416,7 +416,9 @@ function LearningProject({ pathId, chapterId }: { pathId: string; chapterId?: st
               href={newSessionRoute(pathId, modules.length ? 'study' : 'outline')}
               className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground"
             >
-              {tr('新建对话', 'New conversation')}
+              {modules.length || sessions.length
+                ? tr('新建对话', 'New conversation')
+                : tr('和津津确认目标与大纲', 'Plan with Jinjin')}
             </Link>
           </div>
           <p className="my-3 text-sm text-muted-foreground">

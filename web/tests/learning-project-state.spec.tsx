@@ -37,6 +37,14 @@ beforeEach(() => {
   m.sessions.mockReset()
   m.sessions.mockResolvedValue([])
 })
+it('offers outline planning directly in the empty conversation tab', async () => {
+  m.request.mockResolvedValue(project('new project'))
+  render(<LearningProject />)
+  await screen.findByText(/还没有项目对话/)
+  const plan = screen.getByRole('link', { name: '和津津确认目标与大纲' })
+  expect(plan).toBeVisible()
+  expect(plan.getAttribute('href')).toContain('mode=outline')
+})
 it('resets project tabs and conversations immediately when switching project', async () => {
   let finish!: (v: unknown) => void
   m.request.mockResolvedValueOnce(project('old project')).mockImplementationOnce(

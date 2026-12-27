@@ -35,7 +35,7 @@ export default function GoalContractPanel(props: Props) {
   return <GoalContractEditor key={props.pathId} {...props} />
 }
 function GoalContractEditor({ pathId, onUpdated }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [data, setData] = useState<Goal | null>(null)
   const [editing, setEditing] = useState(false)
   const [level, setLevel] = useState<Level | ''>('')
@@ -70,8 +70,9 @@ function GoalContractEditor({ pathId, onUpdated }: Props) {
     }
   }, [refresh])
   const selected = data?.levels.find(item => item.level === level)
+  const tooLong = Array.from(summary.trim()).length > 1500
   async function confirm() {
-    if (!data || !level || !summary.trim()) return
+    if (!data || !level || !summary.trim() || tooLong) return
     const token = generation.current
     const payload = {
       source_revision: data.source_revision,
@@ -180,7 +181,7 @@ function GoalContractEditor({ pathId, onUpdated }: Props) {
               <label className="block text-sm">
                 {t('learningGoal.summary')}
                 <textarea
-                  maxLength={1500}
+                  aria-invalid={tooLong}
                   rows={2}
                   disabled={busy}
                   value={summary}
@@ -188,6 +189,13 @@ function GoalContractEditor({ pathId, onUpdated }: Props) {
                   className="mt-1 block w-full rounded-lg border border-border bg-background p-2"
                 />
               </label>
+              {tooLong && (
+                <p role="alert" className="text-sm text-destructive">
+                  {i18n.language.startsWith('zh')
+                    ? '请将验收目标精简至 1500 字以内，项目中的原始目标会保留。'
+                    : 'Shorten the assessment goal to 1,500 characters. Your original project goal is preserved.'}
+                </p>
+              )}
               <label className="block text-sm">
                 {t('learningGoal.time')}
                 <input
@@ -214,7 +222,7 @@ function GoalContractEditor({ pathId, onUpdated }: Props) {
               <p className="text-xs text-muted-foreground">{t('learningGoal.changeRule')}</p>
               <div className="flex flex-wrap gap-2">
                 <button
-                  disabled={busy || !level || !summary.trim()}
+                  disabled={busy || !level || !summary.trim() || tooLong}
                   className={button + ' bg-primary text-primary-foreground'}
                   type="submit"
                 >
@@ -243,12 +251,14 @@ function GoalContractEditor({ pathId, onUpdated }: Props) {
                 <p className="font-medium">
                   {data.current.summary} · {t('learningGoal.levels.' + data.current.level)}
                 </p>
-                <p className="mt-2">
-                  {t('learningGoal.progress', {
-                    done: data.progress.demonstrated,
-                    total: data.progress.total,
-                  })}
-                </p>
+                {data.progress.total > 0 && (
+                  <p className="mt-2">
+                    {t('learningGoal.progress', {
+                      done: data.progress.demonstrated,
+                      total: data.progress.total,
+                    })}
+                  </p>
+                )}
                 {data.progress.model_feedback_used && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     {t('learningGoal.modelFeedback')}
