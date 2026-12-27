@@ -329,13 +329,97 @@ class LearningDashboard(Project):
         }
 
 
+class Mistakes(Project):
+    """查看本项目待巩固的错题摘要（含原题、学生作答和反馈，不含参考答案）。当前有未完成正式核查时自动拦截，避免泄题。"""
+
+    objective_id: Identifier | None = None
+    limit: int = Field(default=10, ge=1, le=20)
+
+    def run(self, store):
+        from wenjin.learning import workspace_memory
+
+        p = self.load(store)
+        if self.objective_id is not None:
+            kp = policy.find_knowledge_point(p, self.objective_id)[0]
+            if kp is None:
+                raise LookupError("知识点不存在")
+        if p.pending_question:
+            return {
+                "project_id": self.project_id,
+                "revision": p.version,
+                "pending": True,
+                "total": 0,
+                "mistakes": [],
+                "message": "当前有未完成的正式核查，请先完成待答题后再回顾错题。",
+            }
+        data = workspace_memory.review_list(store, self.project_id)
+        cards = data["cards"]
+        if self.objective_id is not None:
+            cards = [c for c in cards if c["objective_id"] == self.objective_id]
+        items = [
+            {
+                "objective_id": c["objective_id"],
+                "objective_name": c["name"],
+                "prompt": str(c["prompt"])[:800],
+                "learner_answer": str(c["answer"] or "")[:500],
+                "feedback": str(c["feedback"] or "")[:600],
+                "result": c["result"],
+                "occurred_at": c["at"],
+            }
+            for c in cards[: self.limit]
+        ]
+        return {
+            "project_id": self.project_id,
+            "revision": data["revision"],
+            "pending": False,
+            "total": len(cards),
+            "mistakes": items,
+        }
+
+
+class UpdateLearningProfile(Project):
+    """在学习者明确确认后保存已有基础、讲解偏好或可用时间。只更新自述画像，不计入掌握度；正式核查进行中禁止修改。"""
+
+    read_only = False
+    revision: Revision
+    prior_knowledge: str | None = Field(default=None, max_length=2000)
+    preferences: str | None = Field(default=None, max_length=2000)
+    time_budget: str | None = Field(default=None, max_length=2000)
+    confirmed: Confirmation
+
+    def run(self, store):
+        from wenjin.learning import learning_support, workspace_memory
+
+        self.load(store)
+        fields = {
+            key: value
+            for key in ("prior_knowledge", "preferences", "time_budget")
+            if (value := getattr(self, key)) is not None
+        }
+        if not fields:
+            raise ValueError("至少需要提供一项学习画像信息")
+        data = learning_support.edit_profile(
+            store, self.project_id, fields, self.revision, require_idle=True
+        )
+        updated = self.load(store)
+        return {
+            "project_id": self.project_id,
+            "revision": data["source_revision"],
+            "saved": True,
+            "basis": "learner_self_report",
+            "profile": workspace_memory.learner_context(updated),
+        }
+
+
 OPERATIONS = {
     "list_projects": ListProjects,
     "create_project": CreateProject,
     "get_next_step": NextStep,
     "get_learning_dashboard": LearningDashboard,
+    "get_mistakes": Mistakes,
     "confirm_goal": ConfirmGoal,
     "save_learning_note": SaveNote,
+    "update_learning_profile": UpdateLearningProfile,
     "get_check_summary": CheckSummary,
     "get_diagnosis": Diagnosis,
     "start_check": StartCheck,

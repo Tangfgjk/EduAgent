@@ -1,8 +1,8 @@
 # 问津 MCP 开发进度与下一步计划
 
-2026 年 12 月 27 日 · V26 阶段记录 · 津津 0.5.0
+2026 年 12 月 27 日 · V26 阶段记录 · 津津 0.5.1
 
-**4.1 与远程网关生产加固已完成本地开发与回归。** 新增聚合只读工具 `get_learning_dashboard`（共享 MCP 工具升至 9 个，本机 stdio 共 11 个），将学习目标、画像、错题待办、到期复习与自适应路径一次暴露给 Codex 与 WorkBuddy；双平台 Skill 升级至 `0.5.0`，支持自然语言自主只读接续（写入仍强制确认）；远程网关 [mcp_oauth.py](../wenjin/mcp_oauth.py) / [mcp_http.py](../wenjin/mcp_http.py) 新增加密 SQLite 授权持久化、`/connections` 自助撤销页、`/healthz` 健康检查以及 [compose.production.yaml](../deploy/wenjin/compose.production.yaml) 的可选 `mcp-gateway` 服务配置。
+**4.1、远程能力对齐、独立轻量分发导出与网关生产加固已全部完成本地验证。** 新增 `get_learning_dashboard`、`get_mistakes` 与 `update_learning_profile`（共享 MCP 工具升至 11 个，本机 stdio 共 13 个），将目标、画像、错题待办、到期复习与自适应路径全面反哺给本地和远程客户端；双平台 Skill 升级至 `0.5.1` 支持自然语言自主只读调度；新增 [独立轻量插件仓导出器](export_plugin_repo.py)（< 50 KB）与 [商店送审清单](STORE-SUBMISSION.md)；远程网关 [mcp_oauth.py](../wenjin/mcp_oauth.py) / [mcp_http.py](../wenjin/mcp_http.py) 新增加密 SQLite 授权持久化、`/connections` 自助撤销页、`/healthz` 健康检查以及 [compose.production.yaml](../deploy/wenjin/compose.production.yaml) 的可选 `mcp-gateway` 服务配置。
 
 **4.2.6 已在本机工作台完成跨会话接续、项目画像、自适应推荐和错题复习。** [长期学习与复测记录](LOCAL-MEMORY.md)包含独立长期库和已有 MCP 项目的入口。离线 Qwen 四次会话、Chrome 桌面与窄屏流程、152 项相关回归均通过。到期切换使用模拟时钟验证，下一步建议做跨天跟踪和更多学科的独立复测。
 

@@ -68,6 +68,7 @@ def test_stdio_two_clients(tmp_path):
                 "list_projects",
                 "get_next_step",
                 "get_learning_dashboard",
+                "get_mistakes",
                 "get_diagnosis",
                 "get_check_summary",
                 "open_workspace",
@@ -157,6 +158,27 @@ def test_stdio_two_clients(tmp_path):
             assert dash["total"] == 2 and dash["mistakes_total"] == 0 and dash["achieved_count"] == 0
             assert dash["path"] and dash["path"][0]["objective_id"] == dash["next_objective_id"]
             assert dash["supports_bookmarks"] is True
+            mistakes_empty = await call(b, "get_mistakes", project_id=pid)
+            assert mistakes_empty["total"] == 0 and not mistakes_empty["pending"]
+            assert (
+                await b.call_tool(
+                    "update_learning_profile",
+                    {"project_id": pid, "revision": dash["revision"], "confirmed": True},
+                )
+            ).isError
+            prof = await call(
+                b,
+                "update_learning_profile",
+                project_id=pid,
+                revision=dash["revision"],
+                preferences="先给生活例子再追问步骤",
+                prior_knowledge="学过一元一次方程",
+                confirmed=True,
+            )
+            assert prof["saved"] and prof["basis"] == "learner_self_report"
+            assert prof["profile"]["preferences"] == "先给生活例子再追问步骤"
+            dash_after = await call(b, "get_learning_dashboard", project_id=pid)
+            assert dash_after["profile"]["preferences"] == "先给生活例子再追问步骤"
             result = await b.call_tool("get_check_summary", {"project_id": pid})
             assert result.meta["ui"]["resourceUri"] == CARD_URI
             summary = result.structuredContent
@@ -282,9 +304,40 @@ def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
                 assert pending_dash["pending"] and pending_dash["last_self_report"] is None
                 assert pending_dash["next"]["action"] == "pending"
                 assert "PRIVATE_" not in json.dumps(pending_dash)
+                blocked_mistakes = await call(session, "get_mistakes", project_id=pid)
+                assert blocked_mistakes["pending"] and blocked_mistakes["mistakes"] == []
+                assert "PRIVATE_" not in json.dumps(blocked_mistakes)
+                assert (
+                    await session.call_tool(
+                        "update_learning_profile",
+                        {
+                            "project_id": pid,
+                            "revision": pending_dash["revision"],
+                            "preferences": "核查期间不允许修改画像",
+                            "confirmed": True,
+                        },
+                    )
+                ).isError
                 assert (await call(session, "start_check", **target, confirmed=True))["pending"]
-                service.record_question_answer(pid, "5", interaction_id="q", session_id="lesson")
-                service.grade_interaction(pid, question_id="q", answer="5", session_id="lesson")
+                service.record_question_answer(pid, "4", interaction_id="q", session_id="lesson")
+                service.grade_interaction(pid, question_id="q", answer="4", session_id="lesson")
+                mistakes_after_wrong = await call(session, "get_mistakes", project_id=pid)
+                assert mistakes_after_wrong["total"] == 1
+                assert mistakes_after_wrong["mistakes"][0]["learner_answer"] == "4"
+                assert "expected_answer" not in mistakes_after_wrong["mistakes"][0]
+                retry_check = await call(session, "start_check", **target, confirmed=True)
+                assert retry_check["phase"] == "initial"
+                question2 = PendingQuestion(
+                    question_id="q2",
+                    prompt="PRIVATE_PROMPT_2: 3x = 15",
+                    expected_answer="5",
+                    evidence_kind="application",
+                    knowledge_point_id=kp.id,
+                    module_id=kp.module_id,
+                )
+                service.register_question(pid, question2, session_id="lesson2")
+                service.record_question_answer(pid, "5", interaction_id="q2", session_id="lesson2")
+                service.grade_interaction(pid, question_id="q2", answer="5", session_id="lesson2")
                 report = await call(session, "get_check_summary", project_id=pid)
                 row = report["objectives"][0]
                 assert row["latest_result"] == "correct" and row["independent_successes"] == 1
@@ -294,6 +347,7 @@ def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
                 assert diagnosis["bkt"]["n"] == 1
                 dash = await call(session, "get_learning_dashboard", project_id=pid)
                 assert dash["mistakes_total"] == 0 and dash["objectives"][0]["independent_correct"] == 1
+                assert (await call(session, "get_mistakes", project_id=pid))["total"] == 0
                 assert "PRIVATE_" not in json.dumps([report, diagnosis, dash])
                 assert (
                     await session.call_tool("start_check", target | {"confirmed": True})
