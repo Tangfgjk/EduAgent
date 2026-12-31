@@ -1,4 +1,4 @@
-# 津津陪学 · 双平台 Skill 0.5.4
+# 津津陪学 · 双平台 Skill 0.5.5
 
 升级后请重连两端的 `wenjin` 服务并新开会话。试说“继续上次的 Python 学习，接着没弄懂的地方讲”。已保存教学断点时，津津会尝试恢复上次的提示和未解问题。详见[本机验收记录](ACCEPTANCE-433.md)。
 
@@ -18,8 +18,8 @@ Windows 本机体验开放题可双击 [Open-Demo.cmd](Open-Demo.cmd)。这是�
 
 | 平台 | 发给试用者的文件 | 安装方法 |
 | --- | --- | --- |
-| Codex | `artifacts/wenjin-codex-skill-0.5.4.zip` | 解压，将整个 `jinjin` 文件夹放到 `~/.codex/skills/`。自定义了 CODEX_HOME 的用户放到该目录下的 `skills/`。重开会话，输入 `$jinjin` |
-| WorkBuddy | `artifacts/wenjin-workbuddy-skill-0.5.4.zip` | 进入「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选择 ZIP。也可将压缩包里的 `jinjin` 文件夹解压到 `~/.workbuddy/skills/` 并重启客户端。点「已安装」→「jinjin」→「去试试」 |
+| Codex | `artifacts/wenjin-codex-skill-0.5.5.zip` | 解压，将整个 `jinjin` 文件夹放到 `~/.codex/skills/`。自定义了 CODEX_HOME 的用户放到该目录下的 `skills/`。重开会话，输入 `$jinjin` |
+| WorkBuddy | `artifacts/wenjin-workbuddy-skill-0.5.5.zip` | 进入「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选择 ZIP。也可将压缩包里的 `jinjin` 文件夹解压到 `~/.workbuddy/skills/` 并重启客户端。点「已安装」→「jinjin」→「去试试」 |
 
 确认目标文件为 `skills/jinjin/SKILL.md`，避免多套一层目录。若已安装同名自定义技能，先保留原文件。Codex 独立技能与[本地插件体验源](codex/README.md)包含相同的教学内容，任选一种即可。WorkBuddy 5.9.3 的本地技能卡片标题显示为 `jinjin`。
 

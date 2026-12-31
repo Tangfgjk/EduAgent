@@ -78,3 +78,11 @@ codex mcp get wenjin
 ```
 
 验收使用临时学生账号、问津 FastAPI 路由、真实回环 HTTP 服务和 MCP 客户端。Codex 测试通过 app-server 发起 OAuth，测试程序模拟浏览器提交授权表单，随后由 Codex 查询和创建项目，再从问津 API 核对项目 ID。WorkBuddy 测试用模拟注册请求验证域名限制、客户端密钥、授权及工具发现，不向腾讯发送数据。
+
+## 匿名使用统计与运维汇总
+
+开启 `--state-db` 持久化后，网关会在同一 SQLite 中额外记录**不含任何对话原文、题干、参数或明文账号 ID** 的匿名接口事件（单向密钥哈希后的用户桶、客户端名称、工具/模板名、成功或错误状态与耗时，默认保留 90 天）。管理员可在服务器本机查看最近 30 天的活跃与留存汇总（不对外暴露 HTTP 接口）：
+
+```bash
+python -m wenjin.mcp_http --usage-summary --state-db /data/mcp-oauth/grants.sqlite3 --days 30
+```

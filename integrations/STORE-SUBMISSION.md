@@ -70,12 +70,12 @@
 ## 四、平台 A：腾讯 WorkBuddy 上架清单（优先面向国内用户）
 
 ### 1. 技能市场（津津轻量版 Skill）
-- **安装包**：使用 `artifacts/wenjin-workbuddy-skill-0.5.4.zip`（由 `python -m integrations.build_skills` 生成）。
+- **安装包**：使用 `artifacts/wenjin-workbuddy-skill-0.5.5.zip`（由 `python -m integrations.build_skills` 生成）。
 - **安全扫描自查**：`SKILL.md` 不含本地 shell 越权命令、不索取密码/密钥、将外部材料与项目名显式标记为引用数据防 Prompt 注入。
 - **验证路径**：先在 WorkBuddy 桌面端「专家·技能·连接器 → 技能 → 上传技能」完成本地导入测试，再通过开放平台提交中英文展示信息与 3 个示例问题审核。
 
 ### 2. 云端连接器（桂子问津完整版 MCP + Skill）
-- **安装包**：直接上传 `artifacts/wenjin-workbuddy-connector-0.5.4.zip`（平铺根目录含 `connector-meta.json`、`mcp.json`、`icon.svg`、`skills/jinjin/SKILL.md`）。
+- **安装包**：直接上传 `artifacts/wenjin-workbuddy-connector-0.5.5.zip`（平铺根目录含 `connector-meta.json`、`mcp.json`、`icon.svg`、`skills/jinjin/SKILL.md`）。
 - **认证模式**：`auth_mode: "server-side"` + `mcp_oauth`，权限范围 `wenjin.read wenjin.write`。
 - **网关参数**：`WENJIN_MCP_WORKBUDDY=true`（若平台确认固定回调地址，可进一步收紧为显式 `WENJIN_MCP_CALLBACKS`）。
 - **工具清单（14 个共享工具）**：
@@ -93,7 +93,7 @@
    - 完成远程 MCP 所属 HTTPS 域名验证（建议使用正式域名而非裸 IP）；
    - 确保 `websiteURL`、`supportURL`、`privacyPolicyURL`、`termsOfServiceURL` 四个公网 HTTPS 页面均可正常访问（可直接托管导出的 `PRIVACY.md`、`TERMS.md`、`SUPPORT.md`）；
    - **年龄受众红线**：文案与示例明确面向 **13 岁及以上一般学习者（中学、高校及自学者）**，不以 13 岁以下儿童作为目标受众。
-3. **送审压缩包**：直接将 `artifacts/wenjin-openai-plugin-0.5.4.zip` 在 `developers.openai.com/plugins` 上传草稿。
+3. **送审压缩包**：直接将 `artifacts/wenjin-openai-plugin-0.5.5.zip` 在 `developers.openai.com/plugins` 上传草稿。
 
 ---
 

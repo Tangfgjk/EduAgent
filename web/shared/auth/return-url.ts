@@ -51,6 +51,30 @@ export function loginHref(returnPath: string): string {
   return `/login?${query.toString()}`;
 }
 
+export function registerHref(returnPath: string): string {
+  const safe = normalizeInternalReturnPath(returnPath);
+  if (safe === "/") return "/register";
+  const query = new URLSearchParams({ next: safe });
+  return `/register?${query.toString()}`;
+}
+
+export function loginRegisteredHref(returnPath: string): string {
+  const safe = normalizeInternalReturnPath(returnPath);
+  const query = new URLSearchParams({ registered: "1" });
+  if (safe !== "/") query.set("next", safe);
+  return `/login?${query.toString()}`;
+}
+
+/**
+ * MCP OAuth consent and connection-management routes are served by the MCP
+ * gateway rather than Next.js, so post-auth return must use a full navigation.
+ */
+export function isGatewayReturnPath(returnPath: string): boolean {
+  const safe = normalizeInternalReturnPath(returnPath);
+  const pathname = safe.split(/[?#]/, 1)[0];
+  return pathname === "/consent" || pathname === "/connections";
+}
+
 /**
  * Server redirects cannot read a fragment. Browsers retain it on the login
  * URL, so carry that fragment into a validated destination that lacks one.

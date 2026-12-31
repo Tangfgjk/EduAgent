@@ -68,6 +68,9 @@ def test_distributions(tmp_path):
     assert "clear_learning_session" in bodies[0]
     assert "list_mcp_resources" in bodies[0]
     assert "不要要求学习者说出 MCP" in bodies[0]
+    assert "0 项目冷启动引导" in bodies[0]
+    assert "新建项目可合并确认" in bodies[0]
+    assert "我做完了" in bodies[0]
 
 
 def test_codex_namespace_adapter_roundtrip():

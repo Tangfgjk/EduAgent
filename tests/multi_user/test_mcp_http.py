@@ -515,6 +515,142 @@ def test_persistent_oauth_and_self_service_revocation(site, tmp_path):
     asyncio.run(run())
 
 
+def test_consent_login_return_links_and_anonymous_usage_telemetry(site, tmp_path):
+    """Unauthenticated consent/connections link cleanly to login/register?next=... and telemetry stores no PII."""
+    from wenjin.mcp_oauth import Grants
+
+    _, transport = site
+    db_path = tmp_path / "oauth" / "telemetry.sqlite3"
+    state_key = "telemetry-secret-key-at-least-32-bytes"
+    issuer = "https://school.example"
+    app = create_app(
+        issuer,
+        issuer,
+        workbuddy=True,
+        transport=transport,
+        state_db=db_path,
+        state_key=state_key,
+    )
+
+    async def run():
+        first = await login(transport, "student-a")
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url=issuer
+        ) as browser:
+            # 1. Unauthenticated /connections returns 401 with same-tab login & register return links
+            unauth_conn = await browser.get("/connections")
+            assert unauth_conn.status_code == 401
+            assert f"{issuer}/login?next=%2Fconnections" in unauth_conn.text
+            assert f"{issuer}/register?next=%2Fconnections" in unauth_conn.text
+
+            # 2. Unauthenticated /consent?ticket=... carries ticket in ?next= for login & register
+            reg = await register(browser, "https://a.b.workbuddy.cn/oauth/callback", workbuddy=True)
+            assert reg.status_code == 201
+            client_id = reg.json()["client_id"]
+            verifier = secrets.token_urlsafe(48)
+            challenge = (
+                base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+                .decode()
+                .rstrip("=")
+            )
+            start = await browser.get(
+                "/oauth/authorize",
+                params=dict(
+                    response_type="code",
+                    redirect_uri="https://a.b.workbuddy.cn/oauth/callback",
+                    client_id=client_id,
+                    state="s1",
+                    code_challenge_method="S256",
+                    code_challenge=challenge,
+                    resource=issuer + "/mcp",
+                    scope="wenjin.read wenjin.write",
+                ),
+            )
+            consent_url = start.headers["location"]
+            unauth_consent = await browser.get(consent_url)
+            assert unauth_consent.status_code == 401
+            assert f"{issuer}/login?next=%2Fconsent%3Fticket%3D" in unauth_consent.text
+            assert f"{issuer}/register?next=%2Fconsent%3Fticket%3D" in unauth_consent.text
+            assert 'target="_blank"' not in unauth_consent.text
+
+            # 3. Authenticated consent clearly explains chat boundary & anonymous telemetry
+            browser.cookies.set("wj_token", first)
+            auth_consent = await browser.get(consent_url)
+            assert auth_consent.status_code == 200
+            assert "宿主聊天窗口中的完整对话不会自动上传" in auth_consent.text
+            assert "匿名接口统计" in auth_consent.text
+
+            # 4. Complete OAuth and execute real MCP tool + prompt calls -> telemetry recorded safely
+            _, pair = await approve(browser, first, "wenjin.write", workbuddy=True)
+            browser.cookies.clear()
+            secret_project_name = "SENSITIVE_PRIVATE_PROJECT_TITLE_XYZ"
+            for idx, req in enumerate(
+                [
+                    {"method": "tools/call", "params": {"name": "list_projects", "arguments": {}}},
+                    {
+                        "method": "tools/call",
+                        "params": {
+                            "name": "create_project",
+                            "arguments": NEW
+                            | {"name": secret_project_name, "request_id": "telemetry-req-1"},
+                        },
+                    },
+                    {
+                        "method": "prompts/get",
+                        "params": {"name": "start-learning", "arguments": {"topic": "微积分"}},
+                    },
+                ],
+                start=1,
+            ):
+                resp = await browser.post(
+                    "/mcp",
+                    headers={
+                        "Authorization": "Bearer " + pair["access_token"],
+                        "Accept": "application/json, text/event-stream",
+                    },
+                    json={"jsonrpc": "2.0", "id": idx, **req},
+                )
+                assert resp.status_code == 200
+
+        # 5. Reload SQLite store independently and inspect anonymous summary + privacy guarantees
+        raw_db = db_path.read_bytes()
+        assert secret_project_name.encode() not in raw_db
+        assert "微积分".encode() not in raw_db
+        assert b"student-a" not in raw_db
+
+        reader = Grants(issuer, set(), state_db=db_path, state_key=state_key)
+        summary = reader.usage_summary(days=30)
+        assert summary["persistent"] is True
+        assert summary["total_calls"] == 3 and summary["ok_calls"] == 3
+        assert summary["unique_users"] == 1 and summary["returning_users"] == 0
+        assert summary["by_tool"]["list_projects"]["calls"] == 1
+        assert summary["by_tool"]["create_project"]["calls"] == 1
+        assert summary["by_tool"]["prompt:start-learning"]["calls"] == 1
+        assert summary["by_client"]["WorkBuddy Connector"] == 3
+
+        # Simulate a second active day for the same user -> returning_users becomes 1
+        reader.record_usage(
+            subject="synthetic-return-user",
+            client_name="Codex",
+            tool_name="get_learning_dashboard",
+            outcome="ok",
+            duration_ms=12,
+            now=time.time() - 86400,
+        )
+        reader.record_usage(
+            subject="synthetic-return-user",
+            client_name="Codex",
+            tool_name="get_learning_session",
+            outcome="ok",
+            duration_ms=9,
+            now=time.time(),
+        )
+        summary2 = reader.usage_summary(days=30)
+        assert summary2["unique_users"] == 2 and summary2["returning_users"] == 1
+
+    asyncio.run(run())
+
+
 @pytest.mark.skipif(not os.getenv("WENJIN_TEST_CODEX"), reason="opt-in local Codex executable")
 def test_codex_oauth(site, tmp_path):
     """Use the installed app-server in a temporary home. No chat or model calls."""

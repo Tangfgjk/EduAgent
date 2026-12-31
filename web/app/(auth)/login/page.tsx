@@ -7,7 +7,9 @@ import { useTranslation } from "react-i18next";
 import { login, fetchAuthStatus, checkIsFirstUser } from "@/lib/auth";
 import {
   inheritLoginHash,
+  isGatewayReturnPath,
   normalizeInternalReturnPath,
+  registerHref,
 } from "@/shared/auth/return-url";
 
 function LoginPageContent() {
@@ -31,19 +33,30 @@ function LoginPageContent() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const navigateToDestination = useCallback(
+    (destination: string) => {
+      if (isGatewayReturnPath(destination) && typeof window !== "undefined") {
+        window.location.assign(destination);
+        return;
+      }
+      router.replace(destination);
+    },
+    [router],
+  );
+
   useEffect(() => {
     // If already authenticated, skip login
     fetchAuthStatus().then((status) => {
       if (status?.authenticated) {
-        router.replace(resolvedNext());
+        navigateToDestination(resolvedNext());
         return;
       }
       // No users registered yet — send straight to the registration page
       checkIsFirstUser().then((first) => {
-        if (first) router.replace("/register");
+        if (first) router.replace(registerHref(next));
       });
     });
-  }, [router, resolvedNext]);
+  }, [router, resolvedNext, navigateToDestination, next]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,9 +68,11 @@ function LoginPageContent() {
     if (result.ok) {
       // A password an admin assigned is temporary by definition — send the
       // owner straight to the form rather than letting them settle in with it.
-      router.replace(
-        result.mustChangePassword ? "/profile?change=1" : resolvedNext(),
-      );
+      if (result.mustChangePassword) {
+        router.replace("/profile?change=1");
+      } else {
+        navigateToDestination(resolvedNext());
+      }
     } else {
       setError(result.error ?? t("Login failed"));
       setLoading(false);
@@ -159,7 +174,7 @@ function LoginPageContent() {
       <p className="mt-6 text-center text-sm text-[var(--muted-foreground)]">
         {t("Don't have an account?")}{" "}
         <Link
-          href="/register"
+          href={registerHref(next)}
           className="text-[var(--primary)] hover:underline font-medium"
         >
           {t("Create one")}

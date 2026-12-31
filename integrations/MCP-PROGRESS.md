@@ -1,6 +1,8 @@
 # 问津 MCP 开发进度与下一步计划
 
-2026 年 12 月 28 日 · V26 阶段记录 · 津津 0.5.4
+2026 年 12 月 31 日 · V26 阶段记录 · 津津 0.5.5
+
+**4.3.4 新手引导、OAuth 无缝回跳与匿名使用统计已完成本地开发与回归。** 打通 `/consent` 与 `/connections` 未登录态经 `/login?next=...`、`/register?next=...` 完成登录/注册后自动跳回授权页（登录页与注册页对网关路由启用整页导航，彻底消除“手动切标签刷新”的断点），并在授权页明确披露聊天原文不自动上传与匿名统计边界；在 [mcp_server.py](../wenjin/mcp_server.py) 注册 4 个 MCP 引导模板（`start-learning`、`resume-learning`、`review-mistakes`、`teach-ai`），[SKILL.md](codex/plugins/wenjin-preview/skills/jinjin/SKILL.md) 升级至 `0.5.5` 补齐 0 项目冷启动欢迎引导、新建项目合并确认与网页核查回流提示；在 [mcp_oauth.py](../wenjin/mcp_oauth.py) / [mcp_http.py](../wenjin/mcp_http.py) 落地不含任何正文与明文账号的匿名接口统计与 `--usage-summary` 运维汇总命令。
 
 **4.3.3 本地验收**　[迁移、跨端接续、Codex 兼容与送审包检查](ACCEPTANCE-433.md)。旧 MCP 进程需重连。公网 OAuth、线上宿主模型与商店审核仍待独立验收。
 

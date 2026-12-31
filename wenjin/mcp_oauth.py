@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 import hashlib
 import hmac
 import json
@@ -34,10 +35,85 @@ SCOPES = [READ, WRITE]
 ACCESS_SECONDS = 900
 GRANT_SECONDS = 8 * 3600
 CLIENT_SECONDS = 86400
+USAGE_RETENTION_DAYS = 90
+_SAFE_TOOL_RE = re.compile(r"^[a-z0-9:_-]{1,64}$")
+_VALID_OUTCOMES = frozenset({"ok", "error", "denied"})
 
 
 def _token_hash(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _usage_bucket(key: bytes, subject: str) -> str:
+    """One-way keyed pseudonymous user bucket for DAU/retention without storing user IDs."""
+    return hmac.new(key, b"wenjin-mcp-usage:user:v1:" + subject.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
+
+
+def _sanitize_tool_name(name: str) -> str:
+    cleaned = name.strip().lower()
+    return cleaned if _SAFE_TOOL_RE.fullmatch(cleaned) else "unknown"
+
+
+def _summarize_usage_rows(rows: list[dict], *, days: int, persistent: bool) -> dict:
+    total = len(rows)
+    ok_calls = sum(1 for r in rows if r["outcome"] == "ok")
+    error_calls = sum(1 for r in rows if r["outcome"] == "error")
+    denied_calls = sum(1 for r in rows if r["outcome"] == "denied")
+
+    user_days: dict[str, set[str]] = {}
+    tool_stats: dict[str, dict[str, int]] = {}
+    client_counts: dict[str, int] = {}
+    day_stats: dict[str, dict] = {}
+
+    for row in rows:
+        day = row["day"]
+        bucket = row["user_bucket"]
+        tool = row["tool_name"]
+        client = row["client_name"]
+        outcome = row["outcome"]
+        dur = max(0, int(row["duration_ms"]))
+
+        user_days.setdefault(bucket, set()).add(day)
+        client_counts[client] = client_counts.get(client, 0) + 1
+
+        ts = tool_stats.setdefault(tool, {"calls": 0, "ok": 0, "errors": 0, "total_ms": 0})
+        ts["calls"] += 1
+        if outcome == "ok":
+            ts["ok"] += 1
+        else:
+            ts["errors"] += 1
+        ts["total_ms"] += dur
+
+        ds = day_stats.setdefault(day, {"calls": 0, "users": set()})
+        ds["calls"] += 1
+        ds["users"].add(bucket)
+
+    by_tool = {
+        name: {
+            "calls": item["calls"],
+            "ok": item["ok"],
+            "errors": item["errors"],
+            "avg_ms": round(item["total_ms"] / item["calls"], 1) if item["calls"] else 0.0,
+        }
+        for name, item in sorted(tool_stats.items(), key=lambda kv: (-kv[1]["calls"], kv[0]))
+    }
+    by_day = [
+        {"day": day, "calls": item["calls"], "unique_users": len(item["users"])}
+        for day, item in sorted(day_stats.items())
+    ]
+    return {
+        "window_days": days,
+        "persistent": persistent,
+        "total_calls": total,
+        "ok_calls": ok_calls,
+        "error_calls": error_calls,
+        "denied_calls": denied_calls,
+        "unique_users": len(user_days),
+        "returning_users": sum(1 for active_days in user_days.values() if len(active_days) >= 2),
+        "by_tool": by_tool,
+        "by_client": dict(sorted(client_counts.items(), key=lambda kv: (-kv[1], kv[0]))),
+        "by_day": by_day,
+    }
 
 
 class _SecretBox:
@@ -135,7 +211,9 @@ class _GrantStore:
             os.chmod(self.path.parent, stat.S_IRWXU)
         except OSError:
             pass
-        self._box = _SecretBox(_load_or_create_key(self.path, state_key))
+        master = _load_or_create_key(self.path, state_key)
+        self._usage_key = hmac.new(master, b"wenjin-mcp-oauth:usage:v1", hashlib.sha256).digest()
+        self._box = _SecretBox(master)
         self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
@@ -172,6 +250,20 @@ class _GrantStore:
                     ON oauth_grants(subject);
                 CREATE INDEX IF NOT EXISTS idx_oauth_grants_refresh_exp
                     ON oauth_grants(refresh_expires_at);
+                CREATE TABLE IF NOT EXISTS mcp_usage_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    ts INTEGER NOT NULL,
+                    day TEXT NOT NULL,
+                    user_bucket TEXT NOT NULL,
+                    client_name TEXT NOT NULL,
+                    tool_name TEXT NOT NULL,
+                    outcome TEXT NOT NULL,
+                    duration_ms INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_mcp_usage_day
+                    ON mcp_usage_events(day);
+                CREATE INDEX IF NOT EXISTS idx_mcp_usage_ts
+                    ON mcp_usage_events(ts);
                 """
             )
         try:
@@ -326,10 +418,46 @@ class _GrantStore:
                 for r in rows
             ]
 
+    def record_usage(
+        self,
+        *,
+        ts: int,
+        day: str,
+        user_bucket: str,
+        client_name: str,
+        tool_name: str,
+        outcome: str,
+        duration_ms: int,
+    ) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO mcp_usage_events (
+                    ts, day, user_bucket, client_name, tool_name, outcome, duration_ms
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (ts, day, user_bucket, client_name, tool_name, outcome, duration_ms),
+            )
+
+    def load_usage(self, since_ts: int) -> list[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT ts, day, user_bucket, client_name, tool_name, outcome, duration_ms
+                FROM mcp_usage_events
+                WHERE ts >= ?
+                ORDER BY ts ASC
+                """,
+                (since_ts,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
     def expire(self, now: float) -> None:
+        cutoff_usage = int(now) - USAGE_RETENTION_DAYS * 86400
         with self._connect() as conn:
             conn.execute("DELETE FROM oauth_grants WHERE refresh_expires_at <= ?", (now,))
             conn.execute("DELETE FROM oauth_clients WHERE issued_at + ? <= ?", (CLIENT_SECONDS, now))
+            conn.execute("DELETE FROM mcp_usage_events WHERE ts < ?", (cutoff_usage,))
 
 
 class Grants:
@@ -351,6 +479,8 @@ class Grants:
         self.workbuddy = workbuddy
         self.loopback = loopback or urlsplit(issuer).scheme == "http"
         self._store = _GrantStore(Path(state_db), state_key=state_key) if state_db else None
+        self._usage_key = self._store._usage_key if self._store else secrets.token_bytes(32)
+        self._memory_usage: list[dict] = []
         self.clients: dict[str, OAuthClientInformationFull] = {}
         self.pending: dict[str, Approval] = {}
         self.codes: dict[str, tuple[AuthorizationCode, str]] = {}
@@ -419,8 +549,49 @@ class Grants:
         for key, client in list(self.clients.items()):
             if (client.client_id_issued_at or 0) + CLIENT_SECONDS <= now:
                 del self.clients[key]
+        cutoff_usage = int(now) - USAGE_RETENTION_DAYS * 86400
+        if self._memory_usage:
+            self._memory_usage = [row for row in self._memory_usage if row["ts"] >= cutoff_usage]
         if self._store:
             self._store.expire(now)
+
+    def record_usage(
+        self,
+        *,
+        subject: str,
+        client_name: str,
+        tool_name: str,
+        outcome: str,
+        duration_ms: int,
+        now: float | None = None,
+    ) -> None:
+        """Store privacy-safe anonymous tool usage without prompts, arguments, or raw user IDs."""
+        ts = int(time.time() if now is None else now)
+        day = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+        row = {
+            "ts": ts,
+            "day": day,
+            "user_bucket": _usage_bucket(self._usage_key, subject),
+            "client_name": (client_name or "unknown").strip()[:64] or "unknown",
+            "tool_name": _sanitize_tool_name(tool_name),
+            "outcome": outcome if outcome in _VALID_OUTCOMES else "error",
+            "duration_ms": max(0, int(duration_ms)),
+        }
+        if self._store:
+            self._store.record_usage(**row)
+        else:
+            self._memory_usage.append(row)
+            if len(self._memory_usage) > 10_000:
+                self._memory_usage = self._memory_usage[-10_000:]
+
+    def usage_summary(self, *, days: int = 30, now: float | None = None) -> dict:
+        window = max(1, min(int(days), USAGE_RETENTION_DAYS))
+        since_ts = int(time.time() if now is None else now) - window * 86400
+        if self._store:
+            rows = self._store.load_usage(since_ts)
+        else:
+            rows = [row for row in self._memory_usage if row["ts"] >= since_ts]
+        return _summarize_usage_rows(rows, days=window, persistent=self.persistent)
 
     def _evict_memory(self, grant: Grant) -> None:
         for k, g in list(self.access.items()):

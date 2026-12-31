@@ -7,10 +7,11 @@ import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from html import escape
+import json
 import os
 import secrets
 import time
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 from mcp.server.auth.handlers.authorize import AuthorizationHandler
@@ -173,6 +174,32 @@ class Gateway:
                 return account
         return None
 
+    def _login_prompt_html(
+        self, *, heading: str, description: str, return_path: str
+    ) -> HTMLResponse:
+        next_param = quote(return_path, safe="")
+        login_url = f"{self.web}/login?next={next_param}"
+        register_url = f"{self.web}/register?next={next_param}"
+        return HTMLResponse(
+            f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{escape(heading)} · 桂子问津</title>
+<style>body{{font:16px/1.7 system-ui;color:#153e39;background:#f1f6f2;margin:0}}
+main{{max-width:34rem;margin:8vh auto;background:white;padding:2rem;border-radius:18px}}
+.actions{{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.25rem 0 .75rem}}
+a.btn{{display:inline-block;text-decoration:none;font-weight:600;color:white;background:#146958;border-radius:8px;padding:9px 18px}}
+a.btn.secondary{{background:#e4ece9;color:#21473d}}
+p.note{{font-size:.9rem;color:#47645c}}</style>
+<main><small>桂子问津 · 学习项目</small><h1>{escape(heading)}</h1>
+<p>{escape(description)}</p>
+<div class="actions">
+<a class="btn" href="{escape(login_url)}">登录桂子问津并继续</a>
+<a class="btn secondary" href="{escape(register_url)}">新用户注册</a>
+</div>
+<p class="note">登录或注册完成后会自动返回本页。请勿向聊天窗口发送密码或令牌。</p></main></html>""",
+            status_code=401,
+        )
+
     async def consent(self, request: Request):
         self.grants.expire()
         ticket = request.query_params.get("ticket", "")
@@ -187,9 +214,10 @@ class Gateway:
         except (httpx.HTTPError, ValueError):
             return PlainTextResponse("暂时无法验证问津登录状态。", status_code=503)
         if not account:
-            return HTMLResponse(
-                f'<meta charset="utf-8"><p>先在同一浏览器中<a href="{escape(self.web)}/login" target="_blank" rel="noopener noreferrer">登录问津</a>，再返回本页刷新。请勿向聊天窗口发送密码或令牌。</p>',
-                status_code=401,
+            return self._login_prompt_html(
+                heading="先登录桂子问津，再完成授权",
+                description="检测到当前浏览器尚未登录桂子问津。点击下方按钮完成登录或注册后，会自动回到本页确认授权。",
+                return_path=f"/consent?ticket={quote(ticket, safe='')}",
             )
         if request.method == "GET":
             approval.csrf = secrets.token_urlsafe(32)
@@ -204,14 +232,16 @@ class Gateway:
 <title>授权访问桂子问津</title>
 <style>body{{font:16px/1.7 system-ui;color:#153e39;background:#f1f6f2;margin:0}}
 main{{max-width:34rem;margin:8vh auto;background:white;padding:2rem;border-radius:18px}}
-button{{font:inherit;color:white;background:#146958;border:none;border-radius:8px;padding:8px 16px;margin:6px 4px 0 0}}
-code{{overflow-wrap:anywhere}}button:last-child{{background:#e4ece9;color:#21473d}}</style>
+button{{font:inherit;color:white;background:#146958;border:none;border-radius:8px;padding:8px 16px;margin:6px 4px 0 0;cursor:pointer}}
+code{{overflow-wrap:anywhere}}button:last-child{{background:#e4ece9;color:#21473d}}
+.notice{{background:#f4f8f6;border-radius:10px;padding:.85rem 1rem;margin:1rem 0;font-size:.92rem;color:#2d5248}}</style>
 <main><small>桂子问津 · 学习项目</small><h1>允许客户端访问学习记录？</h1>
 <p>当前账号 <strong>{escape(str(account["username"]))}</strong></p>
 <p>客户端自报名称 <b>{escape(approval.client.client_name or "未命名")}</b><br>
 回调地址 <code>{escape(str(approval.params.redirect_uri))}</code></p>
-<p>读取权限包括项目、目标、最近一条学习自述、复习和诊断摘要。客户端可能将这些内容交给模型处理。</p>
-{"<p>写入权限还允许建项目、修改目标、保存学习自述和启动核查。不能提交成绩。</p>" if write else ""}
+<p>读取权限包括项目、目标、画像、教学接续、最近学习自述、错题摘要、复习和诊断摘要。客户端可能将这些内容交给模型处理。</p>
+{"<p>写入权限还允许建项目、修改目标、保存画像/自述/教学接续和启动核查。不能直接提交成绩。</p>" if write else ""}
+<div class="notice"><strong>数据与隐私边界：</strong>宿主聊天窗口中的完整对话不会自动上传到桂子问津，仅保存经你确认的学习记录与网页端正式核查作答。服务端仅记录不含正文内容的匿名接口统计，用于保障稳定性与改进教学体验。</div>
 <p>仅在你主动发起连接并核对回调地址后授权。授权最长 8 小时。你可以随时前往<a href="/connections">已授权连接管理</a>撤销授权。</p>
 <form method="post"><input type="hidden" name="csrf" value="{approval.csrf}">
 <button name="decision" value="wenjin.read">仅允许读取</button>{write}
@@ -238,9 +268,10 @@ code{{overflow-wrap:anywhere}}button:last-child{{background:#e4ece9;color:#21473
         except (httpx.HTTPError, ValueError):
             return PlainTextResponse("暂时无法验证问津登录状态。", status_code=503)
         if not account:
-            return HTMLResponse(
-                f'<meta charset="utf-8"><p>先在同一浏览器中<a href="{escape(self.web)}/login" target="_blank" rel="noopener noreferrer">登录问津</a>，再返回本页刷新查看已授权连接。</p>',
-                status_code=401,
+            return self._login_prompt_html(
+                heading="先登录桂子问津，再查看已授权连接",
+                description="登录后将自动回到本页，你可以随时查看或一键撤销所有外部客户端授权。",
+                return_path="/connections",
             )
         user_id = account["user_id"]
         if request.method == "POST":
@@ -316,8 +347,22 @@ button.danger{{background:#b42318;margin-top:.5rem}}</style>
             )(scope, receive, send)
         # One request, one private upstream client. Never forward an MCP token,
         # browser-supplied cookie jar or a caller-selected workspace to Wenjin.
+        def _record_usage(tool_name: str, outcome: str, duration_ms: int) -> None:
+            self.grants.record_usage(
+                subject=token.subject,
+                client_name=grant.client_name,
+                tool_name=tool_name,
+                outcome=outcome,
+                duration_ms=duration_ms,
+            )
+
         async with self.backend(grant.session) as client:
-            server = create_server(client=client, web=self.web, writable=WRITE in token.scopes)
+            server = create_server(
+                client=client,
+                web=self.web,
+                writable=WRITE in token.scopes,
+                on_event=_record_usage,
+            )
             manager = StreamableHTTPSessionManager(
                 app=server,
                 json_response=True,
@@ -502,7 +547,29 @@ def main():
         help="Bind host (defaults to 127.0.0.1; use 0.0.0.0 inside containers mapped to 127.0.0.1)",
     )
     parser.add_argument("--port", type=int, default=int(os.environ.get("WENJIN_MCP_PORT", "8791")))
+    parser.add_argument(
+        "--usage-summary",
+        action="store_true",
+        help="Print privacy-safe anonymous usage summary from --state-db and exit",
+    )
+    parser.add_argument(
+        "--days",
+        type=int,
+        default=30,
+        help="Window in days for --usage-summary (1-90, default 30)",
+    )
     args = parser.parse_args()
+    if args.usage_summary:
+        if not args.state_db:
+            parser.error("--usage-summary requires --state-db or WENJIN_MCP_STATE_DB")
+        grants = Grants(
+            args.issuer or "https://wenjin.local",
+            set(),
+            state_db=args.state_db,
+            state_key=os.environ.get("WENJIN_MCP_STATE_KEY") or None,
+        )
+        print(json.dumps(grants.usage_summary(days=args.days), ensure_ascii=False, indent=2))
+        return
     if not args.issuer or not args.api:
         parser.error("--issuer and --api (or WENJIN_MCP_ISSUER / WENJIN_MCP_API) are required")
     env_callbacks = [c.strip() for c in os.environ.get("WENJIN_MCP_CALLBACKS", "").split(",") if c.strip()]

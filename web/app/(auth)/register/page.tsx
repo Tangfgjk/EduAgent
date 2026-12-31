@@ -1,14 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { register, checkIsFirstUser, fetchAuthStatus } from "@/lib/auth";
+import {
+  isGatewayReturnPath,
+  loginHref,
+  loginRegisteredHref,
+  normalizeInternalReturnPath,
+} from "@/shared/auth/return-url";
 
-export default function RegisterPage() {
+function RegisterPageContent() {
   const { t } = useTranslation();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = normalizeInternalReturnPath(searchParams.get("next"));
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +29,13 @@ export default function RegisterPage() {
   useEffect(() => {
     // Redirect if already logged in
     fetchAuthStatus().then((status) => {
-      if (status?.authenticated) router.replace("/");
+      if (status?.authenticated) {
+        if (isGatewayReturnPath(next) && typeof window !== "undefined") {
+          window.location.assign(next);
+        } else {
+          router.replace(next);
+        }
+      }
     });
 
     // Check if this will be the first (admin) user
@@ -29,7 +43,7 @@ export default function RegisterPage() {
       setIsFirst(first);
       setCheckingFirst(false);
     });
-  }, [router]);
+  }, [router, next]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,7 +58,7 @@ export default function RegisterPage() {
     const result = await register(username, password);
 
     if (result.ok) {
-      router.replace("/login?registered=1");
+      router.replace(loginRegisteredHref(next));
     } else {
       setError(result.error ?? t("Registration failed"));
       setLoading(false);
@@ -176,7 +190,7 @@ export default function RegisterPage() {
       <p className="mt-6 text-center text-sm text-[var(--muted-foreground)]">
         {t("Already have an account?")}{" "}
         <Link
-          href="/login"
+          href={next !== "/" ? loginHref(next) : "/login"}
           className="text-[var(--primary)] hover:underline font-medium"
         >
           {t("Sign in")}
@@ -187,5 +201,20 @@ export default function RegisterPage() {
         桂子问津 · 问津，而后自渡。
       </p>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  const { t } = useTranslation();
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full max-w-sm text-center text-sm text-[var(--muted-foreground)]">
+          {t("Loading...")}
+        </div>
+      }
+    >
+      <RegisterPageContent />
+    </Suspense>
   );
 }

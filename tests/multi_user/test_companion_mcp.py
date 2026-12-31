@@ -454,3 +454,43 @@ def test_web_mcp_authenticated_users(tmp_path, seed_user, monkeypatch):
 def test_reject_unsafe_api_origin(url):
     with pytest.raises(ValueError):
         validate_origin(url)
+
+
+def test_mcp_prompts_and_usage_event_callback(tmp_path):
+    store = LearningStore(tmp_path / "learning")
+    recorded = []
+    server = create_server(
+        store=store,
+        on_event=lambda name, outcome, ms: recorded.append((name, outcome, ms)),
+    )
+
+    async def run():
+        async with create_connected_server_and_client_session(server) as session:
+            listed = await session.list_prompts()
+            names = [p.name for p in listed.prompts]
+            assert names == ["start-learning", "resume-learning", "review-mistakes", "teach-ai"]
+
+            start = await session.get_prompt("start-learning", {"topic": "线性代数"})
+            assert "线性代数" in start.messages[0].content.text
+            assert "一次确认" in start.messages[0].content.text
+
+            resume = await session.get_prompt("resume-learning", {})
+            assert "教学断点" in resume.messages[0].content.text
+
+            review = await session.get_prompt("review-mistakes", {"topic": "Python"})
+            assert "Python" in review.messages[0].content.text
+
+            teach = await session.get_prompt("teach-ai", {"concept": "递归"})
+            assert "递归" in teach.messages[0].content.text
+
+            await call(session, "list_projects")
+
+    asyncio.run(run())
+    assert [item[:2] for item in recorded] == [
+        ("prompt:start-learning", "ok"),
+        ("prompt:resume-learning", "ok"),
+        ("prompt:review-mistakes", "ok"),
+        ("prompt:teach-ai", "ok"),
+        ("list_projects", "ok"),
+    ]
+    assert all(isinstance(ms, int) and ms >= 0 for _, _, ms in recorded)
