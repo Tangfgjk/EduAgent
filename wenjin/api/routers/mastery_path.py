@@ -536,10 +536,17 @@ async def companion_operation(operation: str, body: dict):
 
     if not auth.AUTH_ENABLED or get_current_user_or_none() is None:
         raise HTTPException(status_code=401, detail="Authenticated learning account required")
-    if operation not in OPERATIONS:
+    # Import is an explicit authenticated CLI action, never an assistant tool.
+    if operation == "import_learning_memory":
+        from wenjin.learning.companion_migration import ImportLearningMemory
+
+        command_type = ImportLearningMemory
+    elif operation in OPERATIONS:
+        command_type = OPERATIONS[operation]
+    else:
         raise HTTPException(status_code=404, detail="Unknown learning operation")
     try:
-        command = OPERATIONS[operation].model_validate(body)
+        command = command_type.model_validate(body)
         return await asyncio.to_thread(command.run, LearningStore())
     except LookupError as exc:
         raise HTTPException(status_code=404, detail="Learning item not found") from exc

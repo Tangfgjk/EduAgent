@@ -75,12 +75,18 @@ class CreateProject(Operation):
     request_id: RequestId
     confirmed: Confirmation
 
-    def run(self, store):
-        if len(set(self.objectives)) != len(self.objectives):
-            raise ValueError("知识点不可重复")
-        project = (
+    def project_id(self):
+        return (
             "topic_" + hashlib.sha256(("wenjin-mcp/" + self.request_id).encode()).hexdigest()[:32]
         )
+
+    def run(self, store):
+        return self.create(store)
+
+    def create(self, store, *, initialize=None, types=None):
+        if len(set(self.objectives)) != len(self.objectives):
+            raise ValueError("知识点不可重复")
+        project = self.project_id()
         p = store.load(project)
         if p is None:
             modules = materialize_modules(
@@ -89,7 +95,8 @@ class CreateProject(Operation):
                     {
                         "name": self.name,
                         "knowledge_points": [
-                            {"name": name, "type": "concept"} for name in self.objectives
+                            {"name": name, "type": (types or {}).get(name, "concept")}
+                            for name in self.objectives
                         ],
                     }
                 ],
@@ -101,8 +108,11 @@ class CreateProject(Operation):
                 modules=modules,
                 metadata=TopicMetadata(path_id=project, goal=self.goal),
                 sources=[],
+                initialize=initialize,
             )
         else:
+            if initialize is not None:
+                raise RuntimeError("迁移项目已存在，请重试以核对回执")
             topic = store.get_topic(project, progress=p)
             if (
                 p.name != self.name
@@ -340,19 +350,31 @@ def _valid_companion_sessions(p) -> dict[str, dict]:
 
 
 class LearningDashboard(Project):
-    """继续学习、查看进度、薄弱点或复习安排。用 list_projects 返回的真实 project_id 读取画像、路径、错题计数与跨端接续状态，不含原始题干和答卷。"""
+    """继续上次学习时传 intent="resume"（即使同时问进度、薄弱点和下一步）。用 list_projects 返回的真实 project_id 查进度。若 next.action=resume_session，继续调用 get_learning_session。"""
 
     offset: int = Field(default=0, ge=0)
+    intent: Literal["recommend", "resume", "review"] = Field(
+        default="recommend",
+        description="包含继续上次就选 resume。仅明确要求复习错题才选 review。其他选 recommend。",
+    )
 
     def run(self, store):
+        return self.snapshot(store, self.load(store))
+
+    def snapshot(self, store, p):
         from wenjin.learning import workspace_memory
 
-        p = self.load(store)
         summary = CheckSummary(project_id=self.project_id).snapshot(p, limit=None)
         step = NextStep(project_id=self.project_id).snapshot(store, p)
         saved = workspace_memory.bookmarks(store, p) if store.supports_practice_bookmarks() else {}
-        planned = workspace_memory.plan(p, summary, saved)
         sessions = _valid_companion_sessions(p)
+        planned = workspace_memory.plan(
+            p,
+            summary,
+            saved,
+            review_only=self.intent == "review",
+            resume_sessions=sessions if self.intent == "resume" else None,
+        )
         objectives = planned["objectives"]
         for row in objectives:
             cp = sessions.get(row["objective_id"])
@@ -542,7 +564,11 @@ class ClearLearningSession(Project):
             tx.touch()
             tx.emit(
                 "companion.session_cleared",
-                {"objective_id": self.objective_id, "clear_all": self.clear_all, "removed": removed},
+                {
+                    "objective_id": self.objective_id,
+                    "clear_all": self.clear_all,
+                    "removed": removed,
+                },
             )
             return removed
 

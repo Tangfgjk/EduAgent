@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import secrets
 
 from fastapi import Depends, FastAPI
@@ -159,6 +160,83 @@ def test_export_and_local_to_local_migration_idempotent(tmp_path, monkeypatch):
     assert sess["sessions"][0]["unresolved_question"] == "嵌套循环里 break 只跳出哪一层"
 
 
+def test_atomic_resume_and_replay_after_target_edit(tmp_path, monkeypatch):
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
+    src, dst = LearningStore(tmp_path / "src"), LearningStore(tmp_path / "dst")
+    pid, _ = _seed_local_project(src)
+    original = "先看例子" * 100
+    UpdateLearningProfile(
+        project_id=pid, revision=src.load(pid).version, preferences=original, confirmed=True
+    ).run(src)
+    bundle = export_memory_bundle(src, pid)
+    assert bundle["learner_profile"]["preferences"] == original
+    checkpoints = bundle["companion_sessions"]
+    checkpoints[0]["updated_at"] = 200.0
+    other = next(
+        o["name"]
+        for o in bundle["project"]["objectives"]
+        if o["name"] != checkpoints[0]["objective_name"]
+    )
+    checkpoints.append(dict(checkpoints[0], objective_name=other, updated_at=100.0, hints_given=99))
+
+    def migrate():
+        return migrate_bundle_to_store(bundle, dst, migration_id="retry", confirmed=True)
+
+    with pytest.raises(ValueError):
+        migrate()
+    assert not dst.list_topic_snapshots(status="active")
+    checkpoints[-1]["hints_given"] = 1
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first, second = executor.submit(migrate), executor.submit(migrate)
+        receipt = first.result()
+        assert second.result() == receipt
+    assert len(dst.list_topic_snapshots(status="active")) == 1
+    target = receipt["target_project_id"]
+    sessions = LearningSession(project_id=target).run(dst)["sessions"]
+    assert [s["updated_at"] for s in sessions] == [200, 100]
+    assert dst.load(target).process_notes[0].at == bundle["process_notes"][0]["at"]
+    dash = LearningDashboard(project_id=target, intent="resume").run(dst)
+    assert dash["next"]["action"] == "resume_session"
+    assert dash["next_objective_id"] == sessions[0]["objective_id"]
+    assert dash["path"][0] == dash["next"]
+    review = LearningDashboard(project_id=target, intent="review").run(dst)
+    assert review["path"] == [] and review["next"]["action"] == "wait"
+    assert sessions[0]["topic_focus"] not in str(dash["path"])
+    edited = UpdateLearningProfile(
+        project_id=target, revision=dash["revision"], preferences="新偏好", confirmed=True
+    ).run(dst)
+    bundle["exported_at"] += 1
+    assert migrate() == receipt
+    bundle["learner_profile"]["preferences"] = "再次变更"
+    with pytest.raises(RuntimeError):
+        migrate()
+    assert dst.load(target).version == edited["revision"]
+    assert dst.load(target).learner_profile.preferences == "新偏好"
+    StartCheck(project_id=target, objective_id=sessions[1]["objective_id"], confirmed=True).run(dst)
+    kp = next(
+        k
+        for m in dst.load(target).modules
+        for k in m.knowledge_points
+        if k.id == sessions[1]["objective_id"]
+    )
+    LearningService(dst).register_question(
+        target,
+        PendingQuestion(
+            question_id="target-q",
+            prompt="3 > 2?",
+            expected_answer="True",
+            evidence_kind="application",
+            knowledge_point_id=kp.id,
+            module_id=kp.module_id,
+        ),
+        session_id="target-session",
+    )
+    assert (
+        LearningDashboard(project_id=target, intent="resume").run(dst)["next"]["action"]
+        == "pending"
+    )
+
+
 def test_local_to_cloud_api_migration_and_isolation(tmp_path, seed_user, monkeypatch):
     monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
     for mod in (auth, auth_service):
@@ -191,7 +269,21 @@ def test_local_to_cloud_api_migration_and_isolation(tmp_path, seed_user, monkeyp
         headers={"Authorization": "Bearer " + tok_a},
     ) as client_a:
         res = migrate_bundle_via_api(bundle, client_a, migration_id="cloud-mig-1", confirmed=True)
+        assert (
+            migrate_bundle_via_api(bundle, client_a, migration_id="cloud-mig-1", confirmed=True)
+            == res
+        )
         assert res["sessions_migrated"] == 1 and res["mastery_evidence_forged"] is False
+        path = "/api/mastery-paths/companion/import_learning_memory"
+        request = dict(bundle=bundle, migration_id="cloud-mig-1", confirmed=True)
+        assert client_a.post(path, json=request | {"confirmed": 1}).status_code == 422
+        changed = dict(bundle, learner_profile={"preferences": "改动"})
+        assert client_a.post(path, json=request | {"bundle": changed}).status_code == 409
+        dashboard = client_a.post(
+            "/api/mastery-paths/companion/get_learning_dashboard",
+            json={"project_id": res["target_project_id"], "intent": "resume"},
+        ).json()
+        assert dashboard["next"]["action"] == "resume_session"
         # Cloud account A reads back the migrated session checkpoint
         got = client_a.post(
             "/api/mastery-paths/companion/get_learning_session",

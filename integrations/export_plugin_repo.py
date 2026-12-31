@@ -93,12 +93,28 @@ def _validate_https_url(
     ):
         raise ValueError(f"{label} 必须是公网 HTTPS 地址且不含本地回环、凭证或锚点：{url}")
     if require_path and (parsed.query or not parsed.path or parsed.path == "/"):
-        raise ValueError(f"{label} 必须是带路径的公网 HTTPS URL，例如 https://learn.example.org/mcp")
+        raise ValueError(
+            f"{label} 必须是带路径的公网 HTTPS URL，例如 https://learn.example.org/mcp"
+        )
     return cleaned.rstrip("/") if require_path else cleaned
 
 
 def _validate_mcp_url(url: str) -> str:
     return _validate_https_url(url, label="正式 MCP 地址", require_path=True)
+
+
+def _openai_oauth(url: str) -> dict:
+    # mcp_http publishes OAuth discovery and all endpoints at the issuer root.
+    origin = "https://" + urlsplit(url).netloc
+    return {
+        "type": "oauth",
+        "authorizationUrl": origin + "/oauth/authorize",
+        "tokenUrl": origin + "/oauth/token",
+        "registrationUrl": origin + "/oauth/register",
+        "client": {"mode": "dcr"},
+        "resource": url,
+        "baseScopes": ["wenjin.read", "wenjin.write"],
+    }
 
 
 def _resolve_publisher_metadata(
@@ -147,9 +163,7 @@ def _resolve_publisher_metadata(
         website_url=_pick_url(meta.website_url, "", "websiteURL"),
         support_url=_pick_url(meta.support_url, "/support", "supportURL"),
         privacy_policy_url=_pick_url(meta.privacy_policy_url, "/privacy", "privacyPolicyURL"),
-        terms_of_service_url=_pick_url(
-            meta.terms_of_service_url, "/terms", "termsOfServiceURL"
-        ),
+        terms_of_service_url=_pick_url(meta.terms_of_service_url, "/terms", "termsOfServiceURL"),
     )
     return resolved, warnings
 
@@ -378,10 +392,17 @@ def _build_workbuddy_connector_files(
             "桂子问津智能学习伙伴：提供苏格拉底陪学、学习画像、跨端教学接续、错题回顾、"
             "BKT 知识追踪与受控独立核查（面向 13 岁及以上学习者）。"
         ),
-        "description_en": (
-            "Wenjin adaptive learning companion with Socratic tutoring, learning profile, "
-            "cross-client session continuity, mistake review, and BKT knowledge tracing."
-        ),
+        "description_zh": "按学习项目接续上次的提问和提示，查看薄弱知识点，安排错题练习和复习。",
+        "description_en": "Resume a learning project, revisit tricky questions and plan your next practice session.",
+        "examples_zh": [
+            "继续上次的 Python 学习，接着我没弄懂的问题讲。",
+            "今天有哪些到期复习和错题？",
+        ],
+        "examples_en": [
+            "Resume my last Python lesson where I got stuck.",
+            "What should I review today?",
+        ],
+        "minWorkbuddyVersion": "4.24.0",
         "author": meta.author_name,
         "category": "education",
         "type": "mcp",
@@ -478,14 +499,7 @@ def build_package_sets(
             "wenjin": {
                 "type": "streamable-http",
                 "url": placeholder_url,
-                "extensions": {
-                    "com.openai": {
-                        "auth": {
-                            "type": "oauth",
-                            "scopes": ["wenjin.read", "wenjin.write"],
-                        }
-                    }
-                },
+                "extensions": {"com.openai": {"auth": _openai_oauth(placeholder_url)}},
             }
         },
     }
@@ -599,6 +613,17 @@ def validate_store_packages(
         portable = json.loads(zf.read("plugin.json").decode("utf-8"))
         codex_m = json.loads(zf.read(".codex-plugin/plugin.json").decode("utf-8"))
         mcp_cfg = json.loads(zf.read("mcp.json").decode("utf-8"))
+        if any(
+            not portable.get(key) or portable[key] != codex_m.get(key)
+            for key in ("name", "version", "author", "skills", "description")
+        ):
+            raise ValueError("OpenAI 两份插件清单不一致")
+        if portable.get("extensions", {}).get("com.openai", {}).get("interface") != codex_m.get(
+            "interface"
+        ):
+            raise ValueError("OpenAI 两份展示信息不一致")
+        if set(mcp_cfg.get("mcpServers", {})) != {"wenjin"}:
+            raise ValueError("OpenAI 插件只允许声明 wenjin 服务")
 
         if portable.get("$schema") != OPENAI_PLUGIN_SCHEMA:
             raise ValueError("OpenAI plugin.json 缺少标准 $schema")
@@ -630,8 +655,8 @@ def validate_store_packages(
         server = mcp_cfg["mcpServers"]["wenjin"]
         if server.get("url") != expected_url or server.get("type") != "streamable-http":
             raise ValueError("OpenAI mcp.json 地址或传输类型不匹配")
-        oauth = server["extensions"]["com.openai"]["auth"]
-        if oauth.get("type") != "oauth" or oauth.get("scopes") != ["wenjin.read", "wenjin.write"]:
+        oauth = server.get("extensions", {}).get("com.openai", {}).get("auth")
+        if oauth != _openai_oauth(expected_url):
             raise ValueError("OpenAI mcp.json OAuth 配置不匹配")
 
     with ZipFile(workbuddy_zip) as zf:
@@ -653,6 +678,21 @@ def validate_store_packages(
                     raise ValueError(f"WorkBuddy 正式包包含未替换占位符：{name}")
 
         meta_json = json.loads(zf.read("connector-meta.json").decode("utf-8"))
+        for key in ("name", "name_en", "description", "description_zh", "description_en", "source"):
+            if not isinstance(meta_json.get(key), str) or not meta_json[key].strip():
+                raise ValueError(f"WorkBuddy 缺少 {key}")
+        for key in ("examples_zh", "examples_en"):
+            examples = meta_json.get(key)
+            if (
+                not isinstance(examples, list)
+                or not examples
+                or any(not isinstance(example, str) or not example.strip() for example in examples)
+            ):
+                raise ValueError(f"WorkBuddy 缺少有效的 {key}")
+        if meta_json.get("minWorkbuddyVersion") != "4.24.0":
+            raise ValueError("WorkBuddy OAuth 连接器需声明 minWorkbuddyVersion 4.24.0")
+        if meta_json["source"] != "wenjin" or meta_json.get("version") != portable["version"]:
+            raise ValueError("WorkBuddy 连接器标识或版本不匹配")
         wb_mcp = json.loads(zf.read("mcp.json").decode("utf-8"))
         svg_text = zf.read("icon.svg").decode("utf-8").strip()
         if not svg_text.startswith("<svg"):
@@ -662,7 +702,9 @@ def validate_store_packages(
             or meta_json.get("auth_mode") != "server-side"
             or meta_json.get("server_auth", {}).get("auth_type") != "mcp_oauth"
         ):
-            raise ValueError("WorkBuddy connector-meta.json 认证配置不符合 server-side mcp_oauth 规范")
+            raise ValueError(
+                "WorkBuddy connector-meta.json 认证配置不符合 server-side mcp_oauth 规范"
+            )
         oauth_data = meta_json["server_auth"]["data"]["mcp_oauth"]
         if oauth_data.get("server_url") != expected_url or oauth_data.get("scopes") != (
             "wenjin.read wenjin.write"
@@ -670,7 +712,7 @@ def validate_store_packages(
             raise ValueError("WorkBuddy connector-meta.json mcp_oauth 参数不匹配")
 
         servers = wb_mcp.get("mcpServers") or {}
-        if len(servers) != 1:
+        if set(servers) != {"wenjin"}:
             raise ValueError("WorkBuddy mcp.json 只能声明 1 个 MCP 服务器")
         (wb_server,) = servers.values()
         if wb_server.get("type") != "streamableHttp" or wb_server.get("url") != expected_url:
@@ -709,9 +751,7 @@ def export_all(
         workbuddy_zip = _write_zip(
             output_dir / f"wenjin-workbuddy-connector-{version}.zip", wb_files
         )
-        validate_store_packages(
-            openai_zip=openai_zip, workbuddy_zip=workbuddy_zip, mcp_url=mcp_url
-        )
+        validate_store_packages(openai_zip=openai_zip, workbuddy_zip=workbuddy_zip, mcp_url=mcp_url)
 
     return ExportResult(
         version=version,

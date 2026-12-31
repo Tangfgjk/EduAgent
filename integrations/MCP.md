@@ -1,4 +1,4 @@
-# Wenjin MCP Server 0.5.3
+# Wenjin MCP Server 0.5.4
 
 希望试用者免装 Python 和后端时，请先看[远程 MCP 与网页授权](MCP-HTTP.md)。以下为本地 stdio 方案。
 
@@ -44,10 +44,10 @@ codex mcp get wenjin
 | open_learning_session | 本地 stdio 写权限工具。明确同意后传 project_id、confirmed=true，返回可核查和回写的单项目工作台入口，10 分钟内限首次打开。本人在页面登记和提交，不要预先调用 start_check |
 | create_project | 创建一个含 1 至 7 个知识点的项目。建项目与确认目标分别执行 |
 | get_next_step | 目标、版本、学习建议、待答状态、复习及最后一条学习者自述 |
-| get_learning_dashboard | 通过项目 ID 读取自适应路径、画像摘要、待复习、错题计数与跨端接续数，不返回答卷 |
+| get_learning_dashboard | 默认按学习路径推荐。传 `intent="resume"` 接续最新有效断点或本机书签，传 `intent="review"` 只列复习和错题。待答核查优先 |
 | get_learning_session | 查询并恢复上次跨端陪学/我教 AI 的教学断点（含焦点问题、提示次数、未解疑问与下一步）；有待答题时自动拦截 |
 | save_learning_session | 经明确确认按 revision 保存当前跨端教学断点（本地与云端均支持），绝不计入成绩或掌握度 |
-| clear_learning_session | 经明确确认按 revision 清理指定知识点或全部教学断点（不删除正式成绩或学习画像） |
+| clear_learning_session | 经明确确认按 revision 清理指定知识点或全部教学断点，同时清理相应本机练习书签。保留正式成绩与学习画像 |
 | get_mistakes | 查询错题、已交作答和反馈，有未完成核查时暂停返回明细 |
 | update_learning_profile | 携带最新 revision 更新已确认的画像，不计成绩 |
 | confirm_goal | 按最新 revision 确认理解、应用或迁移目标 |
@@ -59,6 +59,10 @@ codex mcp get wenjin
 七个共享写操作和本地 open_learning_session 均要求 confirmed 为布尔值 true。该字段是客户端声明，无法单独证明学习者本人操作。请保留客户端的写入审批。创建、目标、学习记录和跨端教学接续的 request_id 使用 8 至 100 位字母、数字、下划线或连字符，重试时沿用。目标和笔记遇到版本冲突后先重新读项目，再让学习者核实。学习记录与目标文字会发给当前宿主，避免记录个人敏感信息。
 
 ## 个人学习记录导出与本地迁移至云端
+
+0.5.4 起，云端需同步升级。登录后迁移命令一次调用 `POST /api/mastery-paths/companion/import_learning_memory`。该接口不在 MCP 工具列表中。旧服务返回 404 时先升级服务，禁止退回分步写入。
+
+同一目标空间中，同一迁移编号和内容只创建一个项目。重试返回首次回执，当前版本需重新读取。内容变化或同编号旧项目缺少回执时返回 409。先核对目标项目，确实要创建另一份副本时才指定新的 `--migration-id`。迁移保留三项画像、最近 20 条自述、有效教学断点和原始记录时间。本机练习原题、正式成绩和掌握证据不随包迁入。
 
 支持显式导出或迁移单个本地项目（默认干跑预览，传 `--confirm` 才写入；绝不自动合并，也不把本地成绩伪造为云端掌握度）：
 

@@ -22,7 +22,7 @@ ALIAS = "wenjin-qwen3-4b"
 
 
 @contextmanager
-def local_server():
+def local_server(*, context_size=8192):
     if not SERVER.is_file() or not MODEL.is_file():
         raise SystemExit("缺少本地推理程序或模型，请查看 integrations/LOCAL-QWEN.md。")
     with socket.socket() as sock:
@@ -48,7 +48,7 @@ def local_server():
         "--alias",
         ALIAS,
         "-c",
-        "8192",
+        str(context_size),
         "-np",
         "1",
         "--cache-ram",

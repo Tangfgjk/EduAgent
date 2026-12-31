@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 import logging
 import time
 from typing import TYPE_CHECKING, Any, Literal
@@ -32,7 +33,7 @@ from wenjin.learning.objective_relations import (
     resolve_relation_refs,
     validate_objective_relations,
 )
-from wenjin.learning.storage import LearningStore
+from wenjin.learning.storage import LearningStore, LearningTransaction
 
 if TYPE_CHECKING:
     from wenjin.learning.scheduler import SpacedRepetitionScheduler
@@ -2229,6 +2230,7 @@ class LearningService:
         sources: list[TopicSource],
         relation_refs: dict[str, RelationRefs] | None = None,
         source_aliases: dict[str, str] | None = None,
+        initialize: Callable[[LearningTransaction], None] | None = None,
     ) -> LearningProgress:
         """Create a confirmed topic, sources, and route in one transaction."""
 
@@ -2254,6 +2256,8 @@ class LearningService:
             self.replace_modules(tx.progress, applied_modules)
             tx.progress.current_module_id = applied_modules[0].id if applied_modules else ""
             tx.progress.current_kp_index = 0
+            if initialize is not None:
+                initialize(tx)
             tx.touch()
             tx.emit(
                 "topic.created",

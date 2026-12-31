@@ -1,6 +1,8 @@
 # 问津 MCP 开发进度与下一步计划
 
-2026 年 12 月 27 日 · V26 阶段记录 · 津津 0.5.3
+2026 年 12 月 28 日 · V26 阶段记录 · 津津 0.5.4
+
+**4.3.3 本地验收**　[迁移、跨端接续、Codex 兼容与送审包检查](ACCEPTANCE-433.md)。旧 MCP 进程需重连。公网 OAuth、线上宿主模型与商店审核仍待独立验收。
 
 **4.3.2 插件产品化与双平台正式送审包已完成开发与自动校验。** 明确区分「津津轻量版（纯技能，零服务器）」与「桂子问津完整版（远程 MCP + OAuth）」双版本矩阵；升级 [独立轻量插件仓导出器](export_plugin_repo.py) 与基础清单（补齐 `author`、`developerName`、`capabilities`、矢量图标 `wenjin.svg`、`TERMS.md`、`SUPPORT.md`），带 `--mcp-url` 导出时自动产出并通过规则校验的 **OpenAI 官方插件目录平铺送审包**（`wenjin-openai-plugin-0.5.3.zip`，含标准 `plugin.json` + `.codex-plugin/plugin.json` + `mcp.json`）和 **WorkBuddy 连接器平铺送审包**（`wenjin-workbuddy-connector-0.5.3.zip`，根目录直出 `connector-meta.json` + 单服务 `mcp.json` + `icon.svg` + `skills/jinjin/SKILL.md`），详见 [双平台插件产品化与上架送审清单](STORE-SUBMISSION.md)。
 

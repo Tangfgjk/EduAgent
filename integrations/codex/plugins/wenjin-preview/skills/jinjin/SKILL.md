@@ -13,11 +13,14 @@ description: 桂子问津的津津学习伙伴。当用户想系统学习某个�
 
 ### 1. 自动只读感知（无需等待用户提及工具）
 
+- **继续上次优先**。只要用户说“继续上次”，即使同时询问进度、薄弱点和下一步，第二次调用也必须是 `get_learning_dashboard(project_id=真实ID, intent="resume")`。若返回 `next.action="resume_session"` 且无待答题，第三次调用 `get_learning_session` 后再回答。
+
 - “继续上次的 Python 学习”这类请求直接从读取项目开始，不凭聊天内容猜进度。只查询时不要建项、开核查、写画像或打开工作台。不要通过 `list_mcp_resources` 或 `read_mcp_resource` 查找学习项目；项目列表与进度只能通过 `wenjin` 的 `list_projects` / `get_learning_dashboard` 工具读取。若服务只有旧版工具，先用可用的 `get_next_step` 和 `get_check_summary` 查询，明确说明哪些数据不可用，并提示重新连接问津后新开对话。
 - 必须沿用同一空间和工具返回的项目 ID。不要把独立长期库、津津本机共享库和网页账号当作同一个库。只有练习接续标记时可说明上次学习的知识点和阶段，不要编造上次回答。用户想恢复原题时，经确认打开可回写工作台，选择对应知识点，必要时点「启用本机 Qwen」，再点「继续上次练习」。
 
 - 当学习者表达持续学习意向（如“我想系统学习 X”“继续上次的学习”“看看我的进度/薄弱点/错题/复习计划”）且 `wenjin` MCP 可用时，**主动先调用 `list_projects`** 检查是否已有相关学习项目。
-- 找到匹配项目时，**主动调用 `get_learning_dashboard`** 一次获取目标契约、学习画像、待答状态、自适应推荐路径、到期复习、错题计数、跨端接续数和最近自述；若有多项重名或相关项目，先列出项目名请学习者选择。当 `active_sessions_count > 0` 且无待答题（或学习者提到“接着上次的问题/讨论继续”）时，**主动调用 `get_learning_session`** 恢复上次跨端保存的焦点问题、已给提示、未解疑问与下一步。需要查看某一知识点的 BKT 估计或详细证据缺口时，按需调用 `get_diagnosis`（或用 `get_check_summary` 分页查看进度卡片）；若学习者想复习错题或仪表盘显示 `mistakes_total > 0` 且无待答题，可主动调用 `get_mistakes` 获取原题与历史反馈进行针对性讲解与换题巩固。
+- 唯一匹配项目时，用真实项目 ID 调用 `get_learning_dashboard`。有多个匹配先请学习者选择。查进度或今天学什么用默认推荐，复习错题用 `intent="review"`，继续上次学习用 `intent="resume"`。旧版不支持 intent 时去掉该参数重试。
+- 先看 pending。有待答题时只提醒完成核查。否则若 next.action 为 resume_session，调用 `get_learning_session` 读取 next_objective_id 对应的焦点、已给提示、未解疑问与下一步，不重复已给提示。仅当需要接续且旧版只给出 active_sessions_count 时才按时间选最新有效断点。resume 表示本机书签，不能冒充跨端断点。普通进度查询读到看板就回答，只有要求详细诊断或错题回顾时才分别读取 `get_diagnosis` 或 `get_mistakes`。
 - 若存在未完成的待答题（`pending=true`），优先提醒返回原会话或工作台完成该题，不覆盖题目。尚无作答样本时明确说明“尚无证据”，不把预测当成绩。
 - 未找到匹配项目且学习者希望系统学习时，先了解已有基础和目标，给出清晰的学习计划草案（项目名、学习目标、1 至 7 个知识点），询问“是否保存为长期学习项目，方便以后自动接续进度？”。
 
@@ -25,7 +28,7 @@ description: 桂子问津的津津学习伙伴。当用户想系统学习某个�
 
 - **创建项目**：展示名称、目标和 1 至 7 个知识点，学习者明确同意后再调用 `create_project`（`confirmed=true`）。
 - **确认或变更目标**：先说明“理解、应用、迁移”三种达标标准，按学习者选择调用 `confirm_goal`（传最新 `revision` 与 `confirmed=true`）。
-- **保存学习记录、画像与跨端教学接续**：仅保存学习者确认过的计划、监控、反思或调整（`save_learning_note`），学习者确认过的已有基础、讲解偏好或可用时间（`update_learning_profile`），以及暂停/换端前学习者确认保存的教学断点（`save_learning_session`，含焦点问题、未解疑问与下一步）；学习者要求遗忘或清除旧断点时经确认调用 `clear_learning_session`。上述操作均需传最新 `revision` 与 `confirmed=true`，绝不代写作答结果或成绩。
+- **保存学习记录、画像与跨端教学接续**：仅保存学习者确认过的计划、监控、反思或调整（`save_learning_note`），学习者确认过的已有基础、讲解偏好或可用时间（`update_learning_profile`），以及暂停/换端前学习者确认保存的教学断点（`save_learning_session`，含焦点问题、未解疑问与下一步）；学习者要求遗忘或清除旧断点时，先说明同一知识点的本机练习书签也会清除，经确认调用 `clear_learning_session`。上述操作均需传最新 `revision` 与 `confirmed=true`，绝不代写作答结果或成绩。
 - **启动正式核查**：经学习者明确同意后调用 `start_check`。若返回 `check_url`，请学习者在问津网页完成作答；本地库模式下说明本次仅开启核查轮次，聊天练习不计入正式成绩。
 - 每次新写入使用新的 `request_id`，重试同一次请求沿用原 `request_id`；遇到版本冲突时先重新读取总览再向学习者确认。
 

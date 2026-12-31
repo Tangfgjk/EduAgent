@@ -60,6 +60,7 @@ def test_distributions(tmp_path):
                 assert (root / name).read_bytes() == package.read(name)
     assert len(bodies) == 2 and bodies[0] and bodies[0] == bodies[1]
     assert "get_learning_dashboard" in bodies[0]
+    assert 'intent="resume"' in bodies[0] and "resume_session" in bodies[0]
     assert "get_mistakes" in bodies[0]
     assert "update_learning_profile" in bodies[0]
     assert "get_learning_session" in bodies[0]
@@ -100,18 +101,15 @@ def test_codex_namespace_adapter_roundtrip():
     assert flat["input"][0]["name"] == "mcp__wenjin__list_projects"
     assert "namespace" not in flat["input"][0]
 
-    streamed = (
-        "data: "
-        + json.dumps(
-            {
-                "type": "response.output_item.done",
-                "item": {
-                    "type": "function_call",
-                    "name": "mcp__wenjin__list_projects",
-                    "arguments": "{}",
-                },
-            }
-        )
+    streamed = "data: " + json.dumps(
+        {
+            "type": "response.output_item.done",
+            "item": {
+                "type": "function_call",
+                "name": "mcp__wenjin__list_projects",
+                "arguments": "{}",
+            },
+        }
     )
     restored = json.loads(restore_namespace_event(streamed, mapping)[6:])
     assert restored["item"]["namespace"] == "mcp__wenjin"
@@ -174,6 +172,12 @@ def test_export_standalone_plugin_repo(tmp_path):
     assert iface["termsOfServiceURL"] == "https://learn.example.org/terms"
     assert codex_m["interface"]["privacyPolicyURL"] == "https://learn.example.org/privacy"
     assert prod_mcp["mcpServers"]["wenjin"]["url"] == "https://learn.example.org/mcp"
+    auth = prod_mcp["mcpServers"]["wenjin"]["extensions"]["com.openai"]["auth"]
+    assert auth["client"] == {"mode": "dcr"}
+    assert auth["registrationUrl"] == "https://learn.example.org/oauth/register"
+    assert auth["authorizationUrl"] == "https://learn.example.org/oauth/authorize"
+    assert auth["tokenUrl"] == "https://learn.example.org/oauth/token"
+    assert auth["baseScopes"] == ["wenjin.read", "wenjin.write"]
 
     # Verify flat-root WorkBuddy Connector package
     with ZipFile(prod_res.workbuddy_connector_zip) as zf:
@@ -184,6 +188,38 @@ def test_export_standalone_plugin_repo(tmp_path):
         wb_meta = json.loads(zf.read("connector-meta.json").decode("utf-8"))
         wb_mcp = json.loads(zf.read("mcp.json").decode("utf-8"))
     assert wb_meta["type"] == "mcp" and wb_meta["auth_mode"] == "server-side"
+    assert wb_meta["minWorkbuddyVersion"] == "4.24.0"
+    assert wb_meta["description_zh"] and wb_meta["examples_zh"] and wb_meta["examples_en"]
+    for archive, entry, key in [
+        (prod_res.workbuddy_connector_zip, "connector-meta.json", "examples_zh"),
+        (prod_res.workbuddy_connector_zip, "connector-meta.json", "examples_en"),
+        (prod_res.workbuddy_connector_zip, "connector-meta.json", "minWorkbuddyVersion"),
+        (prod_res.workbuddy_connector_zip, "connector-meta.json", "description_zh"),
+        (prod_res.openai_plugin_zip, ".codex-plugin/plugin.json", "version"),
+        (prod_res.openai_plugin_zip, "mcp.json", "registrationUrl"),
+    ]:
+        bad = tmp_path / f"missing-{key}.zip"
+        with ZipFile(archive) as src, ZipFile(bad, "w") as dst:
+            for name in src.namelist():
+                data = src.read(name)
+                if name == entry:
+                    fields = json.loads(data)
+                    if entry == "mcp.json":
+                        del fields["mcpServers"]["wenjin"]["extensions"]["com.openai"]["auth"][key]
+                    else:
+                        del fields[key]
+                    data = json.dumps(fields).encode()
+                dst.writestr(name, data)
+        with pytest.raises(ValueError, match="WorkBuddy|OpenAI"):
+            validate_store_packages(
+                openai_zip=bad
+                if archive == prod_res.openai_plugin_zip
+                else prod_res.openai_plugin_zip,
+                workbuddy_zip=bad
+                if archive == prod_res.workbuddy_connector_zip
+                else prod_res.workbuddy_connector_zip,
+                mcp_url="https://learn.example.org/mcp",
+            )
     assert wb_meta["server_auth"] == {
         "auth_type": "mcp_oauth",
         "data": {

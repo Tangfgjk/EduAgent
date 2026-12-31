@@ -211,6 +211,9 @@ def test_stdio_two_clients(tmp_path):
                 )
             ).isError
             dash_with_sess = await call(b, "get_learning_dashboard", project_id=pid)
+            continued = await call(b, "get_learning_dashboard", project_id=pid, intent="resume")
+            assert continued["next"]["action"] == "resume_session"
+            assert continued["next_objective_id"] == obj0
             assert dash_with_sess["active_sessions_count"] == 1
             assert dash_with_sess["objectives"][0]["has_session_checkpoint"] is True
             resumed = await call(b, "get_learning_session", project_id=pid, objective_id=obj0)

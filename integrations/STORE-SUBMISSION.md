@@ -45,16 +45,16 @@
 2. **`wenjin-openai-plugin-<version>.zip`**（仅 `--mcp-url` 正式模式生成，平铺根目录）：
    - `plugin.json`（标准 Agent Plugins 1.0.0 清单，含 `$schema`、`author`、`skills`、`mcpServers` 与 `extensions.com.openai.interface` 全部必填字段：`developerName` ≤ 80 字符、`capabilities`、`websiteURL`、`supportURL`、`privacyPolicyURL`、`termsOfServiceURL`）
    - `.codex-plugin/plugin.json`（Codex 兼容清单，同步包含全部元数据）
-   - `mcp.json`（Streamable HTTP + OAuth `wenjin.read` / `wenjin.write`）
+   - `mcp.json` 使用 Streamable HTTP 和 OAuth。按 [OpenAI 插件包规范](https://developers.openai.com/plugins/build/plugins) 使用 `client.mode=dcr`、`baseScopes` 与 `resource`。三个端点由 MCP 同源根路径派生，分别为 `/oauth/authorize`、`/oauth/token`、`/oauth/register`。提交前与公网发现文档逐项核对。
    - `skills/jinjin/SKILL.md`、`skills/jinjin/agents/openai.yaml`、`assets/wenjin.png`、`assets/wenjin.svg`
 3. **`wenjin-workbuddy-connector-<version>.zip`**（仅 `--mcp-url` 正式模式生成，平铺根目录，无多余外层目录）：
-   - `connector-meta.json`（`type: "mcp"`、`auth_mode: "server-side"`、`server_auth.auth_type: "mcp_oauth"`、`server_url` 与 `scopes`）
+   - `connector-meta.json` 按 [WorkBuddy 连接器规范](https://open.workbuddy.cn/docs/connector) 提供双语描述与示例、`minWorkbuddyVersion=4.24.0`，使用 `server-side` 和 `mcp_oauth` 动态注册，包含 `server_url` 与 `scopes`。
    - `mcp.json`（严格仅声明 1 个 `streamableHttp` HTTPS 服务）
    - `icon.svg`（桂子问津矢量标识）
    - `skills/jinjin/SKILL.md`（WorkBuddy 中英文元数据 + 共享教学正文）
    - `README.md`
 
-导出脚本在正式模式下会自动执行 `validate_store_packages()`，若缺少必填项、包含 `http://` / `localhost` / 占位域名、ZIP 嵌套外层目录或超过字段长度限制将直接报错拦截；若 `--mcp-url` 暂用公网 IP，会输出域名提示供正式上架前确认。
+导出脚本在正式模式下执行 `validate_store_packages()`，检查清单一致性、认证配置、双语元数据和包结构。示例域名也可通过离线格式测试，禁止将示例包送审。正式提交前必须替换为已验证的真实域名、发布者资料和可访问的政策页面，核对回调白名单并实测两端授权。
 
 ---
 
@@ -70,12 +70,12 @@
 ## 四、平台 A：腾讯 WorkBuddy 上架清单（优先面向国内用户）
 
 ### 1. 技能市场（津津轻量版 Skill）
-- **安装包**：使用 `artifacts/wenjin-workbuddy-skill-0.5.3.zip`（由 `python -m integrations.build_skills` 生成）。
+- **安装包**：使用 `artifacts/wenjin-workbuddy-skill-0.5.4.zip`（由 `python -m integrations.build_skills` 生成）。
 - **安全扫描自查**：`SKILL.md` 不含本地 shell 越权命令、不索取密码/密钥、将外部材料与项目名显式标记为引用数据防 Prompt 注入。
 - **验证路径**：先在 WorkBuddy 桌面端「专家·技能·连接器 → 技能 → 上传技能」完成本地导入测试，再通过开放平台提交中英文展示信息与 3 个示例问题审核。
 
 ### 2. 云端连接器（桂子问津完整版 MCP + Skill）
-- **安装包**：直接上传 `artifacts/wenjin-workbuddy-connector-0.5.3.zip`（平铺根目录含 `connector-meta.json`、`mcp.json`、`icon.svg`、`skills/jinjin/SKILL.md`）。
+- **安装包**：直接上传 `artifacts/wenjin-workbuddy-connector-0.5.4.zip`（平铺根目录含 `connector-meta.json`、`mcp.json`、`icon.svg`、`skills/jinjin/SKILL.md`）。
 - **认证模式**：`auth_mode: "server-side"` + `mcp_oauth`，权限范围 `wenjin.read wenjin.write`。
 - **网关参数**：`WENJIN_MCP_WORKBUDDY=true`（若平台确认固定回调地址，可进一步收紧为显式 `WENJIN_MCP_CALLBACKS`）。
 - **工具清单（14 个共享工具）**：
@@ -93,7 +93,7 @@
    - 完成远程 MCP 所属 HTTPS 域名验证（建议使用正式域名而非裸 IP）；
    - 确保 `websiteURL`、`supportURL`、`privacyPolicyURL`、`termsOfServiceURL` 四个公网 HTTPS 页面均可正常访问（可直接托管导出的 `PRIVACY.md`、`TERMS.md`、`SUPPORT.md`）；
    - **年龄受众红线**：文案与示例明确面向 **13 岁及以上一般学习者（中学、高校及自学者）**，不以 13 岁以下儿童作为目标受众。
-3. **送审压缩包**：直接将 `artifacts/wenjin-openai-plugin-0.5.3.zip` 在 `developers.openai.com/plugins` 上传草稿。
+3. **送审压缩包**：直接将 `artifacts/wenjin-openai-plugin-0.5.4.zip` 在 `developers.openai.com/plugins` 上传草稿。
 
 ---
 

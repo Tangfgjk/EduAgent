@@ -783,6 +783,7 @@ class LearningProgress(BaseModel):
     support_plans: dict[str, dict[str, Any]] = Field(default_factory=dict)
     teach_ai_sessions: dict[str, dict[str, Any]] = Field(default_factory=dict)
     companion_sessions: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    companion_import_receipt: dict[str, Any] = Field(default_factory=dict)
     check_cycles: dict[str, dict[str, Any]] = Field(default_factory=dict)
     check_intent: dict[str, str] = Field(default_factory=dict)
     wenjin_enabled: bool = False

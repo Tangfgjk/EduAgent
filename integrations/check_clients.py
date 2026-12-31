@@ -39,7 +39,9 @@ def find_codex_binary() -> str:
         if not wrapper:
             continue
         base = Path(wrapper).resolve().parent
-        for candidate in base.glob("node_modules/@openai/codex/node_modules/@openai/codex-*/vendor/*/bin/codex*"):
+        for candidate in base.glob(
+            "node_modules/@openai/codex/node_modules/@openai/codex-*/vendor/*/bin/codex*"
+        ):
             if candidate.is_file():
                 return str(candidate)
     return "codex"
@@ -145,6 +147,7 @@ async def codex(root, args):
     )
     env = {k: v for k, v in os.environ.items() if not k.startswith(("OPENAI_", "CODEX_"))}
     env["CODEX_HOME"] = str(home)
+    env["GIT_ALLOW_PROTOCOL"] = "file"
     proc = await asyncio.create_subprocess_exec(
         find_codex_binary(),
         "app-server",
@@ -208,7 +211,7 @@ async def codex(root, args):
             await proc.wait()
 
 
-async def route(platform, tools, call, pid):
+async def route(platform, tools, call, pid, *, checkpoint=None):
     skill = packages()[1][platform]["SKILL.md"]
     messages = [dict(role="system", content=skill), dict(role="user", content=QUESTION)]
     functions = [
@@ -223,25 +226,45 @@ async def route(platform, tools, call, pid):
     async with httpx.AsyncClient(
         base_url=f"http://127.0.0.1:{port}", headers=headers, timeout=90, trust_env=False
     ) as local:
-        for expected in ("list_projects", "get_learning_dashboard"):
+        expected_calls = ["list_projects", "get_learning_dashboard"]
+        if checkpoint:
+            expected_calls.append("get_learning_session")
+        for expected in expected_calls:
             reply = await local.post(
                 "/v1/chat/completions",
                 json=dict(
-                    model=ALIAS, temperature=0, messages=messages, tools=functions, max_tokens=300
+                    model=ALIAS,
+                    temperature=0,
+                    messages=messages,
+                    tools=functions,
+                    max_tokens=1024,
+                    chat_template_kwargs={"enable_thinking": False},
                 ),
             )
             reply.raise_for_status()
             message = reply.json()["choices"][0]["message"]
             calls = message.get("tool_calls") or []
-            assert len(calls) == 1, f"{platform}: expected one tool, got {len(calls)}"
+            finish = reply.json()["choices"][0].get("finish_reason")
+            assert len(calls) == 1, f"{platform}: expected {expected}, got {len(calls)} ({finish})"
             tool = calls[0]["function"]
             print(platform, "Qwen selected", tool["name"], flush=True)
             # Only execute verified reads. The model receives the entire catalog.
             assert tool["name"] == expected
             arguments = json.loads(tool["arguments"])
-            if expected == "get_learning_dashboard":
+            if expected != "list_projects":
                 assert arguments["project_id"] == pid
             data = await call(tool["name"], arguments)
+            if expected == "get_learning_dashboard":
+                dashboard = data
+                if checkpoint:
+                    assert arguments.get("intent") == "resume", arguments.get("intent")
+                    assert data["next"]["action"] == "resume_session"
+                    assert data["next_objective_id"] == checkpoint
+            if expected == "get_learning_session":
+                restored = data["sessions"][0]
+                assert restored["objective_id"] == checkpoint and restored["hints_given"] == 2
+                assert restored["unresolved_question"] == "变量重新赋值后原值还在吗？"
+                assert data["revision"] == dashboard["revision"]
             messages.extend(
                 [
                     message,
@@ -253,7 +276,7 @@ async def route(platform, tools, call, pid):
                 ]
             )
     assert data["project_id"] == pid and data["space"] == "local"
-    return data
+    return dashboard
 
 
 @asynccontextmanager
@@ -310,6 +333,19 @@ async def verify(root, home, pid):
                 action="save",
                 revision=profile["revision"],
             )
+        checkpoint = await call(
+            "save_learning_session",
+            dict(
+                **base,
+                objective_id=key,
+                revision=receipt["revision"],
+                request_id="qa-save-session-433",
+                topic_focus="变量赋值",
+                unresolved_question="变量重新赋值后原值还在吗？",
+                hints_given=2,
+                source_client="codex",
+            ),
+        )
     params = StdioServerParameters(command=sys.executable, args=args, cwd=root)
     async with stdio_client(params) as streams, ClientSession(*streams) as peer:
         await peer.initialize()
@@ -321,9 +357,9 @@ async def verify(root, home, pid):
             assert not result.isError, name
             return result.structuredContent
 
-        with local_server():
-            latest = await route("workbuddy", catalog, run, pid)
-        assert latest["revision"] == receipt["revision"] and latest["saved_bookmarks_count"]
+        with local_server(context_size=16384):
+            latest = await route("workbuddy", catalog, run, pid, checkpoint=key)
+        assert latest["revision"] == checkpoint["revision"] and latest["saved_bookmarks_count"]
         assert latest["profile"]["preferences"] == "先举例再提问"
         async with page(await run("open_learning_session", base)) as post:
             assert (await post("model/start", confirmed=True))["enabled"]
@@ -339,7 +375,7 @@ async def verify(root, home, pid):
         print("PASS: same project, profile, revision and practice restored across processes")
 
 
-def verify_codex_exec(root: Path, home: Path, pid: str) -> list[str]:
+def verify_codex_exec(root: Path, home: Path, pid: str, *, expect_session=False) -> list[str]:
     """Run real `codex exec` against local Qwen through a Responses namespace adapter."""
     codex_home = root / "codex-exec"
     codex_home.mkdir()
@@ -347,10 +383,13 @@ def verify_codex_exec(root: Path, home: Path, pid: str) -> list[str]:
     cwd.mkdir()
     policy = codex_home / "policy.md"
     policy.write_text(packages()[1]["codex"]["SKILL.md"], encoding="utf-8")
-    with local_server():
+    context_size = 16384
+    with local_server(context_size=context_size):
         port = os.environ["WENJIN_TUTOR_PORT"]
         env = {k: v for k, v in os.environ.items() if not k.startswith(("OPENAI_", "CODEX_"))}
-        env.update(CODEX_HOME=str(codex_home), NO_PROXY="127.0.0.1,localhost")
+        env.update(
+            CODEX_HOME=str(codex_home), NO_PROXY="127.0.0.1,localhost", GIT_ALLOW_PROTOCOL="file"
+        )
 
         class Adapter(BaseHTTPRequestHandler):
             def log_message(self, *args):
@@ -386,7 +425,7 @@ def verify_codex_exec(root: Path, home: Path, pid: str) -> list[str]:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             cfg = (
-                f'model_provider="offline"\nmodel="{ALIAS}"\nmodel_context_window=8192\n'
+                f'model_provider="offline"\nmodel="{ALIAS}"\nmodel_context_window={context_size}\n'
                 f"model_instructions_file={json.dumps(str(policy))}\n"
                 'check_for_update_on_startup=false\napproval_policy="never"\nweb_search="disabled"\n'
                 "[features]\nshell_tool=false\n"
@@ -395,7 +434,7 @@ def verify_codex_exec(root: Path, home: Path, pid: str) -> list[str]:
                 "stream_max_retries=0\nrequest_max_retries=0\n"
                 f"[mcp_servers.wenjin]\ncommand={json.dumps(sys.executable)}\n"
                 f"args={json.dumps(['-I', str(ROOT / 'integrations/run_mcp.py'), '--home', str(home)])}\n"
-                'enabled_tools=["list_projects","get_learning_dashboard","get_check_summary","get_diagnosis","get_mistakes","get_next_step"]\n'
+                'enabled_tools=["list_projects","get_learning_dashboard","get_check_summary","get_diagnosis","get_mistakes","get_next_step","get_learning_session"]\n'
                 "startup_timeout_sec=30\nrequired=true\n"
             )
             (codex_home / "config.toml").write_text(cfg, encoding="utf-8")
@@ -418,35 +457,33 @@ def verify_codex_exec(root: Path, home: Path, pid: str) -> list[str]:
                 encoding="utf-8",
                 errors="replace",
             )
-            called: list[str] = []
-            watchdog = threading.Timer(75, proc.kill)
-            watchdog.start()
             try:
-                assert proc.stdout is not None
-                for raw in proc.stdout:
-                    raw = raw.strip()
-                    if not raw:
-                        continue
-                    try:
-                        event = json.loads(raw)
-                    except json.JSONDecodeError:
-                        continue
-                    if event.get("type") == "item.completed":
-                        item = event.get("item") or {}
-                        if item.get("type") == "mcp_tool_call" and item.get("server") == "wenjin":
-                            called.append(item.get("tool", ""))
-                            if item.get("tool") == "get_learning_dashboard":
-                                assert (item.get("arguments") or {}).get("project_id") == pid
-                    elif event.get("type") == "turn.completed":
-                        break
-                try:
-                    proc.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait(timeout=5)
-            finally:
-                watchdog.cancel()
-            assert "list_projects" in called and "get_learning_dashboard" in called, called
+                stdout, _ = proc.communicate(timeout=150)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate()
+                raise
+            events = [json.loads(line) for line in stdout.splitlines() if line.strip()]
+            calls = [
+                e["item"]
+                for e in events
+                if e.get("type") == "item.completed"
+                and e["item"].get("type") == "mcp_tool_call"
+                and e["item"].get("server") == "wenjin"
+            ]
+            called = [item["tool"] for item in calls]
+            assert proc.returncode == 0 and any(
+                e.get("type") == "turn.completed" for e in events
+            ), called
+            assert called[:2] == ["list_projects", "get_learning_dashboard"], called
+            if expect_session:
+                assert called[2:3] == ["get_learning_session"], called
+                assert calls[1]["arguments"].get("intent") == "resume"
+            for item in calls:
+                assert item["status"] == "completed" and not item.get("error"), item["tool"]
+                assert item.get("result") and not item["result"].get("isError"), item["tool"]
+                if item["tool"] != "list_projects":
+                    assert item["arguments"].get("project_id") == pid
             print("PASS: real codex exec + local Qwen called", called, flush=True)
             return called
         finally:
@@ -465,10 +502,10 @@ if __name__ == "__main__":
         help="also verify real `codex exec` autonomous MCP calls via local Qwen namespace adapter",
     )
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="wenjin-qa-") as folder:
+    with tempfile.TemporaryDirectory(prefix="wenjin-qa-", ignore_cleanup_errors=True) as folder:
         root = Path(folder)
         home = root / "companion"
         pid = prepare(home, args.snapshot)
         asyncio.run(verify(root, home, pid))
         if args.codex_exec:
-            verify_codex_exec(root, home, pid)
+            verify_codex_exec(root, home, pid, expect_session=True)

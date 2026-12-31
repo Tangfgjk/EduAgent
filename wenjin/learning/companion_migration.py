@@ -2,9 +2,7 @@
 
 Never merges local SQLite records into a cloud Wenjin account automatically, and never
 forges independent mastery evidence, quiz attempts, or BKT training rows from local
-files. Migration replays only learner-owned project structure, goal contract, profile,
-self-regulation notes, and valid teaching session checkpoints through the standard
-companion operations with deterministic request IDs.
+files. Publish personal memory and its replay receipt together in one transaction.
 """
 
 from __future__ import annotations
@@ -19,16 +17,22 @@ import time
 from typing import Any
 
 import httpx
+from pydantic import Field
 
-from wenjin.learning import goal_contract
+from wenjin.learning import check_cycles, goal_contract
 from wenjin.learning.companion import (
-    OPERATIONS,
+    SESSION_FIELDS,
+    Confirmation,
+    CreateProject,
     LearningDashboard,
+    Operation,
+    SaveLearningSession,
+    UpdateLearningProfile,
     _valid_companion_sessions,
 )
+from wenjin.learning.models import GoalContract, KnowledgeType, LearnerProfile
+from wenjin.learning.self_regulation import ProcessNote
 from wenjin.learning.storage import LearningStore
-from wenjin.learning.workspace_server import library_label
-from wenjin.mcp_server import validate_origin
 
 BUNDLE_SCHEMA = "wenjin.companion-bundle/v1"
 
@@ -40,25 +44,29 @@ def _req_id(migration_id: str, step: str) -> str:
 
 def export_memory_bundle(store: LearningStore, project_id: str) -> dict[str, Any]:
     """Export a single learning project's portable personal memory without mastery forgery."""
+    from wenjin.learning.workspace_server import library_label
+
     p = store.load(project_id)
     if p is None:
         raise LookupError(f"找不到学习项目：{project_id}")
     topic = store.get_topic(project_id, progress=p)
     goal_text = (topic.metadata.goal if topic else "") or p.name or project_id
     active_goal = goal_contract.active(p)
-    dash = LearningDashboard(project_id=project_id).run(store)
+    dash = LearningDashboard(project_id=project_id).snapshot(store, p)
     sessions = _valid_companion_sessions(p)
     objectives = [
         {"objective_id": k.id, "name": k.name, "type": k.type.value}
         for m in sorted(p.modules, key=lambda item: item.order)
         for k in m.knowledge_points
     ]
+    objective_names = {o["objective_id"]: o["name"] for o in objectives}
     notes = [
         {
             "kind": n.kind,
             "text": n.text,
             "next_step": n.next_step,
             "at": n.at,
+            "objective_name": objective_names.get(n.objective_id, ""),
         }
         for n in (p.process_notes or [])[-20:]
     ]
@@ -96,14 +104,18 @@ def export_memory_bundle(store: LearningStore, project_id: str) -> dict[str, Any
         "project": {
             "source_project_id": p.book_id,
             "name": dash["name"],
-            "goal": goal_text[:500],
+            "goal": goal_text,
             "source_revision": p.version,
             "objectives": objectives,
         },
         "goal_contract": (
             {"level": active_goal.level, "summary": active_goal.summary} if active_goal else None
         ),
-        "learner_profile": dash["profile"],
+        "learner_profile": {
+            key: value
+            for key in ("preferences", "prior_knowledge", "time_budget")
+            if (value := getattr(p.learner_profile, key, ""))
+        },
         "process_notes": notes,
         "companion_sessions": portable_sessions,
         "local_evidence_reference": {
@@ -169,188 +181,190 @@ def render_memory_markdown(bundle: dict[str, Any]) -> str:
 
 def validate_bundle(bundle: dict[str, Any]) -> None:
     if bundle.get("schema") != BUNDLE_SCHEMA:
-        raise ValueError(f"不支持的迁移包格式：{bundle.get('schema')!r}")
-    objectives = bundle.get("project", {}).get("objectives") or []
-    if not 1 <= len(objectives) <= 7:
-        raise ValueError("迁移仅支持包含 1 至 7 个知识点的学习项目")
+        raise ValueError("不支持的迁移包格式")
+    project = bundle.get("project")
+    if not isinstance(project, dict):
+        raise ValueError("缺少项目")
+    for rows, lower, upper in (
+        (project.get("objectives"), 1, 7),
+        (bundle.get("process_notes", []), 0, 20),
+        (bundle.get("companion_sessions", []), 0, 7),
+    ):
+        if not isinstance(rows, list) or not lower <= len(rows) <= upper:
+            raise ValueError("迁移记录数量不符合要求")
 
 
-def _migrate_with_executor(
-    bundle: dict[str, Any],
-    execute,
-    *,
-    migration_id: str,
-    confirmed: bool,
-) -> dict[str, Any]:
-    if confirmed is not True:
-        raise ValueError("迁移必须经过学习者明确确认（confirmed=True）")
-    validate_bundle(bundle)
-    proj = bundle["project"]
-    objective_names = [item["name"] for item in proj["objectives"]]
-    created = execute(
-        "create_project",
-        {
-            "name": proj["name"][:100],
-            "goal": proj["goal"][:500],
-            "objectives": objective_names,
-            "request_id": _req_id(migration_id, "create"),
-            "confirmed": True,
-        },
+def _timestamp(value, now):
+    if type(value) not in (int, float) or not 0 < value <= now + 300:
+        raise ValueError("无效的学习记录时间")
+    return float(value)
+
+
+class ImportLearningMemory(Operation):
+    """Create only. A later replay must never update the student's current project."""
+
+    read_only = False
+    confirmed: Confirmation
+    migration_id: str = Field(min_length=1, max_length=256)
+    bundle: dict[str, Any]
+
+    def run(self, store):
+        validate_bundle(self.bundle)
+        try:
+            return self._import(store)
+        except (KeyError, TypeError, AttributeError, OverflowError) as exc:
+            raise ValueError("迁移包字段不完整或类型错误") from exc
+
+    def _import(self, store):
+        b = self.bundle
+        project = b["project"]
+        create = CreateProject(
+            name=project["name"],
+            goal=project["goal"],
+            objectives=[item["name"] for item in project["objectives"]],
+            request_id=_req_id(self.migration_id, "create"),
+            confirmed=True,
+        )
+        target = create.project_id()
+        stable = {k: v for k, v in b.items() if k not in {"exported_at", "source_space_label"}}
+        fingerprint = hashlib.sha256(
+            json.dumps(stable, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+        ).hexdigest()
+        def replay(existing):
+            receipt = existing.companion_import_receipt
+            if receipt.get("fingerprint") != fingerprint:
+                raise RuntimeError("迁移编号已占用或内容已变化，请核对目标项目后使用新的迁移编号")
+            return receipt["result"]
+
+        existing = store.load(target)
+        if existing is not None:
+            return replay(existing)
+
+        types = {
+            item["name"]: KnowledgeType(item.get("type", "concept")).value
+            for item in project["objectives"]
+        }
+
+        def initialize(tx):
+            p = tx.progress
+            now = time.time()
+            profile = b.get("learner_profile") or {}
+            fields = UpdateLearningProfile(
+                project_id=target, revision=0, confirmed=True, **profile
+            ).model_dump(
+                include={"preferences", "time_budget", "prior_knowledge"}, exclude_none=True
+            )
+            goal = b.get("goal_contract")
+            if fields or goal:
+                p.learner_profile = LearnerProfile(**fields, updated_at=now)
+            if goal:
+                contract = GoalContract(
+                    version=1,
+                    assessment_version=1,
+                    level=goal["level"],
+                    summary=goal["summary"].strip(),
+                    time_budget=p.learner_profile.time_budget,
+                    confirmed_at=now,
+                    evidence_since=now,
+                    request_id=_req_id(self.migration_id, "goal"),
+                )
+                p.goal_contract = contract
+                p.goal_history.append(contract.model_copy(deep=True))
+                p.learner_profile.target_level = contract.summary
+                p.support_goal_updated_at = now
+            self._notes(p, now)
+            self._sessions(p, now)
+            result = dict(
+                target_project_id=target,
+                revision=tx.base_revision + 1,
+                goal_migrated=bool(goal),
+                profile_migrated=bool(fields),
+                notes_migrated=len(b.get("process_notes", [])),
+                sessions_migrated=len(p.companion_sessions),
+                mastery_evidence_forged=False,
+            )
+            p.companion_import_receipt = {"fingerprint": fingerprint, "result": result}
+            tx.emit("companion.memory_imported", result)
+
+        try:
+            create.create(store, initialize=initialize, types=types)
+        except (ValueError, RuntimeError):
+            # A concurrent import may have won the create-only transaction.
+            winner = store.load(target)
+            if winner is None:
+                raise
+            return replay(winner)
+        return replay(store.load(target))
+
+    def _notes(self, p, now):
+        version = goal_contract.assessment_version(p)
+        points = {k.name: k.id for m in p.modules for k in m.knowledge_points}
+        for idx, note in enumerate(self.bundle.get("process_notes", [])):
+            name = note.get("objective_name")
+            p.process_notes.append(
+                ProcessNote(
+                    id=_req_id(self.migration_id, f"note-{idx}"),
+                    goal_version=version,
+                    objective_id=points[name] if name else "",
+                    kind=note["kind"],
+                    text=note["text"].strip(),
+                    next_step=note.get("next_step", ""),
+                    at=_timestamp(note["at"], now),
+                )
+            )
+        refs = self.bundle.get("local_evidence_reference", {}).get("objectives", [])
+        independent = sum(int(r.get("independent_correct", 0)) for r in refs)
+        mistakes = sum(int(r.get("mistakes", 0)) for r in refs)
+        if independent or mistakes:
+            p.process_notes.append(
+                ProcessNote(
+                    id=_req_id(self.migration_id, "local-ref-note"),
+                    goal_version=version,
+                    kind="monitor",
+                    text=f"本地参考记录含独立答对 {independent} 次、待巩固错题 {mistakes} 道，仅作自述，未直接计入云端掌握度。",
+                    next_step="在目标空间用新题独立核查薄弱知识点",
+                    at=now,
+                )
+            )
+
+    def _sessions(self, p, now):
+        points = {k.name: k for m in p.modules for k in m.knowledge_points}
+        for idx, cp in enumerate(self.bundle.get("companion_sessions", [])):
+            kp = points.get(cp["objective_name"])
+            if kp is None or kp.id in p.companion_sessions:
+                raise ValueError("教学断点与知识点无法一一对应")
+            record = SaveLearningSession(
+                project_id=p.book_id,
+                revision=0,
+                confirmed=True,
+                objective_id=kp.id,
+                request_id=_req_id(self.migration_id, f"session-{idx}"),
+                **{k: cp[k] for k in SESSION_FIELDS if k != "objective_id" and k in cp},
+            )
+            p.companion_sessions[kp.id] = {
+                **record.model_dump(include=set(SESSION_FIELDS) | {"request_id"}),
+                "objective_scope": check_cycles.objective_scope(kp, p),
+                "material_revision": p.material_revision,
+                "updated_at": _timestamp(cp["updated_at"], now),
+            }
+
+
+def migrate_bundle_to_store(bundle, target_store, *, migration_id: str, confirmed: bool = False):
+    return ImportLearningMemory(bundle=bundle, migration_id=migration_id, confirmed=confirmed).run(
+        target_store
     )
-    target_id = created["project_id"]
-    revision = created["revision"]
-
-    # Map objective names -> target objective IDs
-    dash = execute("get_learning_dashboard", {"project_id": target_id})
-    revision = dash["revision"]
-    id_by_name = {row["objective_name"]: row["objective_id"] for row in dash["objectives"]}
-
-    gc = bundle.get("goal_contract")
-    goal_migrated = False
-    if gc and not dash["goal"]["confirmed"]:
-        res = execute(
-            "confirm_goal",
-            {
-                "project_id": target_id,
-                "revision": revision,
-                "level": gc["level"],
-                "summary": gc["summary"][:1500],
-                "request_id": _req_id(migration_id, "goal"),
-                "confirmed": True,
-            },
-        )
-        revision = res["revision"]
-        goal_migrated = True
-
-    profile = bundle.get("learner_profile") or {}
-    profile_fields = {
-        k: str(profile[k])[:2000]
-        for k in ("prior_knowledge", "preferences", "time_budget")
-        if profile.get(k)
-    }
-    profile_migrated = False
-    if profile_fields:
-        res = execute(
-            "update_learning_profile",
-            {
-                "project_id": target_id,
-                "revision": revision,
-                **profile_fields,
-                "confirmed": True,
-            },
-        )
-        revision = res["revision"]
-        profile_migrated = True
-
-    notes_migrated = 0
-    for idx, note in enumerate(bundle.get("process_notes") or []):
-        res = execute(
-            "save_learning_note",
-            {
-                "project_id": target_id,
-                "revision": revision,
-                "request_id": _req_id(migration_id, f"note-{idx}"),
-                "kind": note["kind"],
-                "text": str(note["text"])[:1500],
-                "next_step": str(note.get("next_step") or "")[:600],
-                "confirmed": True,
-            },
-        )
-        revision = res["revision"]
-        notes_migrated += 1
-
-    # Record a clear provenance summary note if the local project had prior practice/checks
-    refs = bundle.get("local_evidence_reference", {}).get("objectives", [])
-    total_local_ind = sum(int(r.get("independent_correct") or 0) for r in refs)
-    total_local_mistakes = sum(int(r.get("mistakes") or 0) for r in refs)
-    if total_local_ind or total_local_mistakes:
-        summary_text = (
-            f"迁移自{bundle.get('source_space_label', '本地学习库')}（原项目 {proj['source_project_id']}）："
-            f"本地参考记录含独立答对 {total_local_ind} 次、待巩固错题 {total_local_mistakes} 道；"
-            "按证据边界要求，这些记录仅作参考，未直接计入云端掌握度。"
-        )
-        res = execute(
-            "save_learning_note",
-            {
-                "project_id": target_id,
-                "revision": revision,
-                "request_id": _req_id(migration_id, "local-ref-note"),
-                "kind": "monitor",
-                "text": summary_text[:1500],
-                "next_step": "在目标空间用新题独立核查薄弱知识点",
-                "confirmed": True,
-            },
-        )
-        revision = res["revision"]
-
-    sessions_migrated = 0
-    for idx, cp in enumerate(bundle.get("companion_sessions") or []):
-        target_oid = id_by_name.get(cp["objective_name"])
-        if not target_oid:
-            continue
-        res = execute(
-            "save_learning_session",
-            {
-                "project_id": target_id,
-                "revision": revision,
-                "objective_id": target_oid,
-                "request_id": _req_id(migration_id, f"session-{idx}"),
-                "activity": cp.get("activity") or "tutoring",
-                "stage": cp.get("stage") or "practice",
-                "topic_focus": str(cp.get("topic_focus") or cp["objective_name"])[:240],
-                "last_prompt": str(cp.get("last_prompt") or "")[:800],
-                "learner_response_summary": str(cp.get("learner_response_summary") or "")[:600],
-                "hints_given": int(cp.get("hints_given") or 0),
-                "unresolved_question": str(cp.get("unresolved_question") or "")[:400],
-                "next_step": str(cp.get("next_step") or "")[:400],
-                "source_client": str(cp.get("source_client") or "migrated")[:60],
-                "confirmed": True,
-            },
-        )
-        revision = res["revision"]
-        sessions_migrated += 1
-
-    return {
-        "target_project_id": target_id,
-        "revision": revision,
-        "goal_migrated": goal_migrated,
-        "profile_migrated": profile_migrated,
-        "notes_migrated": notes_migrated,
-        "sessions_migrated": sessions_migrated,
-        "mastery_evidence_forged": False,
-    }
-
-
-def migrate_bundle_to_store(
-    bundle: dict[str, Any],
-    target_store: LearningStore,
-    *,
-    migration_id: str,
-    confirmed: bool = False,
-) -> dict[str, Any]:
-    """Replay an exported bundle into a target LearningStore."""
-
-    def execute(op_name: str, payload: dict[str, Any]) -> dict[str, Any]:
-        return OPERATIONS[op_name].model_validate(payload).run(target_store)
-
-    return _migrate_with_executor(bundle, execute, migration_id=migration_id, confirmed=confirmed)
 
 
 def migrate_bundle_via_api(
-    bundle: dict[str, Any],
-    client: httpx.Client,
-    *,
-    migration_id: str,
-    confirmed: bool = False,
-) -> dict[str, Any]:
-    """Replay an exported bundle into an authenticated Wenjin Web/cloud account."""
-
-    def execute(op_name: str, payload: dict[str, Any]) -> dict[str, Any]:
-        resp = client.post(f"/api/mastery-paths/companion/{op_name}", json=payload)
-        resp.raise_for_status()
-        return resp.json()
-
-    return _migrate_with_executor(bundle, execute, migration_id=migration_id, confirmed=confirmed)
+    bundle, client: httpx.Client, *, migration_id: str, confirmed: bool = False
+):
+    command = ImportLearningMemory(bundle=bundle, migration_id=migration_id, confirmed=confirmed)
+    validate_bundle(bundle)
+    response = client.post(
+        "/api/mastery-paths/companion/import_learning_memory", json=command.model_dump()
+    )
+    response.raise_for_status()
+    return response.json()
 
 
 def _default_home(kind: str) -> Path:
@@ -361,22 +375,32 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_exp = sub.add_parser("export", help="Export a local project's personal memory to JSON/Markdown")
+    p_exp = sub.add_parser(
+        "export", help="Export a local project's personal memory to JSON/Markdown"
+    )
     p_exp.add_argument("--source", choices=("companion", "study"), default="companion")
     p_exp.add_argument("--home", type=Path)
     p_exp.add_argument("--project-id", required=True)
     p_exp.add_argument("--format", choices=("json", "markdown"), default="json")
     p_exp.add_argument("--output", type=Path)
 
-    p_mig = sub.add_parser("migrate", help="Explicitly migrate a local project to cloud or another local space")
+    p_mig = sub.add_parser(
+        "migrate", help="Explicitly migrate a local project to cloud or another local space"
+    )
     p_mig.add_argument("--source", choices=("companion", "study"), default="companion")
     p_mig.add_argument("--home", type=Path)
     p_mig.add_argument("--project-id", required=True)
     target = p_mig.add_mutually_exclusive_group(required=True)
-    target.add_argument("--target-api", help="Authenticated Wenjin API origin (reads WENJIN_MCP_TOKEN)")
+    target.add_argument(
+        "--target-api", help="Authenticated Wenjin API origin (reads WENJIN_MCP_TOKEN)"
+    )
     target.add_argument("--target-home", type=Path, help="Target local learning home")
-    p_mig.add_argument("--migration-id", help="Deterministic idempotency ID (defaults to project ID)")
-    p_mig.add_argument("--confirm", action="store_true", help="Explicitly confirm executing the migration")
+    p_mig.add_argument(
+        "--migration-id", help="Deterministic idempotency ID (defaults to project ID)"
+    )
+    p_mig.add_argument(
+        "--confirm", action="store_true", help="Explicitly confirm executing the migration"
+    )
 
     args = parser.parse_args()
     src_home = args.home or _default_home(args.source)
@@ -419,6 +443,8 @@ def main() -> None:
             confirmed=True,
         )
     else:
+        from wenjin.mcp_server import validate_origin
+
         api_origin = validate_origin(args.target_api)
         token = os.environ.get("WENJIN_MCP_TOKEN", "").strip()
         if not token:

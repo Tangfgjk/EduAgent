@@ -165,11 +165,12 @@ def mistakes(p, kp, *, now=None):
     return active
 
 
-def plan(p, data, saved, *, now=None):
+def plan(p, data, saved, *, now=None, resume_sessions=None, review_only=False):
     """Overlay current check cycles on the V25 cursor, without changing mastery."""
     now = time.time() if now is None else now
     observations = rows(p)
     route = []
+    continuations = []
     due = set()
     deferred = set(p.deferred_objectives)
     for t in policy.due_reviews(p, now=now):
@@ -186,6 +187,12 @@ def plan(p, data, saved, *, now=None):
         if ready and due_at and due_at <= now:
             due.add(key)
         note = saved.get(key)
+        if resume_sessions is not None and not p.pending_question and ready and key not in deferred:
+            cp = resume_sessions.get(key)
+            if cp:
+                continuations.append((cp["updated_at"], "resume_session", key))
+            if note:
+                continuations.append((note.saved_at, "resume", key))
         row.update(
             independent_correct=sum(
                 o.assistance == "independent" and o.result == "correct" for o in evidence
@@ -218,6 +225,8 @@ def plan(p, data, saved, *, now=None):
                 "mistake",
                 "上次核查还有缺口。回顾错因后，用一道新题独立验证。",
             )
+        elif review_only:
+            continue
         elif row["phase"] == "transfer":
             priority, kind, reason = 3, "transfer", "延迟复习已通过，换个情境检验能否迁移。"
         elif note and not row["goal_achieved"]:
@@ -244,12 +253,31 @@ def plan(p, data, saved, *, now=None):
     route.sort(key=lambda pair: pair[0])
     data["path"] = [step for _, step in route]
     data["reviews_due"] = sum(step["action"] == "review" for step in data["path"])
+    if continuations:
+        # Preserve the review count even when continuing a topic that is due.
+        _, action, oid = max(continuations, key=lambda c: c[:2])
+        data["path"] = [
+            dict(
+                action=action,
+                objective_id=oid,
+                objective_name=points[oid].name,
+                reason="请调用 get_learning_session 读取该知识点的未解问题和提示，再接续教学。"
+                if action == "resume_session"
+                else "继续最近保存的本机练习。",
+            ),
+            *(step for step in data["path"] if step["objective_id"] != oid),
+        ]
     if data["path"]:
         data["next"] = data["path"][0]
         data["next_objective_id"] = data["next"]["objective_id"]
     elif not p.pending_question:
         data["next"] = dict(
-            action="wait", objective_name="", objective_id="", reason="目前没有待办，可以自由练习。"
+            action="wait",
+            objective_name="",
+            objective_id="",
+            reason="目前没有到期复习或待巩固错题。"
+            if review_only
+            else "目前没有待办，可以自由练习。",
         )
         data["next_objective_id"] = ""
     return data
