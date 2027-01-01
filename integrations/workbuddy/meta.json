@@ -1,0 +1,27 @@
+{
+  "name": "桂子问津",
+  "name_en": "Wenjin",
+  "source": "wenjin",
+  "version": "0.6.0",
+  "author": "桂子问津",
+  "category": "education",
+  "minWorkbuddyVersion": "4.24.0",
+  "description": "桂子问津智能学习伙伴连接器：在 WorkBuddy 中提供苏格拉底陪学、学习画像、跨会话教学接续、错题回顾、BKT 知识追踪与受控独立核查（面向 13 岁及以上学习者）。",
+  "description_zh": "按学习项目接续上次的提问和提示，查看薄弱知识点，安排错题练习和正式核查。",
+  "description_en": "Resume a learning project, revisit tricky questions, track BKT mastery, and plan your next practice session.",
+  "examples_zh": [
+    "我想系统学习线性代数，先帮我看看有没有已有进度或制定一个学习计划。",
+    "继续我上次的 Python 学习，接着我没弄懂的问题讲。",
+    "今天有哪些到期复习和错题？"
+  ],
+  "examples_en": [
+    "Help me start a structured learning plan for linear algebra.",
+    "Resume my last Python lesson where I got stuck.",
+    "What mistakes and due reviews should I focus on today?"
+  ],
+  "skill": {
+    "name": "jinjin",
+    "display_name": "桂子问津 · 津津陪学",
+    "display_name_en": "Wenjin Tutor"
+  }
+}

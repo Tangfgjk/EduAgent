@@ -1,8 +1,10 @@
 # 问津 MCP 开发进度与下一步计划
 
-2026 年 12 月 31 日 · V26 阶段记录 · 津津 0.5.5
+2027 年 1 月 1 日 · V26 阶段记录 · WorkBuddy 连接器 0.6.0
 
-**4.3.4 新手引导、OAuth 无缝回跳与匿名使用统计已完成本地开发与回归。** 打通 `/consent` 与 `/connections` 未登录态经 `/login?next=...`、`/register?next=...` 完成登录/注册后自动跳回授权页（登录页与注册页对网关路由启用整页导航，彻底消除“手动切标签刷新”的断点），并在授权页明确披露聊天原文不自动上传与匿名统计边界；在 [mcp_server.py](../wenjin/mcp_server.py) 注册 4 个 MCP 引导模板（`start-learning`、`resume-learning`、`review-mistakes`、`teach-ai`），[SKILL.md](codex/plugins/wenjin-preview/skills/jinjin/SKILL.md) 升级至 `0.5.5` 补齐 0 项目冷启动欢迎引导、新建项目合并确认与网页核查回流提示；在 [mcp_oauth.py](../wenjin/mcp_oauth.py) / [mcp_http.py](../wenjin/mcp_http.py) 落地不含任何正文与明文账号的匿名接口统计与 `--usage-summary` 运维汇总命令。
+**产品路线正式收敛（v0.6.0）：聚焦腾讯 WorkBuddy 路径 B「桂子问津完整版连接器」（远程 MCP + 内置津津 Skill）。** 为确保学习记录与匿名运营数据完整回收、避免维护多平台冗余分发包，已彻底移除 Codex 插件源/离线 CLI 适配及独立纯 Skill 轻量版打包脚本，将连接器源码收拢至 [integrations/workbuddy/](workbuddy/) 并由 [build_workbuddy_connector.py](build_workbuddy_connector.py) 统一构建和校验平铺根目录送审包（`wenjin-workbuddy-connector-0.6.0.zip`），同时生产模板 [mcp.env.example](../deploy/wenjin/mcp.env.example) 收紧为仅开启 WorkBuddy 云端 OAuth（关闭回环回调）。详见 [README.md](README.md) 与 [STORE-SUBMISSION.md](STORE-SUBMISSION.md)。
+
+**4.3.4 新手引导、OAuth 无缝回跳与匿名使用统计已完成本地开发与回归。** 打通 `/consent` 与 `/connections` 未登录态经 `/login?next=...`、`/register?next=...` 完成登录/注册后自动跳回授权页（登录页与注册页对网关路由启用整页导航，彻底消除“手动切标签刷新”的断点），并在授权页明确披露聊天原文不自动上传与匿名统计边界；在 [mcp_server.py](../wenjin/mcp_server.py) 注册 4 个 MCP 引导模板（`start-learning`、`resume-learning`、`review-mistakes`、`teach-ai`），[SKILL.md](workbuddy/skills/jinjin/SKILL.md) 补齐 0 项目冷启动欢迎引导、新建项目合并确认与网页核查回流提示；在 [mcp_oauth.py](../wenjin/mcp_oauth.py) / [mcp_http.py](../wenjin/mcp_http.py) 落地不含任何正文与明文账号的匿名接口统计与 `--usage-summary` 运维汇总命令。
 
 **4.3.3 本地验收**　[迁移、跨端接续、Codex 兼容与送审包检查](ACCEPTANCE-433.md)。旧 MCP 进程需重连。公网 OAuth、线上宿主模型与商店审核仍待独立验收。
 

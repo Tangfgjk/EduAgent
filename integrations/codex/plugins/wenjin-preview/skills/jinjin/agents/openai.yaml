@@ -1,4 +1,0 @@
-interface:
-  display_name: "桂子问津 · 津津陪学"
-  short_description: "一次学一个知识点，自动接续学习进度、反向讲授并用新题检验理解"
-  default_prompt: "用 $jinjin 系统学习二元一次方程组，先帮我看看有没有已有进度或制定计划。"
