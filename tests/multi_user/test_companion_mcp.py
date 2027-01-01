@@ -72,6 +72,8 @@ def test_stdio_two_clients(tmp_path):
                 "get_mistakes",
                 "get_diagnosis",
                 "get_check_summary",
+                "get_strategy_report",
+                "get_roundtables",
                 "open_workspace",
             }
             for bad in (
@@ -468,7 +470,14 @@ def test_mcp_prompts_and_usage_event_callback(tmp_path):
         async with create_connected_server_and_client_session(server) as session:
             listed = await session.list_prompts()
             names = [p.name for p in listed.prompts]
-            assert names == ["start-learning", "resume-learning", "review-mistakes", "teach-ai"]
+            assert names == [
+                "start-learning",
+                "resume-learning",
+                "review-mistakes",
+                "teach-ai",
+                "roundtable",
+                "micro-classroom",
+            ]
 
             start = await session.get_prompt("start-learning", {"topic": "线性代数"})
             assert "线性代数" in start.messages[0].content.text
@@ -483,6 +492,12 @@ def test_mcp_prompts_and_usage_event_callback(tmp_path):
             teach = await session.get_prompt("teach-ai", {"concept": "递归"})
             assert "递归" in teach.messages[0].content.text
 
+            rt = await session.get_prompt("roundtable", {"topic": "行列式"})
+            assert "行列式" in rt.messages[0].content.text and "席位" in rt.messages[0].content.text
+
+            mc = await session.get_prompt("micro-classroom", {"topic": "特征值"})
+            assert "特征值" in mc.messages[0].content.text and "whiteboard" in mc.messages[0].content.text
+
             await call(session, "list_projects")
 
     asyncio.run(run())
@@ -491,6 +506,347 @@ def test_mcp_prompts_and_usage_event_callback(tmp_path):
         ("prompt:resume-learning", "ok"),
         ("prompt:review-mistakes", "ok"),
         ("prompt:teach-ai", "ok"),
+        ("prompt:roundtable", "ok"),
+        ("prompt:micro-classroom", "ok"),
         ("list_projects", "ok"),
     ]
     assert all(isinstance(ms, int) and ms >= 0 for _, _, ms in recorded)
+
+
+def test_plan_a_in_chat_check_rsi_roundtable_and_micro_classroom(tmp_path, monkeypatch):
+    monkeypatch.setenv("WENJIN_HOME", str(tmp_path))
+    store = LearningStore(tmp_path / "learning")
+    server = create_server(store=store)
+
+    async def run():
+        async with create_connected_server_and_client_session(server) as session:
+            created = await call(session, "create_project", **NEW)
+            pid = created["project_id"]
+            dash0 = await call(session, "get_learning_dashboard", project_id=pid)
+            assert dash0["teaching_strategy"]["template"] == "reason_first"
+            kp1 = dash0["objectives"][0]["objective_id"]
+            kp2 = dash0["objectives"][1]["objective_id"]
+
+            # 1. RSI strategy exposure + report (0 server LLM)
+            exp = await call(
+                session,
+                "record_strategy_exposure",
+                project_id=pid,
+                objective_id=kp1,
+                template="reason_first",
+                quote="请先说说为什么可以把第二个方程代入第一个方程。",
+                turn_id="rsi-turn-001",
+                enable_trial=True,
+                confirmed=True,
+            )
+            assert exp["recorded"] is True and exp["consent"] is True
+            report = await call(session, "get_strategy_report", project_id=pid)
+            assert report["consent"] is True and report["exposures_count"] == 1
+            assert len(report["available_templates"]) == 5
+
+            # 2. Plan A deterministic choice check: wrong answer -> mistake + BKT
+            dash1 = await call(session, "get_learning_dashboard", project_id=pid)
+            chk1 = await call(
+                session,
+                "start_check",
+                project_id=pid,
+                objective_id=kp1,
+                revision=dash1["revision"],
+                prompt="若 x + y = 7 且 x = 3，则 y 等于多少？",
+                question_type="choice",
+                options=[
+                    {"label": "A", "body": "3"},
+                    {"label": "B", "body": "4"},
+                    {"label": "C", "body": "10"},
+                ],
+                expected_answer="B",
+                explanation="代入 x = 3 得 3 + y = 7，所以 y = 4。",
+                request_id="chk-choice-001",
+                confirmed=True,
+            )
+            assert chk1["pending"] is True and chk1["ready_for_answer"] is True
+            assert "expected_answer" not in chk1
+            # Anti-leak during pending check
+            assert (await call(session, "get_mistakes", project_id=pid))["pending"] is True
+
+            sub1 = await call(
+                session,
+                "submit_check",
+                project_id=pid,
+                question_id=chk1["question_id"],
+                student_answer="A",
+                error_type="application",
+                feedback="代入后忘记用 7 减去 3。",
+            )
+            assert sub1["is_correct"] is False and sub1["grading_method"] == "deterministic"
+            assert sub1["mistakes_count"] == 1 and sub1["bkt"]["n"] == 1
+            # Idempotent replay on same answer; reject different answer
+            replay = await call(
+                session,
+                "submit_check",
+                project_id=pid,
+                question_id=chk1["question_id"],
+                student_answer="A",
+            )
+            assert replay["replayed"] is True
+            assert (
+                await session.call_tool(
+                    "submit_check",
+                    {
+                        "project_id": pid,
+                        "question_id": chk1["question_id"],
+                        "student_answer": "B",
+                    },
+                )
+            ).isError
+
+            # 3. Duplicate prompt rejected
+            assert (
+                await session.call_tool(
+                    "start_check",
+                    {
+                        "project_id": pid,
+                        "objective_id": kp1,
+                        "revision": sub1["revision"],
+                        "prompt": "若 x + y = 7 且 x = 3，则 y 等于多少？",
+                        "question_type": "short",
+                        "expected_answer": "4",
+                        "request_id": "chk-dup-001",
+                        "confirmed": True,
+                    },
+                )
+            ).isError
+
+            # 4. Assisted short answer enforces independent=False and does NOT advance phase
+            chk2 = await call(
+                session,
+                "start_check",
+                project_id=pid,
+                objective_id=kp1,
+                revision=sub1["revision"],
+                prompt="若 y = 2x 且 x + y = 9，求 x。",
+                question_type="short",
+                expected_answer="3",
+                request_id="chk-short-assisted",
+                confirmed=True,
+            )
+            sub2 = await call(
+                session,
+                "submit_check",
+                project_id=pid,
+                question_id=chk2["question_id"],
+                student_answer="3",
+                hints_used=1,
+            )
+            assert sub2["is_correct"] is True and sub2["independent"] is False
+            assert sub2["phase"] == "initial"
+
+            # 5. Independent deterministic correct answer advances check_cycles to review
+            chk3 = await call(
+                session,
+                "start_check",
+                project_id=pid,
+                objective_id=kp1,
+                revision=sub2["revision"],
+                prompt="若 x = y + 2 且 x + y = 12，求 y。",
+                question_type="short",
+                expected_answer="5",
+                request_id="chk-short-indep",
+                confirmed=True,
+            )
+            sub3 = await call(
+                session,
+                "submit_check",
+                project_id=pid,
+                question_id=chk3["question_id"],
+                student_answer="5",
+                hints_used=0,
+            )
+            assert sub3["is_correct"] is True and sub3["independent"] is True
+            assert sub3["phase"] == "review" and sub3["due_at"]
+
+            # 6. Open question with host structured judgment on kp2 + abandon_check safety valve
+            chk4 = await call(
+                session,
+                "start_check",
+                project_id=pid,
+                objective_id=kp2,
+                revision=sub3["revision"],
+                prompt="请用自己的话解释消元法何时比代入法更省步骤，并举一个例子。",
+                question_type="open",
+                expected_answer="当同一未知数系数相等或互为相反数时可直接加减消元。",
+                request_id="chk-open-001",
+                confirmed=True,
+            )
+            # Open question without host_result is rejected
+            assert (
+                await session.call_tool(
+                    "submit_check",
+                    {
+                        "project_id": pid,
+                        "question_id": chk4["question_id"],
+                        "student_answer": "系数一样的时候可以直接相减消掉。",
+                    },
+                )
+            ).isError
+            sub4 = await call(
+                session,
+                "submit_check",
+                project_id=pid,
+                question_id=chk4["question_id"],
+                student_answer="系数一样的时候可以直接相减消掉。",
+                host_result="partial",
+                error_type="deviation",
+                feedback="说出了核心条件，但还没举具体例子。",
+            )
+            assert sub4["result"] == "partial" and sub4["grading_method"] == "semantic"
+
+            chk5 = await call(
+                session,
+                "start_check",
+                project_id=pid,
+                objective_id=kp2,
+                revision=sub4["revision"],
+                prompt="已知 2x + 3y = 13 与 2x - y = 5，求 y。",
+                question_type="short",
+                expected_answer="2",
+                request_id="chk-abandon-001",
+                confirmed=True,
+            )
+            abandoned = await call(
+                session,
+                "abandon_check",
+                project_id=pid,
+                revision=chk5["revision"],
+                confirmed=True,
+            )
+            assert abandoned["abandoned"] is True
+            evidence_before_extras = len(store.load(pid).learning_evidence)
+
+            # 7. Lightweight roundtable (strictly isolated from mastery evidence)
+            assert (
+                await session.call_tool(
+                    "save_roundtable",
+                    {
+                        "project_id": pid,
+                        "revision": abandoned["revision"],
+                        "objective_id": kp2,
+                        "request_id": "rt-bad-seats",
+                        "topic_question": "代入法与消元法边界",
+                        "seats": ["example", "example"],
+                        "consensus": "重复席位应被拒绝",
+                        "confirmed": True,
+                    },
+                )
+            ).isError
+            rt = await call(
+                session,
+                "save_roundtable",
+                project_id=pid,
+                revision=abandoned["revision"],
+                objective_id=kp2,
+                request_id="rt-save-001",
+                topic_question="什么时候优先消元而不是代入？",
+                seats=["example", "skeptic", "boundary"],
+                consensus="系数对齐或易倍增时优先消元，单系数为 1 时代入更直接。",
+                disagreements="分数系数场景下两者计算量各有取舍。",
+                learner_points=["我觉得把符号先统一就不容易算错"],
+                follow_up_questions=["如果两个方程都没有系数为 1 的项怎么选？"],
+                confirmed=True,
+            )
+            assert rt["saved"] is True
+            # Idempotent replay
+            assert (
+                await call(
+                    session,
+                    "save_roundtable",
+                    project_id=pid,
+                    revision=abandoned["revision"],
+                    objective_id=kp2,
+                    request_id="rt-save-001",
+                    topic_question="什么时候优先消元而不是代入？",
+                    seats=["example", "skeptic", "boundary"],
+                    consensus="系数对齐或易倍增时优先消元，单系数为 1 时代入更直接。",
+                    disagreements="分数系数场景下两者计算量各有取舍。",
+                    learner_points=["我觉得把符号先统一就不容易算错"],
+                    follow_up_questions=["如果两个方程都没有系数为 1 的项怎么选？"],
+                    confirmed=True,
+                )
+            )["roundtable_id"] == rt["roundtable_id"]
+            rts = await call(session, "get_roundtables", project_id=pid)
+            assert rts["total"] == 1 and len(rts["seats"]) == 4
+
+            # 8. Conversational micro-classroom (requires slide + whiteboard + quiz; non-mastery)
+            assert (
+                await session.call_tool(
+                    "save_classroom_plan",
+                    {
+                        "project_id": pid,
+                        "revision": rt["revision"],
+                        "objective_id": kp2,
+                        "request_id": "mc-bad-001",
+                        "title": "缺少随堂测的大纲",
+                        "sections": [
+                            {"title": "概念", "kind": "slide", "goal": "讲概念"},
+                            {"title": "推导", "kind": "whiteboard", "goal": "推导"},
+                            {"title": "再讲", "kind": "slide", "goal": "再讲"},
+                        ],
+                        "confirmed": True,
+                    },
+                )
+            ).isError
+            mc = await call(
+                session,
+                "save_classroom_plan",
+                project_id=pid,
+                revision=rt["revision"],
+                objective_id=kp2,
+                request_id="mc-good-001",
+                title="加减消元法三步微课",
+                sections=[
+                    {"title": "为什么能消元", "kind": "slide", "goal": "直观理解等式加减"},
+                    {"title": "白板分步推导", "kind": "whiteboard", "goal": "对齐系数并消去未知数"},
+                    {"title": "随堂小测", "kind": "quiz", "goal": "检验符号处理"},
+                ],
+                confirmed=True,
+            )
+            assert mc["total"] == 3 and mc["current_index"] == 0
+            p0 = await call(
+                session,
+                "update_classroom_progress",
+                project_id=pid,
+                revision=mc["revision"],
+                classroom_id=mc["classroom_id"],
+                completed_index=0,
+                confirmed=True,
+            )
+            assert p0["viewed"] == 1 and p0["next_index"] == 1 and not p0["complete"]
+            p1 = await call(
+                session,
+                "update_classroom_progress",
+                project_id=pid,
+                revision=p0["revision"],
+                classroom_id=mc["classroom_id"],
+                completed_index=1,
+                confirmed=True,
+            )
+            p2 = await call(
+                session,
+                "update_classroom_progress",
+                project_id=pid,
+                revision=p1["revision"],
+                classroom_id=mc["classroom_id"],
+                completed_index=2,
+                quiz_response="两式相加消掉 y 得 4x = 12",
+                quiz_understood=True,
+                confirmed=True,
+            )
+            assert p2["complete"] is True and p2["viewed"] == 3
+
+            # Verify roundtable & micro-classroom NEVER forged mastery evidence
+            assert len(store.load(pid).learning_evidence) == evidence_before_extras
+            dash_final = await call(session, "get_learning_dashboard", project_id=pid)
+            assert dash_final["roundtables_count"] == 1
+            assert dash_final["active_classrooms"][0]["complete"] is True
+
+    asyncio.run(run())

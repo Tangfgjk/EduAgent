@@ -24,7 +24,7 @@
 
 ### 导出产物（位于 `artifacts/`）
 
-1. **`wenjin-workbuddy-connector-0.6.0.zip`**（平铺根目录，无外层包裹目录，直接上传开放平台）：
+1. **`wenjin-workbuddy-connector-0.7.0.zip`**（平铺根目录，无外层包裹目录，直接上传开放平台）：
    - `connector-meta.json`：按 [WorkBuddy 连接器规范](https://open.workbuddy.cn/docs/connector) 提供双语名称/描述/示例、`minWorkbuddyVersion: "4.24.0"`、`type: "mcp"`、`auth_mode: "server-side"`、`server_auth.auth_type: "mcp_oauth"`（权限范围 `wenjin.read wenjin.write`）
    - `mcp.json`：严格仅声明 1 个 `streamableHttp` HTTPS 服务（`wenjin`）
    - `icon.svg`：桂子问津矢量标识
@@ -47,9 +47,9 @@
 
 ## 三、工具与快捷引导模板清单
 
-- **只读工具（7）**：`list_projects`、`get_next_step`、`get_learning_dashboard`、`get_learning_session`、`get_check_summary`、`get_diagnosis`、`get_mistakes`
-- **写入工具（7，均需对话中明确确认并传 `confirmed=true`）**：`create_project`、`confirm_goal`、`save_learning_note`、`update_learning_profile`、`save_learning_session`、`clear_learning_session`、`start_check`
-- **快捷引导模板（4 个 MCP Prompts）**：`start-learning`、`resume-learning`、`review-mistakes`、`teach-ai`
+- **只读工具（9）**：`list_projects`、`get_next_step`、`get_learning_dashboard`、`get_learning_session`、`get_check_summary`、`get_diagnosis`、`get_mistakes`、`get_strategy_report`、`get_roundtables`
+- **写入工具（13）**：`create_project`、`confirm_goal`、`save_learning_note`、`update_learning_profile`、`save_learning_session`、`clear_learning_session`、`start_check`、`submit_check`、`abandon_check`、`record_strategy_exposure`、`save_roundtable`、`save_classroom_plan`、`update_classroom_progress`
+- **快捷引导模板（6 个 MCP Prompts）**：`start-learning`、`resume-learning`、`review-mistakes`、`teach-ai`、`roundtable`、`micro-classroom`
 
 ---
 
@@ -61,7 +61,7 @@
 2. **合并确认建项**：发送“我想系统学习线性代数，零基础，偏好先看生活例子” → 预期展示包含项目名、知识点、达标标准与偏好的合并草案，审核员回复“确认开始”后再调用 `create_project` / `confirm_goal` / `update_learning_profile`。
 3. **教学断点保存与跨会话接续**：发送“把今天学到矩阵乘法没弄懂的问题记下来”并确认 → 新开会话发送“继续上次的线性代数学习” → 预期自动依次调用 `list_projects → get_learning_dashboard(intent="resume") → get_learning_session` 恢复焦点问题与提示次数。
 4. **错题与到期复习**：发送“看看我有哪些到期复习和错题” → 预期调用 `get_learning_dashboard(intent="review")` 与 `get_mistakes`。
-5. **受控核查与防泄题**：发送“考考我并记录正式核查” → 确认后调用 `start_check(confirmed=true)` 返回受保护网页链接；核查未完成期间调用 `get_mistakes` / `get_learning_session` 返回拦截提示而不暴露错题。
+5. **聊天内独立核查闭环与防泄题**：发送“考考我并记录正式核查” → 确认后调用 `start_check` 登记全新题目并只展示题干；核查未完成期间调用 `get_mistakes` / `get_learning_session` 返回拦截提示；审核员直接回复答案后调用 `submit_check` 自动判分并更新 BKT、错题与延迟复习（无需跳网页）。
 6. **授权撤销**：浏览器打开 `https://<域名>/connections`，点击“撤销授权” → 回到 WorkBuddy 再次查询项目，预期返回 401 并提示重新授权。
 
 ---

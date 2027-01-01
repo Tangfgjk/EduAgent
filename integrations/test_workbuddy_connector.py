@@ -108,7 +108,13 @@ def test_workbuddy_connector_template_and_production_packages(tmp_path):
         "不要要求学习者说出 MCP",
         "0 项目冷启动引导",
         "新建项目可合并确认",
-        "我做完了",
+        "submit_check",
+        "abandon_check",
+        "record_strategy_exposure",
+        "get_strategy_report",
+        "save_roundtable",
+        "save_classroom_plan",
+        "update_classroom_progress",
     ):
         assert marker in body
 

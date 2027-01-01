@@ -1,6 +1,11 @@
 # 问津 MCP 开发进度与下一步计划
 
-2027 年 1 月 1 日 · V26 阶段记录 · WorkBuddy 连接器 0.6.0
+2027 年 1 月 2 日 · V26 阶段记录 · WorkBuddy 连接器 0.7.0
+
+**方案 A 聊天内核查闭环 + RSI 策略评估 + 轻量化圆桌研讨 + 对话式微课堂（v0.7.0）全部完成本地开发与回归。** 全程 100% 使用用户在 WorkBuddy 中选择的宿主模型，服务端零大模型部署：
+- **聊天内正式核查闭环**：升级 `start_check` 支持登记全新核查题（防重题、防提前顶替延迟复习、开启待答防泄题），新增 `submit_check`（客观题后端确定性判分 / 开放题接收宿主结构化评估，有提示强制非独立，后端掐表并原子更新 BKT、错题本、SRS 延迟复习与 `check_cycles`）与安全逃生阀 `abandon_check`；
+- **RSI 策略评估**：`get_learning_dashboard` 自动下发当前分配教学策略，新增 `record_strategy_exposure` 与 `get_strategy_report` 复用 [strategy_effects.py](../wenjin/learning/strategy_effects.py) 完成曝光登记与策略臂效果统计；
+- **轻量化圆桌研讨 & 对话式微课堂**：新增 `save_roundtable` / `get_roundtables`（复用官方 4 封闭立场席位，严格隔离 BKT/RSI）与 `save_classroom_plan` / `update_classroom_progress`（强校验 `slide` / `whiteboard` / `quiz` 三段式大纲，跨会话接续进度），新增 `roundtable` 与 `micro-classroom` 两个 MCP 引导模板（共 22 个共享工具 + 6 个快捷模板）。
 
 **产品路线正式收敛（v0.6.0）：聚焦腾讯 WorkBuddy 路径 B「桂子问津完整版连接器」（远程 MCP + 内置津津 Skill）。** 为确保学习记录与匿名运营数据完整回收、避免维护多平台冗余分发包，已彻底移除 Codex 插件源/离线 CLI 适配及独立纯 Skill 轻量版打包脚本，将连接器源码收拢至 [integrations/workbuddy/](workbuddy/) 并由 [build_workbuddy_connector.py](build_workbuddy_connector.py) 统一构建和校验平铺根目录送审包（`wenjin-workbuddy-connector-0.6.0.zip`），同时生产模板 [mcp.env.example](../deploy/wenjin/mcp.env.example) 收紧为仅开启 WorkBuddy 云端 OAuth（关闭回环回调）。详见 [README.md](README.md) 与 [STORE-SUBMISSION.md](STORE-SUBMISSION.md)。
 

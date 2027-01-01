@@ -2,11 +2,11 @@
   "name": "桂子问津",
   "name_en": "Wenjin",
   "source": "wenjin",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "author": "桂子问津",
   "category": "education",
   "minWorkbuddyVersion": "4.24.0",
-  "description": "桂子问津智能学习伙伴连接器：在 WorkBuddy 中提供苏格拉底陪学、学习画像、跨会话教学接续、错题回顾、BKT 知识追踪与受控独立核查（面向 13 岁及以上学习者）。",
+  "description": "桂子问津智能学习伙伴连接器：在 WorkBuddy 内闭环提供苏格拉底陪学、对话式微课堂、轻量化圆桌研讨、RSI 策略评估、跨会话接续、聊天内独立核查与 BKT 知识追踪（面向 13 岁及以上学习者）。",
   "description_zh": "按学习项目接续上次的提问和提示，查看薄弱知识点，安排错题练习和正式核查。",
   "description_en": "Resume a learning project, revisit tricky questions, track BKT mastery, and plan your next practice session.",
   "examples_zh": [

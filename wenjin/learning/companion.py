@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 from typing import Annotated, ClassVar, Literal
+import uuid
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from wenjin.learning import check_cycles, goal_contract, policy, self_regulation
-from wenjin.learning.models import TopicMetadata
+from wenjin.learning import check_cycles, evolution, goal_contract, policy, self_regulation
+from wenjin.learning.models import PendingOption, PendingQuestion, TopicMetadata
 from wenjin.learning.scheduler import review_sort_key
 from wenjin.learning.service import LearningService
 from wenjin.learning.storage import LearningStore
@@ -288,18 +290,231 @@ class Diagnosis(Project):
         }
 
 
+StrategyTemplate = Literal[
+    "reason_first", "contrast_first", "self_explain", "plan_first", "boundary_check"
+]
+RoundtableSeat = Literal["example", "skeptic", "boundary", "transfer"]
+ErrorKind = Literal["structural", "deviation", "application", "metacognitive"]
+
+
+class CheckOption(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+
+    label: str = Field(min_length=1, max_length=8)
+    body: str = Field(min_length=1, max_length=400)
+
+
+class MicroSection(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+
+    title: str = Field(min_length=1, max_length=120)
+    kind: Literal["slide", "whiteboard", "quiz"]
+    goal: str = Field(min_length=1, max_length=400)
+
+
+def _norm_prompt(text: str) -> str:
+    return re.sub(r"\s+", " ", str(text or "").strip().lower())
+
+
+def _teaching_strategy_view(p) -> dict:
+    assigned = evolution.policy_for_next(p)
+    state = p.evolution or {}
+    return {
+        "version": assigned["version"],
+        "template": assigned["template"],
+        "name": assigned.get("name", assigned["template"]),
+        "instruction": assigned["instruction"].strip(),
+        "error_prompt": assigned.get("error_prompt", ""),
+        "consent": bool(state.get("consent")),
+        "status": str(state.get("status") or ("collecting_evidence" if state.get("consent") else "baseline_only")),
+    }
+
+
 class StartCheck(Project):
-    """学习者要求核查后启动或接续一轮，已有待答题优先。此操作不出题、不判分，聊天练习不能充当正式答卷。"""
+    """经学习者确认后启动一轮正式核查。推荐传入新题（prompt + expected_answer + question_type），由后端登记待答题、防重题并开启防泄题保护；学生回复答案后调用 submit_check 直接结算。"""
 
     read_only = False
     objective_id: Identifier
+    revision: Revision | None = None
+    prompt: str | None = Field(default=None, min_length=6, max_length=2000)
+    question_type: Literal["choice", "short", "open"] = "open"
+    expected_answer: str | None = Field(default=None, min_length=1, max_length=1000)
+    options: list[CheckOption] | None = Field(default=None, min_length=2, max_length=6)
+    explanation: str = Field(default="", max_length=1500)
+    request_id: RequestId | None = None
     confirmed: Confirmation
 
     def run(self, store):
-        self.load(store)
-        data = check_cycles.start(store, self.project_id, self.objective_id)
+        p = self.load(store)
+        kp = policy.find_knowledge_point(p, self.objective_id)[0]
+        if kp is None:
+            raise LookupError("知识点不存在")
+
+        # Backwards-compatible bare round start when no in-chat question is supplied.
+        if self.prompt is None:
+            data = check_cycles.start(store, self.project_id, self.objective_id)
+            return {
+                key: data[key]
+                for key in ("pending", "phase", "round_id", "message")
+                if key in data
+            }
+
+        if not self.expected_answer:
+            raise ValueError("聊天内登记核查题必须提供 expected_answer（客观题为标准答案，开放题为评分要点）")
+        if self.question_type == "choice":
+            if not self.options or len(self.options) < 2:
+                raise ValueError("选择题必须提供 2 至 6 个 options（含 label 与 body）")
+            labels = [o.label.strip().upper() for o in self.options]
+            if len(set(labels)) != len(labels):
+                raise ValueError("选择题选项 label 不可重复")
+
+        # Never overwrite an already active pending question.
+        if p.pending_question is not None:
+            existing = p.pending_question
+            return {
+                "project_id": self.project_id,
+                "objective_id": existing.knowledge_point_id,
+                "revision": p.version,
+                "question_id": existing.question_id,
+                "prompt": existing.prompt,
+                "question_type": existing.question_type,
+                "pending": True,
+                "ready_for_answer": True,
+                "message": "已有未完成的核查题，请先完成或放弃该题，不会覆盖原题。",
+            }
+
+        from wenjin.learning.diagnosis import project_facts
+
+        norm = _norm_prompt(self.prompt)
+        seen_prompts = {
+            _norm_prompt(o.context.task_prompt)
+            for o in project_facts(p).observations
+            if o.context and o.context.task_prompt
+        }
+        if norm in seen_prompts:
+            raise ValueError("该题干与本项目历史核查题重复，请出一道全新题目")
+
+        state = check_cycles.state_for(p, kp)
+        assigned = evolution.policy_for_next(p)
+        qid = (
+            "wbchk_"
+            + hashlib.sha256(f"{self.project_id}:{self.request_id}".encode()).hexdigest()[:24]
+            if self.request_id
+            else "wbchk_" + uuid.uuid4().hex[:24]
+        )
+        pending = PendingQuestion(
+            question_id=qid,
+            knowledge_point_id=kp.id,
+            module_id=kp.module_id,
+            prompt=self.prompt,
+            question_type=self.question_type,
+            expected_answer=self.expected_answer,
+            options=[PendingOption(label=o.label.strip().upper(), body=o.body) for o in (self.options or [])],
+            explanation=self.explanation,
+            evidence_kind=state["required_evidence_kind"],
+            strategy_version=assigned["version"],
+        )
+        rev = p.version if self.revision is None else self.revision
+        progress, interaction, _ = LearningService(store).register_question(
+            self.project_id,
+            pending,
+            session_id="wb_check_" + uuid.uuid4().hex[:12],
+            turn_id=self.request_id or uuid.uuid4().hex[:12],
+            start_check_revision=rev,
+        )
         return {
-            key: data[key] for key in ("pending", "phase", "round_id", "message") if key in data
+            "project_id": self.project_id,
+            "objective_id": kp.id,
+            "objective_name": kp.name,
+            "revision": progress.version,
+            "question_id": interaction.question.question_id,
+            "phase": state["phase"],
+            "phase_label": state["phase_label"],
+            "required_evidence_kind": state["required_evidence_kind"],
+            "question_type": interaction.question.question_type,
+            "strategy_version": assigned["version"],
+            "pending": True,
+            "ready_for_answer": True,
+        }
+
+
+class SubmitCheck(Project):
+    """学习者在聊天中回复核查答案后调用。客观题（choice/short）由问津后端确定性判分；开放题（open）传入宿主结构化评估（host_result + feedback）。后端强制校验有提示不算独立，并原子更新 BKT、错题本、延迟复习与策略统计。"""
+
+    read_only = False
+    question_id: Identifier
+    student_answer: str = Field(min_length=1, max_length=4000)
+    hints_used: int = Field(default=0, ge=0, le=20)
+    host_result: Literal["correct", "partial", "incorrect"] | None = None
+    error_type: ErrorKind | None = None
+    feedback: str = Field(default="", max_length=1500)
+
+    def run(self, store):
+        from wenjin.learning import workspace_memory
+        from wenjin.learning.diagnostic_summary import point_summary
+
+        self.load(store)
+        progress, interaction, replayed = LearningService(store).grade_companion_check(
+            self.project_id,
+            question_id=self.question_id,
+            answer=self.student_answer,
+            hints_used=self.hints_used,
+            host_result=self.host_result,
+            error_type=self.error_type,
+            feedback=self.feedback,
+        )
+        kp = policy.find_knowledge_point(progress, interaction.question.knowledge_point_id)[0]
+        state = check_cycles.state_for(progress, kp) if kp else {}
+        summary = point_summary(progress, kp, store) if kp else {}
+        wrong = workspace_memory.mistakes(progress, kp) if kp else []
+        res = interaction.result or {}
+        return {
+            "project_id": self.project_id,
+            "objective_id": interaction.question.knowledge_point_id,
+            "objective_name": kp.name if kp else "",
+            "question_id": interaction.question.question_id,
+            "revision": progress.version,
+            "replayed": replayed,
+            "result": res.get("result", "correct" if res.get("is_correct") else "incorrect"),
+            "is_correct": bool(res.get("is_correct")),
+            "independent": bool(res.get("independent")),
+            "hints_used": int(res.get("hints_used", self.hints_used)),
+            "grading_method": res.get("grading_method", "deterministic"),
+            "response_time": res.get("response_time", 0.0),
+            "feedback": res.get("feedback", ""),
+            "explanation": interaction.question.explanation,
+            "bkt": summary.get("bkt"),
+            "phase": state.get("phase"),
+            "phase_label": state.get("phase_label"),
+            "next_action": state.get("next_action"),
+            "due_at": state.get("due_at"),
+            "mistakes_count": len(wrong),
+        }
+
+
+class AbandonCheck(Project):
+    """学习者明确同意放弃当前未完成的核查题时调用，解除待答锁定以便继续其他学习。放弃不计为掌握。"""
+
+    read_only = False
+    revision: Revision
+    confirmed: Confirmation
+
+    def run(self, store):
+        p = self.load(store)
+        if p.version != self.revision:
+            raise RuntimeError("学习记录已变化，请刷新后再确认放弃当前核查")
+        if p.pending_question is None:
+            return {
+                "project_id": self.project_id,
+                "revision": p.version,
+                "abandoned": False,
+                "message": "当前没有未完成的核查题。",
+            }
+        progress, abandoned = LearningService(store).abandon_active_question(self.project_id)
+        return {
+            "project_id": self.project_id,
+            "revision": progress.version,
+            "abandoned": abandoned,
         }
 
 
@@ -382,12 +597,26 @@ class LearningDashboard(Project):
             if cp is not None:
                 row["session_activity"] = cp["activity"]
                 row["session_updated_at"] = cp["updated_at"]
+        classrooms = [
+            {
+                "classroom_id": cid,
+                "objective_id": item.get("objective_id", ""),
+                "title": item.get("title", ""),
+                "viewed": len(item.get("completed_indices") or []),
+                "total": len(item.get("sections") or []),
+                "complete": len(item.get("completed_indices") or []) >= len(item.get("sections") or [])
+                and bool(item.get("sections")),
+            }
+            for cid, item in (p.companion_classrooms or {}).items()
+            if isinstance(item, dict)
+        ]
         return {
             "project_id": self.project_id,
             "name": planned["name"],
             "revision": planned["revision"],
             "goal": step["goal"],
             "profile": workspace_memory.learner_context(p),
+            "teaching_strategy": _teaching_strategy_view(p),
             "pending": planned["pending"],
             "next": planned["next"],
             "next_objective_id": planned["next_objective_id"],
@@ -397,6 +626,8 @@ class LearningDashboard(Project):
             "achieved_count": sum(1 for row in objectives if row["goal_achieved"]),
             "saved_bookmarks_count": sum(1 for row in objectives if row.get("saved")),
             "active_sessions_count": len(sessions),
+            "roundtables_count": len(p.companion_roundtables or []),
+            "active_classrooms": classrooms[:10],
             "supports_bookmarks": store.supports_practice_bookmarks(),
             "last_self_report": None if p.pending_question else step["last_self_report"],
             "offset": self.offset,
@@ -662,6 +893,403 @@ class UpdateLearningProfile(Project):
         }
 
 
+MAX_ROUNDTABLES = 30
+MAX_CLASSROOMS = 10
+
+
+class RecordStrategyExposure(Project):
+    """记录本次按 RSI 分配的教学策略完成了一次真实教学交付；可选经学习者同意开启 RSI 策略试用或发起候选策略对照。绝不修改成绩或掌握度。"""
+
+    read_only = False
+    objective_id: Identifier
+    template: StrategyTemplate
+    quote: str = Field(min_length=2, max_length=400)
+    turn_id: RequestId
+    enable_trial: bool = False
+    candidate_template: StrategyTemplate | None = None
+    hypothesis: str = Field(default="", max_length=600)
+    confirmed: Confirmation
+
+    def run(self, store):
+        from wenjin.learning import strategy_effects
+
+        p = self.load(store)
+        if policy.find_knowledge_point(p, self.objective_id)[0] is None:
+            raise LookupError("知识点不存在")
+
+        if self.enable_trial and not (p.evolution or {}).get("consent"):
+            p = evolution.set_consent(store, self.project_id, True)
+
+        candidate_note = ""
+        if self.candidate_template and (p.evolution or {}).get("consent"):
+            valid_obs = [o.observation_id for o in strategy_effects.experiment_rows(p)]
+            if not (p.evolution or {}).get("candidate"):
+                if len(valid_obs) >= 6:
+                    hyp = (
+                        self.hypothesis.strip()
+                        if len(self.hypothesis.strip()) >= 8
+                        else f"尝试以「{evolution.TEMPLATES[self.candidate_template]['name']}」替代当前策略以提升独立核查与延迟留存。"
+                    )
+                    strategy_effects.propose(
+                        store,
+                        self.project_id,
+                        self.candidate_template,
+                        hyp,
+                        valid_obs[-6:],
+                        session_id="wb_rsi_" + self.project_id[:16],
+                        turn_id=self.turn_id,
+                    )
+                    p = self.load(store)
+                    candidate_note = f"已启动候选策略「{self.candidate_template}」对照试用。"
+                else:
+                    candidate_note = f"当前有效核查样本仅 {len(valid_obs)} 条，需满 6 条后才可开启候选策略对照。"
+
+        recorded_in_trial = False
+        if (p.evolution or {}).get("consent"):
+            strategy_effects.record_delivery(
+                store,
+                self.project_id,
+                self.objective_id,
+                self.template,
+                self.quote,
+                {
+                    "channel": "workbuddy_connector",
+                    "session_id": "wb_rsi_" + self.project_id[:16],
+                    "turn_id": self.turn_id,
+                },
+            )
+            recorded_in_trial = True
+            p = self.load(store)
+
+        return {
+            "project_id": self.project_id,
+            "objective_id": self.objective_id,
+            "revision": p.version,
+            "recorded": recorded_in_trial,
+            "consent": bool((p.evolution or {}).get("consent")),
+            "teaching_strategy": _teaching_strategy_view(p),
+            "note": candidate_note
+            or (
+                "已登记本次教学策略交付。"
+                if recorded_in_trial
+                else "当前尚未开启 RSI 策略对照试用；如需开启，请学习者确认后传 enable_trial=true。"
+            ),
+        }
+
+
+class StrategyReport(Project):
+    """查询本项目当前的 RSI 教学策略分配、已记录的交付次数、各策略臂的独立核查/延迟复习表现及可选教学模板。纯程序统计，不调用大模型。"""
+
+    def run(self, store):
+        from wenjin.learning import strategy_effects
+
+        p = self.load(store)
+        state = p.evolution or {}
+        active = state.get("active", {"version": "baseline", "template": "reason_first"})
+        candidate = state.get("candidate")
+        active_ver = active.get("version", "baseline")
+        arms = {
+            "active": {
+                "version": active_ver,
+                "template": active.get("template", "reason_first"),
+                "name": evolution.TEMPLATES.get(active.get("template", "reason_first"), {}).get(
+                    "name", active.get("template", "reason_first")
+                ),
+                "metrics": strategy_effects.metrics(p, active_ver),
+            }
+        }
+        if candidate and candidate.get("version"):
+            cand_ver = candidate["version"]
+            arms["candidate"] = {
+                "version": cand_ver,
+                "template": candidate.get("template", ""),
+                "name": evolution.TEMPLATES.get(candidate.get("template", ""), {}).get(
+                    "name", candidate.get("template", "")
+                ),
+                "status": candidate.get("status", "trial"),
+                "hypothesis": candidate.get("hypothesis", ""),
+                "metrics": strategy_effects.metrics(p, cand_ver),
+            }
+        verified_eps = strategy_effects.episodes(p, verified=True)
+        exploratory_eps = strategy_effects.episodes(p, verified=False)
+        return {
+            "project_id": self.project_id,
+            "revision": p.version,
+            "consent": bool(state.get("consent")),
+            "protocol": state.get("protocol", ""),
+            "status": state.get("status", "baseline_only"),
+            "min_per_arm": strategy_effects.MIN_PER_ARM,
+            "exposures_count": len(state.get("exposures") or []),
+            "verified_episodes_count": len(verified_eps),
+            "exploratory_episodes_count": len(exploratory_eps),
+            "teaching_strategy": _teaching_strategy_view(p),
+            "arms": arms,
+            "available_templates": [
+                {
+                    "template": key,
+                    "name": val.get("name", key),
+                    "instruction": val["instruction"],
+                }
+                for key, val in evolution.TEMPLATES.items()
+            ],
+        }
+
+
+class SaveRoundtable(Project):
+    """在学习者明确确认后保存一场轻量化多视角圆桌研讨记录与结论卡（封闭 4 席位：example/skeptic/boundary/transfer，2-3 席）。严格不计入掌握度、BKT 或 RSI 策略证据。"""
+
+    read_only = False
+    revision: Revision
+    objective_id: Identifier
+    request_id: RequestId
+    topic_question: str = Field(min_length=4, max_length=500)
+    seats: list[RoundtableSeat] = Field(min_length=2, max_length=3)
+    consensus: str = Field(min_length=2, max_length=1200)
+    disagreements: str = Field(default="", max_length=1200)
+    learner_points: list[str] = Field(default_factory=list, max_length=10)
+    follow_up_questions: list[str] = Field(default_factory=list, max_length=5)
+    confirmed: Confirmation
+
+    def run(self, store):
+        from wenjin.learning.roundtable import NON_MASTERY_DISCLAIMER, SEATS
+
+        if len(set(self.seats)) != len(self.seats):
+            raise ValueError("圆桌席位不可重复，请选择 2 至 3 个不同立场席位")
+        self.load(store)
+        clean_points = [x.strip()[:300] for x in self.learner_points if str(x).strip()]
+        clean_followups = [x.strip()[:300] for x in self.follow_up_questions if str(x).strip()]
+        fingerprint = {
+            "objective_id": self.objective_id,
+            "topic_question": self.topic_question,
+            "seats": list(self.seats),
+            "consensus": self.consensus,
+            "disagreements": self.disagreements,
+            "learner_points": clean_points,
+            "follow_up_questions": clean_followups,
+        }
+
+        def apply(tx):
+            p = tx.progress
+            kp = policy.find_knowledge_point(p, self.objective_id)[0]
+            if kp is None:
+                raise LookupError("知识点不存在")
+            existing = next(
+                (r for r in (p.companion_roundtables or []) if r.get("request_id") == self.request_id),
+                None,
+            )
+            if existing is not None:
+                existing_fp = {k: existing.get(k) for k in fingerprint}
+                if existing_fp != fingerprint:
+                    raise ValueError("请求编号已用于其他圆桌研讨记录")
+                return existing
+            if p.version != self.revision:
+                raise RuntimeError("学习记录已变化，请刷新后再保存圆桌结论")
+            if len(p.companion_roundtables) >= MAX_ROUNDTABLES:
+                raise ValueError("本项目圆桌研讨记录已达上限（30 场）")
+            record = {
+                "roundtable_id": "rt_" + hashlib.sha256(f"{self.project_id}:{self.request_id}".encode()).hexdigest()[:16],
+                "request_id": self.request_id,
+                **fingerprint,
+                "seat_names": [SEATS[s]["name"] for s in self.seats],
+                "objective_name": kp.name,
+                "created_at": time.time(),
+            }
+            p.companion_roundtables.append(record)
+            tx.touch()
+            tx.emit(
+                "companion.roundtable_saved",
+                {
+                    "roundtable_id": record["roundtable_id"],
+                    "objective_id": self.objective_id,
+                    "seats": list(self.seats),
+                    "basis": "roundtable_discussion",
+                },
+            )
+            return record
+
+        p, record = store.mutate(self.project_id, apply)
+        return {
+            "project_id": self.project_id,
+            "roundtable_id": record["roundtable_id"],
+            "objective_id": self.objective_id,
+            "revision": p.version,
+            "saved": True,
+            "disclaimer": NON_MASTERY_DISCLAIMER,
+        }
+
+
+class GetRoundtables(Project):
+    """查看本项目已保存的圆桌研讨结论卡，以及官方封闭 4 席位（举例应用/质疑反例/方法边界/迁移变式）和津津主持规范。"""
+
+    objective_id: Identifier | None = None
+    limit: int = Field(default=10, ge=1, le=30)
+
+    def run(self, store):
+        from wenjin.learning.roundtable import MODERATOR, NON_MASTERY_DISCLAIMER, SEATS
+
+        p = self.load(store)
+        if self.objective_id is not None and policy.find_knowledge_point(p, self.objective_id)[0] is None:
+            raise LookupError("知识点不存在")
+        items = list(reversed(p.companion_roundtables or []))
+        if self.objective_id is not None:
+            items = [r for r in items if r.get("objective_id") == self.objective_id]
+        return {
+            "project_id": self.project_id,
+            "revision": p.version,
+            "total": len(items),
+            "roundtables": items[: self.limit],
+            "moderator": MODERATOR,
+            "seats": list(SEATS.values()),
+            "disclaimer": NON_MASTERY_DISCLAIMER,
+        }
+
+
+class SaveClassroomPlan(Project):
+    """经学习者确认后为知识点创建对话式微课堂三段式大纲（必须包含 slide 讲解页、whiteboard 分步推导页、quiz 随堂练习页）。微课堂用于循序学习，不替代正式独立核查。"""
+
+    read_only = False
+    revision: Revision
+    objective_id: Identifier
+    request_id: RequestId
+    title: str = Field(min_length=2, max_length=120)
+    sections: list[MicroSection] = Field(min_length=3, max_length=12)
+    confirmed: Confirmation
+
+    def run(self, store):
+        missing_kinds = {"slide", "whiteboard", "quiz"} - {s.kind for s in self.sections}
+        if missing_kinds:
+            raise ValueError("微课堂大纲必须同时包含 slide（讲解）、whiteboard（白板推导）和 quiz（随堂练习）三类页面")
+        self.load(store)
+        serialized_sections = [s.model_dump() for s in self.sections]
+        cid = "mc_" + hashlib.sha256(f"{self.project_id}:{self.request_id}".encode()).hexdigest()[:16]
+
+        def apply(tx):
+            p = tx.progress
+            kp = policy.find_knowledge_point(p, self.objective_id)[0]
+            if kp is None:
+                raise LookupError("知识点不存在")
+            existing = (p.companion_classrooms or {}).get(cid)
+            if existing is not None:
+                if (
+                    existing.get("objective_id") != self.objective_id
+                    or existing.get("title") != self.title
+                    or existing.get("sections") != serialized_sections
+                ):
+                    raise ValueError("请求编号已用于其他微课堂大纲")
+                return existing
+            if p.version != self.revision:
+                raise RuntimeError("学习记录已变化，请刷新后再创建微课堂")
+            if len(p.companion_classrooms) >= MAX_CLASSROOMS:
+                raise ValueError("本项目微课堂数量已达上限（10 节）")
+            record = {
+                "classroom_id": cid,
+                "request_id": self.request_id,
+                "objective_id": kp.id,
+                "objective_name": kp.name,
+                "title": self.title,
+                "sections": serialized_sections,
+                "current_index": 0,
+                "completed_indices": [],
+                "quiz_notes": [],
+                "created_at": time.time(),
+                "updated_at": time.time(),
+            }
+            p.companion_classrooms[cid] = record
+            tx.touch()
+            tx.emit(
+                "companion.classroom_created",
+                {
+                    "classroom_id": cid,
+                    "objective_id": kp.id,
+                    "sections": len(serialized_sections),
+                },
+            )
+            return record
+
+        p, record = store.mutate(self.project_id, apply)
+        return {
+            "project_id": self.project_id,
+            "classroom_id": record["classroom_id"],
+            "objective_id": record["objective_id"],
+            "revision": p.version,
+            "title": record["title"],
+            "total": len(record["sections"]),
+            "current_index": record["current_index"],
+            "sections": record["sections"],
+        }
+
+
+class UpdateClassroomProgress(Project):
+    """记录对话式微课堂某页已完成（以及可选的随堂小测作答摘要），用于跨会话接续。随堂练习不替代正式独立核查，不直接写入 BKT 掌握证据。"""
+
+    read_only = False
+    revision: Revision
+    classroom_id: Identifier
+    completed_index: int = Field(ge=0, le=11)
+    quiz_response: str | None = Field(default=None, max_length=600)
+    quiz_understood: bool | None = None
+    confirmed: Confirmation
+
+    def run(self, store):
+        self.load(store)
+
+        def apply(tx):
+            p = tx.progress
+            record = (p.companion_classrooms or {}).get(self.classroom_id)
+            if record is None:
+                raise LookupError("微课堂不存在")
+            if p.version != self.revision:
+                raise RuntimeError("学习记录已变化，请刷新后再更新微课堂进度")
+            sections = record.get("sections") or []
+            if self.completed_index >= len(sections):
+                raise ValueError("页码超出微课堂大纲范围")
+            done = set(record.get("completed_indices") or [])
+            done.add(self.completed_index)
+            record["completed_indices"] = sorted(done)
+            next_idx = next((i for i in range(len(sections)) if i not in done), len(sections))
+            record["current_index"] = next_idx
+            if self.quiz_response is not None or self.quiz_understood is not None:
+                notes = record.setdefault("quiz_notes", [])
+                notes.append(
+                    {
+                        "index": self.completed_index,
+                        "response": (self.quiz_response or "")[:600],
+                        "understood": self.quiz_understood,
+                        "at": time.time(),
+                    }
+                )
+                if len(notes) > 30:
+                    del notes[:-30]
+            record["updated_at"] = time.time()
+            tx.touch()
+            tx.emit(
+                "companion.classroom_progressed",
+                {
+                    "classroom_id": self.classroom_id,
+                    "completed_index": self.completed_index,
+                    "viewed": len(done),
+                    "total": len(sections),
+                },
+            )
+            return record
+
+        p, record = store.mutate(self.project_id, apply)
+        total = len(record["sections"])
+        viewed = len(record["completed_indices"])
+        complete = viewed >= total and total > 0
+        return {
+            "project_id": self.project_id,
+            "classroom_id": self.classroom_id,
+            "objective_id": record["objective_id"],
+            "revision": p.version,
+            "viewed": viewed,
+            "total": total,
+            "next_index": None if complete else record["current_index"],
+            "next_section": None if complete else record["sections"][record["current_index"]],
+            "complete": complete,
+        }
+
+
 OPERATIONS = {
     "list_projects": ListProjects,
     "create_project": CreateProject,
@@ -677,4 +1305,12 @@ OPERATIONS = {
     "get_check_summary": CheckSummary,
     "get_diagnosis": Diagnosis,
     "start_check": StartCheck,
+    "submit_check": SubmitCheck,
+    "abandon_check": AbandonCheck,
+    "record_strategy_exposure": RecordStrategyExposure,
+    "get_strategy_report": StrategyReport,
+    "save_roundtable": SaveRoundtable,
+    "get_roundtables": GetRoundtables,
+    "save_classroom_plan": SaveClassroomPlan,
+    "update_classroom_progress": UpdateClassroomProgress,
 }

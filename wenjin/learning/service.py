@@ -1483,6 +1483,186 @@ class LearningService:
         interaction, replayed = result
         return progress, interaction, replayed
 
+    def grade_companion_check(
+        self,
+        book_id: str,
+        *,
+        question_id: str,
+        answer: str,
+        hints_used: int = 0,
+        host_result: Literal["correct", "partial", "incorrect"] | None = None,
+        error_type: str | None = None,
+        feedback: str = "",
+        session_id: str = "",
+        turn_id: str = "",
+    ) -> tuple[LearningProgress, MasteryInteraction, bool]:
+        """Grade a connector-registered check atomically with zero server LLM calls.
+
+        Choice and short answers are graded deterministically by Wenjin; open answers
+        record the host model's structured judgment with explicit provenance and
+        strictly enforce `hints_used > 0 => independent = False`.
+        """
+        from wenjin.learning.models import ErrorType
+        from wenjin.learning.pending import resolve_choice_submission
+        from wenjin.learning.review_strategy import scheduler_for_progress
+
+        raw_answer = str(answer or "").strip()
+        if not raw_answer:
+            raise ValueError("学生作答不能为空")
+
+        def grade(tx):
+            interaction = tx.get_interaction(question_id) if question_id else None
+            if interaction is None:
+                active = tx.active_interaction()
+                if active is not None and question_id:
+                    raise StaleInteractionError(question_id, active.interaction_id)
+                raise NoPendingInteractionError("当前没有待提交的核查题")
+            if interaction.status == InteractionStatus.GRADED:
+                if str(interaction.user_answer or "").strip() != raw_answer:
+                    raise MasteryInteractionError("该核查题已提交过不同作答")
+                return interaction, True
+            if interaction.status == InteractionStatus.ABANDONED:
+                raise NoPendingInteractionError("该核查题已放弃")
+            if (
+                tx.progress.pending_question is None
+                or tx.progress.pending_question.question_id != question_id
+            ):
+                raise MasteryInteractionError("进度已变化，请刷新后核对待答题")
+
+            pending = interaction.question
+            if pending.questions:
+                raise MasteryInteractionError("连接器核查暂不支持题组提交")
+
+            hints = max(0, int(hints_used))
+            if hints > 0:
+                pending.assistance_used = True
+                pending.scaffold_level = max(pending.scaffold_level, min(hints, 3))
+
+            graded_answer = raw_answer
+            verdict: dict[str, Any] | None = None
+            if pending.question_type == "choice":
+                resolved = resolve_choice_submission(raw_answer, pending.choice_map)
+                if not resolved:
+                    raise ValueError("请选择一个明确的选项（如 A / B / C / D）")
+                graded_answer = resolved
+            elif pending.question_type == "open":
+                if host_result not in ("correct", "partial", "incorrect"):
+                    raise ValueError("开放题提交必须提供 host_result（correct / partial / incorrect）")
+                verdict = {
+                    "result": host_result,
+                    "is_correct": host_result == "correct",
+                    "final": True,
+                    "feedback": feedback.strip(),
+                    "confidence": 0.85,
+                }
+
+            scheduler = scheduler_for_progress(tx.progress)
+            used_session = session_id or interaction.session_id or f"wb_{uuid.uuid4().hex[:12]}"
+            used_turn = turn_id or interaction.turn_id or uuid.uuid4().hex[:12]
+            returned_raw, is_correct, visual_result, visual_diagnosis = self._evaluate_question(
+                tx,
+                interaction,
+                answer=raw_answer,
+                answer_for_grading=graded_answer,
+                scheduler=scheduler,
+                session_id=used_session,
+                turn_id=used_turn,
+                verdict=verdict,
+            )
+
+            response_time = round(max(0.0, time.time() - float(pending.created_at or time.time())), 2)
+            grading_method = "deterministic"
+            if tx.progress.learning_evidence:
+                latest = tx.progress.learning_evidence[-1]
+                if latest.question_id == pending.question_id:
+                    latest.source = "workbuddy_connector"
+                    latest.response_time = response_time
+                    latest.hints_used = max(latest.hints_used, hints)
+                    if feedback.strip() and not latest.feedback:
+                        latest.feedback = feedback.strip()
+                    if latest.diagnostic_context:
+                        grading_method = latest.diagnostic_context.grading_method
+            if error_type and not is_correct:
+                parsed_err = ErrorType(error_type)
+                if tx.progress.quiz_attempts and (
+                    tx.progress.quiz_attempts[-1].question_id == pending.question_id
+                ):
+                    tx.progress.quiz_attempts[-1].error_type = parsed_err
+                for rec in reversed(tx.progress.error_records):
+                    if rec.question_id == pending.question_id:
+                        rec.error_type = parsed_err
+                        break
+
+            if (
+                tx.progress.pending_question is not None
+                and tx.progress.pending_question.question_id == pending.question_id
+            ):
+                tx.progress.pending_question = None
+
+            final_result = (
+                verdict["result"]
+                if verdict
+                else ("correct" if is_correct else "incorrect")
+            )
+            independent = _question_independent(pending) and hints == 0
+            interaction.status = InteractionStatus.GRADED
+            interaction.user_answer = returned_raw
+            interaction.session_id = used_session
+            interaction.turn_id = used_turn
+            interaction.result = {
+                "is_correct": bool(is_correct),
+                "result": final_result,
+                "knowledge_point_id": pending.knowledge_point_id,
+                "independent": independent,
+                "hints_used": hints,
+                "grading_method": grading_method,
+                "response_time": response_time,
+                "feedback": feedback.strip() or visual_diagnosis,
+                "source": "workbuddy_connector",
+            }
+            tx.put_interaction(interaction)
+            tx.emit(
+                "attempt.recorded",
+                {
+                    "interaction_id": interaction.interaction_id,
+                    "knowledge_point_id": pending.knowledge_point_id,
+                    "is_correct": bool(is_correct),
+                    "source": "workbuddy_connector",
+                },
+                session_id=used_session,
+                turn_id=used_turn,
+            )
+            if tx.progress.learning_evidence:
+                latest = tx.progress.learning_evidence[-1]
+                if latest.knowledge_point_id == pending.knowledge_point_id:
+                    tx.emit(
+                        "evidence.recorded",
+                        {
+                            "knowledge_point_id": latest.knowledge_point_id,
+                            "assessment_type": latest.assessment_type,
+                            "result": latest.result,
+                            "quality": latest.quality,
+                            "source": "workbuddy_connector",
+                        },
+                        session_id=used_session,
+                        turn_id=used_turn,
+                    )
+            tx.emit(
+                "interaction.graded",
+                dict(interaction.result),
+                session_id=used_session,
+                turn_id=used_turn,
+            )
+            if tx.progress.evolution.get("consent"):
+                from wenjin.learning.evolution import update_evolution
+
+                update_evolution(tx.progress)
+            return interaction, False
+
+        progress, result = self._store.mutate(book_id, grade)
+        interaction, replayed = result
+        return progress, interaction, replayed
+
     @staticmethod
     def _group_contract(pending: PendingQuestion) -> list[tuple]:
         # Choice shuffling changes labels, not the answer contract. Ignore new
@@ -2459,6 +2639,8 @@ class LearningService:
             progress.check_cycles = {}
             progress.check_intent = {}
             progress.companion_sessions = {}
+            progress.companion_roundtables = []
+            progress.companion_classrooms = {}
             progress.learner_mastery_overrides = {}
             progress.deferred_objectives = {}
             progress.explained_objectives = {}

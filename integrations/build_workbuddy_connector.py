@@ -192,10 +192,10 @@ def _connector_readme(version: str, mcp_url: str, *, is_prod: bool) -> str:
 
 > {mode_note}
 
-## 核心能力（14 个共享学习工具 + 4 个快捷引导模板）
-- **只读感知（7）**：`list_projects`、`get_next_step`、`get_learning_dashboard`、`get_learning_session`、`get_check_summary`、`get_diagnosis`、`get_mistakes`
-- **受控写入（7，均需对话确认）**：`create_project`、`confirm_goal`、`save_learning_note`、`update_learning_profile`、`save_learning_session`、`clear_learning_session`、`start_check`
-- **快捷引导模板（4）**：`start-learning`、`resume-learning`、`review-mistakes`、`teach-ai`
+## 核心能力（22 个共享学习工具 + 6 个快捷引导模板）
+- **只读感知（9）**：`list_projects`、`get_next_step`、`get_learning_dashboard`、`get_learning_session`、`get_check_summary`、`get_diagnosis`、`get_mistakes`、`get_strategy_report`、`get_roundtables`
+- **受控写入（13）**：`create_project`、`confirm_goal`、`save_learning_note`、`update_learning_profile`、`save_learning_session`、`clear_learning_session`、`start_check`、`submit_check`、`abandon_check`、`record_strategy_exposure`、`save_roundtable`、`save_classroom_plan`、`update_classroom_progress`
+- **快捷引导模板（6）**：`start-learning`、`resume-learning`、`review-mistakes`、`teach-ai`、`roundtable`、`micro-classroom`
 
 ## 授权与撤销
 采用 WorkBuddy 服务端 OAuth（`auth_mode: "server-side"` / `mcp_oauth`，权限范围 `wenjin.read wenjin.write`）。可随时访问桂子问津 `/connections` 页面一键撤销外部连接授权。
